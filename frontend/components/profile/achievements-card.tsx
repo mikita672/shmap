@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { AchievementChip } from "@/components/profile/achievement-chip";
 import { AchievementColumn } from "@/components/profile/achievement-column";
+import { AchievementPopup } from "@/components/profile/achievement-popup";
 import { Text } from "@/components/ui/text";
 import {
   ACHIEVEMENT_COUNT,
@@ -17,16 +18,21 @@ const COLUMNS_ENTERING = FadeIn.duration(200);
 
 export interface AchievementsCardProps {
   summary: AchievementsSummary;
-  onSeriesPress?: (series: AchievementSeriesView) => void;
   className?: string;
 }
 
 export function AchievementsCard({
   summary,
-  onSeriesPress,
   className,
 }: AchievementsCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [selected, setSelected] = useState<AchievementSeriesView | null>(null);
+  const [popupVisible, setPopupVisible] = useState(false);
+
+  const openSeries = (series: AchievementSeriesView) => {
+    setSelected(series);
+    setPopupVisible(true);
+  };
 
   if (summary.series.length === 0) {
     return null;
@@ -85,14 +91,18 @@ export function AchievementsCard({
                 key={series.series}
                 className="w-1/5 flex-none"
                 series={series}
-                onPress={
-                  onSeriesPress ? () => onSeriesPress(series) : undefined
-                }
+                onPress={() => openSeries(series)}
               />
             ))}
           </View>
         </Animated.View>
       )}
+
+      <AchievementPopup
+        series={selected}
+        visible={popupVisible}
+        onClose={() => setPopupVisible(false)}
+      />
     </Animated.View>
   );
 }
