@@ -18,6 +18,7 @@ export function SentRequestRow({ request }: SentRequestRowProps) {
       name={`${user.firstName} ${user.lastName}`}
       subtitle={`@${user.username}`}
       avatarUrl={user.avatarUrl}
+      verified={user.verified}
       disabled={cancel.isPending}
       onPress={() => router.push(getProfileHref(user.username))}
       onCancel={() => cancel.mutate(request.id)}

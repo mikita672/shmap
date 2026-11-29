@@ -112,6 +112,7 @@ export function FriendsList({
               name={`${user.firstName} ${user.lastName}`}
               subtitle={`@${user.username}`}
               avatarUrl={user.avatarUrl}
+              verified={user.verified}
               disabled={openChat.isPending && openChat.variables === user.id}
               onPress={() => router.push(getProfileHref(user.username))}
               onLongPress={() => onLongPressFriend(user.id)}

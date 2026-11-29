@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,6 +8,7 @@ import { FriendActionsMenu } from "@/components/friends/friend-actions-menu";
 import { MutualFriendsPreview } from "@/components/friends/mutual-friends-preview";
 import { ProfileStats } from "@/components/friends/profile-stats";
 import { RelationshipButton } from "@/components/friends/relationship-button";
+import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { Avatar } from "@/components/ui/avatar";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import { NoteCard } from "@/components/ui/note-card";
 import { RefreshControl } from "@/components/ui/refresh-control";
 import { RoundButton } from "@/components/ui/round-button";
 import { Text } from "@/components/ui/text";
+import { VerifiedTick } from "@/components/ui/verified-tick";
 import { useFriendActionsMenu } from "@/hooks/useFriendActionsMenu";
 import { useMutualFriends } from "@/hooks/useMutualFriends";
 import { useProfileScope } from "@/hooks/useProfileScope";
@@ -35,6 +38,7 @@ import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 export function UserProfileScreen() {
   const insets = useSafeAreaInsets();
   const { username } = useLocalSearchParams<{ username: string }>();
+  const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
   const {
     data: profile,
     isPending,
@@ -121,9 +125,14 @@ export function UserProfileScreen() {
             <Avatar uri={profile.user.avatarUrl} size={150} />
 
             <View className="items-center gap-1 self-stretch">
-              <Text className="text-center text-[28px] leading-9 tracking-[0.5px] text-action-foreground">
-                {profile.user.firstName} {profile.user.lastName}
-              </Text>
+              <View className="flex-row items-center justify-center gap-2 self-stretch">
+                <Text className="shrink text-center text-[28px] leading-9 tracking-[0.5px] text-action-foreground">
+                  {profile.user.firstName} {profile.user.lastName}
+                </Text>
+                {profile.user.verified && (
+                  <VerifiedTick onPress={() => setVerifiedPopupVisible(true)} />
+                )}
+              </View>
               <Text className="text-center leading-6 tracking-[0.5px] text-secondary">
                 @{profile.user.username}
               </Text>
@@ -199,6 +208,14 @@ export function UserProfileScreen() {
           visible={menu.visible}
           onClose={menu.close}
           onBlocked={() => router.back()}
+        />
+      )}
+
+      {profile?.user.verified && (
+        <VerifiedPopup
+          visible={verifiedPopupVisible}
+          fullName={`${profile.user.firstName} ${profile.user.lastName}`}
+          onClose={() => setVerifiedPopupVisible(false)}
         />
       )}
     </View>

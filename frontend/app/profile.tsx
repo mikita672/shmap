@@ -14,6 +14,7 @@ import { ProfileStats } from "@/components/friends/profile-stats";
 import { LoadError } from "@/components/ui/load-error";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { ProfileQrModal } from "@/components/profile/profile-qr-modal";
+import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { useAvatarActions } from "@/hooks/useAvatarActions";
 import { useProfile } from "@/hooks/useProfile";
 import {
@@ -41,6 +42,7 @@ export default function ProfileScreen() {
   const avatar = useAvatarActions();
   const [avatarSheetVisible, setAvatarSheetVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
+  const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
 
   if (isPending) {
     return (
@@ -96,6 +98,8 @@ export default function ProfileScreen() {
         <ProfileInfo
           username={profile.username}
           email={profile.email}
+          verified={profile.verified}
+          onVerifiedPress={() => setVerifiedPopupVisible(true)}
           className="mt-4"
         />
 
@@ -136,6 +140,14 @@ export default function ProfileScreen() {
         onClose={() => setQrModalVisible(false)}
         profile={profile}
       />
+
+      {profile.verified && (
+        <VerifiedPopup
+          visible={verifiedPopupVisible}
+          fullName={`${profile.firstName} ${profile.lastName}`}
+          onClose={() => setVerifiedPopupVisible(false)}
+        />
+      )}
 
       <ChangeAvatarSheet
         visible={avatarSheetVisible}
