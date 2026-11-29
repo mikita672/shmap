@@ -14,7 +14,6 @@ module.exports = {
           foreground: "hsl(var(--brand-foreground))",
         },
         favorite: "hsl(var(--favorite))",
-        verified: "hsl(var(--verified))",
         "on-surface": "hsl(var(--on-surface))",
         "on-surface-muted": "hsl(var(--on-surface-muted))",
         border: "hsl(var(--border))",

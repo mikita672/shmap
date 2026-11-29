@@ -12,7 +12,7 @@ export interface VerifiedTickProps {
 export function VerifiedTick({
   size = 24,
   onPress,
-  iconClassName = "text-verified",
+  iconClassName = "text-action-foreground",
   className,
 }: VerifiedTickProps) {
   const icon = (
