@@ -1,0 +1,17 @@
+package com.mdzvtt.shmap.achievement;
+
+import com.mdzvtt.shmap.route.RouteChanged;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class AchievementListener {
+    private final AchievementService achievementService;
+
+    @EventListener
+    public void onRouteChanged(RouteChanged event) {
+        achievementService.awardForRoute(event.routeId());
+    }
+}

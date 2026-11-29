@@ -42,6 +42,15 @@ public class AchievementService {
         }
     }
 
+    @Transactional
+    public void awardForRoute(Long routeId) {
+        routeRepository.findById(routeId)
+                .filter(route -> route.getCompletion() != null)
+                .ifPresent(route -> award(route.getParticipants().stream()
+                        .map(participant -> participant.getId())
+                        .toList()));
+    }
+
     private AchievementMetrics metricsOf(User user) {
         Integer userId = user.getId();
         ProfileRouteStats routes = routeRepository.findProfileStats(userId, userId);
