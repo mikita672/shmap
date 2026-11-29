@@ -90,6 +90,7 @@ export interface ProfileResponse {
   createdAt: string;
   privateAccount: boolean;
   friendsListHidden: boolean;
+  verified: boolean;
 }
 
 export interface UpdateProfileRequest {
@@ -140,6 +141,7 @@ export interface UserSummaryResponse {
   firstName: string;
   lastName: string;
   avatarUrl: string | null;
+  verified: boolean;
 }
 
 export interface BlockedUserResponse {
@@ -200,10 +202,37 @@ export type PublicProfileResponse = {
   previewOnly: boolean;
   friendsCount: number | null;
   friendsListVisible: boolean;
+  routesCount: number | null;
+  distanceMeters: number | null;
 } & (
   | { relationship: "NONE" | "FRIENDS" | "SELF"; requestId: null }
   | { relationship: "REQUESTED" | "INCOMING"; requestId: number }
 );
+
+export type AchievementSeries =
+  "ROUTES" | "DISTANCE" | "FRIENDS" | "CREW" | "EARLY_MEMBER";
+
+export type AchievementCode =
+  | "ROUTES_1"
+  | "ROUTES_10"
+  | "ROUTES_50"
+  | "DISTANCE_10_KM"
+  | "DISTANCE_100_KM"
+  | "DISTANCE_500_KM"
+  | "FRIENDS_1"
+  | "FRIENDS_10"
+  | "FRIENDS_50"
+  | "CREW"
+  | "EARLY_MEMBER";
+
+export type AchievementResponse = {
+  achievement: AchievementCode;
+  series: AchievementSeries;
+  level: number;
+  threshold: number | null;
+  earnedAt: string | null;
+  current: number | null;
+};
 
 export type ChatType = "DIRECT" | "GROUP";
 
@@ -413,6 +442,10 @@ export interface FeedRouteResponse {
 export interface FeedPageResponse {
   routes: FeedRouteResponse[];
   nextCursor: string | null;
+}
+
+export interface FeedMapResponse {
+  routes: FeedRouteResponse[];
 }
 
 export interface RouteEvent {

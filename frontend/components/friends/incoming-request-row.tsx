@@ -23,6 +23,7 @@ export function IncomingRequestRow({ request }: IncomingRequestRowProps) {
       name={`${user.firstName} ${user.lastName}`}
       subtitle={mutualFriendsSubtitle(request)}
       avatarUrl={user.avatarUrl}
+      verified={user.verified}
       disabled={accept.isPending || decline.isPending}
       onPress={() => router.push(getProfileHref(user.username))}
       onAccept={() => accept.mutate(request.id)}

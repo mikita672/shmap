@@ -7,7 +7,8 @@ public record UserSummaryResponse(
         String username,
         String firstName,
         String lastName,
-        String avatarUrl) {
+        String avatarUrl,
+        boolean verified) {
 
     public static UserSummaryResponse from(User user, String avatarUrl) {
         return new UserSummaryResponse(
@@ -15,6 +16,7 @@ public record UserSummaryResponse(
                 user.getPublicUsername(),
                 user.getFirstName(),
                 user.getLastName(),
-                avatarUrl);
+                avatarUrl,
+                user.getVerifiedAt() != null);
     }
 }

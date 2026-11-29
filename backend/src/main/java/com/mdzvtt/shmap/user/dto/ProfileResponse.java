@@ -14,7 +14,8 @@ public record ProfileResponse(
         String avatarUrl,
         Instant createdAt,
         boolean privateAccount,
-        boolean friendsListHidden) {
+        boolean friendsListHidden,
+        boolean verified) {
 
     public static ProfileResponse from(User user, String avatarUrl) {
         return new ProfileResponse(
@@ -27,6 +28,7 @@ public record ProfileResponse(
                 avatarUrl,
                 user.getCreatedAt(),
                 user.isPrivateAccount(),
-                user.isFriendsListHidden());
+                user.isFriendsListHidden(),
+                user.getVerifiedAt() != null);
     }
 }

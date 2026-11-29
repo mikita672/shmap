@@ -45,6 +45,7 @@ public class User implements UserDetails {
     private boolean privateAccount;
     @ColumnDefault("false")
     private boolean friendsListHidden;
+    private Instant verifiedAt;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

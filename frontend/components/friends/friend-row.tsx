@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { Avatar } from "@/components/ui/avatar";
 import { PillButton } from "@/components/ui/pill-button";
 import { RoundButton } from "@/components/ui/round-button";
 import { Text } from "@/components/ui/text";
+import { VerifiedTick } from "@/components/ui/verified-tick";
 import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +26,7 @@ export type FriendRowProps = FriendRowTrailingProps & {
   name: string;
   subtitle: string;
   avatarUrl?: string | null;
+  verified?: boolean;
   disabled?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
@@ -32,11 +36,14 @@ export function FriendRow({
   name,
   subtitle,
   avatarUrl,
+  verified = false,
   disabled = false,
   onPress,
   onLongPress,
   ...trailing
 }: FriendRowProps) {
+  const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
+
   return (
     <View className="h-16 flex-row items-center gap-3 rounded-full bg-action pl-2 pr-3">
       <Pressable
@@ -48,12 +55,20 @@ export function FriendRow({
       >
         <Avatar uri={avatarUrl} tone="surface" />
         <View className="flex-1">
-          <Text
-            numberOfLines={1}
-            className="text-base leading-6 tracking-[0.5px] text-action-foreground"
-          >
-            {name}
-          </Text>
+          <View className="flex-row items-center gap-1">
+            <Text
+              numberOfLines={1}
+              className="shrink text-base leading-6 tracking-[0.5px] text-action-foreground"
+            >
+              {name}
+            </Text>
+            {verified && (
+              <VerifiedTick
+                size={16}
+                onPress={() => setVerifiedPopupVisible(true)}
+              />
+            )}
+          </View>
           <Text
             numberOfLines={1}
             className="text-sm leading-5 tracking-[0.5px] text-secondary"
@@ -64,6 +79,14 @@ export function FriendRow({
       </Pressable>
 
       <FriendRowTrailing {...trailing} name={name} disabled={disabled} />
+
+      {verified && (
+        <VerifiedPopup
+          visible={verifiedPopupVisible}
+          fullName={name}
+          onClose={() => setVerifiedPopupVisible(false)}
+        />
+      )}
     </View>
   );
 }

@@ -16,6 +16,7 @@ export function BlockedUserRow({ blocked }: BlockedUserRowProps) {
       name={`${user.firstName} ${user.lastName}`}
       subtitle={`@${user.username}`}
       avatarUrl={user.avatarUrl}
+      verified={user.verified}
       disabled={unblock.isPending}
       onUnblock={() => unblock.mutate(user)}
     />

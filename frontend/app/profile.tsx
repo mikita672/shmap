@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -10,19 +10,47 @@ import { Text } from "@/components/ui/text";
 import { EditableAvatar } from "@/components/profile/editable-avatar";
 import { ProfileInfo } from "@/components/profile/profile-info";
 import { ChangeAvatarSheet } from "@/components/profile/change-avatar-sheet";
+import { ProfileStats } from "@/components/friends/profile-stats";
+import { LoadError } from "@/components/ui/load-error";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { ProfileQrModal } from "@/components/profile/profile-qr-modal";
+import { VerifiedPopup } from "@/components/profile/verified-popup";
+import { AchievementsCard } from "@/components/profile/achievements-card";
 import { useAvatarActions } from "@/hooks/useAvatarActions";
 import { useProfile } from "@/hooks/useProfile";
-import { shareProfile } from "@/lib/profile-link";
+import { useProfileAchievements } from "@/hooks/useProfileAchievements";
+import {
+  usePublicProfile,
+  useRefetchInvalidatedProfile,
+} from "@/hooks/usePublicProfile";
+import { buildAchievementSeries } from "@/lib/achievements";
+import { buildProfileStats } from "@/lib/profile-stats";
+import {
+  getProfileFriendsHref,
+  getProfileRoutesHref,
+  shareProfile,
+} from "@/lib/profile-link";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { data: profile, isPending, error, refetch } = useProfile();
+  const username = profile?.username ?? "";
+  const {
+    data: publicProfile,
+    error: statsError,
+    refetch: refetchStats,
+  } = usePublicProfile(username);
+  useRefetchInvalidatedProfile(username);
+  const {
+    data: achievements,
+    error: achievementsError,
+    refetch: refetchAchievements,
+  } = useProfileAchievements(username);
   const avatar = useAvatarActions();
   const [avatarSheetVisible, setAvatarSheetVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
+  const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
 
   if (isPending) {
     return (
@@ -61,13 +89,16 @@ export default function ProfileScreen() {
   return (
     <View className="flex-1 bg-background">
       <BackButton
-        className="absolute left-6"
+        className="absolute left-6 z-10"
         style={{ top: Math.max(insets.top + 8, 48) }}
       />
 
-      <View
+      <ScrollView
         className="flex-1"
-        style={{ paddingTop: Math.max(insets.top + 8, 48) + 40 }}
+        contentContainerClassName="flex-grow"
+        contentContainerStyle={{
+          paddingTop: Math.max(insets.top + 8, 48) + 40,
+        }}
       >
         <EditableAvatar
           uri={profile.avatarUrl}
@@ -78,24 +109,73 @@ export default function ProfileScreen() {
         <ProfileInfo
           username={profile.username}
           email={profile.email}
+          verified={profile.verified}
+          onVerifiedPress={() => setVerifiedPopupVisible(true)}
           className="mt-4"
         />
-      </View>
 
-      <ProfileActions
-        className="px-6"
-        style={{ paddingBottom: insets.bottom + 24 }}
-        onOpenSettings={() => router.push("/settings")}
-        onEditProfile={() => router.push("/edit-profile")}
-        onShareProfile={handleShareProfile}
-        onShowQrCode={() => setQrModalVisible(true)}
-      />
+        {publicProfile ? (
+          <ProfileStats
+            className="mx-6 mt-6"
+            stats={buildProfileStats({
+              routesCount: publicProfile.routesCount,
+              distanceMeters: publicProfile.distanceMeters,
+              friendsCount: publicProfile.friendsCount,
+              onRoutesPress: () =>
+                router.push(getProfileRoutesHref(profile.username, "root")),
+              onFriendsPress: () =>
+                router.push(getProfileFriendsHref(profile.username, "root")),
+            })}
+          />
+        ) : statsError ? (
+          <View className="mx-6 mt-6">
+            <LoadError
+              message={getErrorMessage(statsError, "Couldn't load your stats")}
+              onRetry={() => refetchStats()}
+            />
+          </View>
+        ) : null}
+
+        {achievements ? (
+          <AchievementsCard
+            className="mx-6 mt-3"
+            summary={buildAchievementSeries(achievements, true)}
+          />
+        ) : achievementsError ? (
+          <View className="mx-6 mt-3">
+            <LoadError
+              message={getErrorMessage(
+                achievementsError,
+                "Couldn't load your achievements",
+              )}
+              onRetry={() => refetchAchievements()}
+            />
+          </View>
+        ) : null}
+
+        <ProfileActions
+          className="mt-auto px-6 pt-5"
+          style={{ paddingBottom: insets.bottom + 24 }}
+          onOpenSettings={() => router.push("/settings")}
+          onEditProfile={() => router.push("/edit-profile")}
+          onShareProfile={handleShareProfile}
+          onShowQrCode={() => setQrModalVisible(true)}
+        />
+      </ScrollView>
 
       <ProfileQrModal
         visible={qrModalVisible}
         onClose={() => setQrModalVisible(false)}
         profile={profile}
       />
+
+      {profile.verified && (
+        <VerifiedPopup
+          visible={verifiedPopupVisible}
+          fullName={`${profile.firstName} ${profile.lastName}`}
+          onClose={() => setVerifiedPopupVisible(false)}
+        />
+      )}
 
       <ChangeAvatarSheet
         visible={avatarSheetVisible}

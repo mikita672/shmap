@@ -27,6 +27,7 @@ export function SuggestionRow({ suggestion, sentRequest }: SuggestionRowProps) {
     name: `${user.firstName} ${user.lastName}`,
     subtitle: mutualFriendsSubtitle(suggestion),
     avatarUrl: user.avatarUrl,
+    verified: user.verified,
     disabled: send.isPending || cancel.isPending || dismiss.isPending,
     onPress: () => {
       Keyboard.dismiss();

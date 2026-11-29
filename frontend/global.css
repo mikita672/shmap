@@ -66,6 +66,8 @@
     --card-muted: 93.1 15.03% 37.84%; /* Dark Olive Green */
     --card-danger: 25.82 72.69% 44.51%; /* Alloy Orange — destructive menu item */
     --card-divider: 30 34% 58%; /* Camel — menu divider, used at 40% */
+    --level-chip: 30 34% 58%; /* Camel — earned level circle in the achievement popup */
+    --level-chip-foreground: 22.74 65.52% 18%; /* Dark Russet — level number on it */
     /* QR code — dark-on-light in both modes so codes stay scannable */
     --qr-tile: 43 81% 88%; /* Lemon Meringue */
     --qr-code: 22.74 65.52% 28.43%; /* Russet */
@@ -184,6 +186,8 @@
     --card-muted: 22.74 65.52% 28.43%; /* Russet */
     --card-danger: 22.74 65.52% 28.43%; /* Russet — destructive menu item (bold) */
     --card-divider: 22.74 65.52% 28.43%; /* Russet — menu divider, used at 40% */
+    --level-chip: 22.74 65.52% 28.43%; /* Russet — earned level circle on the Camel popup */
+    --level-chip-foreground: 30 34% 58%; /* Camel — level number on it */
     --qr-tile: 43 81% 88%; /* Lemon Meringue */
     --qr-code: 22.74 65.52% 28.43%; /* Russet */
     --popover: 30 34% 58%;
