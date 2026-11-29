@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { Avatar } from "@/components/ui/avatar";
 import { PillButton } from "@/components/ui/pill-button";
 import { RoundButton } from "@/components/ui/round-button";
@@ -40,6 +42,8 @@ export function FriendRow({
   onLongPress,
   ...trailing
 }: FriendRowProps) {
+  const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
+
   return (
     <View className="h-16 flex-row items-center gap-3 rounded-full bg-action pl-2 pr-3">
       <Pressable
@@ -58,7 +62,12 @@ export function FriendRow({
             >
               {name}
             </Text>
-            {verified && <VerifiedTick size={16} />}
+            {verified && (
+              <VerifiedTick
+                size={16}
+                onPress={() => setVerifiedPopupVisible(true)}
+              />
+            )}
           </View>
           <Text
             numberOfLines={1}
@@ -70,6 +79,14 @@ export function FriendRow({
       </Pressable>
 
       <FriendRowTrailing {...trailing} name={name} disabled={disabled} />
+
+      {verified && (
+        <VerifiedPopup
+          visible={verifiedPopupVisible}
+          fullName={name}
+          onClose={() => setVerifiedPopupVisible(false)}
+        />
+      )}
     </View>
   );
 }
