@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { profileAchievementsQueryOptions } from "@/hooks/useProfileAchievements";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { getPublicProfile } from "@/lib/api/profiles";
 import { AuthErrorCode } from "@/lib/types/api";
@@ -38,11 +39,18 @@ export function useRefetchInvalidatedProfile(username: string) {
   useRefreshOnFocus(
     useCallback(
       () =>
-        queryClient.refetchQueries({
-          queryKey: publicProfileQueryOptions(username).queryKey,
-          exact: true,
-          predicate: (query) => query.state.isInvalidated,
-        }),
+        Promise.all(
+          [
+            publicProfileQueryOptions(username).queryKey,
+            profileAchievementsQueryOptions(username).queryKey,
+          ].map((queryKey) =>
+            queryClient.refetchQueries({
+              queryKey,
+              exact: true,
+              predicate: (query) => query.state.isInvalidated,
+            }),
+          ),
+        ),
       [queryClient, username],
     ),
   );
