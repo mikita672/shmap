@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdzvtt.shmap.user.Role;
 import com.mdzvtt.shmap.user.UserRepository;
 import com.mdzvtt.shmap.user.User;
+import com.mdzvtt.shmap.user.UserRegistered;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,17 +31,20 @@ public class GoogleAuthService {
     private final UserRepository userRepository;
     private final AuthenticationService authenticationService;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Value("${app.google.client-id:}")
     private String googleClientId;
 
     public GoogleAuthService(OkHttpClient httpClient, ObjectMapper objectMapper, UserRepository userRepository,
-            AuthenticationService authenticationService, PasswordEncoder passwordEncoder) {
+            AuthenticationService authenticationService, PasswordEncoder passwordEncoder,
+            ApplicationEventPublisher eventPublisher) {
         this.httpClient = httpClient;
         this.objectMapper = objectMapper;
         this.userRepository = userRepository;
         this.authenticationService = authenticationService;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -89,7 +94,9 @@ public class GoogleAuthService {
                         .role(Role.USER)
                         .build();
 
-                return userRepository.save(newUser);
+                User savedUser = userRepository.save(newUser);
+                eventPublisher.publishEvent(new UserRegistered(savedUser.getId()));
+                return savedUser;
             });
 
             return authenticationService.issueTokens(user);

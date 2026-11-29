@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,8 +31,9 @@ public class AchievementService {
         if (userIds.isEmpty()) {
             return;
         }
+        List<User> users = userRepository.findAllByIdForUpdate(userIds);
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        for (User user : userRepository.findAllByIdForUpdate(userIds)) {
+        for (User user : users) {
             AchievementMetrics metrics = metricsOf(user);
             Set<Achievement> earned = earnedBy(user.getId());
             for (Achievement achievement : Achievement.values()) {
