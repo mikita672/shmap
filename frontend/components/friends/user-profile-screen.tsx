@@ -8,6 +8,7 @@ import { FriendActionsMenu } from "@/components/friends/friend-actions-menu";
 import { MutualFriendsPreview } from "@/components/friends/mutual-friends-preview";
 import { ProfileStats } from "@/components/friends/profile-stats";
 import { RelationshipButton } from "@/components/friends/relationship-button";
+import { AchievementsCard } from "@/components/profile/achievements-card";
 import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { Avatar } from "@/components/ui/avatar";
 import { BackButton } from "@/components/ui/back-button";
@@ -19,12 +20,14 @@ import { Text } from "@/components/ui/text";
 import { VerifiedTick } from "@/components/ui/verified-tick";
 import { useFriendActionsMenu } from "@/hooks/useFriendActionsMenu";
 import { useMutualFriends } from "@/hooks/useMutualFriends";
+import { useProfileAchievements } from "@/hooks/useProfileAchievements";
 import { useProfileScope } from "@/hooks/useProfileScope";
 import {
   usePublicProfile,
   useRefetchInvalidatedProfile,
 } from "@/hooks/usePublicProfile";
 import { useRefreshByUser } from "@/hooks/useRefreshByUser";
+import { buildAchievementSeries } from "@/lib/achievements";
 import { formatMonthYear } from "@/lib/format-date";
 import { buildProfileStats } from "@/lib/profile-stats";
 import {
@@ -46,6 +49,12 @@ export function UserProfileScreen() {
     refetch,
   } = usePublicProfile(username);
   useRefetchInvalidatedProfile(username);
+  const { data: achievements } = useProfileAchievements(
+    username,
+    Boolean(profile) &&
+      !profile?.previewOnly &&
+      profile?.relationship !== "SELF",
+  );
   const { data: mutualFriends } = useMutualFriends(
     username,
     (profile?.mutualFriendsCount ?? 0) > 0,
@@ -157,6 +166,13 @@ export function UserProfileScreen() {
                     ? () => router.push(getProfileFriendsHref(username, scope))
                     : undefined,
                 })}
+              />
+            )}
+
+            {!profile.previewOnly && achievements && (
+              <AchievementsCard
+                className="self-stretch"
+                summary={buildAchievementSeries(achievements, false)}
               />
             )}
 
