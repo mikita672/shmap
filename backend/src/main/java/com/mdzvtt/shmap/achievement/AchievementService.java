@@ -1,5 +1,6 @@
 package com.mdzvtt.shmap.achievement;
 
+import com.mdzvtt.shmap.achievement.dto.AchievementResponse;
 import com.mdzvtt.shmap.friend.FriendshipRepository;
 import com.mdzvtt.shmap.route.ProfileRouteStats;
 import com.mdzvtt.shmap.route.RouteRepository;
@@ -13,8 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -51,6 +55,26 @@ public class AchievementService {
                 .ifPresent(route -> award(route.getParticipants().stream()
                         .map(participant -> participant.getId())
                         .toList()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AchievementResponse> forProfile(User user, boolean self) {
+        Map<Achievement, Instant> earnedAt = new EnumMap<>(Achievement.class);
+        userAchievementRepository.findEarned(user.getId())
+                .forEach(earned -> earnedAt.put(earned.achievement(), earned.earnedAt()));
+
+        if (!self) {
+            return Arrays.stream(Achievement.values())
+                    .filter(achievement -> earnedAt.containsKey(achievement))
+                    .map(achievement -> AchievementResponse.of(achievement, earnedAt.get(achievement), null))
+                    .toList();
+        }
+
+        AchievementMetrics metrics = metricsOf(user);
+        return Arrays.stream(Achievement.values())
+                .map(achievement -> AchievementResponse.of(
+                        achievement, earnedAt.get(achievement), achievement.currentValue(metrics)))
+                .toList();
     }
 
     private AchievementMetrics metricsOf(User user) {

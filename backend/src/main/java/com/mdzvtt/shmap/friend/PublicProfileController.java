@@ -1,5 +1,6 @@
 package com.mdzvtt.shmap.friend;
 
+import com.mdzvtt.shmap.achievement.dto.AchievementResponse;
 import com.mdzvtt.shmap.feed.dto.FeedPageResponse;
 import com.mdzvtt.shmap.friend.dto.PublicProfileResponse;
 import com.mdzvtt.shmap.user.User;
@@ -35,6 +36,12 @@ public class PublicProfileController {
     public FeedPageResponse routes(@AuthenticationPrincipal User user, @PathVariable String username,
             @RequestParam(required = false) String cursor) {
         return publicProfileService.getRoutes(user.getId(), username, cursor);
+    }
+
+    @GetMapping("/achievements")
+    public List<AchievementResponse> achievements(@AuthenticationPrincipal User user,
+            @PathVariable String username) {
+        return publicProfileService.getAchievements(user.getId(), username);
     }
 
     @GetMapping("/friends")
