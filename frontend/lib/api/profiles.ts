@@ -1,5 +1,6 @@
 import { apiClient } from "./client";
 import type {
+  AchievementResponse,
   FeedPageResponse,
   PublicProfileResponse,
   UserSummaryResponse,
@@ -13,6 +14,11 @@ export const getPublicProfile = (username: string) =>
 export const getProfileFriends = (username: string) =>
   apiClient.get<UserSummaryResponse[]>(
     `/api/v1/profiles/${encodeURIComponent(username)}/friends`,
+  );
+
+export const getProfileAchievements = (username: string) =>
+  apiClient.get<AchievementResponse[]>(
+    `/api/v1/profiles/${encodeURIComponent(username)}/achievements`,
   );
 
 export const getMutualFriends = (username: string) =>

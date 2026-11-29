@@ -1,5 +1,7 @@
 package com.mdzvtt.shmap.friend;
 
+import com.mdzvtt.shmap.achievement.AchievementService;
+import com.mdzvtt.shmap.achievement.dto.AchievementResponse;
 import com.mdzvtt.shmap.block.UserBlockRepository;
 import com.mdzvtt.shmap.exception.FriendsListHiddenException;
 import com.mdzvtt.shmap.exception.PrivateAccountException;
@@ -31,6 +33,7 @@ public class PublicProfileService {
     private final RouteRepository routeRepository;
     private final RouteCardPages routeCardPages;
     private final StorageService storageService;
+    private final AchievementService achievementService;
 
     @Transactional(readOnly = true)
     public PublicProfileResponse getProfile(Integer viewerId, String username) {
@@ -117,6 +120,18 @@ public class PublicProfileService {
                 ? routeRepository.findProfileKeys(viewerId, user.getId(), limit)
                 : routeRepository.findProfileKeysBefore(viewerId, user.getId(), after.completedAt(), after.routeId(),
                         limit));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AchievementResponse> getAchievements(Integer viewerId, String username) {
+        User user = findVisibleUser(viewerId, username);
+
+        boolean friends = friendshipRepository.existsByUserIdAndFriendId(viewerId, user.getId());
+        if (!canSeeFullProfile(viewerId, user, friends)) {
+            throw new PrivateAccountException();
+        }
+
+        return achievementService.forProfile(user, isSelf(viewerId, user));
     }
 
     private User findVisibleUser(Integer viewerId, String username) {

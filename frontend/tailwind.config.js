@@ -56,6 +56,10 @@ module.exports = {
           danger: "hsl(var(--card-danger))",
           divider: "hsl(var(--card-divider))",
         },
+        level: {
+          chip: "hsl(var(--level-chip))",
+          "chip-foreground": "hsl(var(--level-chip-foreground))",
+        },
         qr: {
           tile: "hsl(var(--qr-tile))",
           code: "hsl(var(--qr-code))",

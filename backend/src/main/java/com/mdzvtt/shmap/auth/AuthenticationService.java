@@ -8,6 +8,7 @@ import com.mdzvtt.shmap.exception.DuplicateUsernameException;
 import com.mdzvtt.shmap.exception.ErrorCode;
 import com.mdzvtt.shmap.user.Role;
 import com.mdzvtt.shmap.user.User;
+import com.mdzvtt.shmap.user.UserRegistered;
 import com.mdzvtt.shmap.user.UserRepository;
 
 import com.mdzvtt.shmap.token.Token;
@@ -21,12 +22,14 @@ import lombok.RequiredArgsConstructor;
 import java.io.IOException;
 import java.time.Instant;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -38,7 +41,9 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
+    @Transactional
     public AuthenticationResponse register(RegisterRequest request) {
         if (repository.findByEmail(request.getEmail()).isPresent()) {
             throw new DuplicateEmailException("An account with this email already exists");
@@ -57,6 +62,7 @@ public class AuthenticationService {
                 .build();
 
         var savedUser = repository.save(user);
+        eventPublisher.publishEvent(new UserRegistered(savedUser.getId()));
         var jwtToken = jwtService.generateToken(savedUser);
         var refreshToken = jwtService.generateRefreshToken(savedUser);
 

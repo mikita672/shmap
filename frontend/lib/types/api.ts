@@ -209,6 +209,31 @@ export type PublicProfileResponse = {
   | { relationship: "REQUESTED" | "INCOMING"; requestId: number }
 );
 
+export type AchievementSeries =
+  "ROUTES" | "DISTANCE" | "FRIENDS" | "CREW" | "EARLY_MEMBER";
+
+export type AchievementCode =
+  | "ROUTES_1"
+  | "ROUTES_10"
+  | "ROUTES_50"
+  | "DISTANCE_10_KM"
+  | "DISTANCE_100_KM"
+  | "DISTANCE_500_KM"
+  | "FRIENDS_1"
+  | "FRIENDS_10"
+  | "FRIENDS_50"
+  | "CREW"
+  | "EARLY_MEMBER";
+
+export type AchievementResponse = {
+  achievement: AchievementCode;
+  series: AchievementSeries;
+  level: number;
+  threshold: number | null;
+  earnedAt: string | null;
+  current: number | null;
+};
+
 export type ChatType = "DIRECT" | "GROUP";
 
 export interface ChatPlace {
