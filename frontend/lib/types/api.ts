@@ -90,6 +90,7 @@ export interface ProfileResponse {
   createdAt: string;
   privateAccount: boolean;
   friendsListHidden: boolean;
+  verified: boolean;
 }
 
 export interface UpdateProfileRequest {
@@ -140,6 +141,7 @@ export interface UserSummaryResponse {
   firstName: string;
   lastName: string;
   avatarUrl: string | null;
+  verified: boolean;
 }
 
 export interface BlockedUserResponse {
