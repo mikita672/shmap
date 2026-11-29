@@ -3,14 +3,23 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@/lib/icons";
 import { toast } from "sonner-native";
+import { VerifiedTick } from "@/components/ui/verified-tick";
 
 export interface ProfileInfoProps {
   username: string;
   email: string;
+  verified?: boolean;
+  onVerifiedPress?: () => void;
   className?: string;
 }
 
-export function ProfileInfo({ username, email, className }: ProfileInfoProps) {
+export function ProfileInfo({
+  username,
+  email,
+  verified = false,
+  onVerifiedPress,
+  className,
+}: ProfileInfoProps) {
   const handleCopy = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     await Clipboard.setStringAsync(username);
@@ -23,6 +32,7 @@ export function ProfileInfo({ username, email, className }: ProfileInfoProps) {
         <Text className="text-tab-icon-active font-bold text-2xl">
           @{username}
         </Text>
+        {verified && <VerifiedTick onPress={onVerifiedPress} />}
         <Pressable
           onPress={handleCopy}
           className="p-1 active:opacity-60"
