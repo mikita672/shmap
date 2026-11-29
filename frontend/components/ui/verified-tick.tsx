@@ -3,7 +3,7 @@ import { MaterialIcons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export interface VerifiedTickProps {
-  size?: 16 | 24;
+  size?: 16 | 24 | 32;
   onPress?: () => void;
   className?: string;
 }
