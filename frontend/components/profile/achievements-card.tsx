@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { AchievementChip } from "@/components/profile/achievement-chip";
 import { AchievementColumn } from "@/components/profile/achievement-column";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 const CARD_LAYOUT = LinearTransition.duration(200);
 const COLUMNS_ENTERING = FadeIn.duration(200);
+const COMPACT_BELOW_WIDTH = 392;
 
 export interface AchievementsCardProps {
   summary: AchievementsSummary;
@@ -28,6 +29,8 @@ export function AchievementsCard({
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<AchievementSeriesView | null>(null);
   const [popupVisible, setPopupVisible] = useState(false);
+  const { width } = useWindowDimensions();
+  const compact = width < COMPACT_BELOW_WIDTH;
 
   const openSeries = (series: AchievementSeriesView) => {
     setSelected(series);
@@ -48,10 +51,14 @@ export function AchievementsCard({
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${summary.earnedCount} of ${ACHIEVEMENT_COUNT} achievements`}
-        className="flex-row items-center justify-between py-3.5 pr-4 active:opacity-60"
+        className="flex-row items-center justify-between gap-2 py-3.5 pr-4 active:opacity-60"
       >
-        <View className="w-[120px] items-center gap-0.5">
-          <Text className="text-2xl leading-8 tracking-[0.5px] text-action-foreground">
+        <View className="w-[120px] shrink items-center gap-0.5 px-1.5">
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className="text-2xl leading-8 tracking-[0.5px] text-action-foreground"
+          >
             {summary.earnedCount} / {ACHIEVEMENT_COUNT}
           </Text>
           <Text
@@ -64,12 +71,13 @@ export function AchievementsCard({
         </View>
 
         {!expanded && (
-          <View className="flex-row gap-1.5">
+          <View className={cn("flex-row", compact ? "gap-1" : "gap-1.5")}>
             {summary.series.map((series) => (
               <AchievementChip
                 key={series.series}
                 icon={series.icon}
                 locked={series.state === "locked"}
+                className={compact ? "h-7 w-7" : undefined}
               />
             ))}
           </View>
