@@ -32,7 +32,12 @@ export function ProfileInfo({
         <Text className="text-tab-icon-active font-bold text-2xl">
           @{username}
         </Text>
-        {verified && <VerifiedTick onPress={onVerifiedPress} />}
+        {verified && (
+          <VerifiedTick
+            onPress={onVerifiedPress}
+            iconClassName="text-tab-icon-active"
+          />
+        )}
         <Pressable
           onPress={handleCopy}
           className="p-1 active:opacity-60"

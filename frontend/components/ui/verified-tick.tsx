@@ -5,19 +5,21 @@ import { cn } from "@/lib/utils";
 export interface VerifiedTickProps {
   size?: 16 | 24 | 32;
   onPress?: () => void;
+  iconClassName?: string;
   className?: string;
 }
 
 export function VerifiedTick({
   size = 24,
   onPress,
+  iconClassName = "text-verified",
   className,
 }: VerifiedTickProps) {
   const icon = (
     <MaterialIcons
       name="verified"
       size={size}
-      className="text-verified"
+      className={iconClassName}
       accessible={!onPress}
       accessibilityLabel="Verified account"
     />
