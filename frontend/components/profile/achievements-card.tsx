@@ -48,7 +48,11 @@ export function AchievementsCard({
           <Text className="text-2xl leading-8 tracking-[0.5px] text-action-foreground">
             {summary.earnedCount} / {ACHIEVEMENT_COUNT}
           </Text>
-          <Text className="text-sm leading-5 tracking-[0.5px] text-secondary">
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className="text-sm leading-5 tracking-[0.5px] text-secondary"
+          >
             achievements
           </Text>
         </View>
