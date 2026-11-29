@@ -23,6 +23,7 @@ export function SearchResultRow({ result }: SearchResultRowProps) {
     name: `${user.firstName} ${user.lastName}`,
     subtitle: mutualFriendsSubtitle(result),
     avatarUrl: user.avatarUrl,
+    verified: user.verified,
     disabled: send.isPending || accept.isPending || cancel.isPending,
     onPress: () => {
       Keyboard.dismiss();
