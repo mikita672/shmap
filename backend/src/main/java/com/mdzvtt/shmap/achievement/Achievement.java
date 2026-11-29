@@ -38,4 +38,21 @@ public enum Achievement {
     public Long threshold() {
         return threshold;
     }
+
+    public Long currentValue(AchievementMetrics metrics) {
+        return switch (series) {
+            case ROUTES -> metrics.routes();
+            case DISTANCE -> metrics.distanceMeters();
+            case FRIENDS -> metrics.friends();
+            case CREW -> metrics.largestCrew();
+            case EARLY_MEMBER -> null;
+        };
+    }
+
+    public boolean isReachedBy(AchievementMetrics metrics) {
+        if (series == AchievementSeries.EARLY_MEMBER) {
+            return metrics.joinedAt() != null && metrics.joinedAt().isBefore(EARLY_MEMBER_CUTOFF);
+        }
+        return currentValue(metrics) >= threshold;
+    }
 }
