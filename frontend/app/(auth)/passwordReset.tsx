@@ -19,6 +19,7 @@ import { forgotPassword, verifyOtp, resetPassword } from "@/lib/api/auth";
 import { extractApiError } from "@/lib/utils/error";
 import { AuthErrorCode } from "@/lib/types/api";
 import { cn } from "@/lib/utils";
+import { normalizeEmail } from "@/lib/user-identifiers";
 import { toast } from "sonner-native";
 
 type Step = "email" | "otp" | "newPassword";
@@ -30,6 +31,8 @@ export default function PasswordResetScreen() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const normalizedEmail = normalizeEmail(email);
 
   const forgotMutation = useMutation({
     mutationFn: forgotPassword,
@@ -99,13 +102,13 @@ export default function PasswordResetScreen() {
     forgotMutation.reset();
     setOtp("");
     setStep("email");
-    forgotMutation.mutate({ email: email.trim() });
+    forgotMutation.mutate({ email: normalizedEmail });
   };
 
   const handleResendCode = () => {
     verifyMutation.reset();
     forgotMutation.mutate(
-      { email },
+      { email: normalizedEmail },
       {
         onSuccess: () => {
           setOtp("");
@@ -221,7 +224,9 @@ export default function PasswordResetScreen() {
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={!email.trim() || isPending}
-                  onPress={() => forgotMutation.mutate({ email: email.trim() })}
+                  onPress={() =>
+                    forgotMutation.mutate({ email: normalizedEmail })
+                  }
                 >
                   {forgotMutation.isPending ? (
                     <ActivityIndicator color="#fff" />
@@ -262,7 +267,9 @@ export default function PasswordResetScreen() {
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
-                  onPress={() => verifyMutation.mutate({ email, otp })}
+                  onPress={() =>
+                    verifyMutation.mutate({ email: normalizedEmail, otp })
+                  }
                 >
                   {verifyMutation.isPending ? (
                     <ActivityIndicator color="#fff" />
@@ -347,7 +354,11 @@ export default function PasswordResetScreen() {
                     isPending
                   }
                   onPress={() =>
-                    resetMutation.mutate({ email, otp, newPassword })
+                    resetMutation.mutate({
+                      email: normalizedEmail,
+                      otp,
+                      newPassword,
+                    })
                   }
                 >
                   {resetMutation.isPending ? (
