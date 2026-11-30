@@ -221,10 +221,11 @@ export default function RegisterScreen() {
                 textContentType="username"
                 autoComplete="username"
                 autoCapitalize="none"
+                autoCorrect={false}
                 placeholder="Username"
                 value={username}
                 onChangeText={(t) => {
-                  setUsername(t);
+                  setUsername(t.toLowerCase());
                   clearErrors();
                 }}
                 editable={!isDisabled}
