@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
 import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
+import { normalizeEmail } from "@/lib/user-identifiers";
 import { toast } from "sonner-native";
 
 export default function RegisterScreen() {
@@ -322,7 +323,7 @@ export default function RegisterScreen() {
                     firstname,
                     lastname,
                     username,
-                    email,
+                    email: normalizeEmail(email),
                     password,
                   })
                 }
