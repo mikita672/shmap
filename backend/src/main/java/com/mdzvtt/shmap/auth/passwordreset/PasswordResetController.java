@@ -16,6 +16,7 @@ import com.mdzvtt.shmap.auth.passwordreset.PasswordResetDTOs.VerifyOtpRequest;
 import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.OtpExpiredException;
 import com.mdzvtt.shmap.exception.OtpMaxAttemptsException;
+import com.mdzvtt.shmap.token.TokenService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
 
@@ -38,6 +39,7 @@ public class PasswordResetController {
     private final PasswordResetTokenRepository tokenRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     @PostMapping("/forgot-password")
     public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
@@ -136,6 +138,7 @@ public class PasswordResetController {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        tokenService.revokeAllUserTokens(user.getId());
 
         tokenRepository.deleteByUser(user);
 
