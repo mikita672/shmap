@@ -20,6 +20,7 @@ import io.jsonwebtoken.JwtException;
 import java.io.IOException;
 
 import com.mdzvtt.shmap.token.TokenRepository;
+import com.mdzvtt.shmap.token.TokenType;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdzvtt.shmap.exception.ApiErrorResponse;
@@ -68,9 +69,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 if (jwtService.isTokenValid(jwt, userDetails)) {
                     var storedToken = tokenRepository.findByToken(jwt).orElse(null);
-                    boolean isTokenActive = storedToken != null && !storedToken.isExpired() && !storedToken.isRevoked();
+                    boolean isActiveAccessToken = storedToken != null
+                            && storedToken.getTokenType() == TokenType.BEARER
+                            && !storedToken.isExpired()
+                            && !storedToken.isRevoked();
 
-                    if (isTokenActive) {
+                    if (isActiveAccessToken) {
                         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                                 userDetails,
                                 null, userDetails.getAuthorities());
