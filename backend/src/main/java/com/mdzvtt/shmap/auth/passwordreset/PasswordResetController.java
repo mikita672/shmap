@@ -109,7 +109,7 @@ public class PasswordResetController {
     @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/reset-password")
     public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.email());
+        Optional<User> userOptional = userRepository.findByEmailForUpdate(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");

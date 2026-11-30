@@ -72,7 +72,9 @@ public class AuthenticationService {
         return AuthenticationResponse.builder().accessToken(jwtToken).refreshToken(refreshToken).build();
     }
 
+    @Transactional
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        repository.findByEmailForUpdate(request.email());
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.email(),
@@ -106,6 +108,7 @@ public class AuthenticationService {
         tokenRepository.save(token);
     }
 
+    @Transactional
     public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         final String refreshToken;
@@ -127,7 +130,7 @@ public class AuthenticationService {
         }
 
         if (userEmail != null) {
-            var user = this.repository.findByEmail(userEmail).orElse(null);
+            var user = this.repository.findByEmailForUpdate(userEmail).orElse(null);
             if (user == null) {
                 writeErrorResponse(response, request.getRequestURI(), HttpServletResponse.SC_UNAUTHORIZED,
                         ErrorCode.USER_NOT_FOUND, "User not found");
