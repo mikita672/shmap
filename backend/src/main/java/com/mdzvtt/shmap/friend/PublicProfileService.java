@@ -14,6 +14,7 @@ import com.mdzvtt.shmap.route.ProfileRouteStats;
 import com.mdzvtt.shmap.route.RouteRepository;
 import com.mdzvtt.shmap.storage.StorageService;
 import com.mdzvtt.shmap.user.User;
+import com.mdzvtt.shmap.user.UserIdentifiers;
 import com.mdzvtt.shmap.user.UserRepository;
 import com.mdzvtt.shmap.user.dto.UserSummaryResponse;
 import lombok.RequiredArgsConstructor;
@@ -74,7 +75,7 @@ public class PublicProfileService {
 
     @Transactional(readOnly = true)
     public ProfileCardResponse getProfileCard(String username) {
-        User user = userRepository.findByUsername(username).orElseThrow(UserNotFoundException::new);
+        User user = findUser(username);
         return ProfileCardResponse.from(user, storageService.publicUrl(user.getAvatarKey()));
     }
 
@@ -135,13 +136,18 @@ public class PublicProfileService {
     }
 
     private User findVisibleUser(Integer viewerId, String username) {
-        User user = userRepository.findByUsername(username).orElseThrow(UserNotFoundException::new);
+        User user = findUser(username);
 
         if (userBlockRepository.existsBetween(viewerId, user.getId())) {
             throw new UserNotFoundException();
         }
 
         return user;
+    }
+
+    private User findUser(String username) {
+        return userRepository.findByUsername(UserIdentifiers.normalizeUsername(username))
+                .orElseThrow(UserNotFoundException::new);
     }
 
     private boolean isSelf(Integer viewerId, User user) {
