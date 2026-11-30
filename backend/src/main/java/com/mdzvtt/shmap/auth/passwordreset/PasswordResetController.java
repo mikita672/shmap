@@ -16,6 +16,8 @@ import com.mdzvtt.shmap.auth.passwordreset.PasswordResetDTOs.VerifyOtpRequest;
 import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.OtpExpiredException;
 import com.mdzvtt.shmap.exception.OtpMaxAttemptsException;
+import com.mdzvtt.shmap.push.PushTokenService;
+import com.mdzvtt.shmap.token.TokenService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
 
@@ -38,6 +40,8 @@ public class PasswordResetController {
     private final PasswordResetTokenRepository tokenRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+    private final PushTokenService pushTokenService;
 
     @PostMapping("/forgot-password")
     public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
@@ -105,7 +109,7 @@ public class PasswordResetController {
     @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/reset-password")
     public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.email());
+        Optional<User> userOptional = userRepository.findByEmailForUpdate(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");
@@ -136,6 +140,8 @@ public class PasswordResetController {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        tokenService.revokeAllUserTokens(user.getId());
+        pushTokenService.removeAll(user.getId());
 
         tokenRepository.deleteByUser(user);
 
