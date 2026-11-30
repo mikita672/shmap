@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mdzvtt.shmap.user.Role;
 import com.mdzvtt.shmap.user.UserRepository;
 import com.mdzvtt.shmap.user.User;
+import com.mdzvtt.shmap.user.UserIdentifiers;
 import com.mdzvtt.shmap.user.UserRegistered;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -65,7 +66,7 @@ public class GoogleAuthService {
                 throw new IllegalArgumentException("Audience mismatch. Expected: " + googleClientId);
             }
 
-            String email = payload.path("email").asText();
+            String email = UserIdentifiers.normalizeEmail(payload.path("email").asText());
             String firstName = payload.path("given_name").asText(null);
             String lastName = payload.path("family_name").asText("");
 

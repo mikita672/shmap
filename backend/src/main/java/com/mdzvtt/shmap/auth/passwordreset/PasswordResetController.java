@@ -41,7 +41,7 @@ public class PasswordResetController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
@@ -63,16 +63,16 @@ public class PasswordResetController {
             emailService.sendOtpEmail(user.getEmail(), otp);
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
         } catch (Exception e) {
-            String redacted = request.getEmail().replaceAll("(^[^@]{0,2})[^@]*", "$1***");
+            String redacted = request.email().replaceAll("(^[^@]{0,2})[^@]*", "$1***");
             log.error("Email delivery failed for {}", redacted);
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
         }
     }
 
-    @Transactional(noRollbackFor = {InvalidOtpException.class, OtpMaxAttemptsException.class})
+    @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/verify-otp")
     public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");
@@ -89,7 +89,7 @@ public class PasswordResetController {
             throw new OtpMaxAttemptsException("Too many failed attempts. Please request a new verification code.");
         }
 
-        if (!passwordEncoder.matches(request.getOtp(), token.getOtp())) {
+        if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
             throw new InvalidOtpException("Invalid verification code");
@@ -102,10 +102,10 @@ public class PasswordResetController {
         return ResponseEntity.ok(MessageResponse.of("Verification code verified successfully"));
     }
 
-    @Transactional(noRollbackFor = {InvalidOtpException.class, OtpMaxAttemptsException.class})
+    @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/reset-password")
     public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");
@@ -124,7 +124,7 @@ public class PasswordResetController {
             throw new OtpMaxAttemptsException("Too many failed attempts. Please request a new verification code.");
         }
 
-        if (!passwordEncoder.matches(request.getOtp(), token.getOtp())) {
+        if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
             throw new InvalidOtpException("Invalid verification code");
@@ -134,7 +134,7 @@ public class PasswordResetController {
             throw new OtpExpiredException("Verification code has expired. Please request a new one.");
         }
 
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
 
         tokenRepository.deleteByUser(user);
@@ -142,4 +142,3 @@ public class PasswordResetController {
         return ResponseEntity.ok(MessageResponse.of("Password successfully reset"));
     }
 }
-
