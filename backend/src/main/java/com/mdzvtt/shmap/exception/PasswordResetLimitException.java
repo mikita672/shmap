@@ -17,6 +17,11 @@ public class PasswordResetLimitException extends AppException implements RetryAf
                 "Too many code requests. Try again in " + waitText(retryAfterSeconds) + ".", retryAfterSeconds);
     }
 
+    public static PasswordResetLimitException wrongCodes(long retryAfterSeconds) {
+        return new PasswordResetLimitException(ErrorCode.OTP_GUESS_LIMIT_REACHED,
+                "Too many wrong codes. Try again in " + waitText(retryAfterSeconds) + ".", retryAfterSeconds);
+    }
+
     private static String waitText(long seconds) {
         if (seconds < 60) {
             return count(seconds, "second");

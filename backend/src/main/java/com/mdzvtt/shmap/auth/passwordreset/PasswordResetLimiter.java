@@ -15,6 +15,7 @@ import java.util.List;
 @EnableConfigurationProperties(PasswordResetLimits.class)
 public class PasswordResetLimiter {
     private static final String CODE_PREFIX = "auth:reset:code:";
+    private static final String WRONG_PREFIX = "auth:reset:wrong:";
 
     private final RateLimiter rateLimiter;
     private final PasswordResetLimits limits;
@@ -30,5 +31,24 @@ public class PasswordResetLimiter {
         if (waitSeconds > 0) {
             throw PasswordResetLimitException.codeRequests(waitSeconds);
         }
+    }
+
+    public void checkWrongCodes(String email, String ip) {
+        long waitSeconds = rateLimiter.blockedFor(wrongCodeWindows(email, ip));
+        if (waitSeconds > 0) {
+            throw PasswordResetLimitException.wrongCodes(waitSeconds);
+        }
+    }
+
+    public void recordWrongCode(String email, String ip) {
+        rateLimiter.hit(wrongCodeWindows(email, ip));
+    }
+
+    private List<Window> wrongCodeWindows(String email, String ip) {
+        return List.of(
+                new Window(WRONG_PREFIX + "email:" + RateLimiter.hash(email) + ":1d",
+                        limits.wrongCodesPerEmailDay(), Duration.ofDays(1)),
+                new Window(WRONG_PREFIX + "ip:" + RateLimiter.hash(ip) + ":1h",
+                        limits.wrongCodesPerIpHour(), Duration.ofHours(1)));
     }
 }
