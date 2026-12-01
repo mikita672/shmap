@@ -1,6 +1,7 @@
 package com.mdzvtt.shmap.auth;
 
 import com.mdzvtt.shmap.user.UserIdentifiers;
+import com.mdzvtt.shmap.validation.PasswordLength;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -15,7 +16,7 @@ public record RegisterRequest(
 
         @NotBlank(message = "Email is required") @Email(message = "Please provide a valid email address") String email,
 
-        @NotBlank(message = "Password is required") @Size(min = 8, message = "Password must be at least 8 characters") String password) {
+        @NotBlank(message = "Password is required") @PasswordLength String password) {
 
     public RegisterRequest {
         username = UserIdentifiers.normalizeUsername(username);
