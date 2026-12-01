@@ -17,10 +17,12 @@ import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.OtpExpiredException;
 import com.mdzvtt.shmap.exception.OtpMaxAttemptsException;
 import com.mdzvtt.shmap.push.PushTokenService;
+import com.mdzvtt.shmap.ratelimit.ClientIp;
 import com.mdzvtt.shmap.token.TokenService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,8 +47,9 @@ public class PasswordResetController {
     private final PasswordResetLimiter resetLimiter;
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        resetLimiter.countCodeRequest(request.email());
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        resetLimiter.countCodeRequest(request.email(), ClientIp.of(httpRequest));
 
         Optional<User> userOptional = userRepository.findByEmail(request.email());
 

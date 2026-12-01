@@ -19,12 +19,14 @@ public class PasswordResetLimiter {
     private final RateLimiter rateLimiter;
     private final PasswordResetLimits limits;
 
-    public void countCodeRequest(String email) {
+    public void countCodeRequest(String email, String ip) {
         String emailKey = CODE_PREFIX + "email:" + RateLimiter.hash(email);
+        String ipKey = CODE_PREFIX + "ip:" + RateLimiter.hash(ip);
         long waitSeconds = rateLimiter.acquire(List.of(
                 new Window(emailKey + ":1m", limits.codesPerEmailMinute(), Duration.ofMinutes(1)),
                 new Window(emailKey + ":1h", limits.codesPerEmailHour(), Duration.ofHours(1)),
-                new Window(emailKey + ":1d", limits.codesPerEmailDay(), Duration.ofDays(1))));
+                new Window(emailKey + ":1d", limits.codesPerEmailDay(), Duration.ofDays(1)),
+                new Window(ipKey + ":1h", limits.codesPerIpHour(), Duration.ofHours(1))));
         if (waitSeconds > 0) {
             throw PasswordResetLimitException.codeRequests(waitSeconds);
         }
