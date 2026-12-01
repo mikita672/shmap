@@ -2,6 +2,7 @@ package com.mdzvtt.shmap.friend;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
@@ -22,6 +23,14 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, Lo
     Optional<FriendRequest> findByIdAndSenderId(Long id, Integer senderId);
 
     Optional<FriendRequest> findByIdAndReceiverId(Long id, Integer receiverId);
+
+    @Modifying
+    @Query("delete from FriendRequest r where r.id = :id and r.sender.id = :senderId")
+    int deleteByIdAndSenderId(Long id, Integer senderId);
+
+    @Modifying
+    @Query("delete from FriendRequest r where r.id = :id and r.receiver.id = :receiverId")
+    int deleteByIdAndReceiverId(Long id, Integer receiverId);
 
     void deleteBySenderIdAndReceiverId(Integer senderId, Integer receiverId);
 

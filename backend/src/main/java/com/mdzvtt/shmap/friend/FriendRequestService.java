@@ -90,13 +90,21 @@ public class FriendRequestService {
     public void cancel(Integer userId, Long requestId) {
         FriendRequest request = friendRequestRepository.findByIdAndSenderId(requestId, userId)
                 .orElseThrow(FriendRequestNotFoundException::new);
+        userRepository.findAllByIdForUpdate(List.of(userId, request.getReceiver().getId()));
 
-        friendRequestRepository.delete(request);
+        if (friendRequestRepository.deleteByIdAndSenderId(requestId, userId) == 0) {
+            throw new FriendRequestNotFoundException();
+        }
     }
 
     @Transactional
     public void decline(Integer userId, Long requestId) {
-        friendRequestRepository.delete(findIncomingRequest(userId, requestId));
+        Integer senderId = findIncomingRequest(userId, requestId).getSender().getId();
+        userRepository.findAllByIdForUpdate(List.of(senderId, userId));
+
+        if (friendRequestRepository.deleteByIdAndReceiverId(requestId, userId) == 0) {
+            throw new FriendRequestNotFoundException();
+        }
     }
 
     @Transactional
