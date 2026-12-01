@@ -85,6 +85,13 @@ app:
     channel: shmap:events
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
+  password-reset:
+    limits:
+      codes-per-email-minute: 1
+      codes-per-email-hour: 5
+      codes-per-email-day: 10
+      codes-per-ip-hour: 20
+      wrong-codes-per-ip-hour: 50
 storage:
   s3:
     endpoint: ${STORAGE_ENDPOINT}

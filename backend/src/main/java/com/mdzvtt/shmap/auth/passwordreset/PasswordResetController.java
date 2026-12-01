@@ -17,10 +17,12 @@ import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.OtpExpiredException;
 import com.mdzvtt.shmap.exception.OtpMaxAttemptsException;
 import com.mdzvtt.shmap.push.PushTokenService;
+import com.mdzvtt.shmap.ratelimit.ClientIp;
 import com.mdzvtt.shmap.token.TokenService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,9 +44,13 @@ public class PasswordResetController {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final PushTokenService pushTokenService;
+    private final PasswordResetLimiter resetLimiter;
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        resetLimiter.countCodeRequest(request.email(), ClientIp.of(httpRequest));
+
         Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
@@ -75,7 +81,12 @@ public class PasswordResetController {
 
     @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/verify-otp")
-    public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+    public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request,
+            HttpServletRequest httpRequest) {
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> verify(request));
+    }
+
+    private ResponseEntity<MessageResponse> verify(VerifyOtpRequest request) {
         Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
@@ -108,7 +119,12 @@ public class PasswordResetController {
 
     @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/reset-password")
-    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> reset(request));
+    }
+
+    private ResponseEntity<MessageResponse> reset(ResetPasswordRequest request) {
         Optional<User> userOptional = userRepository.findByEmailForUpdate(request.email());
 
         if (userOptional.isEmpty()) {
