@@ -1,10 +1,10 @@
 package com.mdzvtt.shmap.auth.passwordreset;
 
 import com.mdzvtt.shmap.user.UserIdentifiers;
+import com.mdzvtt.shmap.validation.PasswordLength;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,7 +48,7 @@ public class PasswordResetDTOs {
 
             @NotBlank(message = "Verification code is required") @Pattern(regexp = "^[0-9]{6}$", message = "Verification code must be 6 digits") String otp,
 
-            @NotBlank(message = "Password is required") @Size(min = 8, message = "Password must be at least 8 characters") String newPassword) {
+            @NotBlank(message = "Password is required") @PasswordLength String newPassword) {
 
         public ResetPasswordRequest {
             email = UserIdentifiers.normalizeEmail(email);
