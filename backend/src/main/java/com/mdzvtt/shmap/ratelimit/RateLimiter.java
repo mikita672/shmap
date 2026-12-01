@@ -37,10 +37,6 @@ public class RateLimiter {
         run("hit", windows);
     }
 
-    public void clear(String key) {
-        redis.delete(key);
-    }
-
     public static String hash(String value) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));

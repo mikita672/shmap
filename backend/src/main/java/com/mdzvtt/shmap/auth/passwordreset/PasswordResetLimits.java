@@ -11,6 +11,5 @@ public record PasswordResetLimits(
                 @Positive int codesPerEmailHour,
                 @Positive int codesPerEmailDay,
                 @Positive int codesPerIpHour,
-                @Positive int wrongCodesPerEmailDay,
                 @Positive int wrongCodesPerIpHour) {
 }

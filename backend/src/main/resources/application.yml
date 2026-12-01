@@ -91,7 +91,6 @@ app:
       codes-per-email-hour: 5
       codes-per-email-day: 10
       codes-per-ip-hour: 20
-      wrong-codes-per-email-day: 10
       wrong-codes-per-ip-hour: 50
 storage:
   s3:
