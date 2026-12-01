@@ -44,9 +44,17 @@ public class PasswordResetLimiter {
         rateLimiter.hit(wrongCodeWindows(email, ip));
     }
 
+    public void clearWrongCodes(String email) {
+        rateLimiter.clear(wrongCodeEmailKey(email));
+    }
+
+    private String wrongCodeEmailKey(String email) {
+        return WRONG_PREFIX + "email:" + RateLimiter.hash(email) + ":1d";
+    }
+
     private List<Window> wrongCodeWindows(String email, String ip) {
         return List.of(
-                new Window(WRONG_PREFIX + "email:" + RateLimiter.hash(email) + ":1d",
+                new Window(wrongCodeEmailKey(email),
                         limits.wrongCodesPerEmailDay(), Duration.ofDays(1)),
                 new Window(WRONG_PREFIX + "ip:" + RateLimiter.hash(ip) + ":1h",
                         limits.wrongCodesPerIpHour(), Duration.ofHours(1)));

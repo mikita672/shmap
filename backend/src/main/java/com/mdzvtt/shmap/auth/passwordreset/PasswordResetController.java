@@ -154,6 +154,7 @@ public class PasswordResetController {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        resetLimiter.clearWrongCodes(request.email());
         tokenService.revokeAllUserTokens(user.getId());
         pushTokenService.removeAll(user.getId());
 
