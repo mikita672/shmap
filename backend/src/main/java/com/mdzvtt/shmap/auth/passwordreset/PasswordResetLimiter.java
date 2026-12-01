@@ -1,5 +1,6 @@
 package com.mdzvtt.shmap.auth.passwordreset;
 
+import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.PasswordResetLimitException;
 import com.mdzvtt.shmap.ratelimit.RateLimiter;
 import com.mdzvtt.shmap.ratelimit.RateLimiter.Window;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Supplier;
 
 @Component
 @RequiredArgsConstructor
@@ -33,15 +35,23 @@ public class PasswordResetLimiter {
         }
     }
 
-    public void checkWrongCodes(String ip) {
-        long waitSeconds = rateLimiter.blockedFor(wrongCodeWindows(ip));
+    public <T> T limitWrongCodes(String ip, Supplier<T> attempt) {
+        List<Window> windows = wrongCodeWindows(ip);
+        long waitSeconds = rateLimiter.acquire(windows);
         if (waitSeconds > 0) {
             throw PasswordResetLimitException.wrongCodes(waitSeconds);
         }
-    }
-
-    public void recordWrongCode(String ip) {
-        rateLimiter.hit(wrongCodeWindows(ip));
+        boolean wrongCode = false;
+        try {
+            return attempt.get();
+        } catch (InvalidOtpException e) {
+            wrongCode = true;
+            throw e;
+        } finally {
+            if (!wrongCode) {
+                rateLimiter.release(windows);
+            }
+        }
     }
 
     private List<Window> wrongCodeWindows(String ip) {

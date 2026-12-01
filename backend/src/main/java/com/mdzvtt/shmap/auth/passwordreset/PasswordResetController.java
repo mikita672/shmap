@@ -83,18 +83,19 @@ public class PasswordResetController {
     @PostMapping("/verify-otp")
     public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request,
             HttpServletRequest httpRequest) {
-        String ip = ClientIp.of(httpRequest);
-        resetLimiter.checkWrongCodes(ip);
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> verify(request));
+    }
 
+    private ResponseEntity<MessageResponse> verify(VerifyOtpRequest request) {
         Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         Optional<PasswordResetToken> tokenOptional = tokenRepository.findByUserForUpdate(userOptional.get());
         if (tokenOptional.isEmpty()) {
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         PasswordResetToken token = tokenOptional.get();
@@ -106,7 +107,7 @@ public class PasswordResetController {
         if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         if (token.getExpiryDate().isBefore(LocalDateTime.now())) {
@@ -120,20 +121,21 @@ public class PasswordResetController {
     @PostMapping("/reset-password")
     public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request,
             HttpServletRequest httpRequest) {
-        String ip = ClientIp.of(httpRequest);
-        resetLimiter.checkWrongCodes(ip);
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> reset(request));
+    }
 
+    private ResponseEntity<MessageResponse> reset(ResetPasswordRequest request) {
         Optional<User> userOptional = userRepository.findByEmailForUpdate(request.email());
 
         if (userOptional.isEmpty()) {
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         User user = userOptional.get();
         Optional<PasswordResetToken> tokenOptional = tokenRepository.findByUserForUpdate(user);
 
         if (tokenOptional.isEmpty()) {
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         PasswordResetToken token = tokenOptional.get();
@@ -145,7 +147,7 @@ public class PasswordResetController {
         if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
-            throw wrongCode(ip);
+            throw new InvalidOtpException("Invalid verification code");
         }
 
         if (token.getExpiryDate().isBefore(LocalDateTime.now())) {
@@ -160,10 +162,5 @@ public class PasswordResetController {
         tokenRepository.deleteByUser(user);
 
         return ResponseEntity.ok(MessageResponse.of("Password successfully reset"));
-    }
-
-    private InvalidOtpException wrongCode(String ip) {
-        resetLimiter.recordWrongCode(ip);
-        return new InvalidOtpException("Invalid verification code");
     }
 }

@@ -29,12 +29,8 @@ public class RateLimiter {
         return run("acquire", windows);
     }
 
-    public long blockedFor(List<Window> windows) {
-        return run("check", windows);
-    }
-
-    public void hit(List<Window> windows) {
-        run("hit", windows);
+    public void release(List<Window> windows) {
+        run("release", windows);
     }
 
     public static String hash(String value) {
