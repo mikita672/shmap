@@ -28,6 +28,10 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, Lo
     @Query("delete from FriendRequest r where r.id = :id and r.sender.id = :senderId")
     int deleteByIdAndSenderId(Long id, Integer senderId);
 
+    @Modifying
+    @Query("delete from FriendRequest r where r.id = :id and r.receiver.id = :receiverId")
+    int deleteByIdAndReceiverId(Long id, Integer receiverId);
+
     void deleteBySenderIdAndReceiverId(Integer senderId, Integer receiverId);
 
     @Query("""

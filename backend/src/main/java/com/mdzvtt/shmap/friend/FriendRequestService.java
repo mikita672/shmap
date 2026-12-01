@@ -99,7 +99,12 @@ public class FriendRequestService {
 
     @Transactional
     public void decline(Integer userId, Long requestId) {
-        friendRequestRepository.delete(findIncomingRequest(userId, requestId));
+        Integer senderId = findIncomingRequest(userId, requestId).getSender().getId();
+        userRepository.findAllByIdForUpdate(List.of(senderId, userId));
+
+        if (friendRequestRepository.deleteByIdAndReceiverId(requestId, userId) == 0) {
+            throw new FriendRequestNotFoundException();
+        }
     }
 
     @Transactional
