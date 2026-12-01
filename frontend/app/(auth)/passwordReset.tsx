@@ -20,6 +20,7 @@ import { extractApiError } from "@/lib/utils/error";
 import { AuthErrorCode } from "@/lib/types/api";
 import { cn } from "@/lib/utils";
 import { normalizeEmail } from "@/lib/user-identifiers";
+import { validateNewPassword } from "@/lib/validation/password";
 import { toast } from "sonner-native";
 
 type Step = "email" | "otp" | "newPassword";
@@ -31,6 +32,7 @@ export default function PasswordResetScreen() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | undefined>();
 
   const normalizedEmail = normalizeEmail(email);
 
@@ -95,6 +97,22 @@ export default function PasswordResetScreen() {
 
   const passwordsMismatch =
     confirmPassword.length > 0 && newPassword !== confirmPassword;
+
+  const shownPasswordError =
+    passwordError ?? apiError?.fieldErrors?.newPassword;
+
+  const handleResetPassword = () => {
+    const error = validateNewPassword(newPassword);
+    if (error) {
+      setPasswordError(error);
+      return;
+    }
+    resetMutation.mutate({
+      email: normalizedEmail,
+      otp,
+      newPassword,
+    });
+  };
 
   const handleRequestNewCode = () => {
     verifyMutation.reset();
@@ -309,18 +327,18 @@ export default function PasswordResetScreen() {
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
+                    setPasswordError(undefined);
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
                   className={cn(
                     "mb-4 rounded-full h-[60px]",
-                    apiError?.fieldErrors?.newPassword &&
-                      "border-destructive border-2",
+                    shownPasswordError && "border-destructive border-2",
                   )}
                 />
-                {apiError?.fieldErrors?.newPassword && (
+                {shownPasswordError && (
                   <Text className="text-destructive text-xs -mt-3 mb-3 ml-4">
-                    {apiError.fieldErrors.newPassword}
+                    {shownPasswordError}
                   </Text>
                 )}
                 <Input
@@ -348,18 +366,11 @@ export default function PasswordResetScreen() {
                   disabled={
                     !email ||
                     !newPassword ||
-                    newPassword.length < 8 ||
                     !confirmPassword ||
                     passwordsMismatch ||
                     isPending
                   }
-                  onPress={() =>
-                    resetMutation.mutate({
-                      email: normalizedEmail,
-                      otp,
-                      newPassword,
-                    })
-                  }
+                  onPress={handleResetPassword}
                 >
                   {resetMutation.isPending ? (
                     <ActivityIndicator color="#fff" />
