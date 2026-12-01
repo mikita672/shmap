@@ -42,9 +42,12 @@ public class PasswordResetController {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final PushTokenService pushTokenService;
+    private final PasswordResetLimiter resetLimiter;
 
     @PostMapping("/forgot-password")
     public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        resetLimiter.countCodeRequest(request.email());
+
         Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {

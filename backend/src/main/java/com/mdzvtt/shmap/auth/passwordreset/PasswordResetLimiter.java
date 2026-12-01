@@ -1,14 +1,32 @@
 package com.mdzvtt.shmap.auth.passwordreset;
 
+import com.mdzvtt.shmap.exception.PasswordResetLimitException;
 import com.mdzvtt.shmap.ratelimit.RateLimiter;
+import com.mdzvtt.shmap.ratelimit.RateLimiter.Window;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
+
+import java.time.Duration;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 @EnableConfigurationProperties(PasswordResetLimits.class)
 public class PasswordResetLimiter {
+    private static final String CODE_PREFIX = "auth:reset:code:";
+
     private final RateLimiter rateLimiter;
     private final PasswordResetLimits limits;
+
+    public void countCodeRequest(String email) {
+        String emailKey = CODE_PREFIX + "email:" + RateLimiter.hash(email);
+        long waitSeconds = rateLimiter.acquire(List.of(
+                new Window(emailKey + ":1m", limits.codesPerEmailMinute(), Duration.ofMinutes(1)),
+                new Window(emailKey + ":1h", limits.codesPerEmailHour(), Duration.ofHours(1)),
+                new Window(emailKey + ":1d", limits.codesPerEmailDay(), Duration.ofDays(1))));
+        if (waitSeconds > 0) {
+            throw PasswordResetLimitException.codeRequests(waitSeconds);
+        }
+    }
 }
