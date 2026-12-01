@@ -26,6 +26,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
 import { normalizeEmail } from "@/lib/user-identifiers";
+import { validateNewPassword } from "@/lib/validation/password";
 import { toast } from "sonner-native";
 
 export default function RegisterScreen() {
@@ -37,6 +38,7 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | undefined>();
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
@@ -142,6 +144,23 @@ export default function RegisterScreen() {
       lastToastedError.current = null;
     }
   }, [apiError, fieldErrors]);
+
+  const shownPasswordError = passwordError ?? fieldErrors.password;
+
+  const handleRegister = () => {
+    const error = validateNewPassword(password);
+    if (error) {
+      setPasswordError(error);
+      return;
+    }
+    registerMutation.mutate({
+      firstname,
+      lastname,
+      username,
+      email: normalizeEmail(email),
+      password,
+    });
+  };
 
   const isGooglePending =
     isNativeGooglePending || googleLoginMutation.isPending;
@@ -276,17 +295,18 @@ export default function RegisterScreen() {
                 value={password}
                 onChangeText={(t) => {
                   setPassword(t);
+                  setPasswordError(undefined);
                   clearErrors();
                 }}
                 editable={!isDisabled}
                 className={cn(
                   "rounded-full h-[60px]",
-                  fieldErrors.password && "border-destructive border-2",
+                  shownPasswordError && "border-destructive border-2",
                 )}
               />
-              {fieldErrors.password && (
+              {shownPasswordError && (
                 <Text className="text-destructive text-xs mt-1 ml-4">
-                  {fieldErrors.password}
+                  {shownPasswordError}
                 </Text>
               )}
             </View>
@@ -319,15 +339,7 @@ export default function RegisterScreen() {
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
                 className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
-                onPress={() =>
-                  registerMutation.mutate({
-                    firstname,
-                    lastname,
-                    username,
-                    email: normalizeEmail(email),
-                    password,
-                  })
-                }
+                onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
               >
                 {registerMutation.isPending ? (
