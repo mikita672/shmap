@@ -31,6 +31,9 @@ spring:
       shutdown:
         await-termination: true
         await-termination-period: 10s
+  jackson:
+    deserialization:
+      accept-float-as-int: false
   http:
     serviceclient:
       openrouteservice:
