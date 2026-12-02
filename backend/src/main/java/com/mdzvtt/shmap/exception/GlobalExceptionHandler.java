@@ -10,17 +10,24 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -252,6 +259,46 @@ public class GlobalExceptionHandler {
                                 .allow(supportedMethods != null ? supportedMethods.toArray(HttpMethod[]::new)
                                                 : new HttpMethod[0])
                                 .body(response);
+        }
+
+        @ExceptionHandler({
+                        NoResourceFoundException.class,
+                        HttpMediaTypeNotSupportedException.class,
+                        HttpMediaTypeNotAcceptableException.class,
+                        ServletRequestBindingException.class,
+                        ErrorResponseException.class
+        })
+        public ResponseEntity<ApiErrorResponse> handleErrorResponse(ErrorResponse ex, HttpServletRequest request) {
+                HttpStatusCode status = ex.getStatusCode();
+                String detail = ex.getBody().getDetail();
+                String message = detail != null ? detail : status.toString();
+                log.warn("Request failed with {} at {}: {}", status.value(), request.getRequestURI(), message);
+
+                ApiErrorResponse response = ApiErrorResponse.builder()
+                                .timestamp(Instant.now())
+                                .status(status.value())
+                                .code(mapStatusToErrorCode(status))
+                                .message(message)
+                                .error(message)
+                                .path(request.getRequestURI())
+                                .build();
+
+                return ResponseEntity.status(status)
+                                .headers(ex.getHeaders())
+                                .body(response);
+        }
+
+        private static ErrorCode mapStatusToErrorCode(HttpStatusCode status) {
+                return switch (status.value()) {
+                        case 400 -> ErrorCode.BAD_REQUEST;
+                        case 404 -> ErrorCode.NOT_FOUND;
+                        case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
+                        case 406 -> ErrorCode.NOT_ACCEPTABLE;
+                        case 415 -> ErrorCode.UNSUPPORTED_MEDIA_TYPE;
+                        default -> status.is5xxServerError()
+                                        ? ErrorCode.INTERNAL_SERVER_ERROR
+                                        : ErrorCode.BAD_REQUEST;
+                };
         }
 
         @ExceptionHandler(Exception.class)
