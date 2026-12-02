@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-        @NotBlank(message = "First name is required") String firstname,
+        @NotBlank(message = "First name is required") @Size(max = 50, message = "First name must be at most 50 characters") String firstname,
 
         @NotBlank(message = "Last name is required") String lastname,
 

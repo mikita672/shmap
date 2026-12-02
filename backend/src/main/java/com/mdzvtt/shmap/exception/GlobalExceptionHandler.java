@@ -1,7 +1,11 @@
 package com.mdzvtt.shmap.exception;
 
+import com.mdzvtt.shmap.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
+import org.hibernate.exception.DataException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpHeaders;
@@ -22,10 +26,15 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+        private static final Map<String, Supplier<AppException>> UNIQUE_CONSTRAINT_EXCEPTIONS = Map.of(
+                        User.EMAIL_UNIQUE_CONSTRAINT, DuplicateEmailException::new,
+                        User.USERNAME_UNIQUE_CONSTRAINT, DuplicateUsernameException::new);
 
         @ExceptionHandler(AppException.class)
         public ResponseEntity<ApiErrorResponse> handleAppException(AppException ex, HttpServletRequest request) {
@@ -134,34 +143,37 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(DataIntegrityViolationException.class)
         public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
                         HttpServletRequest request) {
-                log.warn("Data integrity violation at {}: {}", request.getRequestURI(), ex.getMessage());
+                ConstraintViolationException violation = findCause(ex, ConstraintViolationException.class);
+                if (violation != null) {
+                        String constraintName = violation.getConstraintName();
+                        log.warn("Constraint violation at {}: {} {}", request.getRequestURI(), violation.getKind(),
+                                        constraintName);
 
-                String msgLower = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
-                ErrorCode code = ErrorCode.VALIDATION_FAILED;
-                String message = "A database constraint violation occurred";
-                Map<String, String> fieldErrors = new HashMap<>();
+                        if (violation.getKind() == ConstraintKind.UNIQUE && constraintName != null) {
+                                Supplier<AppException> knownViolation = UNIQUE_CONSTRAINT_EXCEPTIONS
+                                                .get(constraintName);
+                                if (knownViolation != null) {
+                                        return handleAppException(knownViolation.get(), request);
+                                }
+                        }
 
-                if (msgLower.contains("email") || msgLower.contains("unique_email")) {
-                        code = ErrorCode.EMAIL_ALREADY_EXISTS;
-                        message = "An account with this email already exists";
-                        fieldErrors.put("email", message);
-                } else if (msgLower.contains("username") || msgLower.contains("unique_username")) {
-                        code = ErrorCode.USERNAME_ALREADY_EXISTS;
-                        message = "This username is already taken";
-                        fieldErrors.put("username", message);
+                        return errorResponse(HttpStatus.CONFLICT, ErrorCode.CONFLICT,
+                                        "This changed at the same time as another update. Refresh and try again.",
+                                        request);
                 }
 
-                ApiErrorResponse response = ApiErrorResponse.builder()
-                                .timestamp(Instant.now())
-                                .status(HttpStatus.CONFLICT.value())
-                                .code(code)
-                                .message(message)
-                                .error(message)
-                                .path(request.getRequestURI())
-                                .fieldErrors(fieldErrors.isEmpty() ? null : fieldErrors)
-                                .build();
+                DataException dataException = findCause(ex, DataException.class);
+                if (dataException != null) {
+                        log.warn("Data exception at {} [{}]: {}", request.getRequestURI(),
+                                        dataException.getSQLState(), dataException.getErrorMessage());
+                        return errorResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED,
+                                        "One of the values is too long or contains characters that aren't allowed.",
+                                        request);
+                }
 
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+                log.warn("Data integrity violation without a constraint at {}", request.getRequestURI());
+                return errorResponse(HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED,
+                                "A database constraint violation occurred", request);
         }
 
         @ExceptionHandler(IllegalStateException.class)
@@ -257,5 +269,28 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+
+        private static ResponseEntity<ApiErrorResponse> errorResponse(HttpStatus status, ErrorCode code,
+                        String message, HttpServletRequest request) {
+                ApiErrorResponse response = ApiErrorResponse.builder()
+                                .timestamp(Instant.now())
+                                .status(status.value())
+                                .code(code)
+                                .message(message)
+                                .error(message)
+                                .path(request.getRequestURI())
+                                .build();
+
+                return ResponseEntity.status(status).body(response);
+        }
+
+        private static <T extends Throwable> T findCause(Throwable ex, Class<T> type) {
+                for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+                        if (type.isInstance(cause)) {
+                                return type.cast(cause);
+                        }
+                }
+                return null;
         }
 }

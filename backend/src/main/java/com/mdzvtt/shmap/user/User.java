@@ -20,16 +20,19 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "_user")
+@Table(name = "_user", uniqueConstraints = {
+        @UniqueConstraint(name = User.EMAIL_UNIQUE_CONSTRAINT, columnNames = "email"),
+        @UniqueConstraint(name = User.USERNAME_UNIQUE_CONSTRAINT, columnNames = "username") })
 public class User implements UserDetails {
+    public static final String EMAIL_UNIQUE_CONSTRAINT = "uk_user_email";
+    public static final String USERNAME_UNIQUE_CONSTRAINT = "uk_user_username";
+
     @Id
     @GeneratedValue
     private Integer id;
     private String firstName;
     private String lastName;
-    @Column(unique = true)
     private String email;
-    @Column(unique = true)
     private String username;
     private String password;
     @Enumerated(EnumType.STRING)
