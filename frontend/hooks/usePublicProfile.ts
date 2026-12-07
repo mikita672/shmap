@@ -11,6 +11,8 @@ import { getPublicProfile } from "@/lib/api/profiles";
 import { AuthErrorCode } from "@/lib/types/api";
 import { isErrorCode } from "@/lib/utils/error";
 
+const PROFILE_STALE_TIME_MS = 5 * 60_000;
+
 export const publicProfileQueryOptions = (username: string) =>
   queryOptions({
     queryKey: ["profiles", username],
@@ -23,6 +25,8 @@ export const publicProfileQueryOptions = (username: string) =>
         throw error;
       }
     },
+    staleTime: (query) =>
+      query.state.data === null ? 0 : PROFILE_STALE_TIME_MS,
     enabled: Boolean(username),
   });
 
