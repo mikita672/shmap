@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useQuery } from "@tanstack/react-query";
 import { PillButton } from "@/components/ui/pill-button";
 import { Text } from "@/components/ui/text";
 import {
@@ -6,7 +7,7 @@ import {
   useCancelFriendRequest,
   useSendFriendRequest,
 } from "@/hooks/useFriendRequestMutations";
-import { usePublicProfile } from "@/hooks/usePublicProfile";
+import { publicProfileQueryOptions } from "@/hooks/usePublicProfile";
 import { cn } from "@/lib/utils";
 
 export interface ReadOnlyBarProps {
@@ -22,7 +23,10 @@ export function ReadOnlyBar({
   description = `You can still read this chat. Add ${firstName} as a friend again to send messages.`,
   className,
 }: ReadOnlyBarProps) {
-  const { data: profile } = usePublicProfile(username ?? "");
+  const { data: profile } = useQuery({
+    ...publicProfileQueryOptions(username ?? ""),
+    refetchOnMount: "always",
+  });
   const send = useSendFriendRequest();
   const accept = useAcceptFriendRequest();
   const cancel = useCancelFriendRequest();
