@@ -32,8 +32,7 @@ import {
   getProfileFriendsHref,
   getProfileRoutesHref,
 } from "@/lib/profile-link";
-import { AuthErrorCode } from "@/lib/types/api";
-import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
+import { getErrorMessage } from "@/lib/utils/error";
 
 export function UserProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -91,7 +90,7 @@ export function UserProfileScreen() {
         </View>
       ) : !profile ? (
         <View className="flex-1 items-center justify-center gap-4 px-6">
-          {isErrorCode(error, AuthErrorCode.USER_NOT_FOUND) ? (
+          {profile === null ? (
             <NoteCard
               className="self-stretch"
               title="This profile isn't available"

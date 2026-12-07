@@ -15,12 +15,15 @@ export const publicProfileQueryOptions = (username: string) =>
   queryOptions({
     queryKey: ["profiles", username],
     queryFn: async () => {
-      const { data } = await getPublicProfile(username);
-      return data;
+      try {
+        const { data } = await getPublicProfile(username);
+        return data;
+      } catch (error) {
+        if (isErrorCode(error, AuthErrorCode.USER_NOT_FOUND)) return null;
+        throw error;
+      }
     },
     enabled: Boolean(username),
-    retry: (failureCount, error) =>
-      !isErrorCode(error, AuthErrorCode.USER_NOT_FOUND) && failureCount < 2,
   });
 
 export function usePublicProfile(username: string) {
