@@ -90,7 +90,7 @@ export function UserProfileScreen() {
         </View>
       ) : !profile ? (
         <View className="flex-1 items-center justify-center gap-4 px-6">
-          {profile === null ? (
+          {profile === null && !error ? (
             <NoteCard
               className="self-stretch"
               title="This profile isn't available"
