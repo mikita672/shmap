@@ -13,14 +13,16 @@ import { cn } from "@/lib/utils";
 export interface ReadOnlyBarProps {
   firstName: string;
   username?: string;
-  description?: string;
+  note?: string;
+  addFriendHint?: string;
   className?: string;
 }
 
 export function ReadOnlyBar({
   firstName,
   username,
-  description = `You can still read this chat. Add ${firstName} as a friend again to send messages.`,
+  note = "You can still read this chat.",
+  addFriendHint = `Add ${firstName} as a friend again to send messages.`,
   className,
 }: ReadOnlyBarProps) {
   const { data: profile } = useQuery({
@@ -72,6 +74,8 @@ export function ReadOnlyBar({
     }
   }
 
+  const pill = renderPill();
+
   return (
     <View className={cn("bg-background px-[26px] pb-3 pt-2", className)}>
       <View className="items-center gap-3 rounded-[28px] bg-action px-6 py-4">
@@ -80,10 +84,10 @@ export function ReadOnlyBar({
             You&apos;re no longer friends
           </Text>
           <Text className="text-center text-sm leading-5 text-secondary">
-            {description}
+            {pill ? `${note} ${addFriendHint}` : note}
           </Text>
         </View>
-        {renderPill()}
+        {pill}
       </View>
     </View>
   );
