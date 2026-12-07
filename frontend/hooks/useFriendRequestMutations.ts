@@ -105,15 +105,24 @@ export function useDeclineFriendRequest() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: declineFriendRequest,
+    mutationFn: (requestId: number) =>
+      removeRequest(declineFriendRequest, requestId),
     onError: (error) => {
       toast.error(getErrorMessage(error, "Couldn't decline the request"));
     },
-    onSettled: () =>
-      Promise.all([
+    onSettled: (result) => {
+      const invalidations = [
         queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
         queryClient.invalidateQueries({ queryKey: ["profiles"] }),
-      ]),
+      ];
+      if (result !== "REMOVED") {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
+          ...invalidateFriendships(queryClient),
+        );
+      }
+      return Promise.all(invalidations);
+    },
   });
 }
 
