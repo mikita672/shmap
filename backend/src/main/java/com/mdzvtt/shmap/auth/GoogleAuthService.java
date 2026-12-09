@@ -14,6 +14,7 @@ import com.mdzvtt.shmap.user.Role;
 import com.mdzvtt.shmap.user.UserRepository;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserIdentifiers;
+import com.mdzvtt.shmap.user.UserNames;
 import com.mdzvtt.shmap.user.UserRegistered;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -82,8 +83,8 @@ public class GoogleAuthService {
                 }
             }
 
-            final String finalFirstName = firstName;
-            final String finalLastName = lastName;
+            final String finalFirstName = UserNames.stripAndCap(firstName);
+            final String finalLastName = UserNames.stripAndCap(lastName);
 
             User user = userRepository.findByEmail(email).orElseGet(() -> {
                 User newUser = User.builder()

@@ -5,4 +5,13 @@ public final class UserNames {
 
     private UserNames() {
     }
+
+    public static String stripAndCap(String name) {
+        String stripped = name.strip();
+        if (stripped.length() <= MAX_LENGTH) {
+            return stripped;
+        }
+        int end = Character.isHighSurrogate(stripped.charAt(MAX_LENGTH - 1)) ? MAX_LENGTH - 1 : MAX_LENGTH;
+        return stripped.substring(0, end).strip();
+    }
 }
