@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Text,
   View,
   TouchableWithoutFeedback,
@@ -9,7 +10,7 @@ import {
   ScrollView,
 } from "react-native";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
@@ -118,18 +119,37 @@ export default function PasswordResetScreen() {
     );
   };
 
-  const handleBack = () => {
+  const resetVerify = verifyMutation.reset;
+  const resetForgot = forgotMutation.reset;
+
+  const handleBack = useCallback(() => {
     if (step === "newPassword") {
       setStep("otp");
     } else if (step === "otp") {
-      verifyMutation.reset();
-      forgotMutation.reset();
+      resetVerify();
+      resetForgot();
       setOtp("");
       setStep("email");
     } else {
       router.back();
     }
-  };
+  }, [step, resetVerify, resetForgot]);
+
+  const isFirstStep = step === "email";
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstStep) return;
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          handleBack();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [isFirstStep, handleBack]),
+  );
 
   return (
     <KeyboardAvoidingView
