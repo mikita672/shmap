@@ -17,12 +17,12 @@ const UNDECOMPOSABLE_LETTER = new RegExp(
   "g",
 );
 
-const DIACRITIC = /\p{Diacritic}/gu;
+const COMBINING_MARK = /\p{Mn}/gu;
 
 export function foldForSearch(text: string): string {
   return text
     .toLocaleLowerCase()
     .normalize("NFD")
-    .replace(DIACRITIC, "")
+    .replace(COMBINING_MARK, "")
     .replace(UNDECOMPOSABLE_LETTER, (letter) => UNDECOMPOSABLE_LETTERS[letter]);
 }
