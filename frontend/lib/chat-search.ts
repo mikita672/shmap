@@ -1,4 +1,5 @@
 import { hasSearchText, matchesFriendSearch } from "@/lib/friend-search";
+import { foldForSearch } from "@/lib/search-text";
 import type { ChatSummaryResponse } from "@/lib/types/api";
 
 export function matchesChatSearch(
@@ -11,6 +12,6 @@ export function matchesChatSearch(
     return matchesFriendSearch({ user: chat.otherUser }, query);
   }
 
-  const text = query.trim().toLocaleLowerCase();
-  return !text.startsWith("@") && chat.name.toLocaleLowerCase().includes(text);
+  const text = foldForSearch(query.trim());
+  return !text.startsWith("@") && foldForSearch(chat.name).includes(text);
 }

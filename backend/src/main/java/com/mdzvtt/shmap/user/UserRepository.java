@@ -11,8 +11,18 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Integer> {
+        String UNACCENTED_LIKE_TERM = "replace(replace(replace(unaccent(:term), '!', '!!'), '%', '!%'), '_', '!_')";
+
+        String NAME_OR_USERNAME_CONTAINS_TERM = "  and (unaccent(concat(u.firstName, ' ', u.lastName)) ilike concat('%', "
+                        + UNACCENTED_LIKE_TERM + ", '%') escape '!'\n"
+                        + "       or unaccent(u.username) ilike concat('%', " + UNACCENTED_LIKE_TERM
+                        + ", '%') escape '!')\n";
+
+        String USERNAME_STARTS_WITH_TERM = "  and unaccent(u.username) ilike concat(" + UNACCENTED_LIKE_TERM
+                        + ", '%') escape '!'\n";
+
         String EXACT_USERNAME_FIRST_THEN_A_TO_Z = """
-                        order by case when lower(u.username) = lower(:term) then 0 else 1 end,
+                        order by case when lower(unaccent(u.username)) = lower(unaccent(:term)) then 0 else 1 end,
                                  lower(u.firstName), lower(u.lastName), lower(u.username), u.id
                         """;
 
@@ -43,16 +53,13 @@ public interface UserRepository extends JpaRepository<User, Integer> {
         @Query("""
                         select u from User u
                         where u.id <> :viewerId
-                          and (concat(u.firstName, ' ', u.lastName) ilike %:#{escape(#term)}% escape :#{escapeCharacter()}
-                               or u.username ilike %:#{escape(#term)}% escape :#{escapeCharacter()})
-                        """
-                        + NOT_BLOCKED_EITHER_WAY + EXACT_USERNAME_FIRST_THEN_A_TO_Z)
+                        """ + NAME_OR_USERNAME_CONTAINS_TERM + NOT_BLOCKED_EITHER_WAY
+                        + EXACT_USERNAME_FIRST_THEN_A_TO_Z)
         List<User> search(Integer viewerId, String term, Limit limit);
 
         @Query("""
                         select u from User u
                         where u.id <> :viewerId
-                          and u.username ilike :#{escape(#term)}% escape :#{escapeCharacter()}
-                        """ + NOT_BLOCKED_EITHER_WAY + EXACT_USERNAME_FIRST_THEN_A_TO_Z)
+                        """ + USERNAME_STARTS_WITH_TERM + NOT_BLOCKED_EITHER_WAY + EXACT_USERNAME_FIRST_THEN_A_TO_Z)
         List<User> searchByUsername(Integer viewerId, String term, Limit limit);
 }

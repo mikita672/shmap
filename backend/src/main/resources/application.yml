@@ -21,6 +21,10 @@ spring:
         format_sql: true
     database: PostgreSQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/extensions.sql
   data:
     redis:
       url: ${REDIS_URL}

@@ -97,20 +97,20 @@ set -a; source .env; set +a
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-The API listens on `http://localhost:8080`. Hibernate creates and updates the schema on startup, so there are no migrations to run.
+The API listens on `http://localhost:8080`. On startup the backend runs `src/main/resources/db/extensions.sql` to install the PostgreSQL extensions it needs (`unaccent`, for accent-insensitive search), then Hibernate creates and updates the schema, so there are no migrations to run. The database user needs the `CREATE` privilege on the database the first time; the Docker Compose user has it.
 
 The backend reads these environment variables:
 
-| Variable                                                                                                              | Purpose                                                      |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                                                                   | Local database, used by Docker Compose and the `dev` profile |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD`                                                                                    | Database connection outside the `dev` profile                |
-| `JWT_SECRET`                                                                                                          | Key for signing tokens, at least 256 bits                    |
-| `REDIS_URL`                                                                                                           | Redis connection, `redis://localhost:6379` locally           |
-| `RESEND_API_KEY`                                                                                                      | Sends password reset emails                                  |
-| `GOOGLE_CLIENT_ID`                                                                                                    | Google OAuth client ID that ID tokens are checked against    |
-| `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_BASE_URL` | S3-compatible bucket for avatars                             |
-| `STORAGE_REGION`                                                                                                      | Optional, defaults to `auto`                                 |
+| Variable                                                                                                              | Purpose                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                                                                   | Local database, used by Docker Compose and the `dev` profile                                                                                     |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD`                                                                                    | Database connection outside the `dev` profile                                                                                                    |
+| `JWT_SECRET`                                                                                                          | Key for signing tokens, at least 256 bits                                                                                                        |
+| `REDIS_URL`                                                                                                           | Redis connection, `redis://localhost:6379` locally                                                                                               |
+| `RESEND_API_KEY`                                                                                                      | Sends password reset emails                                                                                                                      |
+| `GOOGLE_CLIENT_ID`                                                                                                    | Google OAuth client ID that ID tokens are checked against                                                                                        |
+| `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_BASE_URL` | S3-compatible bucket for avatars                                                                                                                 |
+| `STORAGE_REGION`                                                                                                      | Optional, defaults to `auto`                                                                                                                     |
 | `ORS_API_KEY`                                                                                                         | openrouteservice key for route paths. The backend won't start without it. A free key comes from [account.heigit.org](https://account.heigit.org) |
 
 ### Mobile app
@@ -168,22 +168,22 @@ With the backend running, Swagger UI is at [http://localhost:8080/swagger-ui.htm
 
 All endpoints live under `/api/v1`:
 
-| Path                          | What it covers                                                          |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `/auth`                       | Register, log in, refresh tokens, Google sign-in, password reset        |
-| `/users`                      | The current user's profile, email, password, avatar and username checks |
-| `/users/search`               | Find users by username                                                  |
-| `/profiles/{username}`        | Public profiles, their friends and mutual friends                       |
-| `/public/profiles/{username}` | Name and avatar for the shmap.dev page. No token needed                 |
-| `/friends`                    | Friends list, removing friends, favorites, muting                       |
-| `/friend-requests`            | Sending, accepting, declining and cancelling requests                   |
-| `/friend-suggestions`         | "People you may know" and dismissing suggestions                        |
-| `/friend-activity`            | Your recent friend activity, newest first                               |
-| `/blocks`                     | Blocking and unblocking users, and the list of users you blocked        |
-| `/chats`                      | 1:1 and group chats, members, text and place messages, unread counts    |
-| `/chats/{chatId}/routes`      | A chat's shared routes: list and create                                 |
+| Path                          | What it covers                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `/auth`                       | Register, log in, refresh tokens, Google sign-in, password reset                                               |
+| `/users`                      | The current user's profile, email, password, avatar and username checks                                        |
+| `/users/search`               | Find users by username                                                                                         |
+| `/profiles/{username}`        | Public profiles, their friends and mutual friends                                                              |
+| `/public/profiles/{username}` | Name and avatar for the shmap.dev page. No token needed                                                        |
+| `/friends`                    | Friends list, removing friends, favorites, muting                                                              |
+| `/friend-requests`            | Sending, accepting, declining and cancelling requests                                                          |
+| `/friend-suggestions`         | "People you may know" and dismissing suggestions                                                               |
+| `/friend-activity`            | Your recent friend activity, newest first                                                                      |
+| `/blocks`                     | Blocking and unblocking users, and the list of users you blocked                                               |
+| `/chats`                      | 1:1 and group chats, members, text and place messages, unread counts                                           |
+| `/chats/{chatId}/routes`      | A chat's shared routes: list and create                                                                        |
 | `/routes`                     | Open, rename and delete a route, change its travel mode, add, remove and reorder its stops, and retry its path |
-| `/events`                     | The live event stream. See Live updates                                 |
+| `/events`                     | The live event stream. See Live updates                                                                        |
 
 Sending a message (`POST /chats/{chatId}/messages`) takes an optional `clientId`, a UUID the app makes for each new message. If the same sender sends the same `clientId` to the same chat again, for example after a lost response, the server returns the message it already saved instead of a new one. Messages carry their `clientId` (or `null`), so the app can match a pending bubble to the saved message.
 
@@ -196,13 +196,13 @@ Each route has one travel mode for everyone in the chat: `WALKING` (the default)
 "path": { "status": "READY", "distanceMeters": 4213, "durationSeconds": 3034, "polyline": "o~uqHc}a{BfAnB..." }
 ```
 
-| `path.status` | Meaning                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NONE`        | Fewer than two stops                                                                                              |
-| `PENDING`     | The stops or the mode just changed, and the path is being built                                                   |
-| `READY`       | `polyline`, `distanceMeters` and `durationSeconds` are set                                                        |
-| `NO_ROUTE`    | No path exists, for example a stop is more than 350 m from any road, or the route is over 6,000 km              |
-| `UNAVAILABLE` | openrouteservice didn't answer (timeout, outage or daily quota). `PUT /routes/{routeId}/path` tries again          |
+| `path.status` | Meaning                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `NONE`        | Fewer than two stops                                                                                      |
+| `PENDING`     | The stops or the mode just changed, and the path is being built                                           |
+| `READY`       | `polyline`, `distanceMeters` and `durationSeconds` are set                                                |
+| `NO_ROUTE`    | No path exists, for example a stop is more than 350 m from any road, or the route is over 6,000 km        |
+| `UNAVAILABLE` | openrouteservice didn't answer (timeout, outage or daily quota). `PUT /routes/{routeId}/path` tries again |
 
 - The other values are null unless the status is `READY`.
 - `polyline` is an [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm) with precision 5, the format openrouteservice returns.
@@ -238,15 +238,15 @@ data:{"chatId":12,"routeId":41}
 :
 ```
 
-| Event           | When                                                                                                                                                      | What the app does                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ready`         | The stream is registered                                                                                                                                  | Reloads the chats list and the open chat's newest page over REST                               |
-| `chat.message`  | Someone sent a message, to every member including the sender                                                                                              | Appends the message, skipping ids it already has, and moves the chat to the top                |
-| `chat.changed`  | A group was created, people were added, someone left, the two people in a 1:1 became or stopped being friends, or a route was created or deleted in a 1:1 | Reloads the chats list and the open chat, and the open route, whose `canEdit` may have changed |
-| `chat.read`     | You marked a chat read and your read position moved, to all of your own devices                                                                           | Sets that chat's unread badge and the total badge from the event                               |
+| Event           | When                                                                                                                                                                                           | What the app does                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `ready`         | The stream is registered                                                                                                                                                                       | Reloads the chats list and the open chat's newest page over REST                               |
+| `chat.message`  | Someone sent a message, to every member including the sender                                                                                                                                   | Appends the message, skipping ids it already has, and moves the chat to the top                |
+| `chat.changed`  | A group was created, people were added, someone left, the two people in a 1:1 became or stopped being friends, or a route was created or deleted in a 1:1                                      | Reloads the chats list and the open chat, and the open route, whose `canEdit` may have changed |
+| `chat.read`     | You marked a chat read and your read position moved, to all of your own devices                                                                                                                | Sets that chat's unread badge and the total badge from the event                               |
 | `route.changed` | Someone created, renamed or changed the travel mode of a route, or added, removed or reordered its stops, or the server saved its path. Goes to every member of its chat including that person | Reloads that route and the chat's route list                                                   |
-| `route.deleted` | Someone deleted a route, to every member of its chat                                                                                                      | Drops the route from the chat's route list and closes it if it's open                          |
-| `:` (comment)   | Every 20 seconds                                                                                                                                          | Nothing. It keeps quiet connections open and detects dead clients                              |
+| `route.deleted` | Someone deleted a route, to every member of its chat                                                                                                                                           | Drops the route from the chat's route list and closes it if it's open                          |
+| `:` (comment)   | Every 20 seconds                                                                                                                                                                               | Nothing. It keeps quiet connections open and detects dead clients                              |
 
 The stream ends when any of these happens, and the app reconnects with a backoff, refreshes its token on a 401 and reloads after `ready`:
 
@@ -277,12 +277,12 @@ You can download the app from the [releases page](https://github.com/mikita672/s
 
 Work is planned in [Jira](https://mdzvtt.atlassian.net/jira/software/projects/SCRUM/boards/1) (project `SCRUM`). Every ticket that isn't done gets a GitHub issue, and the two stay in sync through the [Jira Sync](.github/workflows/jira-sync.yml) workflow:
 
-| What | Direction |
-| --- | --- |
-| Title | both ways |
-| Labels | both ways, same names: `feat`, `fix`, `chore`, `refactor`, `mobile`, `backend`, `ops`, `database` |
-| Status | both ways: Do zrobienia = open, W toku = open + `in-progress`, W trakcie weryfikacji = open + `in-review`, Gotowe = closed |
-| Description | Jira → GitHub only. Edit it in Jira; edits on GitHub get replaced |
+| What        | Direction                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Title       | both ways                                                                                                                  |
+| Labels      | both ways, same names: `feat`, `fix`, `chore`, `refactor`, `mobile`, `backend`, `ops`, `database`                          |
+| Status      | both ways: Do zrobienia = open, W toku = open + `in-progress`, W trakcie weryfikacji = open + `in-review`, Gotowe = closed |
+| Description | Jira → GitHub only. Edit it in Jira; edits on GitHub get replaced                                                          |
 
 Changes made in Jira reach GitHub within about 5 minutes (a scheduled check; GitHub can delay it at busy times). Changes made on GitHub reach Jira right away. If the same field changes on both sides before a sync, Jira wins. Labels merge, so a label added on one side and another removed on the other both survive. Comments, sprints and assignees aren't synced, and a new GitHub issue doesn't create a ticket. `eas-build`, `in-progress` and `in-review` exist only on GitHub.
 
