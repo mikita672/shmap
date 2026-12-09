@@ -1,13 +1,14 @@
 package com.mdzvtt.shmap.user.dto;
 
 import com.mdzvtt.shmap.user.UserIdentifiers;
+import com.mdzvtt.shmap.user.UserNames;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record UpdateProfileRequest(
-        @Pattern(regexp = ".*\\S.*", message = "First name is required") @Size(max = 50, message = "First name must be at most 50 characters") String firstName,
+        @Pattern(regexp = ".*\\S.*", message = "First name is required") @Size(max = UserNames.MAX_LENGTH, message = "First name must be at most {max} characters") String firstName,
 
-        @Pattern(regexp = ".*\\S.*", message = "Last name is required") @Size(max = 50, message = "Last name must be at most 50 characters") String lastName,
+        @Pattern(regexp = ".*\\S.*", message = "Last name is required") @Size(max = UserNames.MAX_LENGTH, message = "Last name must be at most {max} characters") String lastName,
 
         @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters") @Pattern(regexp = "^[a-z0-9_.-]+$", message = "Username can only contain letters, numbers, underscores, dots, or hyphens") String username,
 
