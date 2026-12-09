@@ -1,9 +1,11 @@
 package com.mdzvtt.shmap.token;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface TokenRepository extends JpaRepository<Token, Integer> {
@@ -16,4 +18,8 @@ public interface TokenRepository extends JpaRepository<Token, Integer> {
     List<Token> findAllValidTokenByUser(Integer id);
 
     Optional<Token> findByToken(String token);
+
+    @Modifying
+    @Query("delete from Token t where t.revoked = true or t.expiresAt < :now")
+    int deleteRevokedOrExpired(Instant now);
 }

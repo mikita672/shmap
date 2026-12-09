@@ -56,6 +56,7 @@ The website at [shmap.dev](https://shmap.dev) is a Cloudflare Worker with static
 │   │   ├── realtime/     live event stream and Redis pub/sub
 │   │   ├── storage/      S3-compatible object storage
 │   │   └── configuration/ security, JWT, OpenAPI
+│   ├── sql/              one-off SQL scripts for the production database
 │   ├── docker-compose.yml  local PostgreSQL and Redis
 │   └── Dockerfile
 ├── frontend/             Expo / React Native app
@@ -97,7 +98,7 @@ set -a; source .env; set +a
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-The API listens on `http://localhost:8080`. On startup the backend runs `src/main/resources/db/extensions.sql` to install the PostgreSQL extensions it needs (`unaccent`, for accent-insensitive search), then Hibernate creates and updates the schema, so there are no migrations to run. The database user needs the `CREATE` privilege on the database the first time; the Docker Compose user has it.
+The API listens on `http://localhost:8080`. On startup, before Hibernate, the backend runs the scripts in `src/main/resources/db/`: `extensions.sql` installs the PostgreSQL extensions it needs (`unaccent`, for accent-insensitive search), and `token-expires-at.sql` adds a column that Hibernate can't add as `NOT NULL` to a table that already has rows. Hibernate then creates and updates the rest of the schema. The database user needs the `CREATE` privilege on the database the first time; the Docker Compose user has it. A few changes also need a one-off script from `backend/sql/` on the production database (see [CI and releases](#ci-and-releases)).
 
 The backend reads these environment variables:
 
@@ -270,6 +271,8 @@ Every push and pull request runs ESLint and the TypeScript type check on the app
 3. builds the backend image and deploys it to Cloud Run,
 4. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
 5. publishes a GitHub release with the three app builds attached.
+
+Some backend changes also need a one-off SQL script from `backend/sql/`, run by hand against the production database once the new Cloud Run revision serves all traffic. The scripts can be run more than once. The one waiting now is `scrum-148-token-expiry-after-deploy.sql`: it fills in missing token expiry times and makes `token.expires_at` required. Nothing breaks if it runs late; the column stays nullable until then.
 
 You can download the app from the [releases page](https://github.com/mikita672/shmap/releases). The APK installs directly on Android. The IPA has to be signed with your own certificate before you can install it on an iPhone.
 

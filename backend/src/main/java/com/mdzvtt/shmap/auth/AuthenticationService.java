@@ -103,6 +103,7 @@ public class AuthenticationService {
                 .tokenType(tokenType)
                 .expired(false)
                 .revoked(false)
+                .expiresAt(jwtService.extractClaim(jwtToken, claims -> claims.getExpiration()).toInstant())
                 .build();
 
         tokenRepository.save(token);
