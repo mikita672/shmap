@@ -8,7 +8,9 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { useChat } from "@/hooks/useChat";
 import { useAddChatMembers } from "@/hooks/useChatMutations";
+import { useFriends } from "@/hooks/useFriends";
 import { useProfile } from "@/hooks/useProfile";
+import { pickedFriends } from "@/lib/picked-friends";
 
 export default function AddMembersScreen() {
   const insets = useSafeAreaInsets();
@@ -16,6 +18,7 @@ export default function AddMembersScreen() {
   const numericChatId = Number(chatId);
   const { data: chat } = useChat(numericChatId);
   const { data: me } = useProfile();
+  const { data: friends } = useFriends();
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const addMembers = useAddChatMembers();
 
@@ -41,11 +44,14 @@ export default function AddMembersScreen() {
     });
   };
 
+  const picked = pickedFriends(friends, selectedIds);
+  const canAdd = picked.length > 0 && !addMembers.isPending;
+
   const handleAdd = () => {
-    if (selectedIds.size === 0 || addMembers.isPending) return;
+    if (!canAdd) return;
     addMembers.mutate({
       chatId: numericChatId,
-      userIds: Array.from(selectedIds),
+      userIds: picked.map((friend) => friend.user.id),
     });
   };
 
@@ -62,11 +68,7 @@ export default function AddMembersScreen() {
       />
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
-        <Button
-          size="xl"
-          disabled={selectedIds.size === 0 || addMembers.isPending}
-          onPress={handleAdd}
-        >
+        <Button size="xl" disabled={!canAdd} onPress={handleAdd}>
           <Text className="text-2xl">
             {addMembers.isPending ? "Adding…" : "Add"}
           </Text>
