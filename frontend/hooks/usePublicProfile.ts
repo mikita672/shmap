@@ -34,7 +34,11 @@ export function usePublicProfile(username: string) {
   return useQuery(publicProfileQueryOptions(username));
 }
 
-const PROFILE_CHANGED_ERRORS = [AuthErrorCode.USER_NOT_FOUND];
+const PROFILE_CHANGED_ERRORS = [
+  AuthErrorCode.USER_NOT_FOUND,
+  AuthErrorCode.PRIVATE_ACCOUNT,
+  AuthErrorCode.FRIENDS_LIST_HIDDEN,
+];
 
 export function refreshProfileOnError(
   client: QueryClient,

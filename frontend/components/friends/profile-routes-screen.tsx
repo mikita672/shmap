@@ -14,7 +14,7 @@ import {
   publicProfileQueryOptions,
   usePublicProfile,
 } from "@/hooks/usePublicProfile";
-import { AuthErrorCode } from "@/lib/types/api";
+import { AuthErrorCode, type PublicProfileResponse } from "@/lib/types/api";
 import { isErrorCode } from "@/lib/utils/error";
 
 export function ProfileRoutesScreen() {
@@ -36,14 +36,7 @@ export function ProfileRoutesScreen() {
       : "Routes";
 
   const { data, error } = query;
-  const isUnavailable =
-    profile === null ||
-    (!data && isErrorCode(error, AuthErrorCode.USER_NOT_FOUND));
-  const note = isUnavailable ? (
-    <ProfileUnavailableCard />
-  ) : data ? null : (
-    getErrorNote(error)
-  );
+  const note = getNote(profile, Boolean(data), error);
 
   return (
     <View className="flex-1 bg-background">
@@ -80,8 +73,18 @@ export function ProfileRoutesScreen() {
   );
 }
 
-function getErrorNote(error: unknown) {
-  if (isErrorCode(error, AuthErrorCode.PRIVATE_ACCOUNT)) {
+function getNote(
+  profile: PublicProfileResponse | null | undefined,
+  hasRoutes: boolean,
+  error: unknown,
+) {
+  const listSays = (code: AuthErrorCode) =>
+    !hasRoutes && isErrorCode(error, code);
+
+  if (profile === null || listSays(AuthErrorCode.USER_NOT_FOUND)) {
+    return <ProfileUnavailableCard />;
+  }
+  if (profile?.previewOnly || listSays(AuthErrorCode.PRIVATE_ACCOUNT)) {
     return (
       <NoteCard
         className="self-stretch"
