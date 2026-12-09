@@ -36,7 +36,7 @@ export function ChangeAvatarSheet({
         mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.85,
+        quality: 1,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -64,7 +64,7 @@ export function ChangeAvatarSheet({
       const result = await ImagePicker.launchCameraAsync({
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.85,
+        quality: 1,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
