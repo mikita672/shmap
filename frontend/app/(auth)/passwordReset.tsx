@@ -111,12 +111,10 @@ export default function PasswordResetScreen() {
   const handleRequestNewCode = () => {
     verifyMutation.reset();
     resetMutation.reset();
-    forgotMutation.reset();
-    setOtp("");
-    setStep("email");
+    setStep("otp");
     forgotMutation.mutate(
       { email: normalizedEmail },
-      { onSuccess: () => setStep("otp") },
+      { onSuccess: () => setOtp("") },
     );
   };
 
@@ -131,18 +129,6 @@ export default function PasswordResetScreen() {
     } else {
       router.back();
     }
-  };
-
-  const handleResendCode = () => {
-    verifyMutation.reset();
-    forgotMutation.mutate(
-      { email: normalizedEmail },
-      {
-        onSuccess: () => {
-          setOtp("");
-        },
-      },
-    );
   };
 
   return (
@@ -201,16 +187,11 @@ export default function PasswordResetScreen() {
                 <Button
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
-                  onPress={handleResendCode}
-                  disabled={forgotMutation.isPending}
+                  onPress={handleRequestNewCode}
                 >
-                  {forgotMutation.isPending ? (
-                    <ActivityIndicator size="small" />
-                  ) : (
-                    <Text className="text-foreground text-sm font-semibold">
-                      Resend code
-                    </Text>
-                  )}
+                  <Text className="text-foreground text-sm font-semibold">
+                    Resend code
+                  </Text>
                 </Button>
               </View>
             )}
@@ -314,7 +295,7 @@ export default function PasswordResetScreen() {
                       variant="ghost"
                       className="px-1 h-auto active:bg-transparent"
                       disabled={forgotMutation.isPending}
-                      onPress={handleResendCode}
+                      onPress={handleRequestNewCode}
                     >
                       <Text className="text-secondary text-sm underline">
                         {forgotMutation.isPending ? "Sending..." : "Resend"}
