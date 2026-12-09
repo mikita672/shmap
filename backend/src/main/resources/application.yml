@@ -24,7 +24,9 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: classpath:db/extensions.sql
+      schema-locations:
+        - classpath:db/extensions.sql
+        - classpath:db/token-expires-at.sql
   data:
     redis:
       url: ${REDIS_URL}
