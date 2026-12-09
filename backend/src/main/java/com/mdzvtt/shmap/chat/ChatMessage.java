@@ -32,7 +32,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "chat_message", indexes = {
         @Index(name = "idx_chat_message_chat_id", columnList = "chat_id, id desc"),
-        @Index(name = "uk_chat_message_client_id", columnList = "chat_id, sender_id, client_id", unique = true) }, check = @CheckConstraint(name = "ck_chat_message_content", constraint = """
+        @Index(name = "uk_chat_message_client_id", columnList = "chat_id, sender_id, client_id", unique = true),
+        @Index(name = "idx_chat_message_route", columnList = "route_id", options = "where route_id is not null") }, check = @CheckConstraint(name = "ck_chat_message_content", constraint = """
                 (type = 'TEXT' and text is not null
                     and place_name is null and place_latitude is null and place_longitude is null
                     and route_id is null and route_name is null)
