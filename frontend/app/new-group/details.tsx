@@ -13,6 +13,7 @@ import { useFriends } from "@/hooks/useFriends";
 import { useProfile } from "@/hooks/useProfile";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { parseMemberIds } from "@/lib/member-ids";
+import { pickedFriends } from "@/lib/picked-friends";
 
 export default function NewGroupDetailsScreen() {
   const insets = useSafeAreaInsets();
@@ -23,11 +24,10 @@ export default function NewGroupDetailsScreen() {
   const { data: me } = useProfile();
   const { data: friends } = useFriends();
 
-  const pickedMemberIds = parseMemberIds(memberIds);
-  const friendMap = new Map(friends?.map((f) => [f.user.id, f]) ?? []);
-  const pickedFriends = pickedMemberIds
-    .map((id) => friendMap.get(id))
-    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+  const picked = pickedFriends(friends, parseMemberIds(memberIds));
+  const trimmedName = groupName.trim();
+  const canCreate =
+    trimmedName.length > 0 && picked.length > 0 && !createGroup.isPending;
 
   const members = [
     {
@@ -36,7 +36,7 @@ export default function NewGroupDetailsScreen() {
       subtitle: "you",
       avatarUrl: me?.avatarUrl,
     },
-    ...pickedFriends.map((friend) => ({
+    ...picked.map((friend) => ({
       id: friend.user.id,
       name: `${friend.user.firstName} ${friend.user.lastName}`.trim(),
       subtitle: `@${friend.user.username}`,
@@ -45,13 +45,12 @@ export default function NewGroupDetailsScreen() {
   ];
 
   const handleCreate = () => {
-    const trimmed = groupName.trim();
-    if (trimmed.length === 0 || createGroup.isPending) {
+    if (!canCreate) {
       return;
     }
     createGroup.mutate({
-      name: trimmed,
-      memberIds: pickedMemberIds,
+      name: trimmedName,
+      memberIds: picked.map((friend) => friend.user.id),
     });
   };
 
@@ -103,11 +102,7 @@ export default function NewGroupDetailsScreen() {
       />
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
-        <Button
-          size="xl"
-          disabled={groupName.trim().length === 0 || createGroup.isPending}
-          onPress={handleCreate}
-        >
+        <Button size="xl" disabled={!canCreate} onPress={handleCreate}>
           <Text className="text-2xl">
             {createGroup.isPending ? "Creating…" : "Create group"}
           </Text>
