@@ -13,6 +13,7 @@ import { useFriends } from "@/hooks/useFriends";
 import { useProfile } from "@/hooks/useProfile";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { parseMemberIds } from "@/lib/member-ids";
+import { pickedFriends } from "@/lib/picked-friends";
 
 export default function NewGroupDetailsScreen() {
   const insets = useSafeAreaInsets();
@@ -24,10 +25,7 @@ export default function NewGroupDetailsScreen() {
   const { data: friends } = useFriends();
 
   const pickedMemberIds = parseMemberIds(memberIds);
-  const friendMap = new Map(friends?.map((f) => [f.user.id, f]) ?? []);
-  const pickedFriends = pickedMemberIds
-    .map((id) => friendMap.get(id))
-    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+  const picked = pickedFriends(friends, pickedMemberIds);
 
   const members = [
     {
@@ -36,7 +34,7 @@ export default function NewGroupDetailsScreen() {
       subtitle: "you",
       avatarUrl: me?.avatarUrl,
     },
-    ...pickedFriends.map((friend) => ({
+    ...picked.map((friend) => ({
       id: friend.user.id,
       name: `${friend.user.firstName} ${friend.user.lastName}`.trim(),
       subtitle: `@${friend.user.username}`,

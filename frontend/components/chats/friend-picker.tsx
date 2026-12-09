@@ -7,6 +7,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { Text } from "@/components/ui/text";
 import { useFriends } from "@/hooks/useFriends";
 import { matchesFriendSearch } from "@/lib/friend-search";
+import { pickedFriends } from "@/lib/picked-friends";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export interface FriendPickerProps {
@@ -49,10 +50,7 @@ export function FriendPicker({
     ? friends.filter((friend) => matchesFriendSearch(friend, trimmedQuery))
     : friends;
 
-  const friendMap = new Map(friends.map((friend) => [friend.user.id, friend]));
-  const selectedFriends = Array.from(selectedIds)
-    .map((id) => friendMap.get(id))
-    .filter((friend): friend is NonNullable<typeof friend> => Boolean(friend));
+  const selectedFriends = pickedFriends(friends, selectedIds);
 
   return (
     <View className="flex-1">
