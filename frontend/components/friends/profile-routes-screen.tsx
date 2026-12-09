@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { RouteCardList } from "@/components/routes/route-card-list";
 import { NoteCard } from "@/components/ui/note-card";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -83,13 +84,7 @@ function getErrorNote(error: unknown) {
     );
   }
   if (isErrorCode(error, AuthErrorCode.USER_NOT_FOUND)) {
-    return (
-      <NoteCard
-        className="self-stretch"
-        title="This profile isn't available"
-        description="The account may have been deleted, or the link is broken"
-      />
-    );
+    return <ProfileUnavailableCard />;
   }
   return null;
 }

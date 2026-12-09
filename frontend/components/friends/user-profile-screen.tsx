@@ -7,6 +7,7 @@ import { FriendActions } from "@/components/friends/friend-actions";
 import { FriendActionsMenu } from "@/components/friends/friend-actions-menu";
 import { MutualFriendsPreview } from "@/components/friends/mutual-friends-preview";
 import { ProfileStats } from "@/components/friends/profile-stats";
+import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { RelationshipButton } from "@/components/friends/relationship-button";
 import { VerifiedPopup } from "@/components/profile/verified-popup";
 import { Avatar } from "@/components/ui/avatar";
@@ -91,11 +92,7 @@ export function UserProfileScreen() {
       ) : !profile ? (
         <View className="flex-1 items-center justify-center gap-4 px-6">
           {profile === null && !error ? (
-            <NoteCard
-              className="self-stretch"
-              title="This profile isn't available"
-              description="The account may have been deleted, or the link is broken"
-            />
+            <ProfileUnavailableCard />
           ) : (
             <>
               <Text className="text-center">
