@@ -29,6 +29,14 @@ async function setCachedProfile(
   queryClient.setQueryData(profileQueryOptions.queryKey, profile);
 }
 
+function deleteQuietly(file: File) {
+  try {
+    if (file.exists) file.delete();
+  } catch (error) {
+    console.warn("Failed to delete temporary avatar file", error);
+  }
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
@@ -94,7 +102,7 @@ export function useUploadAvatar() {
         const { data: profile } = await confirmAvatar({ key: upload.key });
         return profile;
       } finally {
-        if (file.exists) file.delete();
+        deleteQuietly(file);
       }
     },
     onSuccess: (profile) => setCachedProfile(queryClient, profile),
