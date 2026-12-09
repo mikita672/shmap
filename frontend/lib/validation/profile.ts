@@ -15,6 +15,7 @@ export const PROFILE_LIMITS = {
   usernameMinLength: 3,
   usernameMaxLength: 30,
   bioMaxLength: 160,
+  emailMaxLength: 254,
 } as const;
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]+$/;
@@ -54,6 +55,8 @@ const validators: Record<
   },
   email: (value) => {
     if (!value) return "Email is required";
+    if (value.length > PROFILE_LIMITS.emailMaxLength)
+      return `Email must be at most ${PROFILE_LIMITS.emailMaxLength} characters`;
     if (!EMAIL_PATTERN.test(value))
       return "Please provide a valid email address";
   },

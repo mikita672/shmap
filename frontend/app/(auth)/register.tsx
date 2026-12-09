@@ -279,6 +279,7 @@ export default function RegisterScreen() {
                 autoComplete="email"
                 autoCapitalize="none"
                 placeholder="Email"
+                maxLength={PROFILE_LIMITS.emailMaxLength}
                 value={email}
                 onChangeText={(t) => {
                   setEmail(t);
