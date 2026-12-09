@@ -119,21 +119,23 @@ export default function PasswordResetScreen() {
     );
   };
 
-  const resetVerify = verifyMutation.reset;
-  const resetForgot = forgotMutation.reset;
+  const clearForgot = forgotMutation.reset;
+  const clearVerify = verifyMutation.reset;
+  const clearReset = resetMutation.reset;
 
   const handleBack = useCallback(() => {
     if (step === "newPassword") {
+      clearReset();
       setStep("otp");
     } else if (step === "otp") {
-      resetVerify();
-      resetForgot();
+      clearVerify();
+      clearForgot();
       setOtp("");
       setStep("email");
     } else {
       router.back();
     }
-  }, [step, resetVerify, resetForgot]);
+  }, [step, clearForgot, clearVerify, clearReset]);
 
   const isFirstStep = step === "email";
 
