@@ -74,11 +74,10 @@ export default function FriendsHubScreen() {
   const picked = pickedFriends(friends, selectedIds ?? []);
 
   const handleToggle = (friendId: number) => {
-    const current = selectedIds ?? new Set<number>();
-    const next = new Set(current);
+    const next = new Set(picked.map((friend) => friend.user.id));
     if (next.has(friendId)) {
       next.delete(friendId);
-    } else if (picked.length >= MAX_GROUP_PICKS) {
+    } else if (next.size >= MAX_GROUP_PICKS) {
       toast(`A group can start with up to ${MAX_GROUP_PICKS} friends`);
       return;
     } else {
