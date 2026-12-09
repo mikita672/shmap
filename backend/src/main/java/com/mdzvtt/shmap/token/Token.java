@@ -18,6 +18,8 @@ import lombok.NoArgsConstructor;
 
 import com.mdzvtt.shmap.user.User;
 
+import java.time.Instant;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -38,6 +40,9 @@ public class Token {
     public boolean revoked;
 
     public boolean expired;
+
+    @Column(nullable = false)
+    public Instant expiresAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
