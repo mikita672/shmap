@@ -36,7 +36,14 @@ export function ProfileRoutesScreen() {
       : "Routes";
 
   const { data, error } = query;
-  const note = data ? null : getErrorNote(error);
+  const isUnavailable =
+    profile === null ||
+    (!data && isErrorCode(error, AuthErrorCode.USER_NOT_FOUND));
+  const note = isUnavailable ? (
+    <ProfileUnavailableCard />
+  ) : data ? null : (
+    getErrorNote(error)
+  );
 
   return (
     <View className="flex-1 bg-background">
@@ -82,9 +89,6 @@ function getErrorNote(error: unknown) {
         description="Become friends to see their routes"
       />
     );
-  }
-  if (isErrorCode(error, AuthErrorCode.USER_NOT_FOUND)) {
-    return <ProfileUnavailableCard />;
   }
   return null;
 }

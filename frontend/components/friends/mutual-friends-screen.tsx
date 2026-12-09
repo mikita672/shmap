@@ -1,21 +1,32 @@
 import { ActivityIndicator, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { UserList } from "@/components/friends/user-list";
 import { Button } from "@/components/ui/button";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { useMutualFriends } from "@/hooks/useMutualFriends";
-import { getErrorMessage } from "@/lib/utils/error";
+import { usePublicProfile } from "@/hooks/usePublicProfile";
+import { AuthErrorCode } from "@/lib/types/api";
+import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export function MutualFriendsScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
+  const { data: profile } = usePublicProfile(username);
   const { data: users, isPending, error, refetch } = useMutualFriends(username);
+  const isUnavailable =
+    profile === null ||
+    (!users && isErrorCode(error, AuthErrorCode.USER_NOT_FOUND));
 
   return (
     <View className="flex-1 bg-background">
       <ScreenHeader title="Mutual friends" />
 
-      {isPending ? (
+      {isUnavailable ? (
+        <View className="flex-1 justify-center px-6">
+          <ProfileUnavailableCard />
+        </View>
+      ) : isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" />
         </View>

@@ -1,5 +1,6 @@
 import { ActivityIndicator, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { UserList } from "@/components/friends/user-list";
 import { Button } from "@/components/ui/button";
 import { NoteCard } from "@/components/ui/note-card";
@@ -19,6 +20,9 @@ export function ProfileFriendsScreen() {
     error,
     refetch,
   } = useProfileFriends(username);
+  const isUnavailable =
+    profile === null ||
+    (!users && isErrorCode(error, AuthErrorCode.USER_NOT_FOUND));
   const isSelf = profile?.relationship === "SELF";
   const firstName = profile?.user.firstName;
   const title = isSelf
@@ -31,7 +35,11 @@ export function ProfileFriendsScreen() {
     <View className="flex-1 bg-background">
       <ScreenHeader title={title} />
 
-      {isPending ? (
+      {isUnavailable ? (
+        <View className="flex-1 justify-center px-6">
+          <ProfileUnavailableCard />
+        </View>
+      ) : isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" />
         </View>
