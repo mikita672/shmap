@@ -6,6 +6,7 @@ import {
 
 const AVATAR_MAX_PX = 640;
 const AVATAR_JPEG_QUALITY = 0.8;
+const AVATAR_PROCESSING_ERROR = "Couldn't process this photo. Try another one.";
 
 export interface PreparedAvatarImage {
   uri: string;
@@ -22,6 +23,14 @@ function longerSideWithin(width: number, height: number, max: number) {
 export async function prepareAvatarImage(
   uri: string,
 ): Promise<PreparedAvatarImage> {
+  try {
+    return await renderAvatarJpeg(uri);
+  } catch (error) {
+    throw new Error(AVATAR_PROCESSING_ERROR, { cause: error });
+  }
+}
+
+async function renderAvatarJpeg(uri: string): Promise<PreparedAvatarImage> {
   const context = ImageManipulator.manipulate(uri);
   const rendered: ImageRef[] = [];
   try {
