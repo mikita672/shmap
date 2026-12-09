@@ -99,6 +99,8 @@ app:
       codes-per-email-day: 10
       codes-per-ip-hour: 20
       wrong-codes-per-ip-hour: 50
+  tokens:
+    cleanup-cron: "0 0 3 * * *"
 storage:
   s3:
     endpoint: ${STORAGE_ENDPOINT}
