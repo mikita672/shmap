@@ -40,6 +40,8 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
 
+  const normalizedEmail = normalizeEmail(email);
+
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
 
@@ -121,7 +123,12 @@ export default function RegisterScreen() {
   const passwordsMatch = password === confirmPassword;
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
-    firstname && lastname && username && email && password && passwordsMatch;
+    firstname &&
+    lastname &&
+    username &&
+    normalizedEmail &&
+    password &&
+    passwordsMatch;
 
   const activeError = googleLoginMutation.error || registerMutation.error;
   const apiError = activeError ? extractApiError(activeError) : null;
@@ -157,7 +164,7 @@ export default function RegisterScreen() {
       firstname,
       lastname,
       username,
-      email: normalizeEmail(email),
+      email: normalizedEmail,
       password,
     });
   };
