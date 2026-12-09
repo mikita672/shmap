@@ -169,7 +169,8 @@ export default function PasswordResetScreen() {
             <Text className="mb-12 text-lg text-foreground text-center mt-2">
               {step === "email" &&
                 "Enter your e-mail to receive a one-time code"}
-              {step === "otp" && `Enter the 6-digit code sent to ${email}`}
+              {step === "otp" &&
+                `Enter the 6-digit code sent to ${normalizedEmail}`}
               {step === "newPassword" && "Choose a strong new password"}
             </Text>
 
@@ -241,7 +242,7 @@ export default function PasswordResetScreen() {
                 )}
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
-                  disabled={!email.trim() || isPending}
+                  disabled={!normalizedEmail || isPending}
                   onPress={() =>
                     forgotMutation.mutate({ email: normalizedEmail })
                   }
@@ -364,7 +365,7 @@ export default function PasswordResetScreen() {
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={
-                    !email ||
+                    !normalizedEmail ||
                     !newPassword ||
                     !confirmPassword ||
                     passwordsMismatch ||

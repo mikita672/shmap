@@ -34,6 +34,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const normalizedEmail = normalizeEmail(email);
+
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
   const isGoogleConfigured = Boolean(webClientId) && !isGoogleSigninUnavailable;
@@ -211,11 +213,11 @@ export default function LoginScreen() {
                   googleLoginMutation.reset();
                   loginMutation.reset();
                   loginMutation.mutate({
-                    email: normalizeEmail(email),
+                    email: normalizedEmail,
                     password,
                   });
                 }}
-                disabled={isPending || !email || !password}
+                disabled={isPending || !normalizedEmail || !password}
               >
                 {loginMutation.isPending ? (
                   <ActivityIndicator color="#fff" />
