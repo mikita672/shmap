@@ -81,16 +81,16 @@ export function useCreateGroup() {
     },
     onError: (error) => {
       const isNotFriends = isErrorCode(error, AuthErrorCode.NOT_FRIENDS);
-      if (isNotFriends) {
-        void queryClient.invalidateQueries({
-          queryKey: friendsQueryOptions.queryKey,
-        });
-      }
       toast.error(
         isNotFriends
           ? getErrorMessage(error, "You can only add friends to a group")
           : getErrorMessage(error, "Couldn't create group"),
       );
+      if (isNotFriends) {
+        return queryClient.invalidateQueries({
+          queryKey: friendsQueryOptions.queryKey,
+        });
+      }
     },
   });
 }
@@ -146,20 +146,22 @@ export function useAddChatMembers({ onAdded }: UseAddChatMembersOptions = {}) {
         });
       }
       const isNotFriends = isErrorCode(error, AuthErrorCode.NOT_FRIENDS);
-      if (isNotFriends) {
-        void queryClient.invalidateQueries({
-          queryKey: friendsQueryOptions.queryKey,
-        });
-        void queryClient.invalidateQueries({
-          queryKey: chatQueryOptions(chatId).queryKey,
-          exact: true,
-        });
-      }
       toast.error(
         isNotFriends
           ? getErrorMessage(error, "You can only add friends to a group")
           : getErrorMessage(error, "Couldn't add members"),
       );
+      if (isNotFriends) {
+        return Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: friendsQueryOptions.queryKey,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: chatQueryOptions(chatId).queryKey,
+            exact: true,
+          }),
+        ]);
+      }
     },
   });
 }
