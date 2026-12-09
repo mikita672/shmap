@@ -24,8 +24,10 @@ export default function NewGroupDetailsScreen() {
   const { data: me } = useProfile();
   const { data: friends } = useFriends();
 
-  const pickedMemberIds = parseMemberIds(memberIds);
-  const picked = pickedFriends(friends, pickedMemberIds);
+  const picked = pickedFriends(friends, parseMemberIds(memberIds));
+  const trimmedName = groupName.trim();
+  const canCreate =
+    trimmedName.length > 0 && picked.length > 0 && !createGroup.isPending;
 
   const members = [
     {
@@ -43,13 +45,12 @@ export default function NewGroupDetailsScreen() {
   ];
 
   const handleCreate = () => {
-    const trimmed = groupName.trim();
-    if (trimmed.length === 0 || createGroup.isPending) {
+    if (!canCreate) {
       return;
     }
     createGroup.mutate({
-      name: trimmed,
-      memberIds: pickedMemberIds,
+      name: trimmedName,
+      memberIds: picked.map((friend) => friend.user.id),
     });
   };
 
@@ -101,11 +102,7 @@ export default function NewGroupDetailsScreen() {
       />
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
-        <Button
-          size="xl"
-          disabled={groupName.trim().length === 0 || createGroup.isPending}
-          onPress={handleCreate}
-        >
+        <Button size="xl" disabled={!canCreate} onPress={handleCreate}>
           <Text className="text-2xl">
             {createGroup.isPending ? "Creating…" : "Create group"}
           </Text>
