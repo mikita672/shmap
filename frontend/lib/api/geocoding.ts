@@ -128,28 +128,32 @@ export async function searchPlaces(
 }
 
 export function featureToPlace(feature: PhotonFeature): SearchPlace {
-  const { properties, geometry } = feature;
-  const [longitude, latitude] = geometry.coordinates;
+  const [longitude, latitude] = feature.geometry.coordinates;
+  return toSearchPlace(
+    featureToPlaceDetails(feature, { lat: latitude, lon: longitude }),
+  );
+}
 
-  const name = properties.name ?? properties.street ?? "Unknown";
+export function toSearchPlace(details: PlaceDetails): SearchPlace {
+  const streetLine = details.street
+    ? [details.street, details.housenumber].filter(Boolean).join(" ")
+    : undefined;
 
   const addressParts = [
-    properties.street,
-    properties.district,
-    properties.city,
-    properties.state,
-    properties.country,
-  ].filter((part): part is string => Boolean(part) && part !== name);
-
-  const displayName = [name, ...addressParts].join(", ") || "Unknown location";
+    streetLine,
+    details.district,
+    details.city,
+    details.state,
+    details.country,
+  ].filter((part): part is string => Boolean(part) && part !== details.name);
 
   return {
-    id: `${properties.osm_type}${properties.osm_id}`,
-    name,
-    displayName,
-    longitude,
-    latitude,
-    details: featureToPlaceDetails(feature, { lat: latitude, lon: longitude }),
+    id: details.id,
+    name: details.name,
+    displayName: addressParts.join(", ") || details.name,
+    longitude: details.longitude,
+    latitude: details.latitude,
+    details,
   };
 }
 
