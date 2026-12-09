@@ -123,6 +123,19 @@ export default function PasswordResetScreen() {
     forgotMutation.mutate({ email: normalizedEmail });
   };
 
+  const handleBack = () => {
+    if (step === "newPassword") {
+      setStep("otp");
+    } else if (step === "otp") {
+      verifyMutation.reset();
+      forgotMutation.reset();
+      setOtp("");
+      setStep("email");
+    } else {
+      router.back();
+    }
+  };
+
   const handleResendCode = () => {
     verifyMutation.reset();
     forgotMutation.mutate(
@@ -146,17 +159,7 @@ export default function PasswordResetScreen() {
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton
-              onPress={() => {
-                if (step === "newPassword") {
-                  setStep("otp");
-                } else if (step === "otp") {
-                  handleRequestNewCode();
-                } else {
-                  router.back();
-                }
-              }}
-            />
+            <BackButton onPress={handleBack} />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
