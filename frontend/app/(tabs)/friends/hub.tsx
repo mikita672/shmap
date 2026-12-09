@@ -16,8 +16,10 @@ import {
 } from "@/components/ui/segmented-control";
 import { Text } from "@/components/ui/text";
 import { createGroupMutationKey } from "@/hooks/useChatMutations";
+import { useFriends } from "@/hooks/useFriends";
 import { useIncomingRequestCount } from "@/hooks/useIncomingRequestCount";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
+import { pickedFriends } from "@/lib/picked-friends";
 
 type HubTab = "friends" | "requests";
 
@@ -68,12 +70,15 @@ export default function FriendsHubScreen() {
     }, [isSelecting]),
   );
 
+  const { data: friends } = useFriends();
+  const picked = pickedFriends(friends, selectedIds ?? []);
+
   const handleToggle = (friendId: number) => {
     const current = selectedIds ?? new Set<number>();
     const next = new Set(current);
     if (next.has(friendId)) {
       next.delete(friendId);
-    } else if (next.size >= MAX_GROUP_PICKS) {
+    } else if (picked.length >= MAX_GROUP_PICKS) {
       toast(`A group can start with up to ${MAX_GROUP_PICKS} friends`);
       return;
     } else {
@@ -94,7 +99,7 @@ export default function FriendsHubScreen() {
   return (
     <View className="flex-1 bg-background">
       {selectedIds ? (
-        <SelectionHeader count={selectedIds.size} onClose={stopSelecting} />
+        <SelectionHeader count={picked.length} onClose={stopSelecting} />
       ) : (
         <ScreenHeader title="Friends" />
       )}
@@ -134,17 +139,21 @@ export default function FriendsHubScreen() {
         <View className="px-6 py-3">
           <Button
             size="xl"
-            disabled={selectedIds.size === 0}
+            disabled={picked.length === 0}
             onPress={() =>
               router.push({
                 pathname: "/new-group/details",
-                params: { memberIds: JSON.stringify(Array.from(selectedIds)) },
+                params: {
+                  memberIds: JSON.stringify(
+                    picked.map((friend) => friend.user.id),
+                  ),
+                },
               })
             }
           >
             <Text className="text-2xl">
-              {selectedIds.size > 0
-                ? `Create group · ${selectedIds.size}`
+              {picked.length > 0
+                ? `Create group · ${picked.length}`
                 : "Create group"}
             </Text>
           </Button>

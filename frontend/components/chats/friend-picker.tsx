@@ -83,9 +83,9 @@ export function FriendPicker({
         <Text className="text-sm font-medium leading-5 tracking-[0.5px] text-secondary">
           Friends · {friends.length}
         </Text>
-        {selectedIds.size > 0 && (
+        {selectedFriends.length > 0 && (
           <Text className="text-sm font-medium leading-5 tracking-[0.5px] text-secondary">
-            {selectedIds.size} selected
+            {selectedFriends.length} selected
           </Text>
         )}
       </View>
