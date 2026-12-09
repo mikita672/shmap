@@ -27,6 +27,7 @@ import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
 import { normalizeEmail } from "@/lib/user-identifiers";
 import { validateNewPassword } from "@/lib/validation/password";
+import { PROFILE_LIMITS } from "@/lib/validation/profile";
 import { toast } from "sonner-native";
 
 export default function RegisterScreen() {
@@ -40,6 +41,8 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
 
+  const trimmedFirstname = firstname.trim();
+  const trimmedLastname = lastname.trim();
   const normalizedEmail = normalizeEmail(email);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
@@ -123,8 +126,8 @@ export default function RegisterScreen() {
   const passwordsMatch = password === confirmPassword;
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
-    firstname &&
-    lastname &&
+    trimmedFirstname &&
+    trimmedLastname &&
     username &&
     normalizedEmail &&
     password &&
@@ -161,8 +164,8 @@ export default function RegisterScreen() {
       return;
     }
     registerMutation.mutate({
-      firstname,
-      lastname,
+      firstname: trimmedFirstname,
+      lastname: trimmedLastname,
       username,
       email: normalizedEmail,
       password,
@@ -200,6 +203,7 @@ export default function RegisterScreen() {
                   textContentType="givenName"
                   autoComplete="given-name"
                   placeholder="First name"
+                  maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={firstname}
                   onChangeText={(t) => {
                     setFirstname(t);
@@ -223,6 +227,7 @@ export default function RegisterScreen() {
                   textContentType="familyName"
                   autoComplete="family-name"
                   placeholder="Last name"
+                  maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={lastname}
                   onChangeText={(t) => {
                     setLastname(t);
@@ -274,6 +279,7 @@ export default function RegisterScreen() {
                 autoComplete="email"
                 autoCapitalize="none"
                 placeholder="Email"
+                maxLength={PROFILE_LIMITS.emailMaxLength}
                 value={email}
                 onChangeText={(t) => {
                   setEmail(t);

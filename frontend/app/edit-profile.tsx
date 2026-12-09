@@ -205,6 +205,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
             error={errors.email}
             onChangeText={(text) => setField("email", text)}
             onBlur={() => markTouched("email")}
+            maxLength={PROFILE_LIMITS.emailMaxLength}
             keyboardType="email-address"
             autoComplete="email"
             autoCapitalize="none"
