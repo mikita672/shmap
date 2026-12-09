@@ -34,6 +34,20 @@ export function usePublicProfile(username: string) {
   return useQuery(publicProfileQueryOptions(username));
 }
 
+const PROFILE_CHANGED_ERRORS = [AuthErrorCode.USER_NOT_FOUND];
+
+export function refreshProfileOnError(
+  client: QueryClient,
+  username: string,
+  error: unknown,
+) {
+  if (!PROFILE_CHANGED_ERRORS.some((code) => isErrorCode(error, code))) return;
+  void client.invalidateQueries(
+    { queryKey: publicProfileQueryOptions(username).queryKey, exact: true },
+    { cancelRefetch: false },
+  );
+}
+
 export function markProfilesStale(queryClient: QueryClient) {
   return queryClient.invalidateQueries({
     queryKey: ["profiles"],
