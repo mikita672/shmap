@@ -7,6 +7,7 @@ import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { toast } from "sonner-native";
 import { useAuth } from "@/hooks/useAuth";
+import { prepareAvatarImage } from "@/lib/avatar-image";
 import { profileQueryOptions } from "@/hooks/useProfile";
 import { uploadFile } from "@/lib/api/upload";
 import {
@@ -26,6 +27,14 @@ async function setCachedProfile(
 ) {
   await queryClient.cancelQueries({ queryKey: profileQueryOptions.queryKey });
   queryClient.setQueryData(profileQueryOptions.queryKey, profile);
+}
+
+function deleteQuietly(file: File) {
+  try {
+    if (file.exists) file.delete();
+  } catch (error) {
+    console.warn("Failed to delete temporary avatar file", error);
+  }
 }
 
 export function useUpdateProfile() {
@@ -74,20 +83,27 @@ export function useUploadAvatar() {
 
   return useMutation({
     mutationFn: async (asset: ImagePickerAsset) => {
-      const file = new File(asset.uri);
-      const contentType = asset.mimeType || file.type;
-      const contentLength = file.size;
+      const image = await prepareAvatarImage(asset.uri);
+      const file = new File(image.uri);
+      try {
+        const contentLength = file.size;
 
-      const validationError = validateAvatar(contentType, contentLength);
-      if (validationError) throw new Error(validationError);
+        const validationError = validateAvatar(
+          image.contentType,
+          contentLength,
+        );
+        if (validationError) throw new Error(validationError);
 
-      const { data: upload } = await createAvatarUploadUrl({
-        contentType,
-        contentLength,
-      });
-      await uploadFile(upload.uploadUrl, asset.uri, contentType);
-      const { data: profile } = await confirmAvatar({ key: upload.key });
-      return profile;
+        const { data: upload } = await createAvatarUploadUrl({
+          contentType: image.contentType,
+          contentLength,
+        });
+        await uploadFile(upload.uploadUrl, image.uri, image.contentType);
+        const { data: profile } = await confirmAvatar({ key: upload.key });
+        return profile;
+      } finally {
+        deleteQuietly(file);
+      }
     },
     onSuccess: (profile) => setCachedProfile(queryClient, profile),
   });
