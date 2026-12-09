@@ -15,7 +15,7 @@ public record RegisterRequest(
 
         @NotBlank(message = "Username is required") @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters") @Pattern(regexp = "^[a-z0-9_.-]+$", message = "Username can only contain letters, numbers, underscores, dots, or hyphens") String username,
 
-        @NotBlank(message = "Email is required") @Email(message = "Please provide a valid email address") String email,
+        @NotBlank(message = "Email is required") @Email(message = "Please provide a valid email address") @Size(max = 254, message = "Email must be at most 254 characters") String email,
 
         @NotBlank(message = "Password is required") @PasswordLength String password) {
 
