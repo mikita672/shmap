@@ -38,16 +38,10 @@ export default function PasswordResetScreen() {
 
   const forgotMutation = useMutation({
     mutationFn: forgotPassword,
-    onSuccess: () => {
-      setStep("otp");
-    },
   });
 
   const verifyMutation = useMutation({
     mutationFn: verifyOtp,
-    onSuccess: () => {
-      setStep("newPassword");
-    },
   });
 
   const resetMutation = useMutation({
@@ -120,7 +114,10 @@ export default function PasswordResetScreen() {
     forgotMutation.reset();
     setOtp("");
     setStep("email");
-    forgotMutation.mutate({ email: normalizedEmail });
+    forgotMutation.mutate(
+      { email: normalizedEmail },
+      { onSuccess: () => setStep("otp") },
+    );
   };
 
   const handleBack = () => {
@@ -247,7 +244,10 @@ export default function PasswordResetScreen() {
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={!normalizedEmail || isPending}
                   onPress={() =>
-                    forgotMutation.mutate({ email: normalizedEmail })
+                    forgotMutation.mutate(
+                      { email: normalizedEmail },
+                      { onSuccess: () => setStep("otp") },
+                    )
                   }
                 >
                   {forgotMutation.isPending ? (
@@ -290,7 +290,10 @@ export default function PasswordResetScreen() {
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
                   onPress={() =>
-                    verifyMutation.mutate({ email: normalizedEmail, otp })
+                    verifyMutation.mutate(
+                      { email: normalizedEmail, otp },
+                      { onSuccess: () => setStep("newPassword") },
+                    )
                   }
                 >
                   {verifyMutation.isPending ? (
