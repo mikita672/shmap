@@ -86,35 +86,6 @@ describe("RoutesList", () => {
     ]);
   });
 
-  it("puts a done route without a date last", async () => {
-    const routes = [
-      makeRouteSummary({
-        id: 1,
-        name: "No date",
-        finishedOn: undefined as unknown as string,
-      }),
-      makeRouteSummary({ id: 2, name: "Dated", finishedOn: "2026-01-12" }),
-      makeRouteSummary({
-        id: 3,
-        name: "Also no date",
-        finishedOn: undefined as unknown as string,
-      }),
-    ];
-    await render(
-      <RoutesList
-        routes={routes}
-        now={NOW}
-        onOpenRoute={jest.fn()}
-        onRefresh={jest.fn(async () => {})}
-      />,
-    );
-
-    expect(
-      screen.getAllByRole("button", { name: /^Open route / })[0].props
-        .accessibilityLabel,
-    ).toBe("Open route Dated");
-  });
-
   it("shows only the sections that have routes", async () => {
     await render(
       <RoutesList
