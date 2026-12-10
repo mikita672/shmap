@@ -1,5 +1,6 @@
 import { ActivityIndicator, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileListNote } from "@/components/friends/profile-list-note";
 import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { UserList } from "@/components/friends/user-list";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export function ProfileFriendsScreen() {
       <ScreenHeader title={title} />
 
       {note ? (
-        <View className="flex-1 justify-center px-6">{note}</View>
+        <ProfileListNote username={username}>{note}</ProfileListNote>
       ) : isPending ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" />

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileListNote } from "@/components/friends/profile-list-note";
 import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { RouteCardList } from "@/components/routes/route-card-list";
 import { NoteCard } from "@/components/ui/note-card";
@@ -45,7 +46,7 @@ export function ProfileRoutesScreen() {
       <ScreenHeader title={title} />
 
       {note ? (
-        <View className="flex-1 justify-center px-6">{note}</View>
+        <ProfileListNote username={username}>{note}</ProfileListNote>
       ) : (
         <RouteCardList
           query={query}
