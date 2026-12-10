@@ -139,7 +139,6 @@ class AchievementIT extends IntegrationTest {
         assertThat(jdbc.queryForObject(
                 "select count(*) from user_achievement where user_id = ? and achievement = 'FRIENDS_1'",
                 Long.class, a.id())).isEqualTo(1);
-        List<Object> earnedAt = read(own(a), "$[*].earnedAt");
-        assertThat(earnedAt).filteredOn(java.util.Objects::nonNull).hasSize(2);
+        own(a).andExpect(jsonPath(earned("FRIENDS_1"), contains(notNullValue())));
     }
 }
