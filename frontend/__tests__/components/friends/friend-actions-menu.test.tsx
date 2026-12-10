@@ -18,9 +18,9 @@ import {
   unmuteFriend,
 } from "@/lib/api/friends";
 import { axiosError, axiosResponse, makeUser } from "@/test/fixtures";
-import { renderWithProviders } from "@/test/utils";
+import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
-import { deferred, getModal } from "./friends.helpers";
+import { deferred, getModal, settleMutations } from "./friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -33,10 +33,17 @@ function friend(overrides: Partial<FriendActionsPerson> = {}): FriendActionsPers
   return { user: anna, isFriend: true, favorite: false, muted: false, ...overrides };
 }
 
+let queryClient = createTestQueryClient();
+
+// Mutations started from the menu settle after it closes: let them finish inside act.
+afterEach(() => settleMutations(queryClient));
+
 async function renderMenu(person = friend(), onBlocked?: () => void) {
   const onClose = jest.fn();
+  queryClient = createTestQueryClient();
   const view = await renderWithProviders(
     <FriendActionsMenu person={person} visible onClose={onClose} onBlocked={onBlocked} />,
+    { queryClient },
   );
   return { ...view, onClose };
 }

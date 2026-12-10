@@ -1,8 +1,12 @@
 /**
- * Queries shared by the friends-area tests, for host elements that have no accessible
- * name: scroll views (pull to refresh) and avatars (photo vs placeholder icon).
+ * Helpers shared by the friends-area tests: queries for host elements that have no
+ * accessible name (scroll views, avatars, spinners, modals), a deferred promise and a
+ * QueryClient without retry delays.
  */
-import { screen } from "@testing-library/react-native";
+import { act, screen, waitFor } from "@testing-library/react-native";
+import type { QueryClient } from "@tanstack/react-query";
+
+import { createTestQueryClient } from "@/test/utils";
 
 type HostElement = NonNullable<typeof screen.root>;
 
@@ -56,4 +60,32 @@ export function getModal(): HostElement {
     throw new Error(`Expected one open modal, found ${modals.length}`);
   }
   return modals[0];
+}
+
+/** Whether a loading spinner (ActivityIndicator) is on the screen. */
+export function isSpinnerShown(): boolean {
+  return hostElements((node) => node.type === "ActivityIndicator").length > 0;
+}
+
+/**
+ * A test QueryClient without retry delays: the profile list hooks retry other errors
+ * twice with their own retry function, which would otherwise wait 1 s and 2 s.
+ */
+export function createNoDelayQueryClient() {
+  const queryClient = createTestQueryClient();
+  queryClient.setDefaultOptions({
+    queries: { retry: false, retryDelay: 0, gcTime: Infinity, staleTime: 0 },
+    mutations: { retry: false, gcTime: Infinity },
+  });
+  return queryClient;
+}
+
+/**
+ * Waits until no mutation runs and React Query has delivered the last observer
+ * notification (it batches them with a zero-delay timeout), so a test does not end
+ * with a pending state update.
+ */
+export async function settleMutations(queryClient: QueryClient) {
+  await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 }
