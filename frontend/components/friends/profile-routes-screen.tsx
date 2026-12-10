@@ -19,7 +19,8 @@ import { isErrorCode } from "@/lib/utils/error";
 
 export function ProfileRoutesScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile } = usePublicProfile(username);
+  const { data: profile, dataUpdatedAt: profileUpdatedAt } =
+    usePublicProfile(username);
   const queryClient = useQueryClient();
   const query = useProfileRoutes(username);
   const queryKey = useMemo(
@@ -35,8 +36,12 @@ export function ProfileRoutesScreen() {
       ? `${firstName}'s routes`
       : "Routes";
 
-  const { data, error } = query;
-  const note = getNote(profile, Boolean(data), error);
+  const { data, dataUpdatedAt, error } = query;
+  const note = getNote(
+    profileUpdatedAt >= dataUpdatedAt ? profile : undefined,
+    Boolean(data),
+    error,
+  );
 
   return (
     <View className="flex-1 bg-background">

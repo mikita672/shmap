@@ -13,14 +13,20 @@ import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export function ProfileFriendsScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile } = usePublicProfile(username);
+  const { data: profile, dataUpdatedAt: profileUpdatedAt } =
+    usePublicProfile(username);
   const {
     data: users,
+    dataUpdatedAt: usersUpdatedAt,
     isPending,
     error,
     refetch,
   } = useProfileFriends(username);
-  const note = getNote(profile, Boolean(users), error);
+  const note = getNote(
+    profileUpdatedAt >= usersUpdatedAt ? profile : undefined,
+    Boolean(users),
+    error,
+  );
   const isSelf = profile?.relationship === "SELF";
   const firstName = profile?.user.firstName;
   const title = isSelf
