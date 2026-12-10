@@ -15,11 +15,11 @@ interface Tab {
   options?: Options;
 }
 
-const iconFor =
-  (name: string) =>
-  ({ focused, color, size }: { focused: boolean; color: string; size: number }) => (
-    <Text testID={`icon-${name}`}>{`${name} ${focused ? "on" : "off"} ${color} ${size}`}</Text>
-  );
+function iconFor(name: string) {
+  return function TabIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
+    return <Text testID={`icon-${name}`}>{`${name} ${focused ? "on" : "off"} ${color} ${size}`}</Text>;
+  };
+}
 
 const MAP: Tab = { name: "map", options: { title: "Map", tabBarIcon: iconFor("map") } };
 const CHATS: Tab = {
