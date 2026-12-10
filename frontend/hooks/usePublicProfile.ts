@@ -8,7 +8,7 @@ import {
 import { profileAchievementsQueryOptions } from "@/hooks/useProfileAchievements";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { getPublicProfile } from "@/lib/api/profiles";
-import { AuthErrorCode } from "@/lib/types/api";
+import { AuthErrorCode, type PublicProfileResponse } from "@/lib/types/api";
 import { isErrorCode } from "@/lib/utils/error";
 
 const PROFILE_STALE_TIME_MS = 5 * 60_000;
@@ -50,6 +50,28 @@ export function refreshProfileOnError(
     { queryKey: publicProfileQueryOptions(username).queryKey, exact: true },
     { cancelRefetch: false },
   );
+}
+
+interface ProfileAnswer {
+  data: PublicProfileResponse | null | undefined;
+  dataUpdatedAt: number;
+}
+
+interface ListAnswer {
+  dataUpdatedAt: number;
+  error: unknown;
+  errorUpdatedAt: number;
+}
+
+export function pickNewestAnswers(profile: ProfileAnswer, list: ListAnswer) {
+  return {
+    profile:
+      profile.dataUpdatedAt >= list.dataUpdatedAt ? profile.data : undefined,
+    listError:
+      list.error && list.errorUpdatedAt >= profile.dataUpdatedAt
+        ? list.error
+        : null,
+  };
 }
 
 export function markProfilesStale(queryClient: QueryClient) {

@@ -7,26 +7,18 @@ import { NoteCard } from "@/components/ui/note-card";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { useProfileFriends } from "@/hooks/useProfileFriends";
-import { usePublicProfile } from "@/hooks/usePublicProfile";
+import { pickNewestAnswers, usePublicProfile } from "@/hooks/usePublicProfile";
 import { AuthErrorCode, type PublicProfileResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export function ProfileFriendsScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile, dataUpdatedAt: profileUpdatedAt } =
-    usePublicProfile(username);
-  const {
-    data: users,
-    dataUpdatedAt: usersUpdatedAt,
-    isPending,
-    error,
-    refetch,
-  } = useProfileFriends(username);
-  const note = getNote(
-    profileUpdatedAt >= usersUpdatedAt ? profile : undefined,
-    Boolean(users),
-    error,
-  );
+  const profileQuery = usePublicProfile(username);
+  const profile = profileQuery.data;
+  const friendsQuery = useProfileFriends(username);
+  const { data: users, isPending, error, refetch } = friendsQuery;
+  const answers = pickNewestAnswers(profileQuery, friendsQuery);
+  const note = getNote(answers.profile, answers.listError);
   const isSelf = profile?.relationship === "SELF";
   const firstName = profile?.user.firstName;
   const title = isSelf
@@ -71,16 +63,18 @@ export function ProfileFriendsScreen() {
 
 function getNote(
   profile: PublicProfileResponse | null | undefined,
-  hasUsers: boolean,
-  error: unknown,
+  listError: unknown,
 ) {
-  const listSays = (code: AuthErrorCode) =>
-    !hasUsers && isErrorCode(error, code);
-
-  if (profile === null || listSays(AuthErrorCode.USER_NOT_FOUND)) {
+  if (
+    profile === null ||
+    isErrorCode(listError, AuthErrorCode.USER_NOT_FOUND)
+  ) {
     return <ProfileUnavailableCard />;
   }
-  if (profile?.previewOnly || listSays(AuthErrorCode.PRIVATE_ACCOUNT)) {
+  if (
+    profile?.previewOnly ||
+    isErrorCode(listError, AuthErrorCode.PRIVATE_ACCOUNT)
+  ) {
     return (
       <NoteCard
         className="self-stretch"
@@ -91,7 +85,7 @@ function getNote(
   }
   if (
     profile?.friendsListVisible === false ||
-    listSays(AuthErrorCode.FRIENDS_LIST_HIDDEN)
+    isErrorCode(listError, AuthErrorCode.FRIENDS_LIST_HIDDEN)
   ) {
     return (
       <NoteCard

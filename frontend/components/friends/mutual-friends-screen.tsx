@@ -6,17 +6,19 @@ import { Button } from "@/components/ui/button";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { useMutualFriends } from "@/hooks/useMutualFriends";
-import { usePublicProfile } from "@/hooks/usePublicProfile";
+import { pickNewestAnswers, usePublicProfile } from "@/hooks/usePublicProfile";
 import { AuthErrorCode } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export function MutualFriendsScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile } = usePublicProfile(username);
-  const { data: users, isPending, error, refetch } = useMutualFriends(username);
+  const profileQuery = usePublicProfile(username);
+  const mutualQuery = useMutualFriends(username);
+  const { data: users, isPending, error, refetch } = mutualQuery;
+  const answers = pickNewestAnswers(profileQuery, mutualQuery);
   const isUnavailable =
-    profile === null ||
-    (!users && isErrorCode(error, AuthErrorCode.USER_NOT_FOUND));
+    answers.profile === null ||
+    isErrorCode(answers.listError, AuthErrorCode.USER_NOT_FOUND);
 
   return (
     <View className="flex-1 bg-background">

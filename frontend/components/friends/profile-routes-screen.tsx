@@ -11,6 +11,7 @@ import {
   useProfileRoutes,
 } from "@/hooks/useProfileRoutes";
 import {
+  pickNewestAnswers,
   publicProfileQueryOptions,
   usePublicProfile,
 } from "@/hooks/usePublicProfile";
@@ -19,8 +20,8 @@ import { isErrorCode } from "@/lib/utils/error";
 
 export function ProfileRoutesScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile, dataUpdatedAt: profileUpdatedAt } =
-    usePublicProfile(username);
+  const profileQuery = usePublicProfile(username);
+  const profile = profileQuery.data;
   const queryClient = useQueryClient();
   const query = useProfileRoutes(username);
   const queryKey = useMemo(
@@ -36,12 +37,8 @@ export function ProfileRoutesScreen() {
       ? `${firstName}'s routes`
       : "Routes";
 
-  const { data, dataUpdatedAt, error } = query;
-  const note = getNote(
-    profileUpdatedAt >= dataUpdatedAt ? profile : undefined,
-    Boolean(data),
-    error,
-  );
+  const answers = pickNewestAnswers(profileQuery, query);
+  const note = getNote(answers.profile, answers.listError);
 
   return (
     <View className="flex-1 bg-background">
@@ -80,16 +77,18 @@ export function ProfileRoutesScreen() {
 
 function getNote(
   profile: PublicProfileResponse | null | undefined,
-  hasRoutes: boolean,
-  error: unknown,
+  listError: unknown,
 ) {
-  const listSays = (code: AuthErrorCode) =>
-    !hasRoutes && isErrorCode(error, code);
-
-  if (profile === null || listSays(AuthErrorCode.USER_NOT_FOUND)) {
+  if (
+    profile === null ||
+    isErrorCode(listError, AuthErrorCode.USER_NOT_FOUND)
+  ) {
     return <ProfileUnavailableCard />;
   }
-  if (profile?.previewOnly || listSays(AuthErrorCode.PRIVATE_ACCOUNT)) {
+  if (
+    profile?.previewOnly ||
+    isErrorCode(listError, AuthErrorCode.PRIVATE_ACCOUNT)
+  ) {
     return (
       <NoteCard
         className="self-stretch"
