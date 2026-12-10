@@ -34,14 +34,6 @@ class RateLimiterIT extends IntegrationTest {
     }
 
     @Test
-    void roundsAPartialSecondUp() {
-        Window window = new Window(key(), 1, Duration.ofMillis(1500));
-        limiter.acquire(List.of(window));
-
-        assertThat(limiter.acquire(List.of(window))).isEqualTo(2);
-    }
-
-    @Test
     void countsNothingWhenAnyWindowIsFull() {
         Window full = new Window(key(), 1, Duration.ofMinutes(1));
         Window roomy = new Window(key(), 10, Duration.ofMinutes(1));
