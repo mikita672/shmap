@@ -1,0 +1,462 @@
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import type { BottomSheetProps } from "@gorhom/bottom-sheet";
+import type { SortableGridProps } from "react-native-sortables";
+
+import RouteScreen from "@/app/route/[routeId]/index";
+import { getChat } from "@/lib/api/chats";
+import { getPublicProfile } from "@/lib/api/profiles";
+import {
+  deleteRoute,
+  getRoute,
+  getRouteSuggestions,
+  removeRouteStop,
+  reorderRouteStops,
+  retryRoutePath,
+  suggestRoutePlaces,
+  updateRoute,
+} from "@/lib/api/routes";
+import { getMe } from "@/lib/api/users";
+import { openRouteInMaps } from "@/lib/open-route-in-maps";
+import type {
+  ChatResponse,
+  RouteResponse,
+  RouteStopResponse,
+  RouteSuggestionsResponse,
+} from "@/lib/types/api";
+import {
+  axiosError,
+  axiosResponse,
+  makeChat,
+  makeEmptyPath,
+  makeFeedRoute,
+  makePlace,
+  makeProfile,
+  makeRoute,
+  makeRouteStop,
+  makeUser,
+} from "@/test/fixtures";
+import { cameraRefMethods } from "@/test/mocks/maplibre";
+import { createTestQueryClient, renderWithProviders } from "@/test/utils";
+import {
+  makeCompletion,
+  makeSuggestion,
+  makeSuggestions,
+} from "../../../components/routes/routes.helpers";
+
+jest.mock("@/lib/api/routes");
+jest.mock("@/lib/api/chats");
+jest.mock("@/lib/api/users");
+jest.mock("@/lib/api/profiles");
+jest.mock("@/lib/open-route-in-maps");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+
+// The shared mock has no __esModule flag, so RouteSheet's default import would get the
+// whole module object. This one also renders the sheet's custom handle and background.
+jest.mock("@gorhom/bottom-sheet", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const actual = jest.requireActual("@gorhom/bottom-sheet/mock");
+  function BottomSheet(props: BottomSheetProps) {
+    const Handle = props.handleComponent as React.ComponentType<object>;
+    const Background = props.backgroundComponent as React.ComponentType<{
+      style: object;
+    }>;
+    return React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(Background, { style: { opacity: 1 } }),
+      React.createElement(Handle),
+      props.children,
+    );
+  }
+  return { ...actual, __esModule: true, default: BottomSheet };
+});
+
+// Drag gestures cannot be driven in Jest: the real Sortable.Grid is wrapped to record its
+// props, so a test can report a drop the way the library does.
+const mockGridProps: { current: SortableGridProps<RouteStopResponse> | null } = {
+  current: null,
+};
+jest.mock("react-native-sortables", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const actual = jest.requireActual<typeof import("react-native-sortables")>(
+    "react-native-sortables",
+  );
+  const Grid = actual.default.Grid as React.ComponentType<
+    SortableGridProps<RouteStopResponse>
+  >;
+  function RecordingGrid(props: SortableGridProps<RouteStopResponse>) {
+    mockGridProps.current = props;
+    return React.createElement(Grid, props);
+  }
+  return {
+    ...actual,
+    __esModule: true,
+    default: { ...actual.default, Grid: RecordingGrid },
+  };
+});
+
+const me = makeProfile({ id: 1 });
+const anna = makeUser({ id: 2, firstName: "Anna", lastName: "Nowak", username: "anna" });
+const chat = makeChat({ id: 50, type: "DIRECT", name: null, members: [anna] });
+const stops = [
+  makeRouteStop({
+    id: 401,
+    place: makePlace({ name: "Palace of Culture", latitude: 52.2, longitude: 21.0 }),
+  }),
+  makeRouteStop({
+    id: 402,
+    place: makePlace({ name: "Old Town", latitude: 52.3, longitude: 21.1 }),
+  }),
+];
+const route = makeRoute({
+  id: 300,
+  chatId: 50,
+  name: "Old Town walk",
+  member: true,
+  canEdit: true,
+  stops,
+  interests: [{ user: anna, categories: ["MUSEUMS"] }],
+});
+const suggestionSet = makeSuggestions({
+  suggestions: [
+    makeSuggestion({
+      id: 701,
+      place: makePlace({ name: "National Museum", latitude: 52.25, longitude: 20.9 }),
+    }),
+  ],
+});
+
+interface Seed {
+  route?: RouteResponse;
+  chat?: ChatResponse;
+  suggestions?: RouteSuggestionsResponse | null;
+}
+
+function renderScreen({
+  route: seededRoute = route,
+  chat: seededChat = chat,
+  suggestions = suggestionSet,
+}: Seed = {}) {
+  const queryClient = createTestQueryClient();
+  queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
+  queryClient.setQueryData(["routes", 300], seededRoute);
+  jest.mocked(getRoute).mockResolvedValue(axiosResponse(seededRoute));
+  queryClient.setQueryData(["chats", 50], seededChat);
+  jest.mocked(getChat).mockResolvedValue(axiosResponse(seededChat));
+  queryClient.setQueryData(["users", "me"], me);
+  jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
+  queryClient.setQueryData(["routes", 300, "suggestions"], suggestions);
+  jest.mocked(getRouteSuggestions).mockResolvedValue(axiosResponse(suggestions!));
+  return renderWithProviders(<RouteScreen />, { queryClient });
+}
+
+function renderUncached() {
+  const queryClient = createTestQueryClient();
+  queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
+  jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
+  return renderWithProviders(<RouteScreen />, { queryClient });
+}
+
+describe("RouteScreen", () => {
+  beforeEach(() => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ routeId: "300" });
+    jest.mocked(getPublicProfile).mockReturnValue(new Promise(() => {}));
+    mockGridProps.current = null;
+  });
+
+  describe("loading", () => {
+    it("shows a spinner while the route loads", async () => {
+      jest.mocked(getRoute).mockReturnValue(new Promise(() => {}));
+      await renderUncached();
+
+      expect(screen.getByRole("heading", { name: "Route" })).toBeOnTheScreen();
+      expect(
+        screen.container.queryAll((node) => node.type === "ActivityIndicator"),
+      ).toHaveLength(1);
+    });
+
+    it("shows a load error with a retry", async () => {
+      jest
+        .mocked(getRoute)
+        .mockRejectedValueOnce(axiosError(500, { message: "Server error" }))
+        .mockRejectedValueOnce(axiosError(500, { message: "Server error" }))
+        .mockRejectedValueOnce(axiosError(500, { message: "Server error" }))
+        .mockResolvedValue(axiosResponse({ ...route, chatId: null, member: false }));
+      await renderUncached();
+
+      expect(await screen.findByText("Server error")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+
+      expect(
+        await screen.findByRole("heading", { name: "Old Town walk" }),
+      ).toBeOnTheScreen();
+    });
+
+    it("falls back to a generic load error", async () => {
+      jest.mocked(getRoute).mockRejectedValue(new Error(""));
+      await renderUncached();
+
+      expect(await screen.findByText("Couldn't load this route")).toBeOnTheScreen();
+    });
+
+    it("drops a route deleted meanwhile from the feed", async () => {
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryData(["routes", 300], route);
+      queryClient.setQueryData(["feed"], {
+        pages: [{ routes: [makeFeedRoute({ id: 300 }), makeFeedRoute({ id: 301 })], nextCursor: null }],
+        pageParams: [null],
+      });
+      jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
+      jest.mocked(getChat).mockResolvedValue(axiosResponse(chat));
+      jest.mocked(getRouteSuggestions).mockResolvedValue(axiosResponse(suggestionSet));
+      jest
+        .mocked(getRoute)
+        .mockRejectedValue(axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Gone" }));
+      await renderWithProviders(<RouteScreen />, { queryClient });
+
+      expect(await screen.findByText("This route isn't available")).toBeOnTheScreen();
+      await waitFor(() =>
+        expect(
+          queryClient
+            .getQueryData<{ pages: { routes: { id: number }[] }[] }>(["feed"])
+            ?.pages[0].routes.map(({ id }) => id),
+        ).toEqual([301]),
+      );
+    });
+  });
+
+  describe("planning a route", () => {
+    it("shows the route on the map with its chat in the header", async () => {
+      await renderScreen();
+
+      expect(screen.getByRole("heading", { name: "Old Town walk" })).toBeOnTheScreen();
+      expect(await screen.findByText("Anna Nowak")).toBeOnTheScreen();
+      expect(screen.getByTestId("maplibre.ViewAnnotation.stop-401")).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Stop 2: Old Town" }),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole("link", { name: /^Map data/ })).toBeOnTheScreen();
+    });
+
+    it("opens the add-stop screen", async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: /Add place/ }));
+
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: "/route/[routeId]/add-stop",
+        params: { routeId: "300" },
+      });
+    });
+
+    it("changes the travel mode", async () => {
+      jest.mocked(updateRoute).mockReturnValue(new Promise(() => {}));
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("tab", { name: "Driving" }));
+
+      await waitFor(() =>
+        expect(updateRoute).toHaveBeenCalledWith(300, { travelMode: "DRIVING" }),
+      );
+    });
+
+    it("opens the route in map apps", async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: /Open in maps/ }));
+
+      expect(openRouteInMaps).toHaveBeenCalledWith(route);
+    });
+
+    it("selects a stop from the list and removes it", async () => {
+      jest.mocked(removeRouteStop).mockReturnValue(new Promise(() => {}));
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Stop 1: Palace of Culture" }));
+      expect(cameraRefMethods.easeTo).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [21.0, 52.2] }),
+      );
+      await fireEvent.press(screen.getByRole("button", { name: /Remove/ }));
+
+      await waitFor(() => expect(removeRouteStop).toHaveBeenCalledWith(300, 401));
+      expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeOnTheScreen();
+    });
+
+    it("saves a new stop order", async () => {
+      jest.mocked(reorderRouteStops).mockReturnValue(new Promise(() => {}));
+      await renderScreen();
+
+      await act(async () => {
+        mockGridProps.current!.onDragEnd!({
+          key: "402",
+          fromIndex: 1,
+          toIndex: 0,
+          indexToKey: ["402", "401"],
+          keyToIndex: { 402: 0, 401: 1 },
+          data: [stops[1], stops[0]],
+        });
+      });
+
+      await waitFor(() =>
+        expect(reorderRouteStops).toHaveBeenCalledWith(300, [402, 401]),
+      );
+    });
+
+    it("retries a path that could not be loaded", async () => {
+      jest.mocked(retryRoutePath).mockReturnValue(new Promise(() => {}));
+      await renderScreen({ route: { ...route, path: makeEmptyPath("UNAVAILABLE") } });
+
+      await fireEvent.press(screen.getByRole("button", { name: /Try again/ }));
+
+      await waitFor(() => expect(retryRoutePath).toHaveBeenCalledWith(300));
+    });
+
+    it("retries a path the server has been calculating for too long", async () => {
+      jest.mocked(retryRoutePath).mockReturnValue(new Promise(() => {}));
+      await renderScreen({
+        route: {
+          ...route,
+          path: makeEmptyPath("PENDING"),
+          updatedAt: "2020-01-01T00:00:00Z",
+        },
+      });
+
+      await waitFor(() => expect(retryRoutePath).toHaveBeenCalledWith(300));
+    });
+
+    it("opens the route options and goes back after deleting", async () => {
+      jest.mocked(deleteRoute).mockResolvedValue(axiosResponse(undefined));
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Route options" }));
+      await fireEvent.press(screen.getByRole("menuitem", { name: /Delete route/ }));
+      await fireEvent.press(screen.getByRole("button", { name: /Delete route/ }));
+
+      await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    });
+
+    it("closes the route options", async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Route options" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Close" }));
+
+      expect(screen.queryByRole("menuitem")).not.toBeOnTheScreen();
+    });
+  });
+
+  describe("suggestions", () => {
+    it("opens the suggestions, fits the map and selects one on the map", async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: /Suggestions · 1/ }));
+
+      expect(screen.getByText("1 of 2 people picked")).toBeOnTheScreen();
+      expect(cameraRefMethods.fitBounds).toHaveBeenCalledTimes(1);
+      await fireEvent.press(screen.getByTestId("maplibre.ViewAnnotation.suggestion-701"));
+      expect(screen.getByText("Why AI picked it")).toBeOnTheScreen();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Back to suggestions" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Close suggestions" }));
+
+      expect(
+        screen.queryByTestId("maplibre.ViewAnnotation.suggestion-701"),
+      ).not.toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: /Add place/ })).toBeOnTheScreen();
+    });
+
+    it("refits the map after new suggestions arrive", async () => {
+      jest.mocked(suggestRoutePlaces).mockResolvedValue(axiosResponse(suggestionSet));
+      await renderScreen();
+      await fireEvent.press(screen.getByRole("button", { name: /Suggestions · 1/ }));
+
+      await fireEvent.press(screen.getByRole("button", { name: /Ask AI for places/ }));
+      await fireEvent.press(screen.getByRole("button", { name: "Suggest" }));
+
+      await waitFor(() => expect(cameraRefMethods.fitBounds).toHaveBeenCalledTimes(2));
+    });
+
+    it("closes the suggestions when a stop is picked on the map", async () => {
+      await renderScreen();
+      await fireEvent.press(screen.getByRole("button", { name: /Suggestions · 1/ }));
+
+      await fireEvent.press(screen.getByTestId("maplibre.ViewAnnotation.stop-402"));
+
+      expect(screen.queryByText("Close suggestions")).not.toBeOnTheScreen();
+      expect(screen.getByText("Old Town")).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Dismiss place details" }),
+      ).toBeOnTheScreen();
+    });
+
+    it("offers suggestions without a member count when the chat is unknown", async () => {
+      await renderScreen({ route: { ...route, chatId: null } });
+
+      await fireEvent.press(screen.getByRole("button", { name: /Suggestions/ }));
+
+      expect(screen.getByText("1 picked")).toBeOnTheScreen();
+    });
+  });
+
+  describe("limited access", () => {
+    it("shows a finished route without planning actions", async () => {
+      const onEdit = { ...route, completion: makeCompletion() };
+      await renderScreen({ route: onEdit });
+
+      expect(screen.queryByRole("button", { name: /Add place/ })).not.toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: "Driving" })).toBeDisabled();
+      expect(screen.queryByLabelText("Drag to reorder")).not.toBeOnTheScreen();
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Edit finished route details" }),
+      );
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: "/route/[routeId]/done",
+        params: { routeId: "300" },
+      });
+
+      await fireEvent.press(screen.getByRole("button", { name: "Stop 1: Palace of Culture" }));
+      expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeOnTheScreen();
+    });
+
+    it("tells a former friend they can only look at the route", async () => {
+      await renderScreen({ route: { ...route, canEdit: false } });
+
+      expect(await screen.findByText("You're no longer friends")).toBeOnTheScreen();
+      expect(screen.getByText("You can still see this route.")).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["a group chat", makeChat({ id: 50, type: "GROUP", name: "Crew", members: [anna] } as Partial<ChatResponse>)],
+      ["a chat without the other member", makeChat({ id: 50, type: "DIRECT", name: null, members: [] })],
+    ])("shows no friendship notice in %s", async (_label, otherChat) => {
+      await renderScreen({ route: { ...route, canEdit: false }, chat: otherChat });
+
+      await waitFor(() => expect(getChat).toHaveBeenCalled());
+      expect(screen.queryByText("You're no longer friends")).not.toBeOnTheScreen();
+    });
+
+    it("shows an outsider's view without chat, suggestions or options", async () => {
+      await renderScreen({
+        route: { ...route, chatId: null, member: false, canEdit: false },
+      });
+
+      expect(screen.getByRole("heading", { name: "Old Town walk" })).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Route options" })).not.toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: /Suggestions/ })).not.toBeOnTheScreen();
+      expect(getChat).not.toHaveBeenCalled();
+      expect(getRouteSuggestions).not.toHaveBeenCalled();
+    });
+
+    it("offers no path retry to outsiders", async () => {
+      await renderScreen({
+        route: { ...route, member: false, path: makeEmptyPath("UNAVAILABLE") },
+      });
+
+      expect(screen.getByText("Couldn't load the path")).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: /Try again/ })).not.toBeOnTheScreen();
+    });
+  });
+});
