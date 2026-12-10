@@ -65,6 +65,12 @@ beforeEach(() => {
   jest.mocked(resetPassword).mockResolvedValue(OK);
 });
 
+// React Query delivers mutation results in a zero-delay timer. Let the last one run inside
+// act before the test ends, so it does not land after the test as an unwrapped update.
+afterEach(async () => {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+});
+
 describe("PasswordResetScreen email step", () => {
   it("asks for the email and enables Send code once one is typed", async () => {
     await renderWithProviders(<PasswordResetScreen />);

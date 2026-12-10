@@ -28,6 +28,12 @@ async function fill(currentPassword: string, newPassword: string, confirmPasswor
   await fireEvent.changeText(confirm(), confirmPassword);
 }
 
+// React Query delivers mutation results in a zero-delay timer. Let the last one run inside
+// act before the test ends, so it does not land after the test as an unwrapped update.
+afterEach(async () => {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+});
+
 describe("ChangePasswordScreen", () => {
   it("enables Update password once all three fields are filled", async () => {
     await renderWithProviders(<ChangePasswordScreen />);

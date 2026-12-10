@@ -106,6 +106,12 @@ afterAll(() => {
   }
 });
 
+// React Query delivers mutation results in a zero-delay timer. Let the last one run inside
+// act before the test ends, so it does not land after the test as an unwrapped update.
+afterEach(async () => {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+});
+
 describe("RegisterScreen form", () => {
   it("enables Register only when every field is filled and the passwords match", async () => {
     await renderWithProviders(<RegisterScreen />);

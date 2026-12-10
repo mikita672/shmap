@@ -89,6 +89,12 @@ beforeEach(() => {
 
 afterAll(restoreGoogleEnv);
 
+// React Query delivers mutation results in a zero-delay timer. Let the last one run inside
+// act before the test ends, so it does not land after the test as an unwrapped update.
+afterEach(async () => {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+});
+
 describe("LoginScreen form", () => {
   it("shows the login form with the submit button disabled until both fields are filled", async () => {
     await renderWithProviders(<LoginScreen />);
