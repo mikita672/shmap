@@ -43,8 +43,10 @@ import com.sun.net.httpserver.HttpServer;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Talks to a local HTTP server instead of openrouteservice, Photon, Expo and the AI provider, so the real HTTP
- * clients (base URLs, headers, JSON names, error handling) are exercised end to end.
+ * Talks to a local HTTP server instead of openrouteservice, Photon, Expo and
+ * the AI provider, so the real HTTP
+ * clients (base URLs, headers, JSON names, error handling) are exercised end to
+ * end.
  */
 @ActiveProfiles("test")
 @SpringBootTest
@@ -103,6 +105,8 @@ class ExternalClientsWireIT {
         registry.add("spring.http.serviceclient.photon.base-url", () -> base + "/photon");
         registry.add("spring.http.serviceclient.expo.base-url", () -> base + "/expo");
         registry.add("ai.base-url", () -> base + "/ai/v1");
+        registry.add("push.expo.access-token", () -> "");
+        registry.add("ai.reasoning-effort", () -> "");
     }
 
     @AfterAll
@@ -241,7 +245,8 @@ class ExternalClientsWireIT {
                     Map.of("type", "chat.message", "chatId", 5L), "messages", "chat-5"));
         }
         StringBuilder firstBatch = new StringBuilder("{\"data\":[");
-        firstBatch.append("{\"status\":\"error\",\"message\":\"gone\",\"details\":{\"error\":\"DeviceNotRegistered\"}}");
+        firstBatch
+                .append("{\"status\":\"error\",\"message\":\"gone\",\"details\":{\"error\":\"DeviceNotRegistered\"}}");
         for (int i = 1; i < 100; i++) {
             firstBatch.append(",{\"status\":\"ok\",\"id\":\"t").append(i).append("\"}");
         }
