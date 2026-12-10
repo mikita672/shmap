@@ -46,10 +46,10 @@ export function refreshProfileOnError(
   error: unknown,
 ) {
   if (!PROFILE_CHANGED_ERRORS.some((code) => isErrorCode(error, code))) return;
-  void client.invalidateQueries(
-    { queryKey: publicProfileQueryOptions(username).queryKey, exact: true },
-    { cancelRefetch: false },
-  );
+  void client.invalidateQueries({
+    queryKey: publicProfileQueryOptions(username).queryKey,
+    exact: true,
+  });
 }
 
 interface ProfileAnswer {
