@@ -2,18 +2,17 @@ package com.mdzvtt.shmap.friend;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
-
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.mdzvtt.shmap.achievement.Achievement;
 import com.mdzvtt.shmap.support.IntegrationTest;
 import com.mdzvtt.shmap.support.TestUser;
 
@@ -241,23 +240,20 @@ class PublicProfileIT extends IntegrationTest {
     @Nested
     class Achievements {
 
-        /**
-         * People who register before the cutoff earn EARLY_MEMBER on sign-up; later
-         * ones never do.
-         */
-        private static boolean earlyMembersStillJoin() {
-            return Instant.now().isBefore(Achievement.EARLY_MEMBER_CUTOFF);
-        }
+        // The first friend earns FRIENDS_1 on any date. EARLY_MEMBER depends on the
+        // sign-up date, so these
+        // tests don't rely on it (AchievementTest covers its cutoff).
 
         @Test
         void theOwnerSeesEverySeriesWithProgress() throws Exception {
             TestUser me = register();
+            befriend(me, register());
 
             get(me, "/api/v1/profiles/{u}/achievements", me.username())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(11)))
-                    .andExpect(jsonPath("$[?(@.achievement == 'EARLY_MEMBER')].earnedAt",
-                            contains(earlyMembersStillJoin() ? notNullValue() : nullValue())))
+                    .andExpect(jsonPath("$[?(@.achievement == 'FRIENDS_1')].earnedAt", contains(notNullValue())))
+                    .andExpect(jsonPath("$[?(@.achievement == 'FRIENDS_1')].current", contains(1)))
                     .andExpect(jsonPath("$[?(@.achievement == 'ROUTES_1')].current", contains(0)))
                     .andExpect(jsonPath("$[?(@.achievement == 'ROUTES_1')].earnedAt", contains((Object) null)));
         }
@@ -267,12 +263,11 @@ class PublicProfileIT extends IntegrationTest {
             TestUser viewer = register();
             TestUser other = register();
             befriend(other, register());
-            Object[] earned = earlyMembersStillJoin()
-                    ? new Object[] { "FRIENDS_1", "EARLY_MEMBER" }
-                    : new Object[] { "FRIENDS_1" };
 
             get(viewer, "/api/v1/profiles/{u}/achievements", other.username())
-                    .andExpect(jsonPath("$[*].achievement", contains(earned)))
+                    .andExpect(jsonPath("$[*].achievement", hasItem("FRIENDS_1")))
+                    .andExpect(jsonPath("$[*].achievement", not(hasItem("ROUTES_1"))))
+                    .andExpect(jsonPath("$[*].earnedAt", everyItem(notNullValue())))
                     .andExpect(jsonPath("$[*].current", everyItem(nullValue())))
                     .andExpect(jsonPath("$[0].series").value("FRIENDS"))
                     .andExpect(jsonPath("$[0].level").value(1));
