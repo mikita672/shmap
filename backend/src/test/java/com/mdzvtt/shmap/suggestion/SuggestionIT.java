@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -117,36 +118,59 @@ class SuggestionIT extends IntegrationTest {
         return redis.opsForValue().get(userCounterKey(user));
     }
 
+    @FunctionalInterface
+    private interface Steps {
+        void run() throws Exception;
+    }
+
+    /**
+     * The limiter keeps its counters per UTC day. If a test fails and UTC midnight passed while it ran, its requests
+     * may have been split across two days' counters, so it runs once more from the start with new users.
+     */
+    private static void withinOneUtcDay(Steps steps) throws Exception {
+        LocalDate day = LocalDate.now(ZoneOffset.UTC);
+        try {
+            steps.run();
+        } catch (AssertionError e) {
+            if (LocalDate.now(ZoneOffset.UTC).equals(day)) {
+                throw e;
+            }
+            steps.run();
+        }
+    }
+
     @Nested
     class Suggest {
 
         @Test
         void savesThePicksInTheModelsOrder() throws Exception {
-            Crew crew = crew();
-            photonFindsPlaces();
-            modelAnswers(picks("c2", "Classic Polish food.", "c1", "  Green break between stops.  "));
+            withinOneUtcDay(() -> {
+                Crew crew = crew();
+                photonFindsPlaces();
+                modelAnswers(picks("c2", "Classic Polish food.", "c1", "  Green break between stops.  "));
 
-            post(crew.friend(), "/api/v1/routes/{id}/suggestions", json("note", "  vegetarian please  "),
-                    crew.routeId())
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.suggestedBy.id").value(crew.friend().id()))
-                    .andExpect(jsonPath("$.suggestedAt").isNotEmpty())
-                    .andExpect(jsonPath("$.note").value("vegetarian please"))
-                    .andExpect(jsonPath("$.model").value("test-model-2026"))
-                    .andExpect(jsonPath("$.suggestions", hasSize(2)))
-                    .andExpect(jsonPath("$.suggestions[0].category").value("FOOD"))
-                    .andExpect(jsonPath("$.suggestions[0].place.name").value("Pod Aniołami"))
-                    .andExpect(jsonPath("$.suggestions[0].place.osmId").value("N101"))
-                    .andExpect(jsonPath("$.suggestions[0].place.address").value("Floriańska 5, Kraków"))
-                    .andExpect(jsonPath("$.suggestions[0].reason").value("Classic Polish food."))
-                    .andExpect(jsonPath("$.suggestions[1].category").value("PARKS"))
-                    .andExpect(jsonPath("$.suggestions[1].place.name").value("Planty"))
-                    .andExpect(jsonPath("$.suggestions[1].reason").value("Green break between stops."));
+                post(crew.friend(), "/api/v1/routes/{id}/suggestions", json("note", "  vegetarian please  "),
+                        crew.routeId())
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.suggestedBy.id").value(crew.friend().id()))
+                        .andExpect(jsonPath("$.suggestedAt").isNotEmpty())
+                        .andExpect(jsonPath("$.note").value("vegetarian please"))
+                        .andExpect(jsonPath("$.model").value("test-model-2026"))
+                        .andExpect(jsonPath("$.suggestions", hasSize(2)))
+                        .andExpect(jsonPath("$.suggestions[0].category").value("FOOD"))
+                        .andExpect(jsonPath("$.suggestions[0].place.name").value("Pod Aniołami"))
+                        .andExpect(jsonPath("$.suggestions[0].place.osmId").value("N101"))
+                        .andExpect(jsonPath("$.suggestions[0].place.address").value("Floriańska 5, Kraków"))
+                        .andExpect(jsonPath("$.suggestions[0].reason").value("Classic Polish food."))
+                        .andExpect(jsonPath("$.suggestions[1].category").value("PARKS"))
+                        .andExpect(jsonPath("$.suggestions[1].place.name").value("Planty"))
+                        .andExpect(jsonPath("$.suggestions[1].reason").value("Green break between stops."));
 
-            get(crew.owner(), "/api/v1/routes/{id}/suggestions", crew.routeId())
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.suggestions[*].place.name", contains("Pod Aniołami", "Planty")));
-            assertThat(usedToday(crew.friend())).isEqualTo("1");
+                get(crew.owner(), "/api/v1/routes/{id}/suggestions", crew.routeId())
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.suggestions[*].place.name", contains("Pod Aniołami", "Planty")));
+                assertThat(usedToday(crew.friend())).isEqualTo("1");
+            });
         }
 
         @Test
@@ -246,24 +270,26 @@ class SuggestionIT extends IntegrationTest {
 
         @Test
         void anEmptyRouteNeedsAPointOnTheMap() throws Exception {
-            TestUser owner = register();
-            TestUser friend = register();
-            befriend(owner, friend);
-            long routeId = createRoute(owner, groupChat(owner, "G", friend), "Empty");
-            interests(owner, routeId, "CAFES");
-            when(photonApi.search(anyString(), anyString(), anyInt(), anyString()))
-                    .thenReturn(new PhotonResponse(List.of(feature("N", 9, "Cafe", 10, 20))));
-            modelAnswers(picks("c1", "Coffee."));
+            withinOneUtcDay(() -> {
+                TestUser owner = register();
+                TestUser friend = register();
+                befriend(owner, friend);
+                long routeId = createRoute(owner, groupChat(owner, "G", friend), "Empty");
+                interests(owner, routeId, "CAFES");
+                when(photonApi.search(anyString(), anyString(), anyInt(), anyString()))
+                        .thenReturn(new PhotonResponse(List.of(feature("N", 9, "Cafe", 10, 20))));
+                modelAnswers(picks("c1", "Coffee."));
 
-            post(owner, "/api/v1/routes/{id}/suggestions", json(), routeId)
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.fieldErrors.near")
-                            .value("A point on the map is required for a route without stops"));
-            post(owner, "/api/v1/routes/{id}/suggestions", json("near", json("latitude", 10, "longitude", 20)),
-                    routeId)
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.suggestions[0].place.name").value("Cafe"));
-            assertThat(usedToday(owner)).isEqualTo("1");
+                post(owner, "/api/v1/routes/{id}/suggestions", json(), routeId)
+                        .andExpect(status().isBadRequest())
+                        .andExpect(jsonPath("$.fieldErrors.near")
+                                .value("A point on the map is required for a route without stops"));
+                post(owner, "/api/v1/routes/{id}/suggestions", json("near", json("latitude", 10, "longitude", 20)),
+                        routeId)
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.suggestions[0].place.name").value("Cafe"));
+                assertThat(usedToday(owner)).isEqualTo("1");
+            });
         }
 
         @Test
@@ -395,48 +421,53 @@ class SuggestionIT extends IntegrationTest {
 
         @Test
         void eachUserGetsThreeAsksADay() throws Exception {
-            Crew crew = crew();
-            photonFindsPlaces();
-            modelAnswers(picks("c1", "Again."));
-            for (int i = 0; i < 3; i++) {
-                post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
+            withinOneUtcDay(() -> {
+                Crew crew = crew();
+                photonFindsPlaces();
+                modelAnswers(picks("c1", "Again."));
+                for (int i = 0; i < 3; i++) {
+                    post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
+                            .andExpect(status().isCreated());
+                }
+
+                String retryAfter = post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
+                        .andExpect(status().isTooManyRequests())
+                        .andExpect(jsonPath("$.code").value("SUGGESTION_LIMIT_REACHED"))
+                        .andExpect(jsonPath("$.message").value("You can ask for suggestions 3 times a day. Try again tomorrow"))
+                        .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
+
+                assertThat(Long.parseLong(retryAfter)).isBetween(1L, 86_400L);
+                post(crew.friend(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
                         .andExpect(status().isCreated());
-            }
-
-            String retryAfter = post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
-                    .andExpect(status().isTooManyRequests())
-                    .andExpect(jsonPath("$.code").value("SUGGESTION_LIMIT_REACHED"))
-                    .andExpect(jsonPath("$.message").value("You can ask for suggestions 3 times a day. Try again tomorrow"))
-                    .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
-
-            assertThat(Long.parseLong(retryAfter)).isBetween(1L, 86_400L);
-            post(crew.friend(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
-                    .andExpect(status().isCreated());
-            assertThat(redis.getExpire(userCounterKey(crew.owner()))).isBetween(86_000L, 172_800L);
+                assertThat(redis.getExpire(userCounterKey(crew.owner()))).isBetween(86_000L, 172_800L);
+            });
         }
 
         @Test
         void theDailyTotalForEveryoneIsCappedWithoutUsingTheUsersAllowance() throws Exception {
-            Crew crew = crew();
-            photonFindsPlaces();
-            modelAnswers(picks("c1", "x"));
-            String globalKey = "ai:suggestions:all:" + LocalDate.now(ZoneOffset.UTC);
-            String before = redis.opsForValue().get(globalKey);
-            redis.opsForValue().set(globalKey, "1000");
-            try {
-                post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
-                        .andExpect(status().isTooManyRequests())
-                        .andExpect(jsonPath("$.message").value("Suggestions are used up for today. Try again tomorrow"))
-                        .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
-                assertThat(usedToday(crew.owner())).isEqualTo("0");
-                verify(chatCompletionsApi, never()).complete(any());
-            } finally {
-                if (before == null) {
-                    redis.delete(globalKey);
-                } else {
-                    redis.opsForValue().set(globalKey, before);
+            withinOneUtcDay(() -> {
+                clearInvocations(chatCompletionsApi);
+                Crew crew = crew();
+                photonFindsPlaces();
+                modelAnswers(picks("c1", "x"));
+                String globalKey = "ai:suggestions:all:" + LocalDate.now(ZoneOffset.UTC);
+                String before = redis.opsForValue().get(globalKey);
+                redis.opsForValue().set(globalKey, "1000");
+                try {
+                    post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
+                            .andExpect(status().isTooManyRequests())
+                            .andExpect(jsonPath("$.message").value("Suggestions are used up for today. Try again tomorrow"))
+                            .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+                    assertThat(usedToday(crew.owner())).isEqualTo("0");
+                    verify(chatCompletionsApi, never()).complete(any());
+                } finally {
+                    if (before == null) {
+                        redis.delete(globalKey);
+                    } else {
+                        redis.opsForValue().set(globalKey, before);
+                    }
                 }
-            }
+            });
         }
     }
 
@@ -445,14 +476,16 @@ class SuggestionIT extends IntegrationTest {
 
         @Test
         void aFailedModelCallStillUsesOneOfTheDailyAsks() throws Exception {
-            Crew crew = crew();
-            photonFindsPlaces();
-            modelAnswers("not json");
+            withinOneUtcDay(() -> {
+                Crew crew = crew();
+                photonFindsPlaces();
+                modelAnswers("not json");
 
-            post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
-                    .andExpect(status().isServiceUnavailable());
+                post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
+                        .andExpect(status().isServiceUnavailable());
 
-            assertThat(usedToday(crew.owner())).isEqualTo("1");
+                assertThat(usedToday(crew.owner())).isEqualTo("1");
+            });
         }
 
         private void expectUnavailable(Crew crew) throws Exception {
