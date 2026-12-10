@@ -53,6 +53,21 @@ class PushIT extends IntegrationTest {
         return sentTo(token).getFirst();
     }
 
+    /**
+     * Pushes of one kind only. befriend() starts friend pushes that run
+     * asynchronously after the commit, so one
+     * may still reach a token registered after it; tests about chat pushes match on
+     * data.type to ignore them.
+     */
+    private List<ExpoPushMessage> sentTo(String token, String type) {
+        return sentTo(token).stream().filter(message -> type.equals(message.data().get("type"))).toList();
+    }
+
+    private ExpoPushMessage awaitPush(String token, String type) {
+        await().atMost(Duration.ofSeconds(10)).until(() -> !sentTo(token, type).isEmpty());
+        return sentTo(token, type).getFirst();
+    }
+
     private void expoAccepts() {
         when(expoPushApi.send(anyList())).thenAnswer(invocation -> {
             List<?> batch = invocation.getArgument(0);
@@ -125,7 +140,7 @@ class PushIT extends IntegrationTest {
 
             long messageId = sendText(sender, chatId, "See you at 6");
 
-            ExpoPushMessage push = awaitPush(receiverToken);
+            ExpoPushMessage push = awaitPush(receiverToken, "chat.message");
             assertThat(push.title()).isEqualTo("Anna Nowak");
             assertThat(push.body()).isEqualTo("See you at 6");
             assertThat(push.data()).containsEntry("type", "chat.message")
@@ -135,7 +150,7 @@ class PushIT extends IntegrationTest {
             assertThat(push.threadId()).isEqualTo("chat-" + chatId);
             assertThat(push.sound()).isEqualTo("default");
             assertThat(push.priority()).isEqualTo("high");
-            assertThat(sentTo(senderToken)).isEmpty();
+            assertThat(sentTo(senderToken, "chat.message")).isEmpty();
         }
 
         @Test
@@ -150,7 +165,8 @@ class PushIT extends IntegrationTest {
 
             await().atMost(Duration.ofSeconds(10))
                     .until(() -> sentTo(token).stream().anyMatch(m -> "Olga: Who's in?".equals(m.body())));
-            ExpoPushMessage push = sentTo(token).stream().filter(m -> "Olga: Who's in?".equals(m.body())).findFirst().orElseThrow();
+            ExpoPushMessage push = sentTo(token).stream().filter(m -> "Olga: Who's in?".equals(m.body())).findFirst()
+                    .orElseThrow();
             assertThat(push.title()).isEqualTo("Weekend");
         }
 
@@ -163,7 +179,7 @@ class PushIT extends IntegrationTest {
 
             long chatId = groupChat(owner, "Weekend", member);
 
-            ExpoPushMessage push = awaitPush(token);
+            ExpoPushMessage push = awaitPush(token, "chat.added");
             assertThat(push.title()).isEqualTo("Weekend");
             assertThat(push.body()).isEqualTo("Olga added you to the group");
             assertThat(push.data()).containsEntry("type", "chat.added").containsEntry("chatId", chatId);
@@ -182,8 +198,8 @@ class PushIT extends IntegrationTest {
             post(sender, "/api/v1/chats/{id}/messages", json("place", place("Wawel", 50.05, 19.93)), chatId)
                     .andExpect(status().isCreated());
 
-            await().atMost(Duration.ofSeconds(10)).until(() -> sentTo(token).size() == 2);
-            List<String> bodies = sentTo(token).stream().map(ExpoPushMessage::body).toList();
+            await().atMost(Duration.ofSeconds(10)).until(() -> sentTo(token, "chat.message").size() == 2);
+            List<String> bodies = sentTo(token, "chat.message").stream().map(ExpoPushMessage::body).toList();
             assertThat(bodies).contains("📍 Wawel");
             String longBody = bodies.stream().filter(body -> body.endsWith("…")).findFirst().orElseThrow();
             assertThat(longBody.codePointCount(0, longBody.length())).isEqualTo(180);
@@ -239,9 +255,15 @@ class PushIT extends IntegrationTest {
             befriend(sender, receiver);
             String token = registerToken(receiver);
             when(expoPushApi.send(anyList())).thenAnswer(invocation -> {
-                List<?> batch = invocation.getArgument(0);
-                return new ExpoPushResponse(batch.stream().map(message -> new ExpoPushResponse.Ticket("error", null,
-                        "not registered", new ExpoPushResponse.Details("DeviceNotRegistered"))).toList(), null);
+                // Only the chat push reports the phone as gone, so a late friend push can't
+                // remove the token.
+                List<ExpoPushMessage> batch = invocation.getArgument(0);
+                return new ExpoPushResponse(batch.stream()
+                        .map(message -> "chat.message".equals(message.data().get("type"))
+                                ? new ExpoPushResponse.Ticket("error", null, "not registered",
+                                        new ExpoPushResponse.Details("DeviceNotRegistered"))
+                                : new ExpoPushResponse.Ticket("ok", "id", null, null))
+                        .toList(), null);
             });
 
             sendText(sender, directChat(sender, receiver), "hello?");
@@ -259,12 +281,13 @@ class PushIT extends IntegrationTest {
             long chatId = directChat(sender, receiver);
 
             sendText(sender, chatId, "one");
-            awaitPush(token);
+            awaitPush(token, "chat.message");
             Mockito.doAnswer(invocation -> new ExpoPushResponse(List.of(new ExpoPushResponse.Ticket("error", null,
-                    "too big", new ExpoPushResponse.Details("MessageTooBig"))), null)).when(expoPushApi).send(anyList());
+                    "too big", new ExpoPushResponse.Details("MessageTooBig"))), null)).when(expoPushApi)
+                    .send(anyList());
             sendText(sender, chatId, "two");
 
-            await().atMost(Duration.ofSeconds(10)).until(() -> sentTo(token).size() >= 2);
+            await().atMost(Duration.ofSeconds(10)).until(() -> sentTo(token, "chat.message").size() >= 2);
             Thread.sleep(300);
             assertThat(tokensOf(receiver)).containsExactly(token);
         }
