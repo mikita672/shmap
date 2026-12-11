@@ -2,7 +2,11 @@ import { hasSearchText, matchesFriendSearch } from "@/lib/friend-search";
 import { makeUser } from "@/test/fixtures";
 
 const lukasz = {
-  user: makeUser({ username: "lukasz.s", firstName: "Łukasz", lastName: "Ślęzak" }),
+  user: makeUser({
+    username: "lukasz.s",
+    firstName: "Łukasz",
+    lastName: "Ślęzak",
+  }),
 };
 
 describe("matchesFriendSearch", () => {

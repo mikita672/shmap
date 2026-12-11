@@ -36,7 +36,9 @@ type RouteInfoHelpers = Pick<
   | "getRouterState"
 >;
 
-export async function renderRouter(...args: Parameters<typeof expoRenderRouter>) {
+export async function renderRouter(
+  ...args: Parameters<typeof expoRenderRouter>
+) {
   const pending = expoRenderRouter(...args);
   const helpers: RouteInfoHelpers = {
     getPathname: pending.getPathname,

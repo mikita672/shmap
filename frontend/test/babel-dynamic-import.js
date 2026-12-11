@@ -23,12 +23,18 @@ module.exports = function dynamicImportToRequire({ types: t }) {
         if (!path.get("callee").isImport()) return;
         if ((state.filename ?? "").includes(nodeModules)) return;
 
-        const requireCall = t.callExpression(t.identifier("require"), path.node.arguments);
+        const requireCall = t.callExpression(
+          t.identifier("require"),
+          path.node.arguments,
+        );
         path.replaceWith(
           t.callExpression(
             t.memberExpression(
               t.callExpression(
-                t.memberExpression(t.identifier("Promise"), t.identifier("resolve")),
+                t.memberExpression(
+                  t.identifier("Promise"),
+                  t.identifier("resolve"),
+                ),
                 [],
               ),
               t.identifier("then"),

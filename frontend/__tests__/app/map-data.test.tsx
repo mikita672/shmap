@@ -18,9 +18,13 @@ describe("MapDataScreen", () => {
   it("introduces the open data the maps are built from", async () => {
     await renderWithProviders(<MapDataScreen />);
 
-    expect(screen.getByRole("heading", { name: "Map data & licenses" })).toBeOnTheScreen();
     expect(
-      screen.getByText("Shmap's maps are built from open data. Tap a row to read its license."),
+      screen.getByRole("heading", { name: "Map data & licenses" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Shmap's maps are built from open data. Tap a row to read its license.",
+      ),
     ).toBeOnTheScreen();
   });
 
@@ -41,13 +45,18 @@ describe("MapDataScreen", () => {
   });
 
   it("opens a credit's license page", async () => {
-    jest.mocked(openBrowserAsync).mockResolvedValue({ type: "opened" } as never);
+    jest
+      .mocked(openBrowserAsync)
+      .mockResolvedValue({ type: "opened" } as never);
     await renderWithProviders(<MapDataScreen />);
     const [first] = allCredits;
 
     await fireEvent.press(screen.getAllByRole("link")[0]);
 
-    expect(openBrowserAsync).toHaveBeenCalledWith(first.url, expect.any(Object));
+    expect(openBrowserAsync).toHaveBeenCalledWith(
+      first.url,
+      expect.any(Object),
+    );
   });
 
   it("shows the full text of every license notice", async () => {

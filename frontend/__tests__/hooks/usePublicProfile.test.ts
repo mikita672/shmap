@@ -23,13 +23,20 @@ import {
   makeUser,
   networkError,
 } from "@/test/fixtures";
-import { createTestQueryClient, flushPromises, renderHookWithProviders } from "@/test/utils";
+import {
+  createTestQueryClient,
+  flushPromises,
+  renderHookWithProviders,
+} from "@/test/utils";
 
 import { refocus } from "./focus.helpers";
 
 jest.mock("@/lib/api/profiles");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-jest.mock("expo-router", () => require("./focus.helpers").expoRouterWithRefocus);
+jest.mock(
+  "expo-router",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("./focus.helpers").expoRouterWithRefocus,
+);
 
 const anna = makePublicProfile({ user: makeUser({ username: "anna" }) });
 
@@ -50,9 +57,13 @@ describe("usePublicProfile", () => {
   it("returns null instead of an error when the user does not exist (or blocked you)", async () => {
     jest
       .mocked(getPublicProfile)
-      .mockRejectedValue(axiosError(404, { code: "USER_NOT_FOUND", message: "User not found" }));
+      .mockRejectedValue(
+        axiosError(404, { code: "USER_NOT_FOUND", message: "User not found" }),
+      );
 
-    const { result } = await renderHookWithProviders(() => usePublicProfile("ghost"));
+    const { result } = await renderHookWithProviders(() =>
+      usePublicProfile("ghost"),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toBeNull();
@@ -66,14 +77,18 @@ describe("usePublicProfile", () => {
   ])("fails on %s", async (_, error) => {
     jest.mocked(getPublicProfile).mockRejectedValue(error);
 
-    const { result } = await renderHookWithProviders(() => usePublicProfile("anna"));
+    const { result } = await renderHookWithProviders(() =>
+      usePublicProfile("anna"),
+    );
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toBe(error);
   });
 
   it("does not fetch without a username", async () => {
-    const { result } = await renderHookWithProviders(() => usePublicProfile(""));
+    const { result } = await renderHookWithProviders(() =>
+      usePublicProfile(""),
+    );
 
     expect(result.current.fetchStatus).toBe("idle");
     expect(result.current.isPending).toBe(true);
@@ -83,14 +98,20 @@ describe("usePublicProfile", () => {
   it("keeps a loaded profile fresh for a while, so a second screen does not refetch it", async () => {
     jest.mocked(getPublicProfile).mockResolvedValue(axiosResponse(anna));
     const queryClient = createTestQueryClient();
-    const first = await renderHookWithProviders(() => usePublicProfile("anna"), {
-      queryClient,
-    });
+    const first = await renderHookWithProviders(
+      () => usePublicProfile("anna"),
+      {
+        queryClient,
+      },
+    );
     await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
 
-    const second = await renderHookWithProviders(() => usePublicProfile("anna"), {
-      queryClient,
-    });
+    const second = await renderHookWithProviders(
+      () => usePublicProfile("anna"),
+      {
+        queryClient,
+      },
+    );
 
     expect(second.result.current.data).toEqual(anna);
     expect(second.result.current.isFetching).toBe(false);
@@ -103,15 +124,21 @@ describe("usePublicProfile", () => {
       .mockRejectedValueOnce(axiosError(404, { code: "USER_NOT_FOUND" }))
       .mockResolvedValueOnce(axiosResponse(anna));
     const queryClient = createTestQueryClient();
-    const first = await renderHookWithProviders(() => usePublicProfile("anna"), {
-      queryClient,
-    });
+    const first = await renderHookWithProviders(
+      () => usePublicProfile("anna"),
+      {
+        queryClient,
+      },
+    );
     await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
     expect(first.result.current.data).toBeNull();
 
-    const second = await renderHookWithProviders(() => usePublicProfile("anna"), {
-      queryClient,
-    });
+    const second = await renderHookWithProviders(
+      () => usePublicProfile("anna"),
+      {
+        queryClient,
+      },
+    );
 
     await waitFor(() => expect(second.result.current.data).toEqual(anna));
     expect(getPublicProfile).toHaveBeenCalledTimes(2);
@@ -134,11 +161,17 @@ describe("refreshProfileOnError", () => {
 
       refreshProfileOnError(queryClient, "anna", axiosError(403, { code }));
 
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profiles", "anna"], exact: true });
-      expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(true);
-      expect(queryClient.getQueryState(["profiles", "anna", "friends"])?.isInvalidated).toBe(
-        false,
-      );
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ["profiles", "anna"],
+        exact: true,
+      });
+      expect(
+        queryClient.getQueryState(["profiles", "anna"])?.isInvalidated,
+      ).toBe(true);
+      expect(
+        queryClient.getQueryState(["profiles", "anna", "friends"])
+          ?.isInvalidated,
+      ).toBe(false);
     },
   );
 
@@ -153,7 +186,9 @@ describe("refreshProfileOnError", () => {
     refreshProfileOnError(queryClient, "anna", error);
 
     expect(invalidate).not.toHaveBeenCalled();
-    expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(
+      false,
+    );
   });
 });
 
@@ -219,8 +254,12 @@ describe("markProfilesStale", () => {
 
     await markProfilesStale(queryClient);
 
-    expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(["profiles", "ola", "friends"])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(
+      true,
+    );
+    expect(
+      queryClient.getQueryState(["profiles", "ola", "friends"])?.isInvalidated,
+    ).toBe(true);
     expect(queryClient.getQueryState(["friends"])?.isInvalidated).toBe(false);
     expect(result.current.isFetching).toBe(false);
     expect(getPublicProfile).toHaveBeenCalledTimes(1);
@@ -232,8 +271,12 @@ describe("useRefetchInvalidatedProfile", () => {
 
   async function seededClient() {
     jest.mocked(getPublicProfile).mockResolvedValue(axiosResponse(anna));
-    jest.mocked(getProfileAchievements).mockResolvedValue(axiosResponse(achievements));
-    jest.mocked(getProfileFriends).mockResolvedValue(axiosResponse([makeUser({ id: 5 })]));
+    jest
+      .mocked(getProfileAchievements)
+      .mockResolvedValue(axiosResponse(achievements));
+    jest
+      .mocked(getProfileFriends)
+      .mockResolvedValue(axiosResponse([makeUser({ id: 5 })]));
     const queryClient = createTestQueryClient();
     await queryClient.prefetchQuery(publicProfileQueryOptions("anna"));
     await queryClient.prefetchQuery(profileAchievementsQueryOptions("anna"));
@@ -246,7 +289,9 @@ describe("useRefetchInvalidatedProfile", () => {
     const queryClient = await seededClient();
     await markProfilesStale(queryClient);
 
-    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), { queryClient });
+    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), {
+      queryClient,
+    });
     await flushPromises();
 
     expect(getPublicProfile).not.toHaveBeenCalled();
@@ -255,7 +300,9 @@ describe("useRefetchInvalidatedProfile", () => {
 
   it("refetches the outdated profile and achievements when the screen is focused again", async () => {
     const queryClient = await seededClient();
-    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), { queryClient });
+    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), {
+      queryClient,
+    });
     await markProfilesStale(queryClient);
 
     await refocus();
@@ -265,13 +312,17 @@ describe("useRefetchInvalidatedProfile", () => {
     expect(getProfileAchievements).toHaveBeenCalledTimes(1);
     expect(getProfileFriends).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(queryClient.getQueryState(["profiles", "anna"])?.isInvalidated).toBe(false),
+      expect(
+        queryClient.getQueryState(["profiles", "anna"])?.isInvalidated,
+      ).toBe(false),
     );
   });
 
   it("leaves fresh queries alone on refocus", async () => {
     const queryClient = await seededClient();
-    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), { queryClient });
+    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), {
+      queryClient,
+    });
 
     await refocus();
     await flushPromises();
@@ -282,7 +333,9 @@ describe("useRefetchInvalidatedProfile", () => {
 
   it("refetches only the outdated one of the two", async () => {
     const queryClient = await seededClient();
-    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), { queryClient });
+    await renderHookWithProviders(() => useRefetchInvalidatedProfile("anna"), {
+      queryClient,
+    });
     await queryClient.invalidateQueries({
       queryKey: ["profiles", "anna", "achievements"],
       refetchType: "none",
@@ -290,7 +343,9 @@ describe("useRefetchInvalidatedProfile", () => {
 
     await refocus();
 
-    await waitFor(() => expect(getProfileAchievements).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(getProfileAchievements).toHaveBeenCalledTimes(1),
+    );
     expect(getPublicProfile).not.toHaveBeenCalled();
   });
 });

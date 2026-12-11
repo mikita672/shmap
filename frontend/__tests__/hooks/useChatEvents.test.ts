@@ -1,12 +1,20 @@
 import { act } from "@testing-library/react-native";
-import { useMutation, type InfiniteData, type QueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
 import type { EventSourceMessage } from "eventsource-parser";
 import { AppState, type AppStateStatus } from "react-native";
 
 import { useChatEvents } from "@/hooks/useChatEvents";
 import { routeEditMutationKey } from "@/hooks/useRouteMutations";
 import { getAccessToken, refreshAccessToken } from "@/lib/api/client";
-import { EventStreamError, readEventStream, type ReadEventStreamOptions } from "@/lib/api/events";
+import {
+  EventStreamError,
+  readEventStream,
+  type ReadEventStreamOptions,
+} from "@/lib/api/events";
 import { setOpenChatId } from "@/lib/open-chat";
 import type {
   ChatMessageResponse,
@@ -48,10 +56,16 @@ interface FakeStream extends ReadEventStreamOptions {
 let streams: FakeStream[] = [];
 let appStateListener: ((status: AppStateStatus) => void) | null = null;
 const removeAppStateListener = jest.fn();
-const realCurrentState = Object.getOwnPropertyDescriptor(AppState, "currentState")!;
+const realCurrentState = Object.getOwnPropertyDescriptor(
+  AppState,
+  "currentState",
+)!;
 
 function setCurrentAppState(state: AppStateStatus) {
-  Object.defineProperty(AppState, "currentState", { value: state, configurable: true });
+  Object.defineProperty(AppState, "currentState", {
+    value: state,
+    configurable: true,
+  });
 }
 
 function lastStream() {
@@ -93,7 +107,10 @@ function isInvalidated(queryClient: QueryClient, key: unknown[]) {
 
 type Options = { queryClient?: QueryClient; isAuthenticated?: boolean };
 
-async function renderEvents({ queryClient = createTestQueryClient(), isAuthenticated = true }: Options = {}) {
+async function renderEvents({
+  queryClient = createTestQueryClient(),
+  isAuthenticated = true,
+}: Options = {}) {
   const view = await renderHookWithProviders(() => useChatEvents(), {
     queryClient,
     auth: { isAuthenticated },
@@ -107,10 +124,12 @@ beforeEach(() => {
   streams = [];
   appStateListener = null;
   setCurrentAppState("active");
-  jest.mocked(AppState.addEventListener).mockImplementation((_type, listener) => {
-    appStateListener = listener as (status: AppStateStatus) => void;
-    return { remove: removeAppStateListener };
-  });
+  jest
+    .mocked(AppState.addEventListener)
+    .mockImplementation((_type, listener) => {
+      appStateListener = listener as (status: AppStateStatus) => void;
+      return { remove: removeAppStateListener };
+    });
   jest.mocked(getAccessToken).mockResolvedValue("token-1");
   jest.mocked(refreshAccessToken).mockResolvedValue("token-2");
   jest.mocked(readEventStream).mockImplementation(
@@ -118,7 +137,12 @@ beforeEach(() => {
       new Promise<void>((resolve, reject) => {
         // Like the real reader, an aborted stream ends quietly.
         options.signal!.addEventListener("abort", () => resolve());
-        streams.push({ ...options, signal: options.signal!, end: resolve, fail: reject });
+        streams.push({
+          ...options,
+          signal: options.signal!,
+          end: resolve,
+          fail: reject,
+        });
       }),
   );
 });
@@ -221,7 +245,9 @@ describe("useChatEvents connection", () => {
 
   it("closes the stream when the user signs out", async () => {
     const queryClient = createTestQueryClient();
-    const view = await renderHookWithProviders(() => useChatEvents(), { queryClient });
+    const view = await renderHookWithProviders(() => useChatEvents(), {
+      queryClient,
+    });
     await flush();
     const stream = lastStream();
 
@@ -329,8 +355,15 @@ describe("useChatEvents reconnects", () => {
       (options) =>
         new Promise<void>((_resolve, reject) => {
           // fetch rejects with an AbortError when aborted before the response arrives.
-          options.signal!.addEventListener("abort", () => reject(new Error("Aborted")));
-          streams.push({ ...options, signal: options.signal!, end: () => {}, fail: reject });
+          options.signal!.addEventListener("abort", () =>
+            reject(new Error("Aborted")),
+          );
+          streams.push({
+            ...options,
+            signal: options.signal!,
+            end: () => {},
+            fail: reject,
+          });
         }),
     );
     await renderEvents();
@@ -359,8 +392,15 @@ describe("useChatEvents reconnects", () => {
     jest.mocked(readEventStream).mockImplementation(
       (options) =>
         new Promise<void>((_resolve, reject) => {
-          options.signal!.addEventListener("abort", () => reject(new Error("Aborted")));
-          streams.push({ ...options, signal: options.signal!, end: () => {}, fail: reject });
+          options.signal!.addEventListener("abort", () =>
+            reject(new Error("Aborted")),
+          );
+          streams.push({
+            ...options,
+            signal: options.signal!,
+            end: () => {},
+            fail: reject,
+          });
         }),
     );
     await renderEvents();
@@ -373,7 +413,10 @@ describe("useChatEvents reconnects", () => {
 
   it.each([
     { name: "events", keepAlive: () => emit("chat.unknown", "{}") },
-    { name: "heartbeat comments", keepAlive: () => act(() => lastStream().onComment?.("ping")) },
+    {
+      name: "heartbeat comments",
+      keepAlive: () => act(() => lastStream().onComment?.("ping")),
+    },
   ])("keeps a stream alive while $name arrive", async ({ keepAlive }) => {
     await renderEvents();
     const stream = lastStream();
@@ -481,7 +524,10 @@ describe("useChatEvents expired tokens", () => {
   });
 
   it("refreshes when no token is stored any more", async () => {
-    jest.mocked(getAccessToken).mockResolvedValueOnce("token-1").mockResolvedValue(null);
+    jest
+      .mocked(getAccessToken)
+      .mockResolvedValueOnce("token-1")
+      .mockResolvedValue(null);
     await renderEvents();
 
     await act(() => lastStream().fail(new EventStreamError(401)));
@@ -491,7 +537,9 @@ describe("useChatEvents expired tokens", () => {
   });
 
   it("backs off when the refresh fails", async () => {
-    jest.mocked(refreshAccessToken).mockRejectedValue(new Error("No refresh token available"));
+    jest
+      .mocked(refreshAccessToken)
+      .mockRejectedValue(new Error("No refresh token available"));
     await renderEvents();
 
     await act(() => lastStream().fail(new EventStreamError(401)));
@@ -513,20 +561,34 @@ describe("useChatEvents events", () => {
       ["chats"],
       [
         makeDirectChatSummary({ id: 60, unreadCount: 0 }),
-        makeDirectChatSummary({ id: 50, unreadCount: 1, lastMessage: makeTextMessage({ id: 100 }) }),
+        makeDirectChatSummary({
+          id: 50,
+          unreadCount: 1,
+          lastMessage: makeTextMessage({ id: 100 }),
+        }),
       ],
     );
     queryClient.setQueryData(["chats", "unread", "count"], 1);
-    queryClient.setQueryData(["chats", 50], makeChat({ id: 50, lastReadMessageId: 90 }));
-    queryClient.setQueryData<InfiniteData<ChatMessageResponse[], number | null>>(
-      ["chats", 50, "messages"],
-      {
-        pages: [[makeTextMessage({ id: 100 }), makeRouteMessage({ id: 99, route: { id: 300, name: "Old name" } })]],
-        pageParams: [null],
-      },
+    queryClient.setQueryData(
+      ["chats", 50],
+      makeChat({ id: 50, lastReadMessageId: 90 }),
     );
+    queryClient.setQueryData<
+      InfiniteData<ChatMessageResponse[], number | null>
+    >(["chats", 50, "messages"], {
+      pages: [
+        [
+          makeTextMessage({ id: 100 }),
+          makeRouteMessage({ id: 99, route: { id: 300, name: "Old name" } }),
+        ],
+      ],
+      pageParams: [null],
+    });
     queryClient.setQueryData(["chats", 50, "routes"], []);
-    queryClient.setQueryData(["routes", 300], makeRoute({ id: 300, chatId: 50, name: "Old Town walk" }));
+    queryClient.setQueryData(
+      ["routes", 300],
+      makeRoute({ id: 300, chatId: 50, name: "Old Town walk" }),
+    );
     queryClient.setQueryData(["routes", 300, "suggestions"], null);
     return queryClient;
   }
@@ -536,8 +598,11 @@ describe("useChatEvents events", () => {
   }
 
   function messagesOf(queryClient: QueryClient) {
-    return queryClient.getQueryData<InfiniteData<ChatMessageResponse[]>>(["chats", 50, "messages"])!
-      .pages[0];
+    return queryClient.getQueryData<InfiniteData<ChatMessageResponse[]>>([
+      "chats",
+      50,
+      "messages",
+    ])!.pages[0];
   }
 
   it("marks chats and routes stale when the stream is ready, to catch up on missed events", async () => {
@@ -570,7 +635,9 @@ describe("useChatEvents events", () => {
 
     await emit("chat.message", { chatId: 50, message });
 
-    expect(chatList(queryClient)[0]).toEqual(expect.objectContaining({ id: 50, unreadCount: 1 }));
+    expect(chatList(queryClient)[0]).toEqual(
+      expect.objectContaining({ id: 50, unreadCount: 1 }),
+    );
     expect(queryClient.getQueryData(["chats", "unread", "count"])).toBe(1);
   });
 
@@ -582,7 +649,9 @@ describe("useChatEvents events", () => {
     await emit("chat.message", { chatId: 50, message });
 
     expect(messagesOf(queryClient)[0]).toEqual(message);
-    expect(chatList(queryClient)[0]).toEqual(expect.objectContaining({ id: 50, unreadCount: 1 }));
+    expect(chatList(queryClient)[0]).toEqual(
+      expect.objectContaining({ id: 50, unreadCount: 1 }),
+    );
   });
 
   it("counts messages as unread before my profile has loaded", async () => {
@@ -590,18 +659,32 @@ describe("useChatEvents events", () => {
     queryClient.removeQueries({ queryKey: ["users", "me"] });
     await renderEvents({ queryClient });
 
-    await emit("chat.message", { chatId: 50, message: makeTextMessage({ id: 101, sender: makeUser({ id: 1 }) }) });
+    await emit("chat.message", {
+      chatId: 50,
+      message: makeTextMessage({ id: 101, sender: makeUser({ id: 1 }) }),
+    });
 
-    expect(chatList(queryClient)[0]).toEqual(expect.objectContaining({ id: 50, unreadCount: 2 }));
+    expect(chatList(queryClient)[0]).toEqual(
+      expect.objectContaining({ id: 50, unreadCount: 2 }),
+    );
   });
 
   it("applies a read receipt to the chat, its read position and the total", async () => {
     const { queryClient } = await renderEvents({ queryClient: seededClient() });
 
-    await emit("chat.read", { chatId: 50, lastReadMessageId: 100, unreadCount: 0, totalUnreadCount: 0 });
+    await emit("chat.read", {
+      chatId: 50,
+      lastReadMessageId: 100,
+      unreadCount: 0,
+      totalUnreadCount: 0,
+    });
 
-    expect(chatList(queryClient).find((chat) => chat.id === 50)?.unreadCount).toBe(0);
-    expect(queryClient.getQueryData<ChatResponse>(["chats", 50])?.lastReadMessageId).toBe(100);
+    expect(
+      chatList(queryClient).find((chat) => chat.id === 50)?.unreadCount,
+    ).toBe(0);
+    expect(
+      queryClient.getQueryData<ChatResponse>(["chats", 50])?.lastReadMessageId,
+    ).toBe(100);
     expect(queryClient.getQueryData(["chats", "unread", "count"])).toBe(0);
   });
 
@@ -626,14 +709,20 @@ describe("useChatEvents events", () => {
     await emit("route.changed", { chatId: 50, routeId: 300 });
 
     expect(isInvalidated(queryClient, ["chats", 50, "routes"])).toBe(true);
-    expect(isInvalidated(queryClient, ["routes", 300, "suggestions"])).toBe(true);
+    expect(isInvalidated(queryClient, ["routes", 300, "suggestions"])).toBe(
+      true,
+    );
     expect(isInvalidated(queryClient, ["routes", 300])).toBe(true);
   });
 
   it("keeps the route as edited while this user's own edits are still queued", async () => {
     const queryClient = seededClient();
     const editor = await renderHookWithProviders(
-      () => useMutation({ mutationKey: routeEditMutationKey(300), mutationFn: () => new Promise<RouteResponse>(() => {}) }),
+      () =>
+        useMutation({
+          mutationKey: routeEditMutationKey(300),
+          mutationFn: () => new Promise<RouteResponse>(() => {}),
+        }),
       { queryClient },
     );
     await act(() => {
@@ -653,32 +742,61 @@ describe("useChatEvents events", () => {
     await emit("route.deleted", { chatId: 50, routeId: 300 });
 
     const card = messagesOf(queryClient).find((message) => message.id === 99);
-    expect(card).toEqual(expect.objectContaining({ route: { id: null, name: "Old Town walk" } }));
+    expect(card).toEqual(
+      expect.objectContaining({ route: { id: null, name: "Old Town walk" } }),
+    );
     expect(isInvalidated(queryClient, ["chats", 50, "routes"])).toBe(true);
     expect(isInvalidated(queryClient, ["routes", 300])).toBe(true);
-    expect(isInvalidated(queryClient, ["routes", 300, "suggestions"])).toBe(false);
+    expect(isInvalidated(queryClient, ["routes", 300, "suggestions"])).toBe(
+      false,
+    );
   });
 
-  it.each(["chat.message", "chat.read", "chat.changed", "route.changed", "route.deleted"])(
-    "ignores a malformed %s event and keeps listening",
-    async (event) => {
-      const queryClient = seededClient();
-      const before = JSON.stringify(queryClient.getQueryCache().getAll().map((query) => query.state.data));
-      await renderEvents({ queryClient });
+  it.each([
+    "chat.message",
+    "chat.read",
+    "chat.changed",
+    "route.changed",
+    "route.deleted",
+  ])("ignores a malformed %s event and keeps listening", async (event) => {
+    const queryClient = seededClient();
+    const before = JSON.stringify(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.state.data),
+    );
+    await renderEvents({ queryClient });
 
-      await emit(event, "{not json");
+    await emit(event, "{not json");
 
-      expect(JSON.stringify(queryClient.getQueryCache().getAll().map((query) => query.state.data))).toBe(before);
-      expect(queryClient.getQueryCache().getAll().some((query) => query.state.isInvalidated)).toBe(false);
-      expect(lastStream().signal.aborted).toBe(false);
-    },
-  );
+    expect(
+      JSON.stringify(
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .map((query) => query.state.data),
+      ),
+    ).toBe(before);
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .some((query) => query.state.isInvalidated),
+    ).toBe(false);
+    expect(lastStream().signal.aborted).toBe(false);
+  });
 
   it("ignores events it does not know", async () => {
     const { queryClient } = await renderEvents({ queryClient: seededClient() });
 
     await emit("friend.changed", { userId: 2 });
 
-    expect(queryClient.getQueryCache().getAll().some((query) => query.state.isInvalidated)).toBe(false);
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .some((query) => query.state.isInvalidated),
+    ).toBe(false);
   });
 });

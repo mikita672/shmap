@@ -30,7 +30,9 @@ jest.mock("expo-camera", () => {
 const requestPermission = jest.fn();
 const getPermission = jest.fn();
 
-function permission(overrides: Partial<PermissionResponse>): PermissionResponse {
+function permission(
+  overrides: Partial<PermissionResponse>,
+): PermissionResponse {
   return {
     status: PermissionStatus.GRANTED,
     granted: true,
@@ -51,7 +53,10 @@ function mockPermission(value: PermissionResponse | null) {
 async function scan(data: string) {
   const camera = screen.getByTestId("camera");
   await act(async () =>
-    camera.props.onBarcodeScanned({ type: "qr", data } as BarcodeScanningResult),
+    camera.props.onBarcodeScanned({
+      type: "qr",
+      data,
+    } as BarcodeScanningResult),
   );
 }
 
@@ -72,9 +77,13 @@ describe("ScanScreen permissions", () => {
 
     await renderWithProviders(<ScanScreen />);
 
-    expect(screen.getByRole("button", { name: "Close scanner" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Close scanner" }),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId("camera")).not.toBeOnTheScreen();
-    expect(screen.queryByText("Point at a Shmap QR code")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Point at a Shmap QR code"),
+    ).not.toBeOnTheScreen();
     expect(screen.queryByText("Camera access needed")).not.toBeOnTheScreen();
     expect(requestPermission).not.toHaveBeenCalled();
   });
@@ -97,19 +106,25 @@ describe("ScanScreen permissions", () => {
 
     const camera = screen.getByTestId("camera");
     expect(camera).toHaveProp("facing", "back");
-    expect(camera).toHaveProp("barcodeScannerSettings", { barcodeTypes: ["qr"] });
+    expect(camera).toHaveProp("barcodeScannerSettings", {
+      barcodeTypes: ["qr"],
+    });
     expect(screen.getByText("Point at a Shmap QR code")).toBeOnTheScreen();
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
   it("lets the user allow the camera again after a denial", async () => {
-    mockPermission(permission({ status: PermissionStatus.DENIED, granted: false }));
+    mockPermission(
+      permission({ status: PermissionStatus.DENIED, granted: false }),
+    );
 
     await renderWithProviders(<ScanScreen />);
 
     expect(screen.getByText("Camera access needed")).toBeOnTheScreen();
     expect(
-      screen.getByText("Allow camera access in Settings to scan Shmap QR codes."),
+      screen.getByText(
+        "Allow camera access in Settings to scan Shmap QR codes.",
+      ),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("camera")).not.toBeOnTheScreen();
 
@@ -119,29 +134,43 @@ describe("ScanScreen permissions", () => {
   });
 
   it("sends the user to the system settings when the app cannot ask again", async () => {
-    const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
+    const openSettings = jest
+      .spyOn(Linking, "openSettings")
+      .mockResolvedValue(undefined);
     mockPermission(
-      permission({ status: PermissionStatus.DENIED, granted: false, canAskAgain: false }),
+      permission({
+        status: PermissionStatus.DENIED,
+        granted: false,
+        canAskAgain: false,
+      }),
     );
 
     await renderWithProviders(<ScanScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: "Open settings" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open settings" }),
+    );
 
     expect(openSettings).toHaveBeenCalledTimes(1);
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
   it("closes from the denied state", async () => {
-    mockPermission(permission({ status: PermissionStatus.DENIED, granted: false }));
+    mockPermission(
+      permission({ status: PermissionStatus.DENIED, granted: false }),
+    );
     await renderWithProviders(<ScanScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Close scanner" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Close scanner" }),
+    );
 
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
   it("rechecks the permission when the app comes back to the foreground", async () => {
-    mockPermission(permission({ status: PermissionStatus.DENIED, granted: false }));
+    mockPermission(
+      permission({ status: PermissionStatus.DENIED, granted: false }),
+    );
     const view = await renderWithProviders(<ScanScreen />);
 
     await act(async () => appStateListener?.("background"));
@@ -197,7 +226,9 @@ describe("ScanScreen scanning", () => {
   it("closes the scanner", async () => {
     await renderWithProviders(<ScanScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Close scanner" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Close scanner" }),
+    );
 
     expect(router.back).toHaveBeenCalledTimes(1);
   });

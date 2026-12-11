@@ -6,7 +6,9 @@ import { renderWithProviders } from "@/test/utils";
 describe("TextField", () => {
   it("shows the label and uses it to name the input", async () => {
     const onChangeText = jest.fn();
-    await renderWithProviders(<TextField label="First name" onChangeText={onChangeText} />);
+    await renderWithProviders(
+      <TextField label="First name" onChangeText={onChangeText} />,
+    );
 
     expect(screen.getByText("First name")).toBeOnTheScreen();
     const input = screen.getByLabelText("First name");
@@ -26,10 +28,15 @@ describe("TextField", () => {
   });
 
   it("shows an error and marks the input invalid", async () => {
-    await renderWithProviders(<TextField label="Username" error="Username is taken" />);
+    await renderWithProviders(
+      <TextField label="Username" error="Username is taken" />,
+    );
 
     expect(screen.getByLabelText("Username")).toHaveProp("aria-invalid", true);
-    expect(screen.getByText("Username is taken")).toHaveProp("accessibilityLiveRegion", "polite");
+    expect(screen.getByText("Username is taken")).toHaveProp(
+      "accessibilityLiveRegion",
+      "polite",
+    );
     expect(screen.queryByText(/\/\d+$/)).not.toBeOnTheScreen();
   });
 
@@ -42,24 +49,41 @@ describe("TextField", () => {
   it.each([
     ["abc", "3/40"],
     [undefined, "0/40"],
-  ])("counts the characters of %p against maxLength", async (value, counter) => {
-    await renderWithProviders(
-      <TextField label="Bio" value={value} maxLength={40} showCount multiline />,
-    );
+  ])(
+    "counts the characters of %p against maxLength",
+    async (value, counter) => {
+      await renderWithProviders(
+        <TextField
+          label="Bio"
+          value={value}
+          maxLength={40}
+          showCount
+          multiline
+        />,
+      );
 
-    expect(screen.getByText(counter)).toBeOnTheScreen();
-    expect(screen.getByLabelText("Bio")).toHaveProp("maxLength", 40);
-  });
+      expect(screen.getByText(counter)).toBeOnTheScreen();
+      expect(screen.getByLabelText("Bio")).toHaveProp("maxLength", 40);
+    },
+  );
 
   it("does not count without showCount", async () => {
-    await renderWithProviders(<TextField label="Bio" value="abc" maxLength={40} />);
+    await renderWithProviders(
+      <TextField label="Bio" value="abc" maxLength={40} />,
+    );
 
     expect(screen.queryByText("3/40")).not.toBeOnTheScreen();
   });
 
   it("shows the error and the counter together", async () => {
     await renderWithProviders(
-      <TextField label="Bio" value="ab" maxLength={5} showCount error="Too long" />,
+      <TextField
+        label="Bio"
+        value="ab"
+        maxLength={5}
+        showCount
+        error="Too long"
+      />,
     );
 
     expect(screen.getByText("Too long")).toBeOnTheScreen();

@@ -49,7 +49,9 @@ describe("RouteLayers", () => {
       <RouteLayers route={makeRoute({ stops })} onPressStop={onPressStop} />,
     );
 
-    await fireEvent.press(screen.getByTestId("maplibre.ViewAnnotation.stop-402"));
+    await fireEvent.press(
+      screen.getByTestId("maplibre.ViewAnnotation.stop-402"),
+    );
 
     expect(onPressStop).toHaveBeenCalledWith(402);
   });
@@ -59,7 +61,9 @@ describe("RouteLayers", () => {
       <RouteLayers route={makeRoute({ stops, path: makeReadyPath() })} />,
     );
 
-    expect(screen.getByTestId("maplibre.GeoJSONSource.route-path").props.data).toEqual({
+    expect(
+      screen.getByTestId("maplibre.GeoJSONSource.route-path").props.data,
+    ).toEqual({
       type: "LineString",
       coordinates: [
         [21.0122, 52.2297],
@@ -85,7 +89,9 @@ describe("RouteLayers", () => {
     "draws no path while it is %s",
     async (status) => {
       await render(
-        <RouteLayers route={makeRoute({ stops, path: makeEmptyPath(status) })} />,
+        <RouteLayers
+          route={makeRoute({ stops, path: makeEmptyPath(status) })}
+        />,
       );
 
       expect(

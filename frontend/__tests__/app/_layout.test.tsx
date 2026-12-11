@@ -30,7 +30,9 @@ function LoginProbe() {
       <Probe label="LOGIN" />
       <Pressable
         accessibilityRole="button"
-        onPress={() => signIn({ access_token: "new-access", refresh_token: "new-refresh" })}
+        onPress={() =>
+          signIn({ access_token: "new-access", refresh_token: "new-refresh" })
+        }
       >
         <Text>Sign in</Text>
       </Pressable>
@@ -85,7 +87,10 @@ const PROTECTED_STUBS = [
 
 function appRoutes() {
   const stubs = Object.fromEntries(
-    PROTECTED_STUBS.map((name) => [name, () => <Probe label={name.toUpperCase()} />]),
+    PROTECTED_STUBS.map((name) => [
+      name,
+      () => <Probe label={name.toUpperCase()} />,
+    ]),
   );
   return {
     _layout: RootLayout,
@@ -130,8 +135,9 @@ describe("app/_layout module setup", () => {
       mocks = {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         onLog: require("@maplibre/maplibre-react-native").LogManager.onLog,
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        setNotificationHandler: require("expo-notifications").setNotificationHandler,
+        setNotificationHandler:
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          require("expo-notifications").setNotificationHandler,
       };
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       require("@/app/_layout");
@@ -155,14 +161,28 @@ describe("app/_layout module setup", () => {
       message: "Failed to obtain last location update: no provider",
       swallowed: true,
     },
-    { tag: "Mbgl-LocationComponent", message: "Location permission denied", swallowed: false },
-    { tag: "Mbgl-HttpRequest", message: "Failed to obtain last location update", swallowed: false },
-  ])("log filter swallows=$swallowed for $tag: $message", ({ tag, message, swallowed }) => {
-    const { onLog } = importLayoutInIsolation();
-    const filter = onLog.mock.calls[0][0] as (log: { tag: string; message: string }) => boolean;
+    {
+      tag: "Mbgl-LocationComponent",
+      message: "Location permission denied",
+      swallowed: false,
+    },
+    {
+      tag: "Mbgl-HttpRequest",
+      message: "Failed to obtain last location update",
+      swallowed: false,
+    },
+  ])(
+    "log filter swallows=$swallowed for $tag: $message",
+    ({ tag, message, swallowed }) => {
+      const { onLog } = importLayoutInIsolation();
+      const filter = onLog.mock.calls[0][0] as (log: {
+        tag: string;
+        message: string;
+      }) => boolean;
 
-    expect(filter({ tag, message })).toBe(swallowed);
-  });
+      expect(filter({ tag, message })).toBe(swallowed);
+    },
+  );
 });
 
 describe("RootLayout navigation", () => {
@@ -263,7 +283,9 @@ describe("RootLayout navigation", () => {
     secureStoreValues.set("access_token", "stored-token");
     const view = await renderApp("/");
 
-    await fireEvent.press(screen.getByRole("button", { name: "Sign out and reset" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Sign out and reset" }),
+    );
     await act(async () => {});
 
     expect(view).toHavePathname("/passwordReset");

@@ -21,7 +21,11 @@ import { imageUris, isSpinnerShown, settleAsyncWork } from "./chats.helpers";
 jest.mock("@/lib/api/chats");
 jest.mock("@/lib/api/friends");
 
-const weekend = makeGroupChatSummary({ id: 51, name: "Weekend crew", memberIds: [3, 4] });
+const weekend = makeGroupChatSummary({
+  id: 51,
+  name: "Weekend crew",
+  memberIds: [3, 4],
+});
 const anna = makeFriend({
   user: makeUser({ id: 2, avatarUrl: "https://cdn.shmap.test/anna.jpg" }),
 });
@@ -41,7 +45,9 @@ function renderPicker(props: Partial<SendTargetPickerProps> = {}) {
 }
 
 beforeEach(() => {
-  jest.mocked(getChats).mockResolvedValue(axiosResponse([makeDirectChatSummary(), weekend]));
+  jest
+    .mocked(getChats)
+    .mockResolvedValue(axiosResponse([makeDirectChatSummary(), weekend]));
   jest.mocked(getFriends).mockResolvedValue(axiosResponse([anna, ola]));
 });
 
@@ -55,7 +61,9 @@ describe("SendTargetPicker", () => {
     jest.mocked(getChats).mockReturnValue(new Promise(() => {}));
     const { queryClient } = await renderPicker();
 
-    await waitFor(() => expect(queryClient.getQueryState(["friends"])?.status).toBe("success"));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["friends"])?.status).toBe("success"),
+    );
 
     await settleAsyncWork();
     expect(isSpinnerShown()).toBe(true);
@@ -65,14 +73,18 @@ describe("SendTargetPicker", () => {
     jest.mocked(getFriends).mockReturnValue(new Promise(() => {}));
     const { queryClient } = await renderPicker();
 
-    await waitFor(() => expect(queryClient.getQueryState(["chats"])?.status).toBe("success"));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["chats"])?.status).toBe("success"),
+    );
 
     await settleAsyncWork();
     expect(isSpinnerShown()).toBe(true);
   });
 
   it("shows the chats error and retries both lists", async () => {
-    jest.mocked(getChats).mockRejectedValueOnce(axiosError(500, { message: "Chats are down" }));
+    jest
+      .mocked(getChats)
+      .mockRejectedValueOnce(axiosError(500, { message: "Chats are down" }));
     await renderPicker();
 
     expect(await screen.findByText("Chats are down")).toBeOnTheScreen();
@@ -84,20 +96,26 @@ describe("SendTargetPicker", () => {
   });
 
   it("shows the friends error when only friends failed", async () => {
-    jest.mocked(getFriends).mockRejectedValue(axiosError(500, { message: "Friends are down" }));
+    jest
+      .mocked(getFriends)
+      .mockRejectedValue(axiosError(500, { message: "Friends are down" }));
     await renderPicker();
 
     expect(await screen.findByText("Friends are down")).toBeOnTheScreen();
   });
 
   it("asks to add friends when there is no one to send to", async () => {
-    jest.mocked(getChats).mockResolvedValue(axiosResponse([makeDirectChatSummary()]));
+    jest
+      .mocked(getChats)
+      .mockResolvedValue(axiosResponse([makeDirectChatSummary()]));
     jest.mocked(getFriends).mockResolvedValue(axiosResponse([]));
     const onAddFriends = jest.fn();
     await renderPicker({ onAddFriends });
 
     expect(await screen.findByText("No one to send to yet")).toBeOnTheScreen();
-    expect(screen.getByText("Add friends to share places with them")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Add friends to share places with them"),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /Add friends/ }));
     expect(onAddFriends).toHaveBeenCalledTimes(1);
@@ -115,7 +133,9 @@ describe("SendTargetPicker", () => {
     expect(screen.getByRole("checkbox", { name: /Anna Nowak/ })).toBeChecked();
     expect(imageUris()).toEqual(["https://cdn.shmap.test/anna.jpg"]);
 
-    await fireEvent.press(screen.getByRole("checkbox", { name: /Weekend crew/ }));
+    await fireEvent.press(
+      screen.getByRole("checkbox", { name: /Weekend crew/ }),
+    );
     expect(onToggle).toHaveBeenLastCalledWith({ kind: "group", chatId: 51 });
 
     await fireEvent.press(screen.getByRole("checkbox", { name: /^Ola/ }));
@@ -133,7 +153,10 @@ describe("SendTargetPicker", () => {
     expect(screen.getByText("Groups")).toBeOnTheScreen();
     expect(screen.queryByText("Friends")).not.toBeOnTheScreen();
 
-    await fireEvent.changeText(screen.getByPlaceholderText("Search friends and groups"), "zzz");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Search friends and groups"),
+      "zzz",
+    );
     expect(screen.getByText("No friends or groups found")).toBeOnTheScreen();
     expect(screen.queryByText("Groups")).not.toBeOnTheScreen();
   });

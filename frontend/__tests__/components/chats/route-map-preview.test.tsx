@@ -9,7 +9,12 @@ import type { RouteMapShape } from "@/lib/route-map-image";
 import { makeEmptyPath, makeReadyPath } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
-import { createChatsQueryClient, imageUris, ioniconGlyph, settleAsyncWork } from "./chats.helpers";
+import {
+  createChatsQueryClient,
+  imageUris,
+  ioniconGlyph,
+  settleAsyncWork,
+} from "./chats.helpers";
 
 const twoStops: RouteMapShape = {
   id: 300,
@@ -29,12 +34,19 @@ describe("RouteMapPlaceholder", () => {
   it("is an empty box by default", async () => {
     await renderWithProviders(<RouteMapPlaceholder width={256} height={128} />);
 
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows a map icon when asked", async () => {
     await renderWithProviders(
-      <RouteMapPlaceholder width={256} height={128} showIcon className="rounded-[14px]" />,
+      <RouteMapPlaceholder
+        width={256}
+        height={128}
+        showIcon
+        className="rounded-[14px]"
+      />,
     );
 
     expect(screen.getByText(ioniconGlyph("map-outline"))).toBeOnTheScreen();
@@ -43,7 +55,9 @@ describe("RouteMapPlaceholder", () => {
 
 describe("RouteMapPreview", () => {
   it("shows the static route image with the map credit", async () => {
-    await renderWithProviders(<RouteMapPreview route={twoStops} width={256} height={128} />);
+    await renderWithProviders(
+      <RouteMapPreview route={twoStops} width={256} height={128} />,
+    );
 
     expect(await screen.findByLabelText("Route map preview")).toBeOnTheScreen();
     expect(screen.getByText(/OpenStreetMap/)).toBeOnTheScreen();
@@ -69,17 +83,26 @@ describe("RouteMapPreview", () => {
     );
 
     expect(screen.queryByLabelText("Route map preview")).not.toBeOnTheScreen();
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
     expect(StaticMapImageManager.createImage).not.toHaveBeenCalled();
   });
 
   it("shows the map icon when the image cannot be created", async () => {
-    jest.mocked(StaticMapImageManager.createImage).mockRejectedValue(new Error("no style"));
-    await renderWithProviders(<RouteMapPreview route={twoStops} width={256} height={128} />, {
-      queryClient: createChatsQueryClient(),
-    });
+    jest
+      .mocked(StaticMapImageManager.createImage)
+      .mockRejectedValue(new Error("no style"));
+    await renderWithProviders(
+      <RouteMapPreview route={twoStops} width={256} height={128} />,
+      {
+        queryClient: createChatsQueryClient(),
+      },
+    );
 
-    expect(await screen.findByText(ioniconGlyph("map-outline"))).toBeOnTheScreen();
+    expect(
+      await screen.findByText(ioniconGlyph("map-outline")),
+    ).toBeOnTheScreen();
     expect(screen.queryByLabelText("Route map preview")).not.toBeOnTheScreen();
   });
 });

@@ -7,7 +7,11 @@ import {
 } from "@/lib/api/profiles";
 import { makeAchievement, makePublicProfile, makeUser } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -56,28 +60,46 @@ describe("profiles API", () => {
     const response = await call();
 
     expect(response.data).toEqual(data);
-    expect(lastRequest(server)).toMatchObject({ method: "GET", uri: `${API}${path}` });
+    expect(lastRequest(server)).toMatchObject({
+      method: "GET",
+      uri: `${API}${path}`,
+    });
   });
 
   it.each([
     { name: "getPublicProfile", call: getPublicProfile, suffix: "" },
     { name: "getProfileFriends", call: getProfileFriends, suffix: "/friends" },
-    { name: "getProfileAchievements", call: getProfileAchievements, suffix: "/achievements" },
-    { name: "getMutualFriends", call: getMutualFriends, suffix: "/mutual-friends" },
+    {
+      name: "getProfileAchievements",
+      call: getProfileAchievements,
+      suffix: "/achievements",
+    },
+    {
+      name: "getMutualFriends",
+      call: getMutualFriends,
+      suffix: "/mutual-friends",
+    },
     {
       name: "getProfileRoutes",
       call: (username: string) => getProfileRoutes(username, null),
       suffix: "/routes",
     },
-  ])("$name encodes the username as one path segment", async ({ call, suffix }) => {
-    await call("a b/../c?d");
+  ])(
+    "$name encodes the username as one path segment",
+    async ({ call, suffix }) => {
+      await call("a b/../c?d");
 
-    expect(lastRequest(server).uri).toBe(`${API}/api/v1/profiles/a%20b%2F..%2Fc%3Fd${suffix}`);
-  });
+      expect(lastRequest(server).uri).toBe(
+        `${API}/api/v1/profiles/a%20b%2F..%2Fc%3Fd${suffix}`,
+      );
+    },
+  );
 
   it("rejects with the server error", async () => {
     respondOnce(server, {}, 404);
 
-    await expect(getPublicProfile("ghost")).rejects.toMatchObject({ response: { status: 404 } });
+    await expect(getPublicProfile("ghost")).rejects.toMatchObject({
+      response: { status: 404 },
+    });
   });
 });

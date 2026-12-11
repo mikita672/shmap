@@ -27,8 +27,12 @@ describe("calendarDaysAgo", () => {
   it("counts whole calendar days across a daylight saving change", () => {
     // Europe and the US switch clocks in late March / early November; in zones
     // without DST these are plain days.
-    expect(calendarDaysAgo(localMs(2026, 3, 28, 12), localMs(2026, 3, 30, 12))).toBe(2);
-    expect(calendarDaysAgo(localMs(2026, 10, 24, 12), localMs(2026, 11, 2, 12))).toBe(9);
+    expect(
+      calendarDaysAgo(localMs(2026, 3, 28, 12), localMs(2026, 3, 30, 12)),
+    ).toBe(2);
+    expect(
+      calendarDaysAgo(localMs(2026, 10, 24, 12), localMs(2026, 11, 2, 12)),
+    ).toBe(9);
   });
 });
 
@@ -48,7 +52,9 @@ describe("formatChatListTime", () => {
   });
 
   it("shows a weekday for a recent day of the previous year", () => {
-    expect(formatChatListTime(localIso(2025, 12, 31, 10), localMs(2026, 1, 2, 9))).toBe("Wed");
+    expect(
+      formatChatListTime(localIso(2025, 12, 31, 10), localMs(2026, 1, 2, 9)),
+    ).toBe("Wed");
   });
 });
 
@@ -64,15 +70,21 @@ describe("formatMessageTime", () => {
 
 describe("isSameDay", () => {
   it("is true for two times on the same local day", () => {
-    expect(isSameDay(localIso(2026, 1, 15, 0, 0), localIso(2026, 1, 15, 23, 59))).toBe(true);
+    expect(
+      isSameDay(localIso(2026, 1, 15, 0, 0), localIso(2026, 1, 15, 23, 59)),
+    ).toBe(true);
   });
 
   it("is false across local midnight", () => {
-    expect(isSameDay(localIso(2026, 1, 14, 23, 59), localIso(2026, 1, 15, 0, 0))).toBe(false);
+    expect(
+      isSameDay(localIso(2026, 1, 14, 23, 59), localIso(2026, 1, 15, 0, 0)),
+    ).toBe(false);
   });
 
   it("is false for the same day of another month", () => {
-    expect(isSameDay(localIso(2026, 2, 15, 12), localIso(2026, 1, 15, 12))).toBe(false);
+    expect(
+      isSameDay(localIso(2026, 2, 15, 12), localIso(2026, 1, 15, 12)),
+    ).toBe(false);
   });
 });
 

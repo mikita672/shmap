@@ -47,10 +47,14 @@ describe("FriendActions", () => {
     jest.mocked(addFavorite).mockReturnValue(pending.promise);
     await renderWithProviders(<FriendActions friendId={2} favorite={false} />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Add to favorites" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Add to favorites" }),
+    );
 
     expect(addFavorite).toHaveBeenCalledWith(2);
-    const shown = await screen.findByRole("button", { name: "Remove from favorites" });
+    const shown = await screen.findByRole("button", {
+      name: "Remove from favorites",
+    });
 
     await fireEvent.press(shown);
     expect(addFavorite).toHaveBeenCalledTimes(1);
@@ -67,7 +71,9 @@ describe("FriendActions", () => {
     jest.mocked(removeFavorite).mockResolvedValue(axiosResponse(undefined));
     await renderWithProviders(<FriendActions friendId={3} favorite />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Remove from favorites" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Remove from favorites" }),
+    );
 
     await waitFor(() => expect(removeFavorite).toHaveBeenCalledWith(3));
     expect(addFavorite).not.toHaveBeenCalled();

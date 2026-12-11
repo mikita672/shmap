@@ -17,9 +17,13 @@ export function unmockedNetworkError(description: string): Error {
   );
 }
 
-export function rejectUnmockedRequest(config: InternalAxiosRequestConfig): Promise<never> {
+export function rejectUnmockedRequest(
+  config: InternalAxiosRequestConfig,
+): Promise<never> {
   const method = (config.method ?? "get").toUpperCase();
   return Promise.reject(
-    unmockedNetworkError(`${method} ${config.baseURL ?? ""}${config.url ?? ""}`),
+    unmockedNetworkError(
+      `${method} ${config.baseURL ?? ""}${config.url ?? ""}`,
+    ),
   );
 }

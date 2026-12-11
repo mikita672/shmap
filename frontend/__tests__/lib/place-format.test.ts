@@ -1,5 +1,9 @@
 import type { PlaceDetails } from "@/lib/api/geocoding";
-import { getPlaceCopyText, getPlaceLines, getPlaceShareText } from "@/lib/place-format";
+import {
+  getPlaceCopyText,
+  getPlaceLines,
+  getPlaceShareText,
+} from "@/lib/place-format";
 
 function details(overrides: Partial<PlaceDetails> = {}): PlaceDetails {
   return {
@@ -44,7 +48,14 @@ describe("getPlaceLines", () => {
 
   it("skips missing parts and empty lines", () => {
     expect(
-      getPlaceLines(details({ ...bare, housenumber: "7", postcode: "31-001", country: "Polska" })),
+      getPlaceLines(
+        details({
+          ...bare,
+          housenumber: "7",
+          postcode: "31-001",
+          country: "Polska",
+        }),
+      ),
     ).toMatchObject({
       streetLine: "7",
       localityLine: "",
@@ -63,15 +74,18 @@ describe("getPlaceLines", () => {
   });
 
   it("rounds the coordinates to five decimals", () => {
-    expect(getPlaceLines(details({ latitude: -33.868819, longitude: 151.2 })).coordsText).toBe(
-      "-33.86882, 151.20000",
-    );
+    expect(
+      getPlaceLines(details({ latitude: -33.868819, longitude: 151.2 }))
+        .coordsText,
+    ).toBe("-33.86882, 151.20000");
   });
 });
 
 describe("getPlaceCopyText", () => {
   it("joins the name, full address and coordinates", () => {
-    expect(getPlaceCopyText(details({ locality: undefined, district: undefined }))).toBe(
+    expect(
+      getPlaceCopyText(details({ locality: undefined, district: undefined })),
+    ).toBe(
       "Palace of Culture\nplac Defilad 1\nWarszawa, 00-901, Polska\n52.23190, 21.00670",
     );
   });
@@ -83,15 +97,17 @@ describe("getPlaceCopyText", () => {
   });
 
   it("skips an empty name and display name", () => {
-    expect(getPlaceCopyText(details({ ...bare, name: "", displayName: "" }))).toBe(
-      "52.23190, 21.00670",
-    );
+    expect(
+      getPlaceCopyText(details({ ...bare, name: "", displayName: "" })),
+    ).toBe("52.23190, 21.00670");
   });
 });
 
 describe("getPlaceShareText", () => {
   it("adds labelled coordinates and an OpenStreetMap link", () => {
-    expect(getPlaceShareText(details({ locality: undefined, district: undefined }))).toBe(
+    expect(
+      getPlaceShareText(details({ locality: undefined, district: undefined })),
+    ).toBe(
       [
         "Palace of Culture",
         "plac Defilad 1\nWarszawa, 00-901, Polska",

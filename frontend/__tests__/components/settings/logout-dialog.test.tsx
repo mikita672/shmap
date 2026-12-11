@@ -9,7 +9,12 @@ function setup(props: { visible?: boolean; isPending?: boolean } = {}) {
   const onConfirm = jest.fn();
   const onCancel = jest.fn();
   const rendered = renderWithProviders(
-    <LogoutDialog visible={props.visible ?? true} isPending={props.isPending} onConfirm={onConfirm} onCancel={onCancel} />,
+    <LogoutDialog
+      visible={props.visible ?? true}
+      isPending={props.isPending}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />,
   );
   return { rendered, onConfirm, onCancel };
 }
@@ -26,7 +31,9 @@ describe("LogoutDialog", () => {
 
     expect(screen.getByText("Log out?")).toBeOnTheScreen();
     expect(
-      screen.getByText("You will need to sign in again to see your routes and friends."),
+      screen.getByText(
+        "You will need to sign in again to see your routes and friends.",
+      ),
     ).toBeOnTheScreen();
   });
 
@@ -34,13 +41,19 @@ describe("LogoutDialog", () => {
     const { rendered, onConfirm } = setup();
     await rendered;
 
-    await userEvent.setup().press(screen.getByRole("button", { name: /Log out$/ }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: /Log out$/ }));
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    ["the Cancel button", () => userEvent.setup().press(screen.getByRole("button", { name: "Cancel" }))],
+    [
+      "the Cancel button",
+      () =>
+        userEvent.setup().press(screen.getByRole("button", { name: "Cancel" })),
+    ],
     ["the backdrop", pressPopupBackdrop],
     ["the Android back button", requestModalClose],
   ])("cancels from %s", async (_how, dismiss) => {
@@ -56,12 +69,16 @@ describe("LogoutDialog", () => {
     const { rendered, onConfirm, onCancel } = setup({ isPending: true });
     await rendered;
 
-    expect(screen.getByRole("button", { name: /Logging out…$/ })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Logging out…$/ }),
+    ).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
 
     await pressPopupBackdrop();
     await requestModalClose();
-    await userEvent.setup().press(screen.getByRole("button", { name: /Logging out…$/ }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: /Logging out…$/ }));
 
     expect(onCancel).not.toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();

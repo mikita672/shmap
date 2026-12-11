@@ -11,7 +11,9 @@ describe("SettingsRow", () => {
   describe("link row", () => {
     it("is a button with the icon, label and a chevron", async () => {
       const onPress = jest.fn();
-      await renderWithProviders(<SettingsRow icon="lock" label="Change password" onPress={onPress} />);
+      await renderWithProviders(
+        <SettingsRow icon="lock" label="Change password" onPress={onPress} />,
+      );
 
       const row = screen.getByRole("button", { name: /Change password/ });
       expect(row).toHaveTextContent(
@@ -24,7 +26,12 @@ describe("SettingsRow", () => {
 
     it("shows a subtitle when given", async () => {
       await renderWithProviders(
-        <SettingsRow variant="link" icon="map" label="Map data & licenses" subtitle="OpenStreetMap and more" />,
+        <SettingsRow
+          variant="link"
+          icon="map"
+          label="Map data & licenses"
+          subtitle="OpenStreetMap and more"
+        />,
       );
 
       expect(screen.getByText("OpenStreetMap and more")).toBeOnTheScreen();
@@ -34,7 +41,13 @@ describe("SettingsRow", () => {
   describe("switch row", () => {
     it("is a switch reporting its checked state", async () => {
       await renderWithProviders(
-        <SettingsRow variant="switch" icon="lock" label="Private account" value onValueChange={jest.fn()} />,
+        <SettingsRow
+          variant="switch"
+          icon="lock"
+          label="Private account"
+          value
+          onValueChange={jest.fn()}
+        />,
       );
 
       const row = screen.getByRole("switch", { name: /Private account/ });
@@ -59,33 +72,55 @@ describe("SettingsRow", () => {
         />,
       );
 
-      await userEvent.setup().press(screen.getByRole("switch", { name: /Hide friends list/ }));
+      await userEvent
+        .setup()
+        .press(screen.getByRole("switch", { name: /Hide friends list/ }));
 
       expect(onValueChange).toHaveBeenCalledWith(next);
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
     });
 
     it("skips haptics on the web", async () => {
       jest.replaceProperty(Platform, "OS", "web");
       const onValueChange = jest.fn();
       await renderWithProviders(
-        <SettingsRow variant="switch" icon="lock" label="Private account" value={false} onValueChange={onValueChange} />,
+        <SettingsRow
+          variant="switch"
+          icon="lock"
+          label="Private account"
+          value={false}
+          onValueChange={onValueChange}
+        />,
       );
 
-      await userEvent.setup().press(screen.getByRole("switch", { name: /Private account/ }));
+      await userEvent
+        .setup()
+        .press(screen.getByRole("switch", { name: /Private account/ }));
 
       expect(onValueChange).toHaveBeenCalledWith(true);
       expect(Haptics.impactAsync).not.toHaveBeenCalled();
     });
 
     it("still toggles when haptics fail", async () => {
-      jest.mocked(Haptics.impactAsync).mockRejectedValueOnce(new Error("no haptics"));
+      jest
+        .mocked(Haptics.impactAsync)
+        .mockRejectedValueOnce(new Error("no haptics"));
       const onValueChange = jest.fn();
       await renderWithProviders(
-        <SettingsRow variant="switch" icon="lock" label="Private account" value={false} onValueChange={onValueChange} />,
+        <SettingsRow
+          variant="switch"
+          icon="lock"
+          label="Private account"
+          value={false}
+          onValueChange={onValueChange}
+        />,
       );
 
-      await userEvent.setup().press(screen.getByRole("switch", { name: /Private account/ }));
+      await userEvent
+        .setup()
+        .press(screen.getByRole("switch", { name: /Private account/ }));
       await act(async () => {});
 
       expect(onValueChange).toHaveBeenCalledWith(true);

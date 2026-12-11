@@ -17,12 +17,30 @@ import { getBlockedUsers } from "@/lib/api/blocks";
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/blocks");
 
-const ANNA = makeBlockedUser({ user: makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" }) });
-const PIOTR = makeBlockedUser({ user: makeUser({ id: 3, username: "piotr", firstName: "Piotr", lastName: "Zielinski" }) });
+const ANNA = makeBlockedUser({
+  user: makeUser({
+    id: 2,
+    username: "anna",
+    firstName: "Anna",
+    lastName: "Nowak",
+  }),
+});
+const PIOTR = makeBlockedUser({
+  user: makeUser({
+    id: 3,
+    username: "piotr",
+    firstName: "Piotr",
+    lastName: "Zielinski",
+  }),
+});
 
 /** The list's pull-to-refresh control, as passed to the native scroll view. */
-function refreshControl(): React.ReactElement<{ onRefresh: () => Promise<void> }> {
-  const [scrollView] = screen.root!.queryAll((node) => node.props.refreshControl !== undefined);
+function refreshControl(): React.ReactElement<{
+  onRefresh: () => Promise<void>;
+}> {
+  const [scrollView] = screen.root!.queryAll(
+    (node) => node.props.refreshControl !== undefined,
+  );
   return scrollView.props.refreshControl;
 }
 
@@ -32,13 +50,19 @@ describe("BlockedUsersScreen", () => {
 
     await renderWithProviders(<BlockedUsersScreen />);
 
-    expect(screen.getByRole("heading", { name: "Blocked users" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Blocked users" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Retry" }),
+    ).not.toBeOnTheScreen();
     expect(screen.queryByText("No blocked users")).not.toBeOnTheScreen();
   });
 
   it("lists the blocked users", async () => {
-    jest.mocked(getBlockedUsers).mockResolvedValue(axiosResponse([ANNA, PIOTR]));
+    jest
+      .mocked(getBlockedUsers)
+      .mockResolvedValue(axiosResponse([ANNA, PIOTR]));
 
     await renderWithProviders(<BlockedUsersScreen />);
 
@@ -53,7 +77,9 @@ describe("BlockedUsersScreen", () => {
     await renderWithProviders(<BlockedUsersScreen />);
 
     expect(await screen.findByText("No blocked users")).toBeOnTheScreen();
-    expect(screen.getByText("People you block will show up here")).toBeOnTheScreen();
+    expect(
+      screen.getByText("People you block will show up here"),
+    ).toBeOnTheScreen();
   });
 
   it("shows the error with a retry that loads the list", async () => {
@@ -75,7 +101,9 @@ describe("BlockedUsersScreen", () => {
   it("uses the server's error message", async () => {
     jest
       .mocked(getBlockedUsers)
-      .mockRejectedValue(axiosError(500, { message: "Blocks are unavailable" }));
+      .mockRejectedValue(
+        axiosError(500, { message: "Blocks are unavailable" }),
+      );
 
     await renderWithProviders(<BlockedUsersScreen />);
 
@@ -92,7 +120,9 @@ describe("BlockedUsersScreen", () => {
       await refreshControl().props.onRefresh();
     });
 
-    await waitFor(() => expect(screen.getByText("No blocked users")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.getByText("No blocked users")).toBeOnTheScreen(),
+    );
     expect(getBlockedUsers).toHaveBeenCalledTimes(2);
   });
 

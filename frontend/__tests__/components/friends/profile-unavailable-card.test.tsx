@@ -8,7 +8,9 @@ describe("ProfileUnavailableCard", () => {
 
     expect(screen.getByText("This profile isn't available")).toBeOnTheScreen();
     expect(
-      screen.getByText("The account may have been deleted, or the link is broken"),
+      screen.getByText(
+        "The account may have been deleted, or the link is broken",
+      ),
     ).toBeOnTheScreen();
   });
 });

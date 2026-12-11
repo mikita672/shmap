@@ -20,9 +20,14 @@ jest.mock("@/lib/api/users");
 const current = () => screen.getByPlaceholderText("Current password");
 const next = () => screen.getByPlaceholderText("New password");
 const confirm = () => screen.getByPlaceholderText("Confirm new password");
-const updateButton = () => screen.getByRole("button", { name: /Update password|Updating…/ });
+const updateButton = () =>
+  screen.getByRole("button", { name: /Update password|Updating…/ });
 
-async function fill(currentPassword: string, newPassword: string, confirmPassword = newPassword) {
+async function fill(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword = newPassword,
+) {
   await fireEvent.changeText(current(), currentPassword);
   await fireEvent.changeText(next(), newPassword);
   await fireEvent.changeText(confirm(), confirmPassword);
@@ -39,7 +44,9 @@ describe("ChangePasswordScreen", () => {
     await renderWithProviders(<ChangePasswordScreen />);
 
     expect(screen.getByText("Change password")).toBeOnTheScreen();
-    expect(screen.getByText("New password must be at least 8 characters")).toBeOnTheScreen();
+    expect(
+      screen.getByText("New password must be at least 8 characters"),
+    ).toBeOnTheScreen();
     expect(updateButton()).toBeDisabled();
 
     await fireEvent.changeText(current(), "old-secret");
@@ -72,23 +79,45 @@ describe("ChangePasswordScreen", () => {
   });
 
   it.each([
-    ["a too short new password", "old-secret", "short", "short", "Password must be between 8 and 72 characters"],
-    ["the current password reused", "same-secret", "same-secret", "same-secret", "New password must be different from the current password"],
-    ["a different confirmation", "old-secret", "new-secret", "new-secret!", "Passwords do not match"],
-  ])("shows a validation error for %s only after submitting", async (_, cur, nw, conf, message) => {
-    await renderWithProviders(<ChangePasswordScreen />);
+    [
+      "a too short new password",
+      "old-secret",
+      "short",
+      "short",
+      "Password must be between 8 and 72 characters",
+    ],
+    [
+      "the current password reused",
+      "same-secret",
+      "same-secret",
+      "same-secret",
+      "New password must be different from the current password",
+    ],
+    [
+      "a different confirmation",
+      "old-secret",
+      "new-secret",
+      "new-secret!",
+      "Passwords do not match",
+    ],
+  ])(
+    "shows a validation error for %s only after submitting",
+    async (_, cur, nw, conf, message) => {
+      await renderWithProviders(<ChangePasswordScreen />);
 
-    await fill(cur, nw, conf);
-    expect(screen.queryByText(message)).not.toBeOnTheScreen();
+      await fill(cur, nw, conf);
+      expect(screen.queryByText(message)).not.toBeOnTheScreen();
 
-    await fireEvent.press(updateButton());
+      await fireEvent.press(updateButton());
 
-    expect(screen.getByText(message)).toBeOnTheScreen();
-    expect(changePassword).not.toHaveBeenCalled();
-  });
+      expect(screen.getByText(message)).toBeOnTheScreen();
+      expect(changePassword).not.toHaveBeenCalled();
+    },
+  );
 
   it("shows Updating… and ignores another submit while saving", async () => {
-    const request = deferred<ReturnType<typeof axiosResponse<AuthenticationResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<AuthenticationResponse>>>();
     jest.mocked(changePassword).mockReturnValue(request.promise);
     await renderWithProviders(<ChangePasswordScreen />);
 
@@ -107,7 +136,9 @@ describe("ChangePasswordScreen", () => {
   });
 
   it("submits from the keyboard's done key on the last field", async () => {
-    jest.mocked(changePassword).mockResolvedValue(axiosResponse(makeAuthResponse()));
+    jest
+      .mocked(changePassword)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
     await renderWithProviders(<ChangePasswordScreen />);
 
     await fill("old-secret", "new-secret");
@@ -122,7 +153,9 @@ describe("ChangePasswordScreen", () => {
     await renderWithProviders(<ChangePasswordScreen />);
 
     await fireEvent(current(), "submitEditing");
-    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe("New password");
+    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
+      "New password",
+    );
 
     await fireEvent(next(), "submitEditing");
     expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
@@ -146,13 +179,19 @@ describe("ChangePasswordScreen", () => {
     await fill("wrong-secret", "password1");
     await fireEvent.press(updateButton());
 
-    expect(await screen.findByText("Current password is incorrect")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Current password is incorrect"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Password is too common")).toBeOnTheScreen();
     expect(toast.error).not.toHaveBeenCalled();
-    expect(Haptics.notificationAsync).toHaveBeenCalledWith(Haptics.NotificationFeedbackType.Error);
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+      Haptics.NotificationFeedbackType.Error,
+    );
 
     await fireEvent.changeText(current(), "old-secret");
-    expect(screen.queryByText("Current password is incorrect")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Current password is incorrect"),
+    ).not.toBeOnTheScreen();
     expect(screen.getByText("Password is too common")).toBeOnTheScreen();
 
     await fireEvent.changeText(next(), "password12");
@@ -172,18 +211,24 @@ describe("ChangePasswordScreen", () => {
     await fill("wrong-secret", "new-secret");
     await fireEvent.press(updateButton());
 
-    expect(await screen.findByText("Current password is incorrect")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Current password is incorrect"),
+    ).toBeOnTheScreen();
     expect(router.back).not.toHaveBeenCalled();
   });
 
   it("toasts errors without field errors", async () => {
-    jest.mocked(changePassword).mockRejectedValue(axiosError(500, { message: "Server is down" }));
+    jest
+      .mocked(changePassword)
+      .mockRejectedValue(axiosError(500, { message: "Server is down" }));
     await renderWithProviders(<ChangePasswordScreen />);
 
     await fill("old-secret", "new-secret");
     await fireEvent.press(updateButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Server is down"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Server is down"),
+    );
     expect(updateButton()).toBeEnabled();
   });
 
@@ -195,7 +240,9 @@ describe("ChangePasswordScreen", () => {
     await fireEvent.press(updateButton());
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Could not update your password"),
+      expect(toast.error).toHaveBeenCalledWith(
+        "Could not update your password",
+      ),
     );
   });
 
@@ -215,7 +262,9 @@ describe("ChangePasswordScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reset it" }));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Couldn't log out. Please try again."),
+      expect(toast.error).toHaveBeenCalledWith(
+        "Couldn't log out. Please try again.",
+      ),
     );
   });
 
@@ -230,12 +279,15 @@ describe("ChangePasswordScreen", () => {
   it.each([
     { os: "ios", behavior: "padding" },
     { os: "android", behavior: "height" },
-  ] as const)("avoids the keyboard with $behavior on $os", async ({ os, behavior }) => {
-    jest.replaceProperty(Platform, "OS", os);
+  ] as const)(
+    "avoids the keyboard with $behavior on $os",
+    async ({ os, behavior }) => {
+      jest.replaceProperty(Platform, "OS", os);
 
-    await renderWithProviders(<ChangePasswordScreen />);
+      await renderWithProviders(<ChangePasswordScreen />);
 
-    // The screen's top element is the KeyboardAvoidingView.
-    expect(screen.root).toHaveProp("behavior", behavior);
-  });
+      // The screen's top element is the KeyboardAvoidingView.
+      expect(screen.root).toHaveProp("behavior", behavior);
+    },
+  );
 });

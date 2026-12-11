@@ -17,7 +17,9 @@ describe("useChatRoutes", () => {
     const routes = [makeRouteSummary({ id: 1 }), makeRouteSummary({ id: 2 })];
     jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse(routes));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useChatRoutes(5));
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useChatRoutes(5),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getChatRoutes).toHaveBeenCalledWith(5);
@@ -26,7 +28,9 @@ describe("useChatRoutes", () => {
   });
 
   it("does not retry when the chat is gone", async () => {
-    jest.mocked(getChatRoutes).mockRejectedValue(axiosError(404, { code: "CHAT_NOT_FOUND" }));
+    jest
+      .mocked(getChatRoutes)
+      .mockRejectedValue(axiosError(404, { code: "CHAT_NOT_FOUND" }));
 
     const { result } = await renderHookWithProviders(() => useChatRoutes(5));
 
@@ -36,14 +40,24 @@ describe("useChatRoutes", () => {
 });
 
 describe("chatRoutesQueryOptions retry policy", () => {
-  const retry = chatRoutesQueryOptions(1).retry as (count: number, error: unknown) => boolean;
+  const retry = chatRoutesQueryOptions(1).retry as (
+    count: number,
+    error: unknown,
+  ) => boolean;
 
   it.each([
     { failureCount: 0, error: networkError(), expected: true },
     { failureCount: 1, error: axiosError(503), expected: true },
     { failureCount: 2, error: axiosError(503), expected: false },
-    { failureCount: 0, error: axiosError(404, { code: "CHAT_NOT_FOUND" }), expected: false },
-  ])("retries=$expected after $failureCount failures", ({ failureCount, error, expected }) => {
-    expect(retry(failureCount, error)).toBe(expected);
-  });
+    {
+      failureCount: 0,
+      error: axiosError(404, { code: "CHAT_NOT_FOUND" }),
+      expected: false,
+    },
+  ])(
+    "retries=$expected after $failureCount failures",
+    ({ failureCount, error, expected }) => {
+      expect(retry(failureCount, error)).toBe(expected);
+    },
+  );
 });

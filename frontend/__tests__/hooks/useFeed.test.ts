@@ -12,8 +12,13 @@ jest.mock("@/lib/api/feed");
 const FEED_KEY = ["feed"];
 const FEED_MAP_KEY = ["feed", "map"];
 
-function feedData(...pages: FeedPageResponse[]): InfiniteData<FeedPageResponse, string | null> {
-  return { pages, pageParams: pages.map((_, index) => (index === 0 ? null : `c${index}`)) };
+function feedData(
+  ...pages: FeedPageResponse[]
+): InfiniteData<FeedPageResponse, string | null> {
+  return {
+    pages,
+    pageParams: pages.map((_, index) => (index === 0 ? null : `c${index}`)),
+  };
 }
 
 describe("useFeed", () => {
@@ -48,8 +53,14 @@ describe("removeRouteFromFeed", () => {
     queryClient.setQueryData(
       FEED_KEY,
       feedData(
-        { routes: [makeFeedRoute({ id: 1 }), makeFeedRoute({ id: 2 })], nextCursor: "c1" },
-        { routes: [makeFeedRoute({ id: 3 }), makeFeedRoute({ id: 1 })], nextCursor: null },
+        {
+          routes: [makeFeedRoute({ id: 1 }), makeFeedRoute({ id: 2 })],
+          nextCursor: "c1",
+        },
+        {
+          routes: [makeFeedRoute({ id: 3 }), makeFeedRoute({ id: 1 })],
+          nextCursor: null,
+        },
       ),
     );
     queryClient.setQueryData<FeedMapResponse>(FEED_MAP_KEY, {
@@ -58,11 +69,16 @@ describe("removeRouteFromFeed", () => {
 
     await removeRouteFromFeed(queryClient, 1);
 
-    const feed = queryClient.getQueryData<InfiniteData<FeedPageResponse>>(FEED_KEY);
-    expect(feed?.pages.map((page) => page.routes.map((route) => route.id))).toEqual([[2], [3]]);
+    const feed =
+      queryClient.getQueryData<InfiniteData<FeedPageResponse>>(FEED_KEY);
+    expect(
+      feed?.pages.map((page) => page.routes.map((route) => route.id)),
+    ).toEqual([[2], [3]]);
     expect(feed?.pages.map((page) => page.nextCursor)).toEqual(["c1", null]);
     expect(
-      queryClient.getQueryData<FeedMapResponse>(FEED_MAP_KEY)?.routes.map((route) => route.id),
+      queryClient
+        .getQueryData<FeedMapResponse>(FEED_MAP_KEY)
+        ?.routes.map((route) => route.id),
     ).toEqual([4]);
     expect(queryClient.getQueryState(FEED_KEY)?.isInvalidated).toBe(false);
     expect(queryClient.getQueryState(FEED_MAP_KEY)?.isInvalidated).toBe(false);
@@ -74,8 +90,14 @@ describe("removeRouteFromFeed", () => {
       FEED_KEY,
       feedData({ routes: [makeFeedRoute({ id: 1 })], nextCursor: null }),
     );
-    queryClient.setQueryData<FeedMapResponse>(FEED_MAP_KEY, { routes: [makeFeedRoute({ id: 1 })] });
-    await queryClient.invalidateQueries({ queryKey: FEED_KEY, exact: true, refetchType: "none" });
+    queryClient.setQueryData<FeedMapResponse>(FEED_MAP_KEY, {
+      routes: [makeFeedRoute({ id: 1 })],
+    });
+    await queryClient.invalidateQueries({
+      queryKey: FEED_KEY,
+      exact: true,
+      refetchType: "none",
+    });
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
 
     await removeRouteFromFeed(queryClient, 1);
@@ -107,14 +129,20 @@ describe("removeRouteFromFeed", () => {
     await removeRouteFromFeed(queryClient, 1);
 
     expect(cancel).toHaveBeenCalledWith({ queryKey: FEED_KEY, exact: true });
-    expect(cancel).toHaveBeenCalledWith({ queryKey: FEED_MAP_KEY, exact: true });
+    expect(cancel).toHaveBeenCalledWith({
+      queryKey: FEED_MAP_KEY,
+      exact: true,
+    });
   });
 });
 
 describe("markFeedStale", () => {
   it("marks the feed and the feed map invalid without refetching them", async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(FEED_KEY, feedData({ routes: [], nextCursor: null }));
+    queryClient.setQueryData(
+      FEED_KEY,
+      feedData({ routes: [], nextCursor: null }),
+    );
     queryClient.setQueryData<FeedMapResponse>(FEED_MAP_KEY, { routes: [] });
 
     await markFeedStale(queryClient);

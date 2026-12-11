@@ -23,7 +23,13 @@ function message(
   createdAt = localIso(2026, 1, 15, 10, 0),
   clientId: string | null = null,
 ): ChatMessageResponse {
-  return makeTextMessage({ id, sender, createdAt, clientId, text: `message ${id}` });
+  return makeTextMessage({
+    id,
+    sender,
+    createdAt,
+    clientId,
+    text: `message ${id}`,
+  });
 }
 
 function outgoing(
@@ -31,7 +37,11 @@ function outgoing(
   clientId?: string,
   failed = false,
 ): OutgoingMessage {
-  return { submittedAt, content: { text: `draft ${submittedAt}`, clientId }, failed };
+  return {
+    submittedAt,
+    content: { text: `draft ${submittedAt}`, clientId },
+    failed,
+  };
 }
 
 /** A compact view of the items: kind, key and the run flags of messages. */
@@ -47,7 +57,13 @@ function summary(items: ChatItem[]) {
 
 describe("findFirstUnreadId", () => {
   // Messages are ordered newest first, as the chat screen loads them.
-  const messages = [message(14), message(13, meUser), message(12), message(11), message(10)];
+  const messages = [
+    message(14),
+    message(13, meUser),
+    message(12),
+    message(11),
+    message(10),
+  ];
 
   it("returns the oldest message that was unread when the chat opened", () => {
     expect(findFirstUnreadId(messages, 10, 14, ME, false)).toBe(11);
@@ -98,7 +114,13 @@ describe("buildChatItems", () => {
     const only = message(10);
 
     expect(buildChatItems([only], NOW)).toEqual([
-      { kind: "message", key: "message-10", message: only, isFirstInRun: true, isLastInRun: true },
+      {
+        kind: "message",
+        key: "message-10",
+        message: only,
+        isFirstInRun: true,
+        isLastInRun: true,
+      },
       { kind: "day", key: "day-10", label: "Today" },
     ]);
   });
@@ -115,7 +137,10 @@ describe("buildChatItems", () => {
   });
 
   it("starts a new run when the sender changes", () => {
-    const items = buildChatItems([message(12, piotr), message(11), message(10)], NOW);
+    const items = buildChatItems(
+      [message(12, piotr), message(11), message(10)],
+      NOW,
+    );
 
     expect(summary(items)).toEqual([
       "message-12 first=true last=true",
@@ -149,7 +174,12 @@ describe("buildChatItems", () => {
   });
 
   it("puts the unread divider above the first unread message and splits the run there", () => {
-    const items = buildChatItems([message(13), message(12), message(11)], NOW, [], 12);
+    const items = buildChatItems(
+      [message(13), message(12), message(11)],
+      NOW,
+      [],
+      12,
+    );
 
     expect(summary(items)).toEqual([
       "message-13 first=false last=true",
@@ -163,7 +193,11 @@ describe("buildChatItems", () => {
   it("puts the unread divider below the day label of the first unread message", () => {
     const items = buildChatItems([message(11)], NOW, [], 11);
 
-    expect(summary(items)).toEqual(["message-11 first=true last=true", "unread", "day-11 Today"]);
+    expect(summary(items)).toEqual([
+      "message-11 first=true last=true",
+      "unread",
+      "day-11 Today",
+    ]);
   });
 
   it("shows pending messages newest first, below the delivered ones", () => {
@@ -176,11 +210,19 @@ describe("buildChatItems", () => {
       { kind: "outgoing", key: "outgoing-client-b", message: newer },
       { kind: "outgoing", key: "outgoing-client-a", message: older },
     ]);
-    expect(summary(items.slice(2))).toEqual(["message-10 first=true last=true", "day-10 Today"]);
+    expect(summary(items.slice(2))).toEqual([
+      "message-10 first=true last=true",
+      "day-10 Today",
+    ]);
   });
 
   it("hides a pending message once the delivered message with its client id is loaded", () => {
-    const delivered = message(10, meUser, localIso(2026, 1, 15, 10, 0), "client-a");
+    const delivered = message(
+      10,
+      meUser,
+      localIso(2026, 1, 15, 10, 0),
+      "client-a",
+    );
     const pending = outgoing(1_000, "client-a");
     const other = outgoing(2_000, "client-b");
 
@@ -192,7 +234,12 @@ describe("buildChatItems", () => {
   });
 
   it("keys a pending message without a client id by its submit time and always shows it", () => {
-    const delivered = message(10, meUser, localIso(2026, 1, 15, 10, 0), "client-a");
+    const delivered = message(
+      10,
+      meUser,
+      localIso(2026, 1, 15, 10, 0),
+      "client-a",
+    );
     const pending: OutgoingMessage = {
       submittedAt: 1_500,
       content: { place: makePlace() },
@@ -211,6 +258,8 @@ describe("buildChatItems", () => {
 
     buildChatItems([], NOW, pending);
 
-    expect(pending.map((item) => item.submittedAt)).toEqual([1_000, 3_000, 2_000]);
+    expect(pending.map((item) => item.submittedAt)).toEqual([
+      1_000, 3_000, 2_000,
+    ]);
   });
 });

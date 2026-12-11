@@ -13,7 +13,9 @@ function deferred<T>() {
 
 describe("enqueuePermissionRequest", () => {
   it("resolves with the request's result", async () => {
-    await expect(enqueuePermissionRequest(async () => "granted")).resolves.toBe("granted");
+    await expect(enqueuePermissionRequest(async () => "granted")).resolves.toBe(
+      "granted",
+    );
   });
 
   it("starts a request only after the previous one has finished", async () => {
@@ -85,6 +87,8 @@ describe("enqueuePermissionRequest", () => {
     });
 
     await expect(failed).rejects.toThrow("sync failure");
-    await expect(enqueuePermissionRequest(async () => "after")).resolves.toBe("after");
+    await expect(enqueuePermissionRequest(async () => "after")).resolves.toBe(
+      "after",
+    );
   });
 });

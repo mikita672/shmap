@@ -19,7 +19,13 @@ notifyManager.setScheduler(queueMicrotask);
 
 const request = makeFriendRequest({
   id: 11,
-  user: makeUser({ id: 3, username: "piotr", firstName: "Piotr", lastName: "Wiśniewski", verified: true }),
+  user: makeUser({
+    id: 3,
+    username: "piotr",
+    firstName: "Piotr",
+    lastName: "Wiśniewski",
+    verified: true,
+  }),
   mutualFriendsCount: 4,
 });
 
@@ -29,16 +35,22 @@ describe("SentRequestRow", () => {
 
     expect(screen.getByText("Piotr Wiśniewski")).toBeOnTheScreen();
     expect(screen.getByText("@piotr")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Verified account" })).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Cancel request to Piotr Wiśniewski" }),
+      screen.getByRole("button", { name: "Verified account" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", {
+        name: "Cancel request to Piotr Wiśniewski",
+      }),
     ).toHaveTextContent("Cancel");
   });
 
   it("opens the receiver's profile", async () => {
     await renderWithProviders(<SentRequestRow request={request} />);
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Piotr Wiśniewski/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /^Piotr Wiśniewski/ }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/friends/profile/[username]",
@@ -51,7 +63,9 @@ describe("SentRequestRow", () => {
     jest.mocked(cancelFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(<SentRequestRow request={request} />);
     const cancel = () =>
-      screen.getByRole("button", { name: "Cancel request to Piotr Wiśniewski" });
+      screen.getByRole("button", {
+        name: "Cancel request to Piotr Wiśniewski",
+      });
 
     await fireEvent.press(cancel());
 

@@ -23,7 +23,9 @@ export function createChatsQueryClient(): QueryClient {
 }
 
 /** The glyph a vector icon renders, so tests can check which icon is on screen. */
-export function materialGlyph(name: keyof typeof MaterialIcons.glyphMap): string {
+export function materialGlyph(
+  name: keyof typeof MaterialIcons.glyphMap,
+): string {
   return String.fromCodePoint(Number(MaterialIcons.glyphMap[name]));
 }
 
@@ -88,7 +90,9 @@ export function isSpinnerShown(): boolean {
  * Pulls to refresh the first scroll view on screen: calls its RefreshControl's onRefresh and
  * returns the refresh promise without waiting for it, so tests can check the spinner first.
  */
-export async function pullToRefresh(): Promise<{ finished: Promise<void> | void }> {
+export async function pullToRefresh(): Promise<{
+  finished: Promise<void> | void;
+}> {
   const [scrollView] = hostsOfType("RCTScrollView");
   const refreshControl = scrollView.props.refreshControl as {
     props: { onRefresh: () => Promise<void> | void };
@@ -105,7 +109,8 @@ export async function pullToRefresh(): Promise<{ finished: Promise<void> | void 
 export function isRefreshing(): boolean {
   const [scrollView] = hostsOfType("RCTScrollView");
   return Boolean(
-    (scrollView.props.refreshControl as { props: { refreshing: boolean } }).props.refreshing,
+    (scrollView.props.refreshControl as { props: { refreshing: boolean } })
+      .props.refreshing,
   );
 }
 

@@ -38,11 +38,15 @@ describe("useFriendsRoutesLayer", () => {
 
     await act(() => result.current[1](true));
     expect(result.current[0]).toBe(true);
-    await waitFor(async () => expect(await AsyncStorage.getItem(KEY)).toBe("on"));
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem(KEY)).toBe("on"),
+    );
 
     await act(() => result.current[1](false));
     expect(result.current[0]).toBe(false);
-    await waitFor(async () => expect(await AsyncStorage.getItem(KEY)).toBe("off"));
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem(KEY)).toBe("off"),
+    );
   });
 
   it("keeps the user's choice when the stored value arrives later", async () => {

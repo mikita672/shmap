@@ -39,8 +39,16 @@ beforeEach(() => {
 
 function seedChats() {
   const chats = [
-    makeGroupChatSummary({ id: 51, unreadCount: 2, lastMessage: makeTextMessage({ id: 110 }) }),
-    makeDirectChatSummary({ id: 50, unreadCount: 0, lastMessage: makeTextMessage({ id: 100 }) }),
+    makeGroupChatSummary({
+      id: 51,
+      unreadCount: 2,
+      lastMessage: makeTextMessage({ id: 110 }),
+    }),
+    makeDirectChatSummary({
+      id: 50,
+      unreadCount: 0,
+      lastMessage: makeTextMessage({ id: 100 }),
+    }),
     makeDirectChatSummary({ id: 52, unreadCount: 1, lastMessage: null }),
   ];
   queryClient.setQueryData(CHATS_KEY, chats);
@@ -130,7 +138,10 @@ describe("unread total", () => {
 
     await refetchUnreadTotal(queryClient);
 
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: TOTAL_KEY, exact: true });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: TOTAL_KEY,
+      exact: true,
+    });
     expect(queryClient.getQueryState(TOTAL_KEY)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(CHATS_KEY)?.isInvalidated).toBe(false);
   });
@@ -148,7 +159,10 @@ describe("moveReadPosition", () => {
   });
 
   it("sets the first read position", () => {
-    queryClient.setQueryData(key, makeChat({ id: 50, lastReadMessageId: null }));
+    queryClient.setQueryData(
+      key,
+      makeChat({ id: 50, lastReadMessageId: null }),
+    );
 
     moveReadPosition(queryClient, 50, 1);
 
@@ -198,7 +212,11 @@ describe("addMessageToChatList", () => {
 
     addMessageToChatList(queryClient, 50, message);
 
-    expect(chats()).toEqual([{ ...direct, lastMessage: message }, group, empty]);
+    expect(chats()).toEqual([
+      { ...direct, lastMessage: message },
+      group,
+      empty,
+    ]);
     expect(queryClient.getQueryData(TOTAL_KEY)).toBe(3);
   });
 
@@ -208,7 +226,10 @@ describe("addMessageToChatList", () => {
 
     addMessageToChatList(queryClient, 51, makeTextMessage({ id: 120 }), true);
 
-    expect(chats()?.[0]).toMatchObject({ id: 51, unreadCount: group.unreadCount + 1 });
+    expect(chats()?.[0]).toMatchObject({
+      id: 51,
+      unreadCount: group.unreadCount + 1,
+    });
     expect(queryClient.getQueryData(TOTAL_KEY)).toBe(4);
   });
 
@@ -218,7 +239,11 @@ describe("addMessageToChatList", () => {
 
     addMessageToChatList(queryClient, 52, message, true);
 
-    expect(chats()?.[0]).toMatchObject({ id: 52, lastMessage: message, unreadCount: 2 });
+    expect(chats()?.[0]).toMatchObject({
+      id: 52,
+      lastMessage: message,
+      unreadCount: 2,
+    });
   });
 
   it.each([110, 105])(
@@ -244,7 +269,10 @@ describe("addMessageToChatList", () => {
     addMessageToChatList(queryClient, 99, makeTextMessage({ id: 500 }), true);
 
     expect(chats()).toBe(before);
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: CHATS_KEY, exact: true });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: CHATS_KEY,
+      exact: true,
+    });
     // The new chat's message still counts towards the total.
     expect(queryClient.getQueryData(TOTAL_KEY)).toBe(4);
   });
@@ -255,14 +283,20 @@ describe("addMessageToChatList", () => {
     addMessageToChatList(queryClient, 50, makeTextMessage({ id: 500 }));
 
     expect(chats()).toBeUndefined();
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: CHATS_KEY, exact: true });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: CHATS_KEY,
+      exact: true,
+    });
   });
 });
 
 describe("addMessageToCache", () => {
   it("puts a new message at the top of the newest page", () => {
     const older = [makeTextMessage({ id: 90 })];
-    seedMessages(50, [[makeTextMessage({ id: 101 }), makeTextMessage({ id: 100 })], older]);
+    seedMessages(50, [
+      [makeTextMessage({ id: 101 }), makeTextMessage({ id: 100 })],
+      older,
+    ]);
     const message = makeTextMessage({ id: 102 });
 
     addMessageToCache(queryClient, 50, message);
@@ -280,7 +314,10 @@ describe("addMessageToCache", () => {
     ["the newest page", 101],
     ["an older page", 90],
   ])("ignores a message already in %s", (_, id) => {
-    const before = seedMessages(50, [[makeTextMessage({ id: 101 })], [makeTextMessage({ id: 90 })]]);
+    const before = seedMessages(50, [
+      [makeTextMessage({ id: 101 })],
+      [makeTextMessage({ id: 90 })],
+    ]);
 
     addMessageToCache(queryClient, 50, makeTextMessage({ id }));
 
@@ -293,7 +330,9 @@ describe("addMessageToCache", () => {
 
     addMessageToCache(queryClient, 50, message);
 
-    expect(queryClient.getQueryData(messagesKey(50))?.pages).toEqual([[message]]);
+    expect(queryClient.getQueryData(messagesKey(50))?.pages).toEqual([
+      [message],
+    ]);
   });
 
   it("does not create messages for a chat that is not loaded", () => {
@@ -313,11 +352,17 @@ describe("addMessageToCache", () => {
 
 describe("markRouteDeleted", () => {
   it("unlinks every card of the route and shows the route's latest name", () => {
-    queryClient.setQueryData(routeQueryOptions(300).queryKey, makeRoute({ id: 300, name: "Renamed" }));
+    queryClient.setQueryData(
+      routeQueryOptions(300).queryKey,
+      makeRoute({ id: 300, name: "Renamed" }),
+    );
     const untouched = [makeTextMessage({ id: 80 })];
     seedMessages(50, [
       [
-        makeRouteMessage({ id: 102, route: { id: 300, name: "Old Town walk" } }),
+        makeRouteMessage({
+          id: 102,
+          route: { id: 300, name: "Old Town walk" },
+        }),
         makeTextMessage({ id: 101 }),
         makeRouteMessage({ id: 100, route: { id: 301, name: "Other route" } }),
       ],
@@ -348,7 +393,9 @@ describe("markRouteDeleted", () => {
     markRouteDeleted(queryClient, 50, 300);
 
     expect(
-      queryClient.getQueryData(messagesKey(50))?.pages[0].map((message) => message.route),
+      queryClient
+        .getQueryData(messagesKey(50))
+        ?.pages[0].map((message) => message.route),
     ).toEqual([
       { id: null, name: "Newest name" },
       { id: null, name: "Old name" },
@@ -357,7 +404,10 @@ describe("markRouteDeleted", () => {
 
   it("keeps the same data when the chat has no card of the route", () => {
     const before = seedMessages(50, [
-      [makeRouteMessage({ id: 100, route: { id: 301, name: "Other" } }), makeTextMessage({ id: 99 })],
+      [
+        makeRouteMessage({ id: 100, route: { id: 301, name: "Other" } }),
+        makeTextMessage({ id: 99 }),
+      ],
     ]);
 
     markRouteDeleted(queryClient, 50, 300);

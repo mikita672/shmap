@@ -12,7 +12,11 @@ function Pill({ index, offset }: { index: number; offset: number }) {
   return <Animated.View testID="pill" style={style} />;
 }
 
-type Transform = [{ translateX: number }, { scaleX: number }, { scaleY: number }];
+type Transform = [
+  { translateX: number },
+  { scaleX: number },
+  { scaleY: number },
+];
 
 function currentTransform() {
   const { transform } = getAnimatedStyle(screen.getByTestId("pill")) as {
@@ -38,7 +42,11 @@ describe("useSlidingPill", () => {
   it("starts at the given offset, undeformed", async () => {
     await renderWithProviders(<Pill index={1} offset={120} />);
 
-    expect(currentTransform()).toEqual({ translateX: 120, scaleX: 1, scaleY: 1 });
+    expect(currentTransform()).toEqual({
+      translateX: 120,
+      scaleX: 1,
+      scaleY: 1,
+    });
   });
 
   it("slides to a new tab while stretching and squashing, then settles", async () => {
@@ -89,6 +97,10 @@ describe("useSlidingPill", () => {
     await view.rerender(<Pill index={1} offset={140} />);
     await advance(16);
 
-    expect(currentTransform()).toEqual({ translateX: 140, scaleX: 1, scaleY: 1 });
+    expect(currentTransform()).toEqual({
+      translateX: 140,
+      scaleX: 1,
+      scaleY: 1,
+    });
   });
 });

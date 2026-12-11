@@ -8,7 +8,9 @@ describe("OpenInMapsButton", () => {
     "opens map apps for a route with %i stops",
     async (stopCount) => {
       const onPress = jest.fn();
-      await render(<OpenInMapsButton stopCount={stopCount} onPress={onPress} />);
+      await render(
+        <OpenInMapsButton stopCount={stopCount} onPress={onPress} />,
+      );
 
       const button = screen.getByRole("button", { name: /Open in maps/ });
       expect(button).toBeEnabled();

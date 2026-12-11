@@ -24,17 +24,18 @@ describe("extractApiError", () => {
     expect(extractApiError(error)).toBeNull();
   });
 
-  it.each([AxiosError.ERR_NETWORK, AxiosError.ECONNABORTED, AxiosError.ETIMEDOUT])(
-    "reports %s without a response as a network error",
-    (code) => {
-      expect(extractApiError(networkError(code))).toEqual({
-        status: 0,
-        code: "NETWORK_ERROR",
-        message: NETWORK_MESSAGE,
-        error: NETWORK_MESSAGE,
-      });
-    },
-  );
+  it.each([
+    AxiosError.ERR_NETWORK,
+    AxiosError.ECONNABORTED,
+    AxiosError.ETIMEDOUT,
+  ])("reports %s without a response as a network error", (code) => {
+    expect(extractApiError(networkError(code))).toEqual({
+      status: 0,
+      code: "NETWORK_ERROR",
+      message: NETWORK_MESSAGE,
+      error: NETWORK_MESSAGE,
+    });
+  });
 
   it("reads the backend error body", () => {
     const error = axiosError(400, {
@@ -59,11 +60,15 @@ describe("extractApiError", () => {
   });
 
   it("prefers the status in the body over the HTTP status", () => {
-    expect(extractApiError(axiosError(400, { status: 422, code: "X" }))?.status).toBe(422);
+    expect(
+      extractApiError(axiosError(400, { status: 422, code: "X" }))?.status,
+    ).toBe(422);
   });
 
   it("uses the HTTP status when the body has none", () => {
-    expect(extractApiError(axiosError(403, { status: "403", code: "X" }))?.status).toBe(403);
+    expect(
+      extractApiError(axiosError(403, { status: "403", code: "X" }))?.status,
+    ).toBe(403);
   });
 
   it.each([
@@ -72,7 +77,9 @@ describe("extractApiError", () => {
     [400, "API_ERROR"],
     [500, "API_ERROR"],
   ])("guesses the code for a %i body without one: %s", (status, code) => {
-    expect(extractApiError(axiosError(status, { message: "Nope" }))?.code).toBe(code);
+    expect(extractApiError(axiosError(status, { message: "Nope" }))?.code).toBe(
+      code,
+    );
   });
 
   it("guesses the code from the body status over the HTTP status", () => {
@@ -82,9 +89,21 @@ describe("extractApiError", () => {
   });
 
   it.each([
-    ["the message", { message: "Route is full", error: "Conflict" }, "Route is full"],
-    ["the error when the message is empty", { message: "", error: "Conflict" }, "Conflict"],
-    ["the error when the message is not text", { message: 5, error: "Conflict" }, "Conflict"],
+    [
+      "the message",
+      { message: "Route is full", error: "Conflict" },
+      "Route is full",
+    ],
+    [
+      "the error when the message is empty",
+      { message: "", error: "Conflict" },
+      "Conflict",
+    ],
+    [
+      "the error when the message is not text",
+      { message: 5, error: "Conflict" },
+      "Conflict",
+    ],
     [
       "the Axios message without message and error",
       { error: "" },
@@ -95,11 +114,15 @@ describe("extractApiError", () => {
   });
 
   it("falls back to a generic message when even Axios has none", () => {
-    expect(extractApiError(silentAxiosError(500, {}))?.message).toBe("Request failed");
+    expect(extractApiError(silentAxiosError(500, {}))?.message).toBe(
+      "Request failed",
+    );
   });
 
   it("uses the message as the error when the body's error is not text", () => {
-    expect(extractApiError(axiosError(400, { message: "Bad", error: 12 }))?.error).toBe("Bad");
+    expect(
+      extractApiError(axiosError(400, { message: "Bad", error: 12 }))?.error,
+    ).toBe("Bad");
   });
 
   it("keeps only known text field errors", () => {
@@ -204,16 +227,18 @@ describe("extractApiError", () => {
   });
 
   it("treats an AxiosError built by hand without a response as a network error", () => {
-    const error = new AxiosError("timeout", "ECONNABORTED", { headers: new AxiosHeaders() });
+    const error = new AxiosError("timeout", "ECONNABORTED", {
+      headers: new AxiosHeaders(),
+    });
     expect(extractApiError(error)?.code).toBe("NETWORK_ERROR");
   });
 });
 
 describe("getErrorMessage", () => {
   it("returns the API message", () => {
-    expect(getErrorMessage(axiosError(409, { message: "Username is taken" }))).toBe(
-      "Username is taken",
-    );
+    expect(
+      getErrorMessage(axiosError(409, { message: "Username is taken" })),
+    ).toBe("Username is taken");
   });
 
   it("returns the network message when offline", () => {
@@ -226,7 +251,9 @@ describe("getErrorMessage", () => {
 
   it("returns the given fallback when there is no message", () => {
     expect(getErrorMessage(undefined, "Couldn't save")).toBe("Couldn't save");
-    expect(getErrorMessage(new Error(""), "Couldn't save")).toBe("Couldn't save");
+    expect(getErrorMessage(new Error(""), "Couldn't save")).toBe(
+      "Couldn't save",
+    );
   });
 });
 

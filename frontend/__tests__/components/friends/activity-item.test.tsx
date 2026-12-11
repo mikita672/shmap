@@ -17,7 +17,9 @@ describe("ActivityItem", () => {
       />,
     );
 
-    const item = screen.getByRole("button", { name: /Anna Nowak is now your friend/ });
+    const item = screen.getByRole("button", {
+      name: /Anna Nowak is now your friend/,
+    });
     expect(item).toBeEnabled();
     expect(screen.getByText("2d")).toBeOnTheScreen();
     expect(avatarPhotoUris()).toEqual(["https://cdn.test/anna.jpg"]);
@@ -27,7 +29,13 @@ describe("ActivityItem", () => {
   });
 
   it("is a disabled, non-button row without onPress", async () => {
-    await render(<ActivityItem name="Anna Nowak" action="accepted your request" time="now" />);
+    await render(
+      <ActivityItem
+        name="Anna Nowak"
+        action="accepted your request"
+        time="now"
+      />,
+    );
 
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
     expect(screen.getByText(/accepted your request/)).toBeOnTheScreen();

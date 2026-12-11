@@ -1,10 +1,19 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { Platform, type FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import {
+  Platform,
+  type FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { KeyboardEvents } from "react-native-keyboard-controller";
 
 import { useStickToBottom } from "@/hooks/useStickToBottom";
 
-type KeyboardEvent = "keyboardWillShow" | "keyboardWillHide" | "keyboardDidShow" | "keyboardDidHide";
+type KeyboardEvent =
+  | "keyboardWillShow"
+  | "keyboardWillHide"
+  | "keyboardDidShow"
+  | "keyboardDidHide";
 
 let keyboardListeners: Partial<Record<KeyboardEvent, () => void>> = {};
 const removeKeyboardListener = jest.fn();
@@ -12,23 +21,36 @@ const removeKeyboardListener = jest.fn();
 /** The list is inverted: offset 0 is the newest message at the bottom. */
 function scrollEvent(offsetY: number, insetTop = 0) {
   return {
-    nativeEvent: { contentOffset: { x: 0, y: offsetY }, contentInset: { top: insetTop, bottom: 0, left: 0, right: 0 } },
+    nativeEvent: {
+      contentOffset: { x: 0, y: offsetY },
+      contentInset: { top: insetTop, bottom: 0, left: 0, right: 0 },
+    },
   } as NativeSyntheticEvent<NativeScrollEvent>;
 }
 
 type Props = { latestSendAt: number; newestKey: string | undefined };
 
-async function renderStick(initialProps: Props = { latestSendAt: 0, newestKey: "m1" }) {
+async function renderStick(
+  initialProps: Props = { latestSendAt: 0, newestKey: "m1" },
+) {
   const scrollToOffset = jest.fn();
-  const listRef = { current: { scrollToOffset } as unknown as FlatList<string> };
+  const listRef = {
+    current: { scrollToOffset } as unknown as FlatList<string>,
+  };
   const view = await renderHook(
-    ({ latestSendAt, newestKey }: Props) => useStickToBottom(listRef, latestSendAt, newestKey),
+    ({ latestSendAt, newestKey }: Props) =>
+      useStickToBottom(listRef, latestSendAt, newestKey),
     { initialProps },
   );
   const scroll = (offsetY: number, insetTop?: number) =>
-    act(() => view.result.current.scrollHandlers.onScroll(scrollEvent(offsetY, insetTop)));
-  const handler = (name: Exclude<keyof typeof view.result.current.scrollHandlers, "onScroll">) =>
-    act(() => view.result.current.scrollHandlers[name]());
+    act(() =>
+      view.result.current.scrollHandlers.onScroll(
+        scrollEvent(offsetY, insetTop),
+      ),
+    );
+  const handler = (
+    name: Exclude<keyof typeof view.result.current.scrollHandlers, "onScroll">,
+  ) => act(() => view.result.current.scrollHandlers[name]());
   return { ...view, scrollToOffset, scroll, handler };
 }
 
@@ -38,10 +60,12 @@ async function keyboard(event: KeyboardEvent) {
 
 beforeEach(() => {
   keyboardListeners = {};
-  jest.mocked(KeyboardEvents.addListener).mockImplementation((name, listener) => {
-    keyboardListeners[name as KeyboardEvent] = listener as () => void;
-    return { remove: removeKeyboardListener } as never;
-  });
+  jest
+    .mocked(KeyboardEvents.addListener)
+    .mockImplementation((name, listener) => {
+      keyboardListeners[name as KeyboardEvent] = listener as () => void;
+      return { remove: removeKeyboardListener } as never;
+    });
 });
 
 describe("useStickToBottom", () => {
@@ -57,7 +81,10 @@ describe("useStickToBottom", () => {
 
       await act(() => result.current.scrollToBottom());
 
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: true });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: true,
+      });
     });
 
     it("can jump without animation and marks the list as at the bottom", async () => {
@@ -69,7 +96,10 @@ describe("useStickToBottom", () => {
       await act(() => result.current.scrollToBottom(false));
 
       expect(result.current.isAtBottom).toBe(true);
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
 
     it("scrolls past the top content inset on iOS", async () => {
@@ -79,7 +109,10 @@ describe("useStickToBottom", () => {
       await act(() => result.current.onContentInsetChange({ top: 24 }));
       await act(() => result.current.scrollToBottom());
 
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: -24, animated: true });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: -24,
+        animated: true,
+      });
     });
 
     it("ignores the inset on Android", async () => {
@@ -88,12 +121,17 @@ describe("useStickToBottom", () => {
       await act(() => result.current.onContentInsetChange({ top: 24 }));
       await act(() => result.current.scrollToBottom());
 
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: true });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: true,
+      });
     });
 
     it("does nothing before the list is mounted", async () => {
       const listRef = { current: null };
-      const { result } = await renderHook(() => useStickToBottom(listRef, 0, undefined));
+      const { result } = await renderHook(() =>
+        useStickToBottom(listRef, 0, undefined),
+      );
 
       await act(() => result.current.scrollToBottom());
 
@@ -153,7 +191,10 @@ describe("useStickToBottom", () => {
       await scroll(120);
 
       expect(result.current.isAtBottom).toBe(true);
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
 
     it("does not snap back for tiny moves", async () => {
@@ -188,7 +229,10 @@ describe("useStickToBottom", () => {
 
       await handler("onMomentumScrollEnd");
 
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
 
     it("does not snap back after a momentum scroll that ended at the bottom", async () => {
@@ -251,7 +295,10 @@ describe("useStickToBottom", () => {
         await keyboard(event);
         await scroll(600);
 
-        expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+        expect(scrollToOffset).toHaveBeenCalledWith({
+          offset: 0,
+          animated: false,
+        });
       },
     );
 
@@ -294,7 +341,10 @@ describe("useStickToBottom", () => {
       await scroll(300);
 
       expect(result.current.isAtBottom).toBe(true);
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
 
     it("is cancelled by a new newest message", async () => {
@@ -318,7 +368,10 @@ describe("useStickToBottom", () => {
       await scroll(300);
 
       expect(result.current.isAtBottom).toBe(true);
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
   });
 
@@ -335,7 +388,8 @@ describe("useStickToBottom", () => {
     });
 
     it("treats the drag as over once the user sends", async () => {
-      const { result, scroll, handler, rerender, scrollToOffset } = await renderStick();
+      const { result, scroll, handler, rerender, scrollToOffset } =
+        await renderStick();
       await handler("onScrollBeginDrag");
       await scroll(10);
 
@@ -343,11 +397,17 @@ describe("useStickToBottom", () => {
       await scroll(300);
 
       expect(result.current.isAtBottom).toBe(true);
-      expect(scrollToOffset).toHaveBeenCalledWith({ offset: 0, animated: false });
+      expect(scrollToOffset).toHaveBeenCalledWith({
+        offset: 0,
+        animated: false,
+      });
     });
 
     it("does nothing for an older send time", async () => {
-      const { result, scroll, handler, rerender } = await renderStick({ latestSendAt: 1000, newestKey: "m1" });
+      const { result, scroll, handler, rerender } = await renderStick({
+        latestSendAt: 1000,
+        newestKey: "m1",
+      });
       await handler("onScrollBeginDrag");
       await scroll(300);
 

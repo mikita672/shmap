@@ -11,7 +11,9 @@ describe("MAP_CREDIT_GROUPS", () => {
 
   it("credits every service and library the map uses", () => {
     expect(
-      MAP_CREDIT_GROUPS.flatMap((group) => group.credits.map((credit) => credit.name)),
+      MAP_CREDIT_GROUPS.flatMap((group) =>
+        group.credits.map((credit) => credit.name),
+      ),
     ).toEqual([
       "OpenStreetMap",
       "OpenMapTiles",

@@ -12,7 +12,9 @@ describe("useProfile", () => {
     const profile = makeProfile({ bio: "Walker" });
     jest.mocked(getMe).mockResolvedValue(axiosResponse(profile));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useProfile());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useProfile(),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(profile);

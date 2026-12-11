@@ -16,9 +16,12 @@ import { deferred, endsWith, including } from "./screen.helpers";
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/users");
 
-const privateAccountSwitch = () => screen.getByRole("switch", { name: /Private account/ });
-const hideFriendsSwitch = () => screen.getByRole("switch", { name: /Hide friends list/ });
-const logOutButtons = () => screen.getAllByRole("button", { name: endsWith("Log out") });
+const privateAccountSwitch = () =>
+  screen.getByRole("switch", { name: /Private account/ });
+const hideFriendsSwitch = () =>
+  screen.getByRole("switch", { name: /Hide friends list/ });
+const logOutButtons = () =>
+  screen.getAllByRole("button", { name: endsWith("Log out") });
 
 async function renderSettings(profile: ProfileResponse = makeProfile()) {
   jest.mocked(getMe).mockResolvedValue(axiosResponse(profile));
@@ -28,7 +31,9 @@ async function renderSettings(profile: ProfileResponse = makeProfile()) {
 }
 
 async function openLogoutDialog() {
-  await fireEvent.press(screen.getByRole("button", { name: endsWith("Log out") }));
+  await fireEvent.press(
+    screen.getByRole("button", { name: endsWith("Log out") }),
+  );
   expect(screen.getByText("Log out?")).toBeOnTheScreen();
   // The dialog's confirm button comes after the screen's Log out button.
   return logOutButtons().at(-1)!;
@@ -46,7 +51,9 @@ describe("SettingsScreen", () => {
     for (const section of ["Appearance", "Privacy", "Account", "About"]) {
       expect(screen.getByText(section)).toBeOnTheScreen();
     }
-    expect(screen.getByRole("button", { name: "Dark theme" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Dark theme" }),
+    ).toBeOnTheScreen();
     expect(logOutButtons()).toHaveLength(1);
   });
 
@@ -64,20 +71,24 @@ describe("SettingsScreen", () => {
     { privateAccount: false, friendsListHidden: false },
     { privateAccount: true, friendsListHidden: true },
     { privateAccount: true, friendsListHidden: false },
-  ])("reflects the saved privacy settings %o", async ({ privateAccount, friendsListHidden }) => {
-    await renderSettings(makeProfile({ privateAccount, friendsListHidden }));
+  ])(
+    "reflects the saved privacy settings %o",
+    async ({ privateAccount, friendsListHidden }) => {
+      await renderSettings(makeProfile({ privateAccount, friendsListHidden }));
 
-    expect(privateAccountSwitch().props.accessibilityState).toMatchObject({
-      checked: privateAccount,
-    });
-    expect(hideFriendsSwitch().props.accessibilityState).toMatchObject({
-      checked: friendsListHidden,
-    });
-  });
+      expect(privateAccountSwitch().props.accessibilityState).toMatchObject({
+        checked: privateAccount,
+      });
+      expect(hideFriendsSwitch().props.accessibilityState).toMatchObject({
+        checked: friendsListHidden,
+      });
+    },
+  );
 
   it("turns on the private account, showing the new value while saving", async () => {
     jest.useFakeTimers();
-    const request = deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
     jest.mocked(updateMe).mockReturnValue(request.promise);
     const { queryClient } = await renderSettings();
 
@@ -95,7 +106,9 @@ describe("SettingsScreen", () => {
     await act(async () => request.resolve(axiosResponse(saved)));
 
     await waitFor(() =>
-      expect(queryClient.getQueryData(profileQueryOptions.queryKey)).toEqual(saved),
+      expect(queryClient.getQueryData(profileQueryOptions.queryKey)).toEqual(
+        saved,
+      ),
     );
     expect(privateAccountSwitch()).toBeChecked();
     // Deliver React Query's last (timer-scheduled) observer notification inside act.
@@ -105,7 +118,9 @@ describe("SettingsScreen", () => {
   it("hides the friends list", async () => {
     jest
       .mocked(updateMe)
-      .mockResolvedValue(axiosResponse(makeProfile({ friendsListHidden: true })));
+      .mockResolvedValue(
+        axiosResponse(makeProfile({ friendsListHidden: true })),
+      );
     await renderSettings();
 
     await fireEvent.press(hideFriendsSwitch());
@@ -119,9 +134,13 @@ describe("SettingsScreen", () => {
     jest
       .mocked(updateMe)
       .mockResolvedValue(
-        axiosResponse(makeProfile({ privateAccount: false, friendsListHidden: true })),
+        axiosResponse(
+          makeProfile({ privateAccount: false, friendsListHidden: true }),
+        ),
       );
-    await renderSettings(makeProfile({ privateAccount: true, friendsListHidden: true }));
+    await renderSettings(
+      makeProfile({ privateAccount: true, friendsListHidden: true }),
+    );
 
     await fireEvent.press(privateAccountSwitch());
 
@@ -131,12 +150,16 @@ describe("SettingsScreen", () => {
   });
 
   it("goes back to the saved value and toasts when saving fails", async () => {
-    jest.mocked(updateMe).mockRejectedValue(axiosError(500, { message: "Server is down" }));
+    jest
+      .mocked(updateMe)
+      .mockRejectedValue(axiosError(500, { message: "Server is down" }));
     await renderSettings();
 
     await fireEvent.press(privateAccountSwitch());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Server is down"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Server is down"),
+    );
     expect(privateAccountSwitch()).not.toBeChecked();
   });
 
@@ -147,7 +170,9 @@ describe("SettingsScreen", () => {
   ])("opens %s", async (label, href) => {
     await renderSettings();
 
-    await fireEvent.press(screen.getByRole("button", { name: including(label) }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: including(label) }),
+    );
 
     expect(router.push).toHaveBeenCalledWith(href);
   });
@@ -180,7 +205,9 @@ describe("SettingsScreen", () => {
     // fireEvent.press resolves with the handler's promise, which waits for signOut.
     const pressing = fireEvent.press(confirm);
 
-    expect(await screen.findByRole("button", { name: endsWith("Logging out…") })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: endsWith("Logging out…") }),
+    ).toBeDisabled();
     expect(auth.signOut).toHaveBeenCalledWith();
 
     // The dialog cannot be dismissed while logging out.
@@ -203,7 +230,9 @@ describe("SettingsScreen", () => {
     const confirm = await openLogoutDialog();
     await fireEvent.press(confirm);
 
-    expect(toast.error).toHaveBeenCalledWith("Couldn't log out. Please try again.");
+    expect(toast.error).toHaveBeenCalledWith(
+      "Couldn't log out. Please try again.",
+    );
     expect(logOutButtons().at(-1)).toBeEnabled();
   });
 

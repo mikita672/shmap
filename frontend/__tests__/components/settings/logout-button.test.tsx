@@ -19,7 +19,9 @@ describe("LogoutButton", () => {
 
   it("uses a custom label and can be disabled", async () => {
     const onPress = jest.fn();
-    await renderWithProviders(<LogoutButton label="Log out everywhere" disabled onPress={onPress} />);
+    await renderWithProviders(
+      <LogoutButton label="Log out everywhere" disabled onPress={onPress} />,
+    );
 
     const button = screen.getByRole("button", { name: /Log out everywhere$/ });
     expect(button).toBeDisabled();

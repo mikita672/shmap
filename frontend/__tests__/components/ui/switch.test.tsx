@@ -39,7 +39,9 @@ describe("Switch", () => {
     const onValueChange = jest.fn();
     await renderWithProviders(<Switch value onValueChange={onValueChange} />);
 
-    await fireEvent(nativeSwitch(), "change", { nativeEvent: { value: false } });
+    await fireEvent(nativeSwitch(), "change", {
+      nativeEvent: { value: false },
+    });
 
     expect(onValueChange).toHaveBeenCalledWith(false);
   });

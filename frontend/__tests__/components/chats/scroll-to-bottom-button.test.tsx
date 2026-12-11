@@ -20,7 +20,9 @@ describe("ScrollToBottomButton", () => {
       <ScrollToBottomButton visible badge={3} onPress={onPress} />,
     );
 
-    const button = screen.getByRole("button", { name: "Scroll to the newest message" });
+    const button = screen.getByRole("button", {
+      name: "Scroll to the newest message",
+    });
     expect(screen.getByText("3")).toBeOnTheScreen();
 
     await fireEvent.press(button);

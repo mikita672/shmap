@@ -3,7 +3,10 @@ import { makeEmptyPath, makeFeedRoute, makeReadyPath } from "@/test/fixtures";
 
 describe("buildFriendsRoutes", () => {
   it("returns an empty collection without routes", () => {
-    expect(buildFriendsRoutes([])).toEqual({ type: "FeatureCollection", features: [] });
+    expect(buildFriendsRoutes([])).toEqual({
+      type: "FeatureCollection",
+      features: [],
+    });
   });
 
   it("draws a ready route along its decoded path as a solid line", () => {
@@ -57,7 +60,10 @@ describe("buildFriendsRoutes", () => {
   it.each([0, 1])("skips a route without a path and %i stops", (count) => {
     const route = makeFeedRoute({
       path: makeEmptyPath(),
-      stops: Array.from({ length: count }, () => ({ latitude: 52.1, longitude: 21.1 })),
+      stops: Array.from({ length: count }, () => ({
+        latitude: 52.1,
+        longitude: 21.1,
+      })),
     });
 
     expect(buildFriendsRoutes([route]).features).toEqual([]);
@@ -70,7 +76,9 @@ describe("buildFriendsRoutes", () => {
       makeFeedRoute({ id: 1, path: makeEmptyPath() }),
     ];
 
-    expect(buildFriendsRoutes(routes).features.map((feature) => feature.properties)).toEqual([
+    expect(
+      buildFriendsRoutes(routes).features.map((feature) => feature.properties),
+    ).toEqual([
       { id: 1, dashed: true },
       { id: 3, dashed: false },
     ]);

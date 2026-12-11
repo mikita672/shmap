@@ -17,7 +17,10 @@ import {
 } from "@/test/fixtures";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
-import { isSpinnerShown, settleQueryClient } from "../../../components/friends/friends.helpers";
+import {
+  isSpinnerShown,
+  settleQueryClient,
+} from "../../../components/friends/friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -29,7 +32,12 @@ jest.mock("@/lib/api/users");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
+const anna = makeUser({
+  id: 2,
+  username: "anna",
+  firstName: "Anna",
+  lastName: "Nowak",
+});
 
 let queryClient = createTestQueryClient();
 
@@ -43,9 +51,15 @@ afterEach(async () => {
 beforeEach(() => {
   jest.mocked(useSegments).mockReturnValue(["(tabs)", "friends"] as never);
   jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile({ id: 1 })));
-  jest.mocked(getIncomingRequestCount).mockResolvedValue(axiosResponse({ count: 0 }));
-  jest.mocked(getFeed).mockResolvedValue(axiosResponse({ routes: [], nextCursor: null }));
-  jest.mocked(getFriends).mockResolvedValue(axiosResponse([makeFriend({ user: anna })]));
+  jest
+    .mocked(getIncomingRequestCount)
+    .mockResolvedValue(axiosResponse({ count: 0 }));
+  jest
+    .mocked(getFeed)
+    .mockResolvedValue(axiosResponse({ routes: [], nextCursor: null }));
+  jest
+    .mocked(getFriends)
+    .mockResolvedValue(axiosResponse([makeFriend({ user: anna })]));
 });
 
 function renderScreen() {
@@ -67,10 +81,14 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
     [1, "Friends, 1 pending request"],
     [3, "Friends, 3 pending requests"],
   ])("labels the button with %i pending requests", async (count, label) => {
-    jest.mocked(getIncomingRequestCount).mockResolvedValue(axiosResponse({ count }));
+    jest
+      .mocked(getIncomingRequestCount)
+      .mockResolvedValue(axiosResponse({ count }));
     await renderScreen();
 
-    expect(await screen.findByRole("button", { name: label })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: label }),
+    ).toBeOnTheScreen();
     expect(screen.getByText(String(count))).toBeOnTheScreen();
   });
 
@@ -80,22 +98,26 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
 
     // The ref handed to useScrollToTop points at the rendered feed list.
     const [ref] = jest.mocked(useScrollToTop).mock.lastCall!;
-    const list = (ref as { current: { scrollToOffset?: unknown } | null }).current;
+    const list = (ref as { current: { scrollToOffset?: unknown } | null })
+      .current;
     expect(typeof list?.scrollToOffset).toBe("function");
   });
 
   it("lists friends' routes and opens the author's profile", async () => {
-    jest
-      .mocked(getFeed)
-      .mockResolvedValue(
-        axiosResponse({ routes: [makeFeedRoute({ participants: [anna] })], nextCursor: null }),
-      );
+    jest.mocked(getFeed).mockResolvedValue(
+      axiosResponse({
+        routes: [makeFeedRoute({ participants: [anna] })],
+        nextCursor: null,
+      }),
+    );
     await renderScreen();
 
     expect(
       await screen.findByRole("button", { name: "Open route Old Town walk" }),
     ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: /^Open .*'s profile$/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /^Open .*'s profile$/ }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/friends/profile/[username]",
@@ -107,7 +129,9 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
     jest.mocked(getFeed).mockRejectedValue(axiosError(500, {}));
     await renderScreen();
 
-    expect(await screen.findByText("Request failed with status code 500")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Request failed with status code 500"),
+    ).toBeOnTheScreen();
   });
 
   describe("empty feed", () => {
@@ -127,9 +151,13 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
       jest.mocked(getFriends).mockResolvedValue(axiosResponse([]));
       await renderScreen();
 
-      expect(await screen.findByText("Add friends to see their routes")).toBeOnTheScreen();
       expect(
-        screen.getByText("Tap the friends button above to find people you know."),
+        await screen.findByText("Add friends to see their routes"),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(
+          "Tap the friends button above to find people you know.",
+        ),
       ).toBeOnTheScreen();
     });
 
@@ -145,7 +173,9 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
     it("shows a friends load error and retries", async () => {
       jest
         .mocked(getFriends)
-        .mockRejectedValueOnce(axiosError(500, { message: "Friends are down" }));
+        .mockRejectedValueOnce(
+          axiosError(500, { message: "Friends are down" }),
+        );
       await renderScreen();
 
       expect(await screen.findByText("Friends are down")).toBeOnTheScreen();
@@ -158,7 +188,9 @@ describe("app/(tabs)/friends/index (friends feed)", () => {
       jest.mocked(getFriends).mockRejectedValueOnce(undefined);
       await renderScreen();
 
-      expect(await screen.findByText("Couldn't load your friends")).toBeOnTheScreen();
+      expect(
+        await screen.findByText("Couldn't load your friends"),
+      ).toBeOnTheScreen();
     });
   });
 });

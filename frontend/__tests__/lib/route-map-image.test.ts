@@ -8,7 +8,12 @@ import {
   getRouteImageCamera,
   toRouteMapShape,
 } from "@/lib/route-map-image";
-import { makePlace, makeReadyPath, makeRoute, makeRouteStop } from "@/test/fixtures";
+import {
+  makePlace,
+  makeReadyPath,
+  makeRoute,
+  makeRouteStop,
+} from "@/test/fixtures";
 
 describe("toRouteMapShape", () => {
   it("keeps the id, path and stop coordinates of a route", () => {
@@ -17,8 +22,12 @@ describe("toRouteMapShape", () => {
       id: 301,
       path,
       stops: [
-        makeRouteStop({ place: makePlace({ latitude: 52.1, longitude: 21.1 }) }),
-        makeRouteStop({ place: makePlace({ latitude: 52.2, longitude: 21.2 }) }),
+        makeRouteStop({
+          place: makePlace({ latitude: 52.1, longitude: 21.1 }),
+        }),
+        makeRouteStop({
+          place: makePlace({ latitude: 52.2, longitude: 21.2 }),
+        }),
       ],
     });
 
@@ -43,7 +52,9 @@ describe("getRouteImageCamera", () => {
   });
 
   it("centers on a single stop at street zoom", () => {
-    expect(getRouteImageCamera([{ latitude: 52.2297, longitude: 21.0122 }])).toEqual({
+    expect(
+      getRouteImageCamera([{ latitude: 52.2297, longitude: 21.0122 }]),
+    ).toEqual({
       center: [21.0122, 52.2297],
       zoom: 15,
     });
@@ -83,8 +94,16 @@ describe("getRouteImageCamera", () => {
 describe("buildRouteImageStyle", () => {
   const base: StyleSpecification = {
     version: 8,
-    sources: { openmaptiles: { type: "vector", url: "https://tiles.test/planet" } },
-    layers: [{ id: "background", type: "background", paint: { "background-color": "#fff" } }],
+    sources: {
+      openmaptiles: { type: "vector", url: "https://tiles.test/planet" },
+    },
+    layers: [
+      {
+        id: "background",
+        type: "background",
+        paint: { "background-color": "#fff" },
+      },
+    ],
   };
   const stops = [
     { latitude: 52.1, longitude: 21.1 },
@@ -160,10 +179,9 @@ describe("buildRouteImageStyle", () => {
       data: GeoJSON.FeatureCollection;
     };
 
-    expect(source.data.features.map((feature) => feature.properties?.kind)).toEqual([
-      "stop",
-      "stop",
-    ]);
+    expect(
+      source.data.features.map((feature) => feature.properties?.kind),
+    ).toEqual(["stop", "stop"]);
   });
 
   it("keeps the rest of the base style and leaves it unchanged", () => {

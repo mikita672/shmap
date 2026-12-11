@@ -83,13 +83,17 @@ describe("useFriendsRoutes", () => {
 
     await act(() => result.current.toggle());
 
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("No friends' routes yet"));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("No friends' routes yet"),
+    );
     expect(toast).toHaveBeenCalledTimes(1);
   });
 
   it("hides the routes when turned off", async () => {
     await AsyncStorage.setItem(KEY, "on");
-    jest.mocked(getFeedMap).mockResolvedValue(axiosResponse({ routes: [makeFeedRoute()] }));
+    jest
+      .mocked(getFeedMap)
+      .mockResolvedValue(axiosResponse({ routes: [makeFeedRoute()] }));
     const { result } = await renderHookWithProviders(() => useFriendsRoutes());
     await waitFor(() => expect(result.current.routes).toHaveLength(1));
 
@@ -98,7 +102,9 @@ describe("useFriendsRoutes", () => {
     expect(result.current).toEqual(
       expect.objectContaining({ on: false, loading: false, routes: undefined }),
     );
-    await waitFor(async () => expect(await AsyncStorage.getItem(KEY)).toBe("off"));
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem(KEY)).toBe("off"),
+    );
   });
 
   it("turns itself off with an error toast when the routes cannot be loaded", async () => {
@@ -107,10 +113,14 @@ describe("useFriendsRoutes", () => {
 
     await act(() => result.current.toggle());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't load friends' routes"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Couldn't load friends' routes"),
+    );
     await waitFor(() => expect(result.current.on).toBe(false));
     expect(toast).not.toHaveBeenCalled();
-    await waitFor(async () => expect(await AsyncStorage.getItem(KEY)).toBe("off"));
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem(KEY)).toBe("off"),
+    );
   });
 
   it("does not repeat the old error when turned on again, and reports a new failure", async () => {
@@ -134,7 +144,9 @@ describe("useFriendsRoutes", () => {
     const routes = [makeFeedRoute()];
     jest.mocked(getFeedMap).mockResolvedValueOnce(axiosResponse({ routes }));
     const queryClient = createTestQueryClient();
-    const { result } = await renderHookWithProviders(() => useFriendsRoutes(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useFriendsRoutes(), {
+      queryClient,
+    });
     await act(() => result.current.toggle());
     await waitFor(() => expect(result.current.routes).toEqual(routes));
 
@@ -151,14 +163,20 @@ describe("useFriendsRoutes", () => {
     await AsyncStorage.setItem(KEY, "on");
     jest.mocked(getFeedMap).mockResolvedValue(axiosResponse({ routes: [] }));
     const queryClient = createTestQueryClient();
-    const { result } = await renderHookWithProviders(() => useFriendsRoutes(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useFriendsRoutes(), {
+      queryClient,
+    });
     await waitFor(() => expect(result.current.routes).toEqual([]));
     const refetch = jest.spyOn(queryClient, "refetchQueries");
 
     await focusScreen(); // first focus is skipped by useRefreshOnFocus
     await focusScreen();
 
-    expect(refetch).toHaveBeenCalledWith({ queryKey: ["feed", "map"], exact: true, stale: true });
+    expect(refetch).toHaveBeenCalledWith({
+      queryKey: ["feed", "map"],
+      exact: true,
+      stale: true,
+    });
   });
 
   it("does not refetch on focus while off", async () => {

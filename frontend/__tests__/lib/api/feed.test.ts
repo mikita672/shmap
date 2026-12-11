@@ -1,7 +1,11 @@
 import { getFeed, getFeedMap } from "@/lib/api/feed";
 import { makeFeedRoute } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -14,7 +18,10 @@ describe("feed API", () => {
     const response = await getFeed(null);
 
     expect(response.data).toEqual(page);
-    expect(lastRequest(server)).toMatchObject({ method: "GET", uri: `${API}/api/v1/feed` });
+    expect(lastRequest(server)).toMatchObject({
+      method: "GET",
+      uri: `${API}/api/v1/feed`,
+    });
   });
 
   it("getFeed sends the cursor of the next page", async () => {
@@ -33,12 +40,17 @@ describe("feed API", () => {
     const response = await getFeedMap();
 
     expect(response.data).toEqual(map);
-    expect(lastRequest(server)).toMatchObject({ method: "GET", uri: `${API}/api/v1/feed/map` });
+    expect(lastRequest(server)).toMatchObject({
+      method: "GET",
+      uri: `${API}/api/v1/feed/map`,
+    });
   });
 
   it("rejects with the server error", async () => {
     respondOnce(server, {}, 500);
 
-    await expect(getFeed(null)).rejects.toMatchObject({ response: { status: 500 } });
+    await expect(getFeed(null)).rejects.toMatchObject({
+      response: { status: 500 },
+    });
   });
 });

@@ -29,7 +29,9 @@ describe("RoutesList", () => {
 
     expect(screen.getByText("No routes yet")).toBeOnTheScreen();
     expect(
-      screen.getByText("Plan one together: everyone in the chat can add places"),
+      screen.getByText(
+        "Plan one together: everyone in the chat can add places",
+      ),
     ).toBeOnTheScreen();
 
     await fireEvent.press(
@@ -75,9 +77,9 @@ describe("RoutesList", () => {
       { title: "Done · 2", spaced: true },
     ]);
     expect(
-      screen.getAllByRole("button", { name: /^Open route / }).map(
-        (row) => row.props.accessibilityLabel,
-      ),
+      screen
+        .getAllByRole("button", { name: /^Open route / })
+        .map((row) => row.props.accessibilityLabel),
     ).toEqual([
       "Open route Planned one",
       "Open route Planned two",

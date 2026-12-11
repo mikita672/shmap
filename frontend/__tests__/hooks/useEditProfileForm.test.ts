@@ -35,7 +35,10 @@ describe("useEditProfileForm", () => {
     await act(() => result.current.setField("bio", " Hiker\n"));
 
     expect(result.current.values.firstName).toBe("  Janek ");
-    expect(result.current.changes).toEqual({ firstName: "Janek", bio: "Hiker" });
+    expect(result.current.changes).toEqual({
+      firstName: "Janek",
+      bio: "Hiker",
+    });
     expect(result.current.isDirty).toBe(true);
   });
 
@@ -66,7 +69,9 @@ describe("useEditProfileForm", () => {
     expect(result.current.errors).toEqual({});
 
     await act(() => result.current.markTouched("firstName"));
-    expect(result.current.errors).toEqual({ firstName: "First name is required" });
+    expect(result.current.errors).toEqual({
+      firstName: "First name is required",
+    });
   });
 
   it("keeps the same touched state when a field is touched twice", async () => {
@@ -127,13 +132,18 @@ describe("useEditProfileForm", () => {
     });
 
     expect(submitted).toBe(true);
-    expect(onSubmit).toHaveBeenCalledWith({ username: "janek", email: "janek@example.com" });
+    expect(onSubmit).toHaveBeenCalledWith({
+      username: "janek",
+      email: "janek@example.com",
+    });
     expect(result.current.isSubmitting).toBe(false);
   });
 
   it("is submitting while the save runs and refuses a second submit meanwhile", async () => {
     let finish!: () => void;
-    const onSubmit = jest.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const onSubmit = jest.fn(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
     const { result } = await renderForm();
     await act(() => result.current.setField("bio", "Hiker"));
 
@@ -163,9 +173,9 @@ describe("useEditProfileForm", () => {
     await act(() => result.current.setField("username", "anna"));
 
     await act(async () => {
-      await expect(result.current.handleSubmit(() => Promise.reject(failure))).rejects.toBe(
-        failure,
-      );
+      await expect(
+        result.current.handleSubmit(() => Promise.reject(failure)),
+      ).rejects.toBe(failure);
     });
 
     expect(result.current.isSubmitting).toBe(false);
@@ -208,7 +218,9 @@ describe("useEditProfileForm", () => {
 
   it("keeps the other server errors when an unrelated field is edited", async () => {
     const { result } = await renderForm();
-    await act(() => result.current.setServerErrors({ email: "Email is already taken" }));
+    await act(() =>
+      result.current.setServerErrors({ email: "Email is already taken" }),
+    );
 
     await act(() => result.current.setField("bio", "Hiker"));
 
@@ -217,7 +229,9 @@ describe("useEditProfileForm", () => {
 
   it("clears all server errors when given none", async () => {
     const { result } = await renderForm();
-    await act(() => result.current.setServerErrors({ email: "Email is already taken" }));
+    await act(() =>
+      result.current.setServerErrors({ email: "Email is already taken" }),
+    );
 
     await act(() => result.current.setServerErrors(undefined));
 

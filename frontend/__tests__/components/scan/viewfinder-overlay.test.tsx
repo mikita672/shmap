@@ -28,7 +28,9 @@ describe("ViewfinderOverlay", () => {
   it("shows the hint 28 px below the window", async () => {
     await renderWithProviders(<ViewfinderOverlay />);
 
-    expect(screen.getByText("Point at a Shmap QR code")).toHaveStyle({ top: top + 260 + 28 });
+    expect(screen.getByText("Point at a Shmap QR code")).toHaveStyle({
+      top: top + 260 + 28,
+    });
   });
 
   it("frames the window with a 4 px border outside it", async () => {
@@ -37,7 +39,12 @@ describe("ViewfinderOverlay", () => {
     const [frame] = screen.container.queryAll(
       (node) => node.type === "View" && node.props.style?.width === 268,
     );
-    expect(frame).toHaveStyle({ left: left - 4, top: top - 4, width: 268, height: 268 });
+    expect(frame).toHaveStyle({
+      left: left - 4,
+      top: top - 4,
+      width: 268,
+      height: 268,
+    });
   });
 
   it("lets touches pass through to the camera", async () => {

@@ -44,7 +44,12 @@ describe("ChatRow", () => {
 
   it("shows a read group chat without time, badge, divider or press handler", async () => {
     await renderWithProviders(
-      <ChatRow name="Weekend crew" preview="No messages yet" isGroup divider={false} />,
+      <ChatRow
+        name="Weekend crew"
+        preview="No messages yet"
+        isGroup
+        divider={false}
+      />,
     );
 
     expect(screen.getByText("Weekend crew")).toBeOnTheScreen();

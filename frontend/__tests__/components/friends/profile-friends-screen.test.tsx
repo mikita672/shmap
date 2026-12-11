@@ -6,7 +6,13 @@ import { ProfileFriendsScreen } from "@/components/friends/profile-friends-scree
 import { getProfileFriends, getPublicProfile } from "@/lib/api/profiles";
 import { getMe } from "@/lib/api/users";
 import type { PublicProfileResponse } from "@/lib/types/api";
-import { axiosError, axiosResponse, makeProfile, makePublicProfile, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeProfile,
+  makePublicProfile,
+  makeUser,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
 import { createNoDelayQueryClient, isSpinnerShown } from "./friends.helpers";
@@ -19,11 +25,24 @@ jest.mock("@/lib/api/users");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const ewa = makeUser({ id: 5, username: "ewa", firstName: "Ewa", lastName: "Mazur" });
-const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
+const ewa = makeUser({
+  id: 5,
+  username: "ewa",
+  firstName: "Ewa",
+  lastName: "Mazur",
+});
+const anna = makeUser({
+  id: 2,
+  username: "anna",
+  firstName: "Anna",
+  lastName: "Nowak",
+});
 
 function profile(overrides: Partial<PublicProfileResponse> = {}) {
-  return makePublicProfile({ user: anna, ...overrides } as Partial<PublicProfileResponse>);
+  return makePublicProfile({
+    user: anna,
+    ...overrides,
+  } as Partial<PublicProfileResponse>);
 }
 
 /** The profile answers once, and its refetch (after a list error) never finishes. */
@@ -61,7 +80,9 @@ describe("ProfileFriendsScreen", () => {
     await renderScreen();
 
     expect(await screen.findByText("Ewa Mazur")).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "Anna's friends" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Anna's friends" }),
+    ).toBeOnTheScreen();
   });
 
   it("shows an empty note about their friends", async () => {
@@ -69,7 +90,9 @@ describe("ProfileFriendsScreen", () => {
     await renderScreen();
 
     expect(await screen.findByText("No friends yet")).toBeOnTheScreen();
-    expect(screen.getByText("Their friends will show up here")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Their friends will show up here"),
+    ).toBeOnTheScreen();
   });
 
   it("uses your own wording for your profile", async () => {
@@ -79,8 +102,12 @@ describe("ProfileFriendsScreen", () => {
     jest.mocked(getProfileFriends).mockResolvedValue(axiosResponse([]));
     await renderScreen();
 
-    expect(await screen.findByText("Your friends will show up here")).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "Your friends" })).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Your friends will show up here"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Your friends" }),
+    ).toBeOnTheScreen();
   });
 
   it("shows the unavailable card for a missing profile", async () => {
@@ -90,7 +117,9 @@ describe("ProfileFriendsScreen", () => {
     jest.mocked(getProfileFriends).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This profile isn't available")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This profile isn't available"),
+    ).toBeOnTheScreen();
   });
 
   it.each([
@@ -112,8 +141,12 @@ describe("ProfileFriendsScreen", () => {
     jest.mocked(getProfileFriends).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This account is private")).toBeOnTheScreen();
-    expect(screen.getByText("Become friends to see their friends")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This account is private"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("Become friends to see their friends"),
+    ).toBeOnTheScreen();
   });
 
   it("shows the hidden note when the profile hides its friends list", async () => {
@@ -123,12 +156,18 @@ describe("ProfileFriendsScreen", () => {
     jest.mocked(getProfileFriends).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This friends list is hidden")).toBeOnTheScreen();
-    expect(screen.getByText("Only they can see who their friends are")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This friends list is hidden"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("Only they can see who their friends are"),
+    ).toBeOnTheScreen();
   });
 
   it("shows other errors and retries", async () => {
-    jest.mocked(getProfileFriends).mockRejectedValue(axiosError(500, { message: "Boom" }));
+    jest
+      .mocked(getProfileFriends)
+      .mockRejectedValue(axiosError(500, { message: "Boom" }));
     await renderScreen();
 
     expect(await screen.findByText("Boom")).toBeOnTheScreen();

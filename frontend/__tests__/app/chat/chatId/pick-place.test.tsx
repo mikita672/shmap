@@ -6,7 +6,12 @@ import { PlaceMap } from "@/components/place-map";
 import type { PlaceDetails } from "@/lib/api/geocoding";
 import { getChat, sendChatMessage } from "@/lib/api/chats";
 import { toChatPlace } from "@/lib/chat-place";
-import { axiosResponse, makeChat, makeTextMessage, makeUser } from "@/test/fixtures";
+import {
+  axiosResponse,
+  makeChat,
+  makeTextMessage,
+  makeUser,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
 import { settleAsyncWork } from "../../../components/chats/chats.helpers";
@@ -20,7 +25,8 @@ jest.mock("expo-crypto", () => ({ randomUUID: jest.fn(() => "client-1") }));
 // screen adds to it.
 jest.mock("@/components/place-map", () => {
   const React = jest.requireActual<typeof import("react")>("react");
-  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
   const picked = {
     id: "N555",
     name: "Old Town Market Place",
@@ -49,12 +55,16 @@ jest.mock("@/components/place-map", () => {
 });
 
 const pickedPlace = (
-  jest.requireMock("@/components/place-map") as { mockPickedPlace: PlaceDetails }
+  jest.requireMock("@/components/place-map") as {
+    mockPickedPlace: PlaceDetails;
+  }
 ).mockPickedPlace;
 
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ chatId: "51" });
-  jest.mocked(sendChatMessage).mockResolvedValue(axiosResponse(makeTextMessage()));
+  jest
+    .mocked(sendChatMessage)
+    .mockResolvedValue(axiosResponse(makeTextMessage()));
 });
 
 describe("PickPlaceScreen", () => {
@@ -72,10 +82,16 @@ describe("PickPlaceScreen", () => {
   it("labels the send button with the group name and sends the picked place", async () => {
     jest
       .mocked(getChat)
-      .mockResolvedValue(axiosResponse(makeChat({ id: 51, type: "GROUP", name: "Weekend crew" })));
+      .mockResolvedValue(
+        axiosResponse(
+          makeChat({ id: 51, type: "GROUP", name: "Weekend crew" }),
+        ),
+      );
     await renderWithProviders(<PickPlaceScreen />);
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Send to Weekend crew" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Send to Weekend crew" }),
+    );
 
     expect(sendChatMessage).toHaveBeenCalledWith(51, {
       place: toChatPlace(pickedPlace),
@@ -88,10 +104,16 @@ describe("PickPlaceScreen", () => {
   it("uses the other person's first name in a direct chat", async () => {
     jest
       .mocked(getChat)
-      .mockResolvedValue(axiosResponse(makeChat({ id: 51, members: [makeUser({ firstName: "Anna" })] })));
+      .mockResolvedValue(
+        axiosResponse(
+          makeChat({ id: 51, members: [makeUser({ firstName: "Anna" })] }),
+        ),
+      );
     await renderWithProviders(<PickPlaceScreen />);
 
-    expect(await screen.findByRole("button", { name: "Send to Anna" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Send to Anna" }),
+    ).toBeOnTheScreen();
   });
 
   it("falls back to a plain Send label while the chat loads", async () => {
@@ -102,7 +124,9 @@ describe("PickPlaceScreen", () => {
   });
 
   it("falls back to a plain Send label for a direct chat without the other member", async () => {
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 51, members: [] })));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 51, members: [] })));
     const { queryClient } = await renderWithProviders(<PickPlaceScreen />);
 
     await waitFor(() =>

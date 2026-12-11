@@ -36,7 +36,10 @@ describe("PLACE_CATEGORIES", () => {
       expect(info.label).not.toBe("");
       expect(MaterialIcons.glyphMap).toHaveProperty(info.icon);
     }
-    expect(PLACE_CATEGORY_INFO.CAFES).toEqual({ label: "Cafés", icon: "local-cafe" });
+    expect(PLACE_CATEGORY_INFO.CAFES).toEqual({
+      label: "Cafés",
+      icon: "local-cafe",
+    });
   });
 });
 

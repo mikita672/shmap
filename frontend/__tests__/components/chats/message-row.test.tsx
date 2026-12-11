@@ -2,7 +2,10 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 
-import { MessageRow, type MessageRowProps } from "@/components/chats/message-row";
+import {
+  MessageRow,
+  type MessageRowProps,
+} from "@/components/chats/message-row";
 import { getRoute } from "@/lib/api/routes";
 import {
   axiosResponse,
@@ -60,7 +63,9 @@ describe("MessageRow", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Anna Nowak" }));
     expect(onSenderPress).toHaveBeenLastCalledWith(anna);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open Anna Nowak's profile" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open Anna Nowak's profile" }),
+    );
     expect(onSenderPress).toHaveBeenCalledTimes(2);
   });
 
@@ -69,14 +74,18 @@ describe("MessageRow", () => {
 
     expect(screen.getByText("Hello")).toBeOnTheScreen();
     expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen();
-    expect(screen.queryByLabelText("Open Anna Nowak's profile")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByLabelText("Open Anna Nowak's profile"),
+    ).not.toBeOnTheScreen();
     expect(imageUris()).toEqual([]);
   });
 
   it("disables the avatar without a sender handler", async () => {
     await renderRow({ isGroup: true, isFirstInRun: false });
 
-    expect(screen.getByRole("button", { name: "Open Anna Nowak's profile" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Open Anna Nowak's profile" }),
+    ).toBeDisabled();
     expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen();
   });
 
@@ -102,7 +111,11 @@ describe("MessageRow", () => {
 
     it("adds the place to a route on long press with a haptic tap", async () => {
       const onPlaceLongPress = jest.fn();
-      await renderRow({ message: placeMessage, isGroup: true, onPlaceLongPress });
+      await renderRow({
+        message: placeMessage,
+        isGroup: true,
+        onPlaceLongPress,
+      });
 
       const card = screen.getByHintText("Opens the place on the map");
       expect(card).toHaveProp("accessibilityActions", [
@@ -113,18 +126,25 @@ describe("MessageRow", () => {
 
       await fireEvent(card, "longPress");
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Medium,
+      );
       expect(onPlaceLongPress).toHaveBeenCalledWith(place);
       expect(router.push).not.toHaveBeenCalled();
       await screen.findByText(/OpenStreetMap/);
     });
 
     it("ignores a failing haptic tap", async () => {
-      jest.mocked(Haptics.impactAsync).mockRejectedValueOnce(new Error("no haptics"));
+      jest
+        .mocked(Haptics.impactAsync)
+        .mockRejectedValueOnce(new Error("no haptics"));
       const onPlaceLongPress = jest.fn();
       await renderRow({ message: placeMessage, onPlaceLongPress });
 
-      await fireEvent(screen.getByHintText("Opens the place on the map"), "longPress");
+      await fireEvent(
+        screen.getByHintText("Opens the place on the map"),
+        "longPress",
+      );
       await flushPromises();
 
       expect(onPlaceLongPress).toHaveBeenCalledWith(place);
@@ -141,9 +161,13 @@ describe("MessageRow", () => {
         const onPlaceLongPress = jest.fn();
         await renderRow({ message: placeMessage, onPlaceLongPress });
 
-        await fireEvent(screen.getByHintText("Opens the place on the map"), "accessibilityAction", {
-          nativeEvent: { actionName },
-        });
+        await fireEvent(
+          screen.getByHintText("Opens the place on the map"),
+          "accessibilityAction",
+          {
+            nativeEvent: { actionName },
+          },
+        );
 
         expect(onPlaceLongPress).toHaveBeenCalledTimes(longPressCalls);
         expect(router.push).toHaveBeenCalledTimes(pushCalls);
@@ -157,7 +181,9 @@ describe("MessageRow", () => {
       const card = screen.getByHintText("Opens the place on the map");
       expect(card.props.accessibilityActions).toBeUndefined();
 
-      await fireEvent(card, "accessibilityAction", { nativeEvent: { actionName: "addToRoute" } });
+      await fireEvent(card, "accessibilityAction", {
+        nativeEvent: { actionName: "addToRoute" },
+      });
       await fireEvent(card, "longPress");
 
       expect(Haptics.impactAsync).not.toHaveBeenCalled();

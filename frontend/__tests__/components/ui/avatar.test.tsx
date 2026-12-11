@@ -41,16 +41,27 @@ describe("Avatar", () => {
     [undefined, 48, 45],
     [96, 96, 90],
     [40, 40, 37.5],
-  ])("sizes the circle to %s and the icon to 45/48 of it", async (size, expectedSize, iconSize) => {
-    await renderWithProviders(<Avatar size={size} testID="avatar" />);
+  ])(
+    "sizes the circle to %s and the icon to 45/48 of it",
+    async (size, expectedSize, iconSize) => {
+      await renderWithProviders(<Avatar size={size} testID="avatar" />);
 
-    expect(screen.getByTestId("avatar")).toHaveStyle({ width: expectedSize, height: expectedSize });
-    expect(placeholderIcon()[0]).toHaveProp("width", iconSize);
-  });
+      expect(screen.getByTestId("avatar")).toHaveStyle({
+        width: expectedSize,
+        height: expectedSize,
+      });
+      expect(placeholderIcon()[0]).toHaveProp("width", iconSize);
+    },
+  );
 
   it("merges a custom style and passes other view props through", async () => {
     await renderWithProviders(
-      <Avatar tone="surface" testID="avatar" accessibilityLabel="Anna's photo" style={{ marginTop: 4 }} />,
+      <Avatar
+        tone="surface"
+        testID="avatar"
+        accessibilityLabel="Anna's photo"
+        style={{ marginTop: 4 }}
+      />,
     );
 
     const avatar = screen.getByLabelText("Anna's photo");

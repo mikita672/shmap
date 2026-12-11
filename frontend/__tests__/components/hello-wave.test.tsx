@@ -13,6 +13,9 @@ describe("HelloWave", () => {
   it("uses the large emoji text size", async () => {
     await renderWithProviders(<HelloWave />);
 
-    expect(screen.getByText("👋")).toHaveStyle({ fontSize: 28, lineHeight: 32 });
+    expect(screen.getByText("👋")).toHaveStyle({
+      fontSize: 28,
+      lineHeight: 32,
+    });
   });
 });

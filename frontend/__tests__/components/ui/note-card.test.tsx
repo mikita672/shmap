@@ -14,6 +14,8 @@ describe("NoteCard", () => {
     );
 
     expect(screen.getByText("No friends yet")).toBeOnTheScreen();
-    expect(screen.getByText("Add friends to plan routes together")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Add friends to plan routes together"),
+    ).toBeOnTheScreen();
   });
 });

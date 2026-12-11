@@ -16,9 +16,14 @@ import {
 } from "@testing-library/react-native";
 
 import { AuthContext } from "@/providers/AuthProvider";
-import { ThemeContext, type ThemeContextValue } from "@/providers/ThemeProvider";
+import {
+  ThemeContext,
+  type ThemeContextValue,
+} from "@/providers/ThemeProvider";
 
-export type AuthContextValue = NonNullable<React.ContextType<typeof AuthContext>>;
+export type AuthContextValue = NonNullable<
+  React.ContextType<typeof AuthContext>
+>;
 
 /** A QueryClient that never retries and never garbage-collects during a test. */
 export function createTestQueryClient(): QueryClient {
@@ -44,7 +49,9 @@ export function createThemeValue(
   };
 }
 
-export function createAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
+export function createAuthValue(
+  overrides: Partial<AuthContextValue> = {},
+): AuthContextValue {
   return {
     isLoading: false,
     isAuthenticated: true,
@@ -70,14 +77,19 @@ export interface ProviderOptions {
 
 function buildWrapper({ queryClient, isDark, theme, auth }: ProviderOptions) {
   const client = queryClient ?? createTestQueryClient();
-  const themeValue = createThemeValue({ ...(isDark === undefined ? {} : { isDark }), ...theme });
+  const themeValue = createThemeValue({
+    ...(isDark === undefined ? {} : { isDark }),
+    ...theme,
+  });
   const authValue = createAuthValue(auth);
 
   function Providers({ children }: { children: React.ReactNode }) {
     return (
       <QueryClientProvider client={client}>
         <ThemeContext.Provider value={themeValue}>
-          <AuthContext.Provider value={authValue}>{children}</AuthContext.Provider>
+          <AuthContext.Provider value={authValue}>
+            {children}
+          </AuthContext.Provider>
         </ThemeContext.Provider>
       </QueryClientProvider>
     );
@@ -92,7 +104,10 @@ export async function renderWithProviders(
 ) {
   const { queryClient, isDark, theme, auth, ...renderOptions } = options;
   const wrapper = buildWrapper({ queryClient, isDark, theme, auth });
-  const result = await render(ui, { ...renderOptions, wrapper: wrapper.Providers });
+  const result = await render(ui, {
+    ...renderOptions,
+    wrapper: wrapper.Providers,
+  });
   return {
     ...result,
     queryClient: wrapper.queryClient,
@@ -121,5 +136,7 @@ export async function renderHookWithProviders<Result, Props>(
 
 /** Resolves after pending promise callbacks (microtasks) have run. */
 export function flushPromises(): Promise<void> {
-  return new Promise((resolve) => jest.requireActual("timers").setImmediate(resolve));
+  return new Promise((resolve) =>
+    jest.requireActual("timers").setImmediate(resolve),
+  );
 }

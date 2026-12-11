@@ -11,7 +11,9 @@ jest.mock("expo-file-system", () => ({
 }));
 
 function respondWith(response: { ok: boolean; status: number }): void {
-  jest.mocked(fetch).mockResolvedValueOnce(response as Awaited<ReturnType<typeof fetch>>);
+  jest
+    .mocked(fetch)
+    .mockResolvedValueOnce(response as Awaited<ReturnType<typeof fetch>>);
 }
 
 describe("uploadFile", () => {
@@ -19,7 +21,11 @@ describe("uploadFile", () => {
     respondWith({ ok: true, status: 200 });
 
     await expect(
-      uploadFile("https://storage.test/upload?sig=1", "file:///cache/avatar.jpg", "image/jpeg"),
+      uploadFile(
+        "https://storage.test/upload?sig=1",
+        "file:///cache/avatar.jpg",
+        "image/jpeg",
+      ),
     ).resolves.toBeUndefined();
 
     expect(File).toHaveBeenCalledWith("file:///cache/avatar.jpg");
@@ -32,19 +38,32 @@ describe("uploadFile", () => {
     expect(init?.body).toBeInstanceOf(File);
   });
 
-  it.each([403, 413, 500])("throws when the storage answers %i", async (status) => {
-    respondWith({ ok: false, status });
+  it.each([403, 413, 500])(
+    "throws when the storage answers %i",
+    async (status) => {
+      respondWith({ ok: false, status });
 
-    await expect(
-      uploadFile("https://storage.test/upload", "file:///cache/a.jpg", "image/jpeg"),
-    ).rejects.toThrow(`Upload failed with status ${status}`);
-  });
+      await expect(
+        uploadFile(
+          "https://storage.test/upload",
+          "file:///cache/a.jpg",
+          "image/jpeg",
+        ),
+      ).rejects.toThrow(`Upload failed with status ${status}`);
+    },
+  );
 
   it("rejects when the request fails", async () => {
-    jest.mocked(fetch).mockRejectedValueOnce(new TypeError("Network request failed"));
+    jest
+      .mocked(fetch)
+      .mockRejectedValueOnce(new TypeError("Network request failed"));
 
     await expect(
-      uploadFile("https://storage.test/upload", "file:///cache/a.jpg", "image/jpeg"),
+      uploadFile(
+        "https://storage.test/upload",
+        "file:///cache/a.jpg",
+        "image/jpeg",
+      ),
     ).rejects.toThrow("Network request failed");
   });
 });

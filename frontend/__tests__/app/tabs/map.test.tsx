@@ -45,13 +45,18 @@ jest.mock("@/components/place-map", () => {
 const OLD_TOWN = makeFeedRoute({
   id: 300,
   name: "Old Town walk",
-  participants: [makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" })],
+  participants: [
+    makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" }),
+  ],
 });
 const RIVER = makeFeedRoute({ id: 301, name: "River loop" });
 
-const layersSwitch = () => screen.getByRole("switch", { name: "Friends' routes" });
-const routesSource = () => screen.getByTestId("maplibre.GeoJSONSource.friends-routes");
-const selectedPin = () => screen.queryByTestId("maplibre.ViewAnnotation.selected-place");
+const layersSwitch = () =>
+  screen.getByRole("switch", { name: "Friends' routes" });
+const routesSource = () =>
+  screen.getByTestId("maplibre.GeoJSONSource.friends-routes");
+const selectedPin = () =>
+  screen.queryByTestId("maplibre.ViewAnnotation.selected-place");
 const openRouteButton = (name: string) =>
   screen.queryByRole("button", { name: `Open route ${name}` });
 
@@ -66,15 +71,21 @@ async function pressRoute(id: number) {
 
 async function pressMap(lon = 21.01, lat = 52.23) {
   await act(async () =>
-    screen.getByTestId("maplibre.Map").props.onPress({ nativeEvent: { lngLat: [lon, lat] } }),
+    screen
+      .getByTestId("maplibre.Map")
+      .props.onPress({ nativeEvent: { lngLat: [lon, lat] } }),
   );
 }
 
 /** Renders the map tab and turns the friends' routes layer on. */
 async function renderWithRoutes(routes = [OLD_TOWN, RIVER]) {
-  jest.mocked(getFeedMap).mockResolvedValue(axiosResponse<FeedMapResponse>({ routes }));
+  jest
+    .mocked(getFeedMap)
+    .mockResolvedValue(axiosResponse<FeedMapResponse>({ routes }));
   const view = await renderWithProviders(<MapScreen />, { queryClient });
-  await fireEvent.press(await screen.findByRole("switch", { name: "Friends' routes" }));
+  await fireEvent.press(
+    await screen.findByRole("switch", { name: "Friends' routes" }),
+  );
   await screen.findByTestId("maplibre.GeoJSONSource.friends-routes");
   return view;
 }
@@ -107,30 +118,45 @@ describe("MapScreen friends' routes layer", () => {
 
     expect(await screen.findByTestId("maplibre.Map")).toBeOnTheScreen();
     expect(layersSwitch()).not.toBeChecked();
-    expect(screen.queryByTestId("maplibre.GeoJSONSource.friends-routes")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("maplibre.GeoJSONSource.friends-routes"),
+    ).not.toBeOnTheScreen();
     expect(getFeedMap).not.toHaveBeenCalled();
   });
 
   it("shows the layer button busy while the routes load, then draws them", async () => {
-    const request = deferred<ReturnType<typeof axiosResponse<FeedMapResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<FeedMapResponse>>>();
     jest.mocked(getFeedMap).mockReturnValue(request.promise);
     await renderWithProviders(<MapScreen />, { queryClient });
 
-    await fireEvent.press(await screen.findByRole("switch", { name: "Friends' routes" }));
+    await fireEvent.press(
+      await screen.findByRole("switch", { name: "Friends' routes" }),
+    );
 
-    expect(layersSwitch().props.accessibilityState).toMatchObject({ checked: true, busy: true });
-    expect(screen.queryByTestId("maplibre.GeoJSONSource.friends-routes")).not.toBeOnTheScreen();
+    expect(layersSwitch().props.accessibilityState).toMatchObject({
+      checked: true,
+      busy: true,
+    });
+    expect(
+      screen.queryByTestId("maplibre.GeoJSONSource.friends-routes"),
+    ).not.toBeOnTheScreen();
 
-    await act(async () => request.resolve(axiosResponse({ routes: [OLD_TOWN, RIVER] })));
+    await act(async () =>
+      request.resolve(axiosResponse({ routes: [OLD_TOWN, RIVER] })),
+    );
 
-    expect(await screen.findByTestId("maplibre.GeoJSONSource.friends-routes")).toBeOnTheScreen();
+    expect(
+      await screen.findByTestId("maplibre.GeoJSONSource.friends-routes"),
+    ).toBeOnTheScreen();
     expect(routesSource().props.data.features).toHaveLength(2);
-    expect(layersSwitch().props.accessibilityState).toMatchObject({ checked: true, busy: false });
-    expect(screen.getByTestId("maplibre.Layer.friends-routes-selected")).toHaveProp("filter", [
-      "==",
-      ["get", "id"],
-      -1,
-    ]);
+    expect(layersSwitch().props.accessibilityState).toMatchObject({
+      checked: true,
+      busy: false,
+    });
+    expect(
+      screen.getByTestId("maplibre.Layer.friends-routes-selected"),
+    ).toHaveProp("filter", ["==", ["get", "id"], -1]);
   });
 
   it("hides the routes and the card when the layer is turned off", async () => {
@@ -142,7 +168,9 @@ describe("MapScreen friends' routes layer", () => {
 
     expect(layersSwitch()).not.toBeChecked();
     expect(openRouteButton("Old Town walk")).not.toBeOnTheScreen();
-    expect(screen.queryByTestId("maplibre.GeoJSONSource.friends-routes")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByTestId("maplibre.GeoJSONSource.friends-routes"),
+    ).not.toBeOnTheScreen();
   });
 });
 
@@ -154,11 +182,9 @@ describe("MapScreen route card", () => {
 
     expect(openRouteButton("Old Town walk")).toBeOnTheScreen();
     expect(screen.getByText("Anna Nowak")).toBeOnTheScreen();
-    expect(screen.getByTestId("maplibre.Layer.friends-routes-selected")).toHaveProp("filter", [
-      "==",
-      ["get", "id"],
-      300,
-    ]);
+    expect(
+      screen.getByTestId("maplibre.Layer.friends-routes-selected"),
+    ).toHaveProp("filter", ["==", ["get", "id"], 300]);
   });
 
   it("opens the route from the card", async () => {
@@ -177,7 +203,9 @@ describe("MapScreen route card", () => {
     await renderWithRoutes();
     await pressRoute(300);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open Anna Nowak's profile" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open Anna Nowak's profile" }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/user/[username]",
@@ -231,10 +259,14 @@ describe("MapScreen route card", () => {
     await pressRoute(300);
 
     await act(async () =>
-      queryClient.setQueryData<FeedMapResponse>(["feed", "map"], { routes: [RIVER] }),
+      queryClient.setQueryData<FeedMapResponse>(["feed", "map"], {
+        routes: [RIVER],
+      }),
     );
 
-    await waitFor(() => expect(openRouteButton("Old Town walk")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(openRouteButton("Old Town walk")).not.toBeOnTheScreen(),
+    );
     expect(mockPlaceMapProps.current?.overlayHeight).toBe(0);
   });
 
@@ -265,8 +297,12 @@ describe("MapScreen places", () => {
 
     expect(selectedPin()).toBeOnTheScreen();
     expect(await screen.findByText("Dropped Pin")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Copy place info" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Share place" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Copy place info" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Share place" }),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
 
@@ -291,6 +327,8 @@ describe("MapScreen places", () => {
     await pressRoute(300);
 
     expect(openRouteButton("Old Town walk")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByText("Anna Nowak")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.getByText("Anna Nowak")).toBeOnTheScreen(),
+    );
   });
 });

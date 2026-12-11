@@ -21,7 +21,9 @@ function useAuthAndQueryClient() {
 }
 
 async function renderAuth() {
-  const view = await renderHook(useAuthAndQueryClient, { wrapper: AuthProvider });
+  const view = await renderHook(useAuthAndQueryClient, {
+    wrapper: AuthProvider,
+  });
   await waitFor(() => expect(view.result.current.auth.isLoading).toBe(false));
   return view;
 }
@@ -40,16 +42,26 @@ describe("AuthProvider start-up", () => {
     let finishRead!: (token: string | null) => void;
     jest
       .mocked(SecureStore.getItemAsync)
-      .mockImplementationOnce(() => new Promise((resolve) => (finishRead = resolve)));
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finishRead = resolve)),
+      );
 
-    const { result } = await renderHook(useAuthAndQueryClient, { wrapper: AuthProvider });
+    const { result } = await renderHook(useAuthAndQueryClient, {
+      wrapper: AuthProvider,
+    });
 
-    expect(result.current.auth).toMatchObject({ isLoading: true, isAuthenticated: false });
+    expect(result.current.auth).toMatchObject({
+      isLoading: true,
+      isAuthenticated: false,
+    });
     expect(SecureStore.getItemAsync).toHaveBeenCalledWith("access_token");
 
     await act(async () => finishRead("access-1"));
 
-    expect(result.current.auth).toMatchObject({ isLoading: false, isAuthenticated: true });
+    expect(result.current.auth).toMatchObject({
+      isLoading: false,
+      isAuthenticated: true,
+    });
   });
 
   it("is signed out without a stored access token", async () => {
@@ -99,7 +111,10 @@ describe("AuthProvider signIn and signUp", () => {
 
       await act(() =>
         result.current.auth[action](
-          makeAuthResponse({ access_token: "new-access", refresh_token: "new-refresh" }),
+          makeAuthResponse({
+            access_token: "new-access",
+            refresh_token: "new-refresh",
+          }),
         ),
       );
 
@@ -111,12 +126,14 @@ describe("AuthProvider signIn and signUp", () => {
 
   it("stays signed out when the tokens cannot be stored", async () => {
     const { result } = await renderAuth();
-    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error("Keystore locked"));
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockRejectedValueOnce(new Error("Keystore locked"));
 
     await act(async () => {
-      await expect(result.current.auth.signIn(makeAuthResponse())).rejects.toThrow(
-        "Keystore locked",
-      );
+      await expect(
+        result.current.auth.signIn(makeAuthResponse()),
+      ).rejects.toThrow("Keystore locked");
     });
 
     expect(result.current.auth.isAuthenticated).toBe(false);
@@ -142,8 +159,12 @@ describe("AuthProvider signOut", () => {
     expect(result.current.auth.pendingRedirect).toBeNull();
     expect(secureStoreValues.has("access_token")).toBe(false);
     expect(secureStoreValues.has("refresh_token")).toBe(false);
-    expect(result.current.queryClient.getQueryData(["profile"])).toBeUndefined();
-    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+    expect(
+      result.current.queryClient.getQueryData(["profile"]),
+    ).toBeUndefined();
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
     expect(Notifications.dismissAllNotificationsAsync).toHaveBeenCalledTimes(1);
   });
 
@@ -151,7 +172,9 @@ describe("AuthProvider signOut", () => {
     storeSession();
     const { result } = await renderAuth();
 
-    await act(() => result.current.auth.signOut({ redirectTo: "/passwordReset" }));
+    await act(() =>
+      result.current.auth.signOut({ redirectTo: "/passwordReset" }),
+    );
 
     expect(result.current.auth.pendingRedirect).toBe("/passwordReset");
 
@@ -162,7 +185,9 @@ describe("AuthProvider signOut", () => {
 
   it("keeps the session and rejects when the server logout fails", async () => {
     storeSession();
-    jest.mocked(logoutUser).mockRejectedValueOnce(new AxiosError("Network Error", "ERR_NETWORK"));
+    jest
+      .mocked(logoutUser)
+      .mockRejectedValueOnce(new AxiosError("Network Error", "ERR_NETWORK"));
     const { result } = await renderAuth();
     result.current.queryClient.setQueryData(["profile"], { id: 1 });
 
@@ -175,14 +200,18 @@ describe("AuthProvider signOut", () => {
     expect(result.current.auth.isAuthenticated).toBe(true);
     expect(result.current.auth.pendingRedirect).toBeNull();
     expect(secureStoreValues.get("access_token")).toBe("access-1");
-    expect(result.current.queryClient.getQueryData(["profile"])).toEqual({ id: 1 });
+    expect(result.current.queryClient.getQueryData(["profile"])).toEqual({
+      id: 1,
+    });
   });
 
   it("still signs out when dismissing the notifications fails, and warns", async () => {
     storeSession();
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const failure = new Error("notifications unavailable");
-    jest.mocked(Notifications.dismissAllNotificationsAsync).mockRejectedValueOnce(failure);
+    jest
+      .mocked(Notifications.dismissAllNotificationsAsync)
+      .mockRejectedValueOnce(failure);
     const { result } = await renderAuth();
 
     await act(() => result.current.auth.signOut());
@@ -205,21 +234,25 @@ describe("AuthProvider and the API client", () => {
 
   it("signs out when the client cannot refresh an expired session", async () => {
     secureStoreValues.set("access_token", "expired-access"); // no refresh token
-    apiClient.defaults.adapter = jest.fn(async (config: InternalAxiosRequestConfig) => {
-      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, null, {
-        data: {},
-        status: 401,
-        statusText: "401",
-        headers: {},
-        config,
-      });
-    });
+    apiClient.defaults.adapter = jest.fn(
+      async (config: InternalAxiosRequestConfig) => {
+        throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, null, {
+          data: {},
+          status: 401,
+          statusText: "401",
+          headers: {},
+          config,
+        });
+      },
+    );
     const { result } = await renderAuth();
     result.current.queryClient.setQueryData(["chats"], []);
     expect(result.current.auth.isAuthenticated).toBe(true);
 
     await act(async () => {
-      await expect(apiClient.get("/api/v1/chats")).rejects.toThrow("No refresh token available");
+      await expect(apiClient.get("/api/v1/chats")).rejects.toThrow(
+        "No refresh token available",
+      );
     });
 
     expect(result.current.auth.isAuthenticated).toBe(false);
@@ -247,7 +280,10 @@ describe("AuthProvider pending link", () => {
 describe("AuthProvider app focus for React Query", () => {
   // React Native's Jest preset mocks AppState.currentState as a jest.fn(), which
   // jest.replaceProperty refuses to replace, so the property is swapped by hand.
-  const originalCurrentState = Object.getOwnPropertyDescriptor(AppState, "currentState")!;
+  const originalCurrentState = Object.getOwnPropertyDescriptor(
+    AppState,
+    "currentState",
+  )!;
 
   function setCurrentAppState(state: AppStateStatus): void {
     Object.defineProperty(AppState, "currentState", {

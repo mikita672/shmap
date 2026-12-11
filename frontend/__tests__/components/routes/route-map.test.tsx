@@ -32,9 +32,12 @@ function camera() {
   return screen.getByTestId("maplibre.Camera");
 }
 
-function renderMap(props: Partial<React.ComponentProps<typeof RouteMap>> & {
-  route?: RouteResponse;
-} = {}, isDark = false) {
+function renderMap(
+  props: Partial<React.ComponentProps<typeof RouteMap>> & {
+    route?: RouteResponse;
+  } = {},
+  isDark = false,
+) {
   return renderWithProviders(
     <RouteMap route={makeRoute({ stops: [stopA, stopB] })} {...props} />,
     { isDark },
@@ -147,7 +150,9 @@ describe("RouteMap", () => {
     const onSelectStop = jest.fn();
     await renderMap({ onSelectStop });
 
-    await fireEvent.press(screen.getByTestId("maplibre.ViewAnnotation.stop-401"));
+    await fireEvent.press(
+      screen.getByTestId("maplibre.ViewAnnotation.stop-401"),
+    );
 
     expect(onSelectStop).toHaveBeenCalledWith(401);
   });
@@ -196,7 +201,11 @@ describe("RouteMap", () => {
   });
 
   it("has nothing to fit on an empty route without suggestions", async () => {
-    await renderMap({ route: makeRoute({ stops: [] }), suggestions: [], fitKey: 1 });
+    await renderMap({
+      route: makeRoute({ stops: [] }),
+      suggestions: [],
+      fitKey: 1,
+    });
 
     expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
     expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();

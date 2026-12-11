@@ -9,9 +9,14 @@ import { renderHookWithProviders } from "@/test/utils";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
-type Response = NonNullable<ReturnType<typeof Notifications.useLastNotificationResponse>>;
+type Response = NonNullable<
+  ReturnType<typeof Notifications.useLastNotificationResponse>
+>;
 
-function tap(data: unknown, actionIdentifier = Notifications.DEFAULT_ACTION_IDENTIFIER): Response {
+function tap(
+  data: unknown,
+  actionIdentifier = Notifications.DEFAULT_ACTION_IDENTIFIER,
+): Response {
   return {
     actionIdentifier,
     notification: { request: { content: { data } } },
@@ -20,15 +25,22 @@ function tap(data: unknown, actionIdentifier = Notifications.DEFAULT_ACTION_IDEN
 
 type Auth = { isAuthenticated?: boolean; isLoading?: boolean };
 
-async function renderTap(response: Response | null | undefined, auth: Auth = {}) {
-  jest.mocked(Notifications.useLastNotificationResponse).mockReturnValue(response as Response);
+async function renderTap(
+  response: Response | null | undefined,
+  auth: Auth = {},
+) {
+  jest
+    .mocked(Notifications.useLastNotificationResponse)
+    .mockReturnValue(response as Response);
   return renderHookWithProviders(() => useNotificationTap(), {
     auth: { isAuthenticated: true, isLoading: false, ...auth },
   });
 }
 
 beforeEach(() => {
-  jest.mocked(useSegments).mockReturnValue(["(tabs)", "map"] as string[] as never);
+  jest
+    .mocked(useSegments)
+    .mockReturnValue(["(tabs)", "map"] as string[] as never);
   jest.mocked(router.canDismiss).mockReturnValue(false);
 });
 
@@ -40,16 +52,18 @@ describe("useNotificationTap", () => {
   it("opens the chat from a tapped message notification", async () => {
     await renderTap(tap({ type: "chat.message", chatId: "50" }));
 
-    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
     expect(router.dismissAll).not.toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith("/chats");
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/chat/[chatId]",
       params: { chatId: "50" },
     });
-    expect(jest.mocked(router.navigate).mock.invocationCallOrder[0]).toBeLessThan(
-      jest.mocked(router.push).mock.invocationCallOrder[0],
-    );
+    expect(
+      jest.mocked(router.navigate).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(router.push).mock.invocationCallOrder[0]);
   });
 
   it("closes open modals first", async () => {
@@ -58,9 +72,9 @@ describe("useNotificationTap", () => {
     await renderTap(tap({ type: "chat.added", chatId: 51 }));
 
     expect(router.dismissAll).toHaveBeenCalledTimes(1);
-    expect(jest.mocked(router.dismissAll).mock.invocationCallOrder[0]).toBeLessThan(
-      jest.mocked(router.navigate).mock.invocationCallOrder[0],
-    );
+    expect(
+      jest.mocked(router.dismissAll).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(router.navigate).mock.invocationCallOrder[0]);
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/chat/[chatId]",
       params: { chatId: "51" },
@@ -83,10 +97,15 @@ describe("useNotificationTap", () => {
 
   it("waits until the session has loaded", async () => {
     const response = tap({ type: "chat.message", chatId: 50 });
-    const { rerender } = await renderHookWithProviders(() => useNotificationTap(), {
-      auth: { isAuthenticated: false, isLoading: true },
-    });
-    jest.mocked(Notifications.useLastNotificationResponse).mockReturnValue(response);
+    const { rerender } = await renderHookWithProviders(
+      () => useNotificationTap(),
+      {
+        auth: { isAuthenticated: false, isLoading: true },
+      },
+    );
+    jest
+      .mocked(Notifications.useLastNotificationResponse)
+      .mockReturnValue(response);
     await rerender({});
 
     expect(Notifications.clearLastNotificationResponse).not.toHaveBeenCalled();
@@ -95,7 +114,9 @@ describe("useNotificationTap", () => {
 
   it("waits until the app has left the start screen", async () => {
     jest.mocked(useSegments).mockReturnValue([] as string[] as never);
-    const { rerender } = await renderTap(tap({ type: "chat.message", chatId: 50 }));
+    const { rerender } = await renderTap(
+      tap({ type: "chat.message", chatId: 50 }),
+    );
     expect(Notifications.clearLastNotificationResponse).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
 
@@ -108,21 +129,33 @@ describe("useNotificationTap", () => {
   it("forgets the tap without opening anything when signed out", async () => {
     jest.mocked(useSegments).mockReturnValue([] as string[] as never);
 
-    await renderTap(tap({ type: "chat.message", chatId: 50 }), { isAuthenticated: false });
+    await renderTap(tap({ type: "chat.message", chatId: 50 }), {
+      isAuthenticated: false,
+    });
 
-    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
     expect(router.navigate).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
   });
 
   it.each([
     { name: "has no data", data: null },
-    { name: "is not about a chat", data: { type: "friend.request", chatId: 50 } },
-    { name: "has an invalid chat id", data: { type: "chat.message", chatId: "abc" } },
+    {
+      name: "is not about a chat",
+      data: { type: "friend.request", chatId: 50 },
+    },
+    {
+      name: "has an invalid chat id",
+      data: { type: "chat.message", chatId: "abc" },
+    },
   ])("forgets a notification that $name", async ({ data }) => {
     await renderTap(tap(data));
 
-    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
     expect(router.navigate).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
   });
@@ -132,7 +165,9 @@ describe("useNotificationTap", () => {
 
     await renderTap(tap({ type: "chat.message", chatId: 50 }));
 
-    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
     expect(router.push).not.toHaveBeenCalled();
   });
 });

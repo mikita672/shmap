@@ -37,13 +37,18 @@ describe("ChatsTopBar", () => {
   it("shows a focused search box while searching", async () => {
     const onSearchQueryChange = jest.fn();
     await renderWithProviders(
-      <ChatsTopBar searchQuery="ann" onSearchQueryChange={onSearchQueryChange} />,
+      <ChatsTopBar
+        searchQuery="ann"
+        onSearchQueryChange={onSearchQueryChange}
+      />,
     );
 
     const input = screen.getByPlaceholderText("Search chats");
     expect(input).toHaveDisplayValue("ann");
     expect(input).toHaveProp("autoFocus", true);
-    expect(screen.queryByRole("heading", { name: "Chats" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("heading", { name: "Chats" }),
+    ).not.toBeOnTheScreen();
 
     await fireEvent.changeText(input, "anna");
     expect(onSearchQueryChange).toHaveBeenCalledWith("anna");

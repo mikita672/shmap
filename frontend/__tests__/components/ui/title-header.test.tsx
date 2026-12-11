@@ -14,23 +14,33 @@ describe("TitleHeader", () => {
   it("shows the title as a heading next to a 40 px back arrow", async () => {
     await renderWithProviders(<TitleHeader title="Blocked users" />);
 
-    expect(screen.getByRole("heading", { name: "Blocked users" })).toBeOnTheScreen();
-    expect(screen.getByText(materialGlyph("keyboard-arrow-left"))).toHaveStyle({ fontSize: 40 });
+    expect(
+      screen.getByRole("heading", { name: "Blocked users" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(materialGlyph("keyboard-arrow-left"))).toHaveStyle({
+      fontSize: 40,
+    });
   });
 
   it("navigates back by default", async () => {
     await renderWithProviders(<TitleHeader title="Blocked users" />);
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Go back" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Go back" }));
 
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
   it("calls onBack instead when given", async () => {
     const onBack = jest.fn();
-    await renderWithProviders(<TitleHeader title="Edit profile" onBack={onBack} />);
+    await renderWithProviders(
+      <TitleHeader title="Edit profile" onBack={onBack} />,
+    );
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Go back" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Go back" }));
 
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(router.back).not.toHaveBeenCalled();
@@ -39,18 +49,23 @@ describe("TitleHeader", () => {
   it.each([
     [0, 48],
     [60, 68],
-  ])("with a %i px top inset sits %i px from the top", async (top, marginTop) => {
-    await renderWithProviders(
-      <SafeAreaProvider
-        initialMetrics={{
-          frame: { x: 0, y: 0, width: 320, height: 640 },
-          insets: { top, bottom: 0, left: 0, right: 0 },
-        }}
-      >
-        <TitleHeader title="Privacy" />
-      </SafeAreaProvider>,
-    );
+  ])(
+    "with a %i px top inset sits %i px from the top",
+    async (top, marginTop) => {
+      await renderWithProviders(
+        <SafeAreaProvider
+          initialMetrics={{
+            frame: { x: 0, y: 0, width: 320, height: 640 },
+            insets: { top, bottom: 0, left: 0, right: 0 },
+          }}
+        >
+          <TitleHeader title="Privacy" />
+        </SafeAreaProvider>,
+      );
 
-    expect(screen.getByRole("heading", { name: "Privacy" }).parent).toHaveStyle({ marginTop });
-  });
+      expect(
+        screen.getByRole("heading", { name: "Privacy" }).parent,
+      ).toHaveStyle({ marginTop });
+    },
+  );
 });

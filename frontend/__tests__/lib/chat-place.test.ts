@@ -33,7 +33,9 @@ describe("toChatPlace", () => {
   });
 
   it("drops the id of a dropped pin", () => {
-    expect(toChatPlace(details({ id: "pin_52.231900_21.006700" })).osmId).toBeNull();
+    expect(
+      toChatPlace(details({ id: "pin_52.231900_21.006700" })).osmId,
+    ).toBeNull();
   });
 
   it("names a place without a name Dropped Pin", () => {
@@ -42,8 +44,20 @@ describe("toChatPlace", () => {
 
   it("trims the text fields", () => {
     expect(
-      toChatPlace(details({ id: " N1 ", name: "  Wawel  ", osmKey: " tourism ", osmValue: " castle " })),
-    ).toMatchObject({ osmId: "N1", name: "Wawel", osmKey: "tourism", osmValue: "castle" });
+      toChatPlace(
+        details({
+          id: " N1 ",
+          name: "  Wawel  ",
+          osmKey: " tourism ",
+          osmValue: " castle ",
+        }),
+      ),
+    ).toMatchObject({
+      osmId: "N1",
+      name: "Wawel",
+      osmKey: "tourism",
+      osmValue: "castle",
+    });
   });
 
   it("cuts the text fields to the API limits", () => {
@@ -68,7 +82,11 @@ describe("toChatPlace", () => {
 
   it.each([
     ["street and number only", { city: undefined }, "plac Defilad 1"],
-    ["street only", { housenumber: undefined, city: undefined }, "plac Defilad"],
+    [
+      "street only",
+      { housenumber: undefined, city: undefined },
+      "plac Defilad",
+    ],
     ["number and city", { street: undefined }, "1, Warszawa"],
     ["city only", { street: undefined, housenumber: undefined }, "Warszawa"],
   ])("builds the address from the %s", (_, overrides, expected) => {
@@ -77,8 +95,9 @@ describe("toChatPlace", () => {
 
   it("falls back to the display name without street and city", () => {
     expect(
-      toChatPlace(details({ street: undefined, housenumber: undefined, city: undefined }))
-        .address,
+      toChatPlace(
+        details({ street: undefined, housenumber: undefined, city: undefined }),
+      ).address,
     ).toBe("Palace of Culture, plac Defilad, Warszawa, Polska");
   });
 
@@ -115,7 +134,9 @@ describe("parsePlaceParam", () => {
 
   it("fills missing optional fields with null and drops unknown fields", () => {
     expect(
-      parsePlaceParam(JSON.stringify({ name: "Pin", latitude: 0, longitude: 0, extra: true })),
+      parsePlaceParam(
+        JSON.stringify({ name: "Pin", latitude: 0, longitude: 0, extra: true }),
+      ),
     ).toEqual({
       osmId: null,
       name: "Pin",
@@ -130,9 +151,20 @@ describe("parsePlaceParam", () => {
   it("accepts null optional fields and the coordinate limits", () => {
     expect(
       parsePlaceParam(
-        JSON.stringify({ ...valid, osmId: null, address: null, latitude: -90, longitude: 180 }),
+        JSON.stringify({
+          ...valid,
+          osmId: null,
+          address: null,
+          latitude: -90,
+          longitude: 180,
+        }),
       ),
-    ).toMatchObject({ osmId: null, address: null, latitude: -90, longitude: 180 });
+    ).toMatchObject({
+      osmId: null,
+      address: null,
+      latitude: -90,
+      longitude: 180,
+    });
   });
 
   it.each([
@@ -159,7 +191,9 @@ describe("parsePlaceParam", () => {
     ["a boolean osmKey", { osmKey: true }],
     ["a numeric osmValue", { osmValue: 1 }],
   ])("returns null for %s", (_, overrides) => {
-    expect(parsePlaceParam(JSON.stringify({ ...valid, ...overrides }))).toBeNull();
+    expect(
+      parsePlaceParam(JSON.stringify({ ...valid, ...overrides })),
+    ).toBeNull();
   });
 });
 
@@ -178,13 +212,19 @@ describe("toPlaceDetails", () => {
   });
 
   it("builds a pin id from the coordinates when the place has no OSM id", () => {
-    const place = makePlace({ osmId: null, latitude: 52.2, longitude: -0.12345678 });
+    const place = makePlace({
+      osmId: null,
+      latitude: 52.2,
+      longitude: -0.12345678,
+    });
     expect(toPlaceDetails(place).id).toBe("pin_52.200000_-0.123457");
   });
 
   it("uses an empty display name and the generic category without address and tags", () => {
     expect(
-      toPlaceDetails(makePlace({ address: null, osmKey: null, osmValue: null })),
+      toPlaceDetails(
+        makePlace({ address: null, osmKey: null, osmValue: null }),
+      ),
     ).toMatchObject({
       displayName: "",
       category: "Place",
@@ -194,7 +234,12 @@ describe("toPlaceDetails", () => {
   });
 
   it("round-trips a dropped pin back to a place without an OSM id", () => {
-    const pin = makePlace({ osmId: null, name: "Dropped Pin", osmKey: null, osmValue: null });
+    const pin = makePlace({
+      osmId: null,
+      name: "Dropped Pin",
+      osmKey: null,
+      osmValue: null,
+    });
     expect(toChatPlace(toPlaceDetails(pin))).toEqual(pin);
   });
 });

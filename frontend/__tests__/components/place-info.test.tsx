@@ -78,7 +78,11 @@ describe("PlaceHeader", () => {
   it("shows the name, category badge and leading element, and closes", async () => {
     const onClose = jest.fn();
     await renderWithProviders(
-      <PlaceHeader place={makeDetails()} leading={<Text>Lead</Text>} onClose={onClose} />,
+      <PlaceHeader
+        place={makeDetails()}
+        leading={<Text>Lead</Text>}
+        onClose={onClose}
+      />,
     );
 
     expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
@@ -86,7 +90,9 @@ describe("PlaceHeader", () => {
     expect(screen.getByText("Lead")).toBeOnTheScreen();
     expect(screen.getByText(glyph("cafe-outline"))).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Dismiss place details" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dismiss place details" }),
+    );
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
@@ -108,7 +114,9 @@ describe("PlaceAddress", () => {
     );
 
     expect(screen.getByText("Nowy Świat 1")).toBeOnTheScreen();
-    expect(screen.getByText("Śródmieście Północne, Śródmieście")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Śródmieście Północne, Śródmieście"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Warszawa, 00-001, Poland")).toBeOnTheScreen();
     expect(screen.queryByText("Nowy Swiat 1, Warszawa")).toBeNull();
     expect(screen.getByText("52.23190, 21.00670")).toBeOnTheScreen();
@@ -123,7 +131,9 @@ describe("PlaceAddress", () => {
 
   it("does not repeat the coordinates when the display name is the coordinates", async () => {
     await renderWithProviders(
-      <PlaceAddress place={makeDetails({ displayName: "52.23190, 21.00670" })} />,
+      <PlaceAddress
+        place={makeDetails({ displayName: "52.23190, 21.00670" })}
+      />,
     );
 
     expect(screen.getAllByText("52.23190, 21.00670")).toHaveLength(1);
@@ -135,7 +145,9 @@ describe("PlaceAddress", () => {
 
     await fireEvent.press(screen.getByLabelText("Copy coordinates"));
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"),
+    );
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("52.23190, 21.00670");
   });
 });

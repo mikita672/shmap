@@ -27,7 +27,9 @@ describe("ProfileListNote", () => {
     let finish!: () => void;
     const invalidate = jest
       .spyOn(queryClient, "invalidateQueries")
-      .mockImplementation(() => new Promise<void>((resolve) => (finish = resolve)));
+      .mockImplementation(
+        () => new Promise<void>((resolve) => (finish = resolve)),
+      );
     await renderWithProviders(
       <ProfileListNote username="anna">
         <Text>Private account</Text>

@@ -29,22 +29,35 @@ jest.mock("@/lib/api/chats");
 notifyManager.setScheduler(queueMicrotask);
 
 const anna = makeFriend({
-  user: makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" }),
+  user: makeUser({
+    id: 2,
+    username: "anna",
+    firstName: "Anna",
+    lastName: "Nowak",
+  }),
 });
 const piotr = makeFriend({
-  user: makeUser({ id: 3, username: "piotr", firstName: "Piotr", lastName: "Zieliński" }),
+  user: makeUser({
+    id: 3,
+    username: "piotr",
+    firstName: "Piotr",
+    lastName: "Zieliński",
+  }),
 });
 
 beforeEach(() => {
   jest.mocked(getFriends).mockResolvedValue(axiosResponse([anna, piotr]));
-  jest.mocked(getIncomingRequestCount).mockResolvedValue(axiosResponse({ count: 0 }));
+  jest
+    .mocked(getIncomingRequestCount)
+    .mockResolvedValue(axiosResponse({ count: 0 }));
   jest.mocked(getIncomingRequests).mockResolvedValue(axiosResponse([]));
   jest.mocked(getSentRequests).mockResolvedValue(axiosResponse([]));
   jest.mocked(getFriendActivity).mockResolvedValue(axiosResponse([]));
 });
 
 async function renderHub(friends?: FriendResponse[]) {
-  if (friends) jest.mocked(getFriends).mockResolvedValue(axiosResponse(friends));
+  if (friends)
+    jest.mocked(getFriends).mockResolvedValue(axiosResponse(friends));
   const queryClient = createTestQueryClient();
   const view = await renderWithProviders(<FriendsHubScreen />, { queryClient });
   await screen.findByRole("heading", { name: /All friends/ });
@@ -71,10 +84,14 @@ describe("app/(tabs)/friends/hub", () => {
   });
 
   it("shows the pending request count on the Requests tab", async () => {
-    jest.mocked(getIncomingRequestCount).mockResolvedValue(axiosResponse({ count: 4 }));
+    jest
+      .mocked(getIncomingRequestCount)
+      .mockResolvedValue(axiosResponse({ count: 4 }));
     await renderHub();
 
-    expect(await screen.findByRole("tab", { name: "Requests 4" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("tab", { name: "Requests 4" }),
+    ).toBeOnTheScreen();
   });
 
   it("switches between the friends and requests lists", async () => {
@@ -95,16 +112,26 @@ describe("app/(tabs)/friends/hub", () => {
 
       await startSelecting();
       expect(header("0 selected")).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: "Create group" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Create group" }),
+      ).toBeDisabled();
 
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Piotr Zieliński/ }));
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Piotr Zieliński/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
       expect(header("2 selected")).toBeOnTheScreen();
 
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Piotr Zieliński/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Piotr Zieliński/ }),
+      );
       expect(header("1 selected")).toBeOnTheScreen();
 
-      await fireEvent.press(screen.getByRole("button", { name: "Create group · 1" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Create group · 1" }),
+      );
       expect(router.push).toHaveBeenCalledWith({
         pathname: "/new-group/details",
         params: { memberIds: "[2]" },
@@ -114,18 +141,27 @@ describe("app/(tabs)/friends/hub", () => {
     it("starts selecting with the long-pressed friend", async () => {
       await renderHub();
 
-      await fireEvent(screen.getByRole("button", { name: /^Piotr Zieliński/ }), "longPress");
+      await fireEvent(
+        screen.getByRole("button", { name: /^Piotr Zieliński/ }),
+        "longPress",
+      );
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
       expect(header("1 selected")).toBeOnTheScreen();
-      expect(screen.getByRole("checkbox", { name: /Piotr Zieliński/ })).toBeChecked();
+      expect(
+        screen.getByRole("checkbox", { name: /Piotr Zieliński/ }),
+      ).toBeChecked();
     });
 
     it("stops selecting from the close button", async () => {
       await renderHub();
       await startSelecting();
 
-      await fireEvent.press(screen.getByRole("button", { name: "Cancel selection" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Cancel selection" }),
+      );
 
       expect(header("Friends")).toBeOnTheScreen();
       expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();
@@ -138,7 +174,9 @@ describe("app/(tabs)/friends/hub", () => {
       await act(async () => DeviceEventEmitter.emit("hardwareBackPress"));
 
       expect(header("Friends")).toBeOnTheScreen();
-      expect(screen.queryByRole("button", { name: /Create group/ })).not.toBeOnTheScreen();
+      expect(
+        screen.queryByRole("button", { name: /Create group/ }),
+      ).not.toBeOnTheScreen();
     });
 
     it("stops selecting when switching to Requests", async () => {
@@ -148,18 +186,25 @@ describe("app/(tabs)/friends/hub", () => {
       await fireEvent.press(screen.getByRole("tab", { name: "Requests" }));
       await fireEvent.press(screen.getByRole("tab", { name: "Friends" }));
 
-      expect(await screen.findByRole("button", { name: "Select" })).toBeOnTheScreen();
+      expect(
+        await screen.findByRole("button", { name: "Select" }),
+      ).toBeOnTheScreen();
       expect(header("Friends")).toBeOnTheScreen();
     });
 
     it("drops friends that are no longer friends from the picks", async () => {
       const { queryClient } = await renderHub();
-      await fireEvent(screen.getByRole("button", { name: /^Piotr Zieliński/ }), "longPress");
+      await fireEvent(
+        screen.getByRole("button", { name: /^Piotr Zieliński/ }),
+        "longPress",
+      );
 
       await act(async () => queryClient.setQueryData(["friends"], [anna]));
 
       await waitFor(() => expect(header("0 selected")).toBeOnTheScreen());
-      expect(screen.getByRole("button", { name: "Create group" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Create group" }),
+      ).toBeDisabled();
     });
 
     it("limits a new group to 50 friends", async () => {
@@ -184,11 +229,15 @@ describe("app/(tabs)/friends/hub", () => {
           `@user${index}`,
         );
         const name = `Friend ${String(index).padStart(2, "0")}`;
-        await fireEvent.press(screen.getByRole("checkbox", { name: new RegExp(`^${name}`) }));
+        await fireEvent.press(
+          screen.getByRole("checkbox", { name: new RegExp(`^${name}`) }),
+        );
       }
 
       expect(header("50 selected")).toBeOnTheScreen();
-      expect(toast).toHaveBeenCalledWith("A group can start with up to 50 friends");
+      expect(toast).toHaveBeenCalledWith(
+        "A group can start with up to 50 friends",
+      );
       expect(
         screen.getByRole("checkbox", { name: /^Friend 50/ }),
       ).not.toBeChecked();

@@ -9,11 +9,17 @@ describe("RoundButton", () => {
   it("is a labelled icon button that calls onPress", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
-      <RoundButton icon="chat-bubble-outline" accessibilityLabel="Message Anna" onPress={onPress} />,
+      <RoundButton
+        icon="chat-bubble-outline"
+        accessibilityLabel="Message Anna"
+        onPress={onPress}
+      />,
     );
 
     const button = screen.getByRole("button", { name: "Message Anna" });
-    expect(within(button).getByText(materialGlyph("chat-bubble-outline"))).toHaveStyle({
+    expect(
+      within(button).getByText(materialGlyph("chat-bubble-outline")),
+    ).toHaveStyle({
       fontSize: 24,
     });
     await userEvent.setup().press(button);
@@ -24,7 +30,12 @@ describe("RoundButton", () => {
   it("cannot be pressed while disabled", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
-      <RoundButton icon="close" accessibilityLabel="Close" disabled onPress={onPress} />,
+      <RoundButton
+        icon="close"
+        accessibilityLabel="Close"
+        disabled
+        onPress={onPress}
+      />,
     );
 
     const button = screen.getByRole("button", { name: "Close" });
@@ -34,7 +45,9 @@ describe("RoundButton", () => {
   });
 
   it("shows no badge by default", async () => {
-    await renderWithProviders(<RoundButton icon="notifications" accessibilityLabel="Requests" />);
+    await renderWithProviders(
+      <RoundButton icon="notifications" accessibilityLabel="Requests" />,
+    );
 
     expect(screen.queryByText(/\d/)).not.toBeOnTheScreen();
   });
@@ -44,7 +57,11 @@ describe("RoundButton", () => {
     [120, "99+"],
   ])("shows a badge with a count of %i", async (badge, text) => {
     await renderWithProviders(
-      <RoundButton icon="notifications" accessibilityLabel="Requests" badge={badge} />,
+      <RoundButton
+        icon="notifications"
+        accessibilityLabel="Requests"
+        badge={badge}
+      />,
     );
 
     expect(

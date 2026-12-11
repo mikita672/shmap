@@ -27,7 +27,11 @@ describe("RelationshipButton", () => {
     jest.mocked(sendFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(
       <RelationshipButton
-        profile={makePublicProfile({ user, relationship: "NONE", requestId: null })}
+        profile={makePublicProfile({
+          user,
+          relationship: "NONE",
+          requestId: null,
+        })}
       />,
     );
     const button = () => screen.getByRole("button", { name: "Add friend" });
@@ -37,7 +41,9 @@ describe("RelationshipButton", () => {
     expect(sendFriendRequest).toHaveBeenCalledWith(5);
     await waitFor(() => expect(button()).toBeDisabled());
     await act(async () =>
-      pending.resolve(axiosResponse({ outcome: "REQUEST_SENT", requestId: 50 })),
+      pending.resolve(
+        axiosResponse({ outcome: "REQUEST_SENT", requestId: 50 }),
+      ),
     );
     await waitFor(() => expect(button()).toBeEnabled());
   });
@@ -47,7 +53,11 @@ describe("RelationshipButton", () => {
     jest.mocked(cancelFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(
       <RelationshipButton
-        profile={makePublicProfile({ user, relationship: "REQUESTED", requestId: 51 })}
+        profile={makePublicProfile({
+          user,
+          relationship: "REQUESTED",
+          requestId: 51,
+        })}
       />,
     );
     const button = () => screen.getByRole("button", { name: "Requested" });
@@ -66,7 +76,11 @@ describe("RelationshipButton", () => {
     jest.mocked(acceptFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(
       <RelationshipButton
-        profile={makePublicProfile({ user, relationship: "INCOMING", requestId: 52 })}
+        profile={makePublicProfile({
+          user,
+          relationship: "INCOMING",
+          requestId: 52,
+        })}
       />,
     );
     const button = () => screen.getByRole("button", { name: "Accept" });
@@ -79,11 +93,16 @@ describe("RelationshipButton", () => {
     await waitFor(() => expect(button()).toBeEnabled());
   });
 
-  it.each(["FRIENDS", "SELF"] as const)("renders nothing for %s", async (relationship) => {
-    await renderWithProviders(
-      <RelationshipButton profile={makePublicProfile({ user, relationship, requestId: null })} />,
-    );
+  it.each(["FRIENDS", "SELF"] as const)(
+    "renders nothing for %s",
+    async (relationship) => {
+      await renderWithProviders(
+        <RelationshipButton
+          profile={makePublicProfile({ user, relationship, requestId: null })}
+        />,
+      );
 
-    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
-  });
+      expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    },
+  );
 });

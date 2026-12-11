@@ -37,7 +37,10 @@ function seededClient() {
     ["chats"],
     [makeDirectChatSummary({ id: 60 }), makeDirectChatSummary({ id: CHAT_ID })],
   );
-  queryClient.setQueryData(["chats", CHAT_ID], makeChat({ id: CHAT_ID, lastReadMessageId: 100 }));
+  queryClient.setQueryData(
+    ["chats", CHAT_ID],
+    makeChat({ id: CHAT_ID, lastReadMessageId: 100 }),
+  );
   return queryClient;
 }
 
@@ -71,46 +74,80 @@ afterEach(() => {
 
 describe("useSendMessage", () => {
   it("sends text with a fresh client id and adds the saved message to the caches", async () => {
-    const saved = makeTextMessage({ id: 101, text: "Hi", clientId: "client-1" });
+    const saved = makeTextMessage({
+      id: 101,
+      text: "Hi",
+      clientId: "client-1",
+    });
     jest.mocked(sendChatMessage).mockResolvedValue(axiosResponse(saved));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useSendMessage(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSendMessage(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => result.current.send({ text: "Hi" }));
 
     await waitFor(() =>
       expect(
-        queryClient.getQueryData<InfiniteData<ChatMessageResponse[]>>(["chats", CHAT_ID, "messages"])
-          ?.pages[0][0],
+        queryClient.getQueryData<InfiniteData<ChatMessageResponse[]>>([
+          "chats",
+          CHAT_ID,
+          "messages",
+        ])?.pages[0][0],
       ).toEqual(saved),
     );
-    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, { text: "Hi", clientId: "client-1" });
+    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, {
+      text: "Hi",
+      clientId: "client-1",
+    });
     const chats = queryClient.getQueryData<ChatSummaryResponse[]>(["chats"]);
-    expect(chats?.[0]).toEqual(expect.objectContaining({ id: CHAT_ID, lastMessage: saved, unreadCount: 0 }));
-    expect(queryClient.getQueryData<ChatResponse>(["chats", CHAT_ID])?.lastReadMessageId).toBe(101);
+    expect(chats?.[0]).toEqual(
+      expect.objectContaining({
+        id: CHAT_ID,
+        lastMessage: saved,
+        unreadCount: 0,
+      }),
+    );
+    expect(
+      queryClient.getQueryData<ChatResponse>(["chats", CHAT_ID])
+        ?.lastReadMessageId,
+    ).toBe(101);
   });
 
   it("sends a place", async () => {
     const place = makePlace();
-    jest.mocked(sendChatMessage).mockResolvedValue(axiosResponse(makePlaceMessage({ id: 101 })));
-    const { result } = await renderHookWithProviders(() => useSendMessage(CHAT_ID), {
-      queryClient: seededClient(),
-    });
+    jest
+      .mocked(sendChatMessage)
+      .mockResolvedValue(axiosResponse(makePlaceMessage({ id: 101 })));
+    const { result } = await renderHookWithProviders(
+      () => useSendMessage(CHAT_ID),
+      {
+        queryClient: seededClient(),
+      },
+    );
 
     await act(() => result.current.send({ place }));
 
-    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, { place, clientId: "client-1" });
+    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, {
+      place,
+      clientId: "client-1",
+    });
   });
 
   it("sends messages of one chat one after another", async () => {
-    const first = deferred<ReturnType<typeof axiosResponse<ChatMessageResponse>>>();
+    const first =
+      deferred<ReturnType<typeof axiosResponse<ChatMessageResponse>>>();
     jest
       .mocked(sendChatMessage)
       .mockReturnValueOnce(first.promise)
       .mockResolvedValueOnce(axiosResponse(makeTextMessage({ id: 102 })));
-    const { result } = await renderHookWithProviders(() => useSendMessage(CHAT_ID), {
-      queryClient: seededClient(),
-    });
+    const { result } = await renderHookWithProviders(
+      () => useSendMessage(CHAT_ID),
+      {
+        queryClient: seededClient(),
+      },
+    );
 
     await act(() => {
       result.current.send({ text: "one" });
@@ -123,22 +160,42 @@ describe("useSendMessage", () => {
     });
 
     await waitFor(() => expect(sendChatMessage).toHaveBeenCalledTimes(2));
-    expect(sendChatMessage).toHaveBeenLastCalledWith(CHAT_ID, { text: "two", clientId: "client-2" });
+    expect(sendChatMessage).toHaveBeenLastCalledWith(CHAT_ID, {
+      text: "two",
+      clientId: "client-2",
+    });
   });
 
   it("tells the user they can only message friends, hides the message and reloads the chat", async () => {
-    jest
-      .mocked(sendChatMessage)
-      .mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS", message: "You can no longer message Anna" }));
+    jest.mocked(sendChatMessage).mockRejectedValue(
+      axiosError(403, {
+        code: "NOT_FRIENDS",
+        message: "You can no longer message Anna",
+      }),
+    );
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useChatSending(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => result.current.send({ text: "Hi" }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You can no longer message Anna"));
-    expect(queryClient.getQueryState(["chats", CHAT_ID])?.isInvalidated).toBe(true);
     await waitFor(() =>
-      expect(queryClient.getMutationCache().findAll({ mutationKey: ["chats", CHAT_ID, "send"] })[0]?.state.status).toBe("error"),
+      expect(toast.error).toHaveBeenCalledWith(
+        "You can no longer message Anna",
+      ),
+    );
+    expect(queryClient.getQueryState(["chats", CHAT_ID])?.isInvalidated).toBe(
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        queryClient
+          .getMutationCache()
+          .findAll({ mutationKey: ["chats", CHAT_ID, "send"] })[0]?.state
+          .status,
+      ).toBe("error"),
     );
     expect(result.current.outgoing).toEqual([]);
   });
@@ -150,52 +207,91 @@ describe("useSendMessage", () => {
   // by the NOT_FRIENDS filter in useOutgoingMessages).
   // Expected: the failed NOT_FRIENDS send is removed from the mutation cache, as the
   // mutationCache.remove(failed) call intends.
-  it.failing("[BUG SCRUM-184] removes a send rejected with NOT_FRIENDS from the mutation cache", async () => {
-    jest.mocked(sendChatMessage).mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS" }));
-    const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useSendMessage(CHAT_ID), { queryClient });
+  it.failing(
+    "[BUG SCRUM-184] removes a send rejected with NOT_FRIENDS from the mutation cache",
+    async () => {
+      jest
+        .mocked(sendChatMessage)
+        .mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS" }));
+      const queryClient = seededClient();
+      const { result } = await renderHookWithProviders(
+        () => useSendMessage(CHAT_ID),
+        { queryClient },
+      );
 
-    await act(() => result.current.send({ text: "Hi" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    await act(() => jest.advanceTimersByTime(1000));
+      await act(() => result.current.send({ text: "Hi" }));
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      await act(() => jest.advanceTimersByTime(1000));
 
-    expect(queryClient.getMutationCache().findAll({ mutationKey: ["chats", CHAT_ID, "send"] })).toEqual([]);
-  });
+      expect(
+        queryClient
+          .getMutationCache()
+          .findAll({ mutationKey: ["chats", CHAT_ID, "send"] }),
+      ).toEqual([]);
+    },
+  );
 
   it("keeps other failed messages for a retry without a toast", async () => {
     jest.mocked(sendChatMessage).mockRejectedValue(networkError());
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useChatSending(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => result.current.send({ text: "Hi" }));
 
-    await waitFor(() => expect(result.current.outgoing).toEqual([
-      { submittedAt: expect.any(Number), content: { text: "Hi", clientId: "client-1" }, failed: true },
-    ]));
+    await waitFor(() =>
+      expect(result.current.outgoing).toEqual([
+        {
+          submittedAt: expect.any(Number),
+          content: { text: "Hi", clientId: "client-1" },
+          failed: true,
+        },
+      ]),
+    );
     expect(toast.error).not.toHaveBeenCalled();
-    expect(queryClient.getQueryState(["chats", CHAT_ID])?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(["chats", CHAT_ID])?.isInvalidated).toBe(
+      false,
+    );
   });
 });
 
 describe("useOutgoingMessages", () => {
   it("lists messages that are still being sent", async () => {
     jest.mocked(sendChatMessage).mockReturnValue(new Promise(() => {}));
-    const { result } = await renderHookWithProviders(() => useChatSending(CHAT_ID), {
-      queryClient: seededClient(),
-    });
+    const { result } = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      {
+        queryClient: seededClient(),
+      },
+    );
 
     await act(() => result.current.send({ text: "Hi" }));
 
-    await waitFor(() => expect(result.current.outgoing).toEqual([
-      { submittedAt: expect.any(Number), content: { text: "Hi", clientId: "client-1" }, failed: false },
-    ]));
+    await waitFor(() =>
+      expect(result.current.outgoing).toEqual([
+        {
+          submittedAt: expect.any(Number),
+          content: { text: "Hi", clientId: "client-1" },
+          failed: false,
+        },
+      ]),
+    );
   });
 
   it("does not list messages of other chats or sent messages", async () => {
-    jest.mocked(sendChatMessage).mockResolvedValue(axiosResponse(makeTextMessage({ id: 101 })));
+    jest
+      .mocked(sendChatMessage)
+      .mockResolvedValue(axiosResponse(makeTextMessage({ id: 101 })));
     const queryClient = seededClient();
-    const sender = await renderHookWithProviders(() => useChatSending(CHAT_ID), { queryClient });
-    const other = await renderHookWithProviders(() => useOutgoingMessages(60), { queryClient });
+    const sender = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      { queryClient },
+    );
+    const other = await renderHookWithProviders(() => useOutgoingMessages(60), {
+      queryClient,
+    });
 
     await act(() => sender.result.current.send({ text: "Hi" }));
 
@@ -210,29 +306,52 @@ describe("useOutgoingMessages", () => {
       .mockRejectedValueOnce(networkError())
       .mockReturnValueOnce(new Promise(() => {}));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useChatSending(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      { queryClient },
+    );
     await act(() => result.current.send({ text: "Hi" }));
     await waitFor(() => expect(result.current.outgoing[0]?.failed).toBe(true));
 
     await act(() => result.current.retry(result.current.outgoing[0]));
 
-    expect(sendChatMessage).toHaveBeenLastCalledWith(CHAT_ID, { text: "Hi", clientId: "client-1" });
-    await waitFor(() => expect(result.current.outgoing).toEqual([
-      expect.objectContaining({ content: { text: "Hi", clientId: "client-1" }, failed: false }),
-    ]));
-    expect(queryClient.getMutationCache().findAll({ status: "error" })).toEqual([]);
+    expect(sendChatMessage).toHaveBeenLastCalledWith(CHAT_ID, {
+      text: "Hi",
+      clientId: "client-1",
+    });
+    await waitFor(() =>
+      expect(result.current.outgoing).toEqual([
+        expect.objectContaining({
+          content: { text: "Hi", clientId: "client-1" },
+          failed: false,
+        }),
+      ]),
+    );
+    expect(queryClient.getMutationCache().findAll({ status: "error" })).toEqual(
+      [],
+    );
   });
 
   it("still re-sends when the failed attempt is already gone", async () => {
     jest.mocked(sendChatMessage).mockReturnValue(new Promise(() => {}));
-    const { result } = await renderHookWithProviders(() => useChatSending(CHAT_ID), {
-      queryClient: seededClient(),
-    });
-
-    await act(() =>
-      result.current.retry({ submittedAt: 1, content: { text: "Hi", clientId: "old" }, failed: true }),
+    const { result } = await renderHookWithProviders(
+      () => useChatSending(CHAT_ID),
+      {
+        queryClient: seededClient(),
+      },
     );
 
-    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, { text: "Hi", clientId: "old" });
+    await act(() =>
+      result.current.retry({
+        submittedAt: 1,
+        content: { text: "Hi", clientId: "old" },
+        failed: true,
+      }),
+    );
+
+    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, {
+      text: "Hi",
+      clientId: "old",
+    });
   });
 });

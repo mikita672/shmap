@@ -28,10 +28,23 @@ jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/friends");
 jest.mock("@/lib/api/blocks");
 
-const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
+const anna = makeUser({
+  id: 2,
+  username: "anna",
+  firstName: "Anna",
+  lastName: "Nowak",
+});
 
-function friend(overrides: Partial<FriendActionsPerson> = {}): FriendActionsPerson {
-  return { user: anna, isFriend: true, favorite: false, muted: false, ...overrides };
+function friend(
+  overrides: Partial<FriendActionsPerson> = {},
+): FriendActionsPerson {
+  return {
+    user: anna,
+    isFriend: true,
+    favorite: false,
+    muted: false,
+    ...overrides,
+  };
 }
 
 // Deliver React Query notifications as microtasks, so they flush inside act().
@@ -46,7 +59,12 @@ async function renderMenu(person = friend(), onBlocked?: () => void) {
   const onClose = jest.fn();
   queryClient = createTestQueryClient();
   const view = await renderWithProviders(
-    <FriendActionsMenu person={person} visible onClose={onClose} onBlocked={onBlocked} />,
+    <FriendActionsMenu
+      person={person}
+      visible
+      onClose={onClose}
+      onBlocked={onBlocked}
+    />,
     { queryClient },
   );
   return { ...view, onClose };
@@ -76,13 +94,19 @@ describe("FriendActionsMenu", () => {
       await renderMenu(friend({ isFriend: false }));
 
       expect(screen.getAllByRole("menuitem")).toHaveLength(2);
-      expect(screen.getByRole("menuitem", { name: "Share profile" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("menuitem", { name: "Share profile" }),
+      ).toBeOnTheScreen();
       expect(screen.getByRole("menuitem", { name: "Block" })).toBeOnTheScreen();
     });
 
     it("renders nothing while hidden", async () => {
       await renderWithProviders(
-        <FriendActionsMenu person={friend()} visible={false} onClose={jest.fn()} />,
+        <FriendActionsMenu
+          person={friend()}
+          visible={false}
+          onClose={jest.fn()}
+        />,
       );
 
       expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen();
@@ -101,7 +125,9 @@ describe("FriendActionsMenu", () => {
       jest.mocked(addFavorite).mockResolvedValue(axiosResponse(undefined));
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Add to favorites" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Add to favorites" }),
+      );
 
       expect(onClose).toHaveBeenCalledTimes(1);
       await waitFor(() => expect(addFavorite).toHaveBeenCalledWith(2));
@@ -111,7 +137,9 @@ describe("FriendActionsMenu", () => {
       jest.mocked(removeFavorite).mockResolvedValue(axiosResponse(undefined));
       const { onClose } = await renderMenu(friend({ favorite: true }));
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Remove from favorites" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Remove from favorites" }),
+      );
 
       expect(onClose).toHaveBeenCalledTimes(1);
       await waitFor(() => expect(removeFavorite).toHaveBeenCalledWith(2));
@@ -121,10 +149,14 @@ describe("FriendActionsMenu", () => {
       jest.mocked(muteFriend).mockResolvedValue(axiosResponse(undefined));
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Mute routes" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Mute routes" }),
+      );
 
       expect(onClose).toHaveBeenCalledTimes(1);
-      await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Anna's routes muted"));
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith("Anna's routes muted"),
+      );
       expect(muteFriend).toHaveBeenCalledWith(2);
     });
 
@@ -132,16 +164,22 @@ describe("FriendActionsMenu", () => {
       jest.mocked(unmuteFriend).mockResolvedValue(axiosResponse(undefined));
       await renderMenu(friend({ muted: true }));
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Unmute routes" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Unmute routes" }),
+      );
 
-      await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Anna's routes unmuted"));
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith("Anna's routes unmuted"),
+      );
       expect(unmuteFriend).toHaveBeenCalledWith(2);
     });
 
     it("closes and opens the add-to-group picker", async () => {
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Add to group" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Add to group" }),
+      );
 
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(router.push).toHaveBeenCalledWith({
@@ -151,12 +189,18 @@ describe("FriendActionsMenu", () => {
     });
 
     it("shares the profile link and closes", async () => {
-      const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+      const share = jest
+        .spyOn(Share, "share")
+        .mockResolvedValue({ action: "sharedAction" });
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Share profile" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Share profile" }),
+      );
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
       expect(share).toHaveBeenCalledWith(
         {
           title: "Shmap profile",
@@ -172,10 +216,14 @@ describe("FriendActionsMenu", () => {
       jest.spyOn(Share, "share").mockRejectedValue(new Error("No activity"));
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Share profile" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Share profile" }),
+      );
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-      expect(toast.error).toHaveBeenCalledWith("Couldn't open the share dialog");
+      expect(toast.error).toHaveBeenCalledWith(
+        "Couldn't open the share dialog",
+      );
     });
   });
 
@@ -183,7 +231,9 @@ describe("FriendActionsMenu", () => {
     it("asks for confirmation before removing", async () => {
       const { onClose } = await renderMenu();
 
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Remove friend" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Remove friend" }),
+      );
 
       expect(screen.getByText("Remove Anna?")).toBeOnTheScreen();
       expect(
@@ -199,12 +249,16 @@ describe("FriendActionsMenu", () => {
       const pending = deferred<AxiosResponse<void>>();
       jest.mocked(removeFriend).mockReturnValue(pending.promise);
       const { onClose } = await renderMenu();
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Remove friend" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Remove friend" }),
+      );
 
       await fireEvent.press(screen.getByRole("button", { name: /Remove$/ }));
 
       expect(jest.mocked(removeFriend).mock.calls[0][0]).toBe(2);
-      expect(await screen.findByRole("button", { name: /Removing…$/ })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: /Removing…$/ }),
+      ).toBeDisabled();
       expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
 
       // The system back gesture cannot close the popup while the request runs.
@@ -216,20 +270,30 @@ describe("FriendActionsMenu", () => {
     });
 
     it("keeps the popup open and shows a toast when removing fails", async () => {
-      jest.mocked(removeFriend).mockRejectedValue(axiosError(500, { message: "Server error" }));
+      jest
+        .mocked(removeFriend)
+        .mockRejectedValue(axiosError(500, { message: "Server error" }));
       const { onClose } = await renderMenu();
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Remove friend" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Remove friend" }),
+      );
 
       await fireEvent.press(screen.getByRole("button", { name: /Remove$/ }));
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Server error"));
-      expect(await screen.findByRole("button", { name: /Remove$/ })).toBeEnabled();
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("Server error"),
+      );
+      expect(
+        await screen.findByRole("button", { name: /Remove$/ }),
+      ).toBeEnabled();
       expect(onClose).not.toHaveBeenCalled();
     });
 
     it("closes from Cancel and the system back gesture", async () => {
       const { onClose } = await renderMenu();
-      await fireEvent.press(screen.getByRole("menuitem", { name: "Remove friend" }));
+      await fireEvent.press(
+        screen.getByRole("menuitem", { name: "Remove friend" }),
+      );
 
       await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
       await fireEvent(getModal(), "requestClose");
@@ -275,7 +339,9 @@ describe("FriendActionsMenu", () => {
       await fireEvent.press(screen.getByRole("button", { name: /Block$/ }));
 
       expect(blockUser).toHaveBeenCalledWith(2);
-      expect(await screen.findByRole("button", { name: /Blocking…$/ })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: /Blocking…$/ }),
+      ).toBeDisabled();
       expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
 
       await fireEvent(getModal(), "requestClose");

@@ -26,9 +26,17 @@ jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
 const anna = makeUser({ id: 2, firstName: "Anna" });
 const chat = makeChat({ id: 50, type: "DIRECT", name: null, members: [anna] });
-const place = makePlace({ name: "Palace of Culture", latitude: 52.23, longitude: 21.0 });
+const place = makePlace({
+  name: "Palace of Culture",
+  latitude: 52.23,
+  longitude: 21.0,
+});
 
-const oldTown = makeRouteSummary({ id: 300, name: "Old Town walk", stopCount: 2 });
+const oldTown = makeRouteSummary({
+  id: 300,
+  name: "Old Town walk",
+  stopCount: 2,
+});
 const foodTour = makeRouteSummary({ id: 301, name: "Food tour", stopCount: 1 });
 const finished = makeRouteSummary({
   id: 302,
@@ -111,17 +119,23 @@ describe("AddToRoutePopup", () => {
 
       await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
 
-      expect(await screen.findByRole("button", { name: "Add to Old Town walk" })).toBeOnTheScreen();
+      expect(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      ).toBeOnTheScreen();
     });
 
     it("falls back to a generic load error", async () => {
       jest
         .mocked(getChatRoutes)
-        .mockRejectedValue(axiosError(404, { code: "CHAT_NOT_FOUND", message: "" }));
+        .mockRejectedValue(
+          axiosError(404, { code: "CHAT_NOT_FOUND", message: "" }),
+        );
       const { view } = renderPopup();
       await view;
 
-      expect(await screen.findByText(/Request failed|Couldn't load routes/)).toBeOnTheScreen();
+      expect(
+        await screen.findByText(/Request failed|Couldn't load routes/),
+      ).toBeOnTheScreen();
     });
 
     it("lists the planned routes and hides finished ones", async () => {
@@ -131,7 +145,9 @@ describe("AddToRoutePopup", () => {
       const { view } = renderPopup();
       await view;
 
-      expect(await screen.findByRole("button", { name: "Add to Old Town walk" })).toBeEnabled();
+      expect(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      ).toBeEnabled();
       expect(row("Food tour")).toBeEnabled();
       expect(
         screen.queryByRole("button", { name: "Add to Last summer" }),
@@ -144,7 +160,9 @@ describe("AddToRoutePopup", () => {
       const { view } = renderPopup();
       await view;
 
-      expect(await screen.findByText("This chat has no routes yet.")).toBeOnTheScreen();
+      expect(
+        await screen.findByText("This chat has no routes yet."),
+      ).toBeOnTheScreen();
     });
 
     it("says when every route is finished", async () => {
@@ -162,7 +180,9 @@ describe("AddToRoutePopup", () => {
       const { view } = renderPopup(null);
       await view;
 
-      expect(await screen.findByRole("button", { name: "Add to Old Town walk" })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      ).toBeDisabled();
       expect(newRouteRow()).toBeDisabled();
       expect(screen.queryByText("Palace of Culture")).not.toBeOnTheScreen();
     });
@@ -186,12 +206,16 @@ describe("AddToRoutePopup", () => {
         name: "Old Town walk",
         stops: [makeRouteStop({ id: 401 }), makeRouteStop({ id: 402, place })],
       });
-      jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([oldTown, foodTour]));
+      jest
+        .mocked(getChatRoutes)
+        .mockResolvedValue(axiosResponse([oldTown, foodTour]));
       jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(updated));
       const { view, onClose } = renderPopup();
       await view;
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Add to Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      );
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
       expect(addRouteStop).toHaveBeenCalledWith(300, place);
@@ -218,7 +242,9 @@ describe("AddToRoutePopup", () => {
       const { view, onClose } = renderPopup();
       await view;
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Add to Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      );
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       toastAction("success").onClick();
 
@@ -234,7 +260,9 @@ describe("AddToRoutePopup", () => {
       const { view, onClose } = renderPopup();
       await view;
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Add to Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      );
 
       expect(row("Old Town walk")).toBeBusy();
       expect(screen.getByText("Adding…")).toBeOnTheScreen();
@@ -250,10 +278,14 @@ describe("AddToRoutePopup", () => {
       jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([oldTown]));
       jest
         .mocked(addRouteStop)
-        .mockReturnValue(new Promise((resolve) => (resolveAdd = resolve)) as never);
+        .mockReturnValue(
+          new Promise((resolve) => (resolveAdd = resolve)) as never,
+        );
       const { view } = renderPopup();
       const { queryClient } = await view;
-      await fireEvent.press(await screen.findByRole("button", { name: "Add to Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      );
 
       await act(async () => {
         queryClient.setQueryData(
@@ -275,9 +307,13 @@ describe("AddToRoutePopup", () => {
       const { queryClient } = await view;
       const invalidate = jest.spyOn(queryClient, "invalidateQueries");
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Add to Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Add to Old Town walk" }),
+      );
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Route is full"));
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("Route is full"),
+      );
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ["chats", 50, "routes"],
         exact: true,
@@ -295,7 +331,11 @@ describe("AddToRoutePopup", () => {
     it("explains the new route and goes back to the list", async () => {
       const { view } = renderPopup();
       await view;
-      await fireEvent.press(await screen.findByRole("button", { name: "New route with this place" }));
+      await fireEvent.press(
+        await screen.findByRole("button", {
+          name: "New route with this place",
+        }),
+      );
 
       expect(
         screen.getByText(
@@ -341,10 +381,14 @@ describe("AddToRoutePopup", () => {
     it("tells when the route was created but the place was rejected", async () => {
       jest
         .mocked(createRoute)
-        .mockResolvedValue(axiosResponse(makeRoute({ id: 310, name: "Food walk" })));
+        .mockResolvedValue(
+          axiosResponse(makeRoute({ id: 310, name: "Food walk" })),
+        );
       jest
         .mocked(addRouteStop)
-        .mockRejectedValue(axiosError(400, { message: "Place is too far away" }));
+        .mockRejectedValue(
+          axiosError(400, { message: "Place is too far away" }),
+        );
       const { view, onClose } = renderPopup();
       await view;
       await screen.findByRole("button", { name: "New route with this place" });
@@ -370,7 +414,9 @@ describe("AddToRoutePopup", () => {
     it("falls back to a generic reason for a rejected place", async () => {
       jest
         .mocked(createRoute)
-        .mockResolvedValue(axiosResponse(makeRoute({ id: 310, name: "Food walk" })));
+        .mockResolvedValue(
+          axiosResponse(makeRoute({ id: 310, name: "Food walk" })),
+        );
       const rejected = axiosError(400, {});
       rejected.message = "";
       jest.mocked(addRouteStop).mockRejectedValue(rejected);
@@ -390,7 +436,9 @@ describe("AddToRoutePopup", () => {
     it("warns when it is unknown whether the place was added", async () => {
       jest
         .mocked(createRoute)
-        .mockResolvedValue(axiosResponse(makeRoute({ id: 310, name: "Food walk" })));
+        .mockResolvedValue(
+          axiosResponse(makeRoute({ id: 310, name: "Food walk" })),
+        );
       jest.mocked(addRouteStop).mockRejectedValue(networkError());
       const { view, onClose } = renderPopup();
       await view;
@@ -431,7 +479,9 @@ describe("AddToRoutePopup", () => {
 
       await createNewRoute();
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Name is taken"));
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("Name is taken"),
+      );
       expect(onClose).not.toHaveBeenCalled();
       expect(
         screen.getByRole("button", { name: "Create and add" }),
@@ -441,7 +491,11 @@ describe("AddToRoutePopup", () => {
     it("closes from the form and reopens on the list", async () => {
       const { view, onClose } = renderPopup();
       await view;
-      await fireEvent.press(await screen.findByRole("button", { name: "New route with this place" }));
+      await fireEvent.press(
+        await screen.findByRole("button", {
+          name: "New route with this place",
+        }),
+      );
 
       await requestPopupClose();
 
@@ -452,16 +506,27 @@ describe("AddToRoutePopup", () => {
     it("does not create a route when the place went away", async () => {
       const { view } = renderPopup();
       await view;
-      await fireEvent.press(await screen.findByRole("button", { name: "New route with this place" }));
+      await fireEvent.press(
+        await screen.findByRole("button", {
+          name: "New route with this place",
+        }),
+      );
 
       await screen.rerender(
-        <AddToRoutePopup chat={chat} place={null} visible onClose={jest.fn()} />,
+        <AddToRoutePopup
+          chat={chat}
+          place={null}
+          visible
+          onClose={jest.fn()}
+        />,
       );
       expect(
         screen.getByText("You and Anna can add places and change the route."),
       ).toBeOnTheScreen();
       await fireEvent.changeText(screen.getByLabelText("Name"), "Food walk");
-      await fireEvent.press(screen.getByRole("button", { name: "Create and add" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Create and add" }),
+      );
 
       expect(createRoute).not.toHaveBeenCalled();
     });

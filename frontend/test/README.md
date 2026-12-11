@@ -24,11 +24,11 @@ npx jest path/to/file.test.tsx --selectProjects android
 
 ## Projects (jest.config.js)
 
-| Project   | Files                     | Why                                                               |
-| --------- | ------------------------- | ----------------------------------------------------------------- |
-| `android` | every `*.test.ts(x)`      | the main run; Android is the platform the app ships first         |
-| `ios`     | only `*.ios.test.ts(x)`   | iOS-only branches and `*.ios.tsx` files                           |
-| `web`     | only `*.web.test.ts(x)`   | `*.web.ts` files and `process.env.EXPO_OS === "web"` branches     |
+| Project   | Files                   | Why                                                           |
+| --------- | ----------------------- | ------------------------------------------------------------- |
+| `android` | every `*.test.ts(x)`    | the main run; Android is the platform the app ships first     |
+| `ios`     | only `*.ios.test.ts(x)` | iOS-only branches and `*.ios.tsx` files                       |
+| `web`     | only `*.web.test.ts(x)` | `*.web.ts` files and `process.env.EXPO_OS === "web"` branches |
 
 jest-expo compiles `process.env.EXPO_OS` to the project's platform, so a branch on it can
 only be reached from the matching project. `Platform.OS` is read at runtime: switch it in
@@ -42,7 +42,10 @@ Pressable with a host element, and call handlers through props:
 ```tsx
 jest.mock("react-native-web/dist/exports/Pressable", () => {
   const React = jest.requireActual("react");
-  return { __esModule: true, default: (props: object) => React.createElement("Pressable", props) };
+  return {
+    __esModule: true,
+    default: (props: object) => React.createElement("Pressable", props),
+  };
 });
 
 const view = await renderWithProviders(<Thing />);
@@ -64,22 +67,22 @@ with `--experimental-vm-modules`. Each project's transform adds a Jest-only Babe
 
 Only native libraries are mocked globally. App modules never are.
 
-| Module                                    | Mock                                                    |
-| ----------------------------------------- | ------------------------------------------------------- |
-| react-native-reanimated                   | real library + `setUpTests()`                           |
-| react-native-gesture-handler              | `react-native-gesture-handler/jestSetup`                |
-| react-native-safe-area-context            | the library's `jest/mock` (zero insets, 320×640 frame)  |
-| @react-native-async-storage/async-storage | the library's in-memory mock                            |
-| react-native-keyboard-controller          | the library's `jest` mock                               |
-| @gorhom/bottom-sheet                      | the library's `mock` (renders children)                 |
-| @react-native-google-signin/google-signin | the library's native-module mock (JS API stays real)    |
-| @maplibre/maplibre-react-native           | `test/mocks/maplibre.tsx`                               |
-| expo-notifications                        | `test/mocks/expo-notifications.ts`                      |
-| expo-secure-store                         | `test/mocks/expo-secure-store.ts` (in-memory)           |
-| expo-haptics                              | `test/mocks/expo-haptics.ts`                            |
-| expo/fetch                                | `test/mocks/expo-fetch.ts` (rejects until given a value)|
-| @react-native-community/datetimepicker    | `test/mocks/datetimepicker.tsx`                         |
-| sonner-native                             | `test/mocks/sonner-native.tsx` (`toast.*` are jest.fn)  |
+| Module                                    | Mock                                                     |
+| ----------------------------------------- | -------------------------------------------------------- |
+| react-native-reanimated                   | real library + `setUpTests()`                            |
+| react-native-gesture-handler              | `react-native-gesture-handler/jestSetup`                 |
+| react-native-safe-area-context            | the library's `jest/mock` (zero insets, 320×640 frame)   |
+| @react-native-async-storage/async-storage | the library's in-memory mock                             |
+| react-native-keyboard-controller          | the library's `jest` mock                                |
+| @gorhom/bottom-sheet                      | the library's `mock` (renders children)                  |
+| @react-native-google-signin/google-signin | the library's native-module mock (JS API stays real)     |
+| @maplibre/maplibre-react-native           | `test/mocks/maplibre.tsx`                                |
+| expo-notifications                        | `test/mocks/expo-notifications.ts`                       |
+| expo-secure-store                         | `test/mocks/expo-secure-store.ts` (in-memory)            |
+| expo-haptics                              | `test/mocks/expo-haptics.ts`                             |
+| expo/fetch                                | `test/mocks/expo-fetch.ts` (rejects until given a value) |
+| @react-native-community/datetimepicker    | `test/mocks/datetimepicker.tsx`                          |
+| sonner-native                             | `test/mocks/sonner-native.tsx` (`toast.*` are jest.fn)   |
 
 Other Expo modules (expo-clipboard, expo-image-picker, expo-camera, expo-crypto, ...) load
 with jest-expo's native-module stubs. Mock them per file when a test needs to control them,

@@ -4,7 +4,11 @@ import { useIsFocused } from "expo-router";
 
 import { useMarkChatRead, useMarkReadWhileOpen } from "@/hooks/useMarkChatRead";
 import { getChat, getChatMessages, markChatRead } from "@/lib/api/chats";
-import type { ChatMessageResponse, ChatResponse, ChatSummaryResponse } from "@/lib/types/api";
+import type {
+  ChatMessageResponse,
+  ChatResponse,
+  ChatSummaryResponse,
+} from "@/lib/types/api";
 import {
   axiosError,
   axiosResponse,
@@ -23,10 +27,16 @@ const CHAT_ID = 50;
 function seedLists(queryClient: QueryClient, { unread = 3, total = 5 } = {}) {
   queryClient.setQueryData<ChatSummaryResponse[]>(
     ["chats"],
-    [makeDirectChatSummary({ id: CHAT_ID, unreadCount: unread }), makeDirectChatSummary({ id: 60, unreadCount: 2 })],
+    [
+      makeDirectChatSummary({ id: CHAT_ID, unreadCount: unread }),
+      makeDirectChatSummary({ id: 60, unreadCount: 2 }),
+    ],
   );
   queryClient.setQueryData(["chats", "unread", "count"], total);
-  queryClient.setQueryData(["chats", CHAT_ID], makeChat({ id: CHAT_ID, lastReadMessageId: 5 }));
+  queryClient.setQueryData(
+    ["chats", CHAT_ID],
+    makeChat({ id: CHAT_ID, lastReadMessageId: 5 }),
+  );
 }
 
 function unreadOf(queryClient: QueryClient, chatId: number) {
@@ -36,7 +46,8 @@ function unreadOf(queryClient: QueryClient, chatId: number) {
 }
 
 function lastReadOf(queryClient: QueryClient) {
-  return queryClient.getQueryData<ChatResponse>(["chats", CHAT_ID])?.lastReadMessageId;
+  return queryClient.getQueryData<ChatResponse>(["chats", CHAT_ID])
+    ?.lastReadMessageId;
 }
 
 function isInvalidated(queryClient: QueryClient, key: unknown[]) {
@@ -48,7 +59,10 @@ describe("useMarkChatRead", () => {
     const queryClient = createTestQueryClient();
     seedLists(queryClient);
     jest.mocked(markChatRead).mockReturnValue(new Promise(() => {}));
-    const { result } = await renderHookWithProviders(() => useMarkChatRead(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useMarkChatRead(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => {
       result.current.mutate(9);
@@ -66,12 +80,18 @@ describe("useMarkChatRead", () => {
     seedLists(queryClient);
     jest.mocked(markChatRead).mockResolvedValue(axiosResponse(undefined));
     const cancel = jest.spyOn(queryClient, "cancelQueries");
-    const { result } = await renderHookWithProviders(() => useMarkChatRead(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useMarkChatRead(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => result.current.mutateAsync(9));
 
     expect(cancel).toHaveBeenCalledWith({ queryKey: ["chats"], exact: true });
-    expect(cancel).toHaveBeenCalledWith({ queryKey: ["chats", "unread", "count"], exact: true });
+    expect(cancel).toHaveBeenCalledWith({
+      queryKey: ["chats", "unread", "count"],
+      exact: true,
+    });
     expect(isInvalidated(queryClient, ["chats"])).toBe(false);
   });
 
@@ -79,7 +99,10 @@ describe("useMarkChatRead", () => {
     const queryClient = createTestQueryClient();
     seedLists(queryClient);
     jest.mocked(markChatRead).mockRejectedValue(axiosError(500));
-    const { result } = await renderHookWithProviders(() => useMarkChatRead(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useMarkChatRead(CHAT_ID),
+      { queryClient },
+    );
 
     await act(() => result.current.mutateAsync(9).catch(() => {}));
 
@@ -97,9 +120,18 @@ describe("useMarkReadWhileOpen", () => {
   /** A live message lands in the cache, and React Query notifies the screen. */
   async function receive(queryClient: QueryClient, id: number) {
     await act(() => {
-      queryClient.setQueryData<InfiniteData<ChatMessageResponse[], number | null>>(
+      queryClient.setQueryData<
+        InfiniteData<ChatMessageResponse[], number | null>
+      >(
         ["chats", CHAT_ID, "messages"],
-        (data) => data && { ...data, pages: [[makeTextMessage({ id }), ...data.pages[0]], ...data.pages.slice(1)] },
+        (data) =>
+          data && {
+            ...data,
+            pages: [
+              [makeTextMessage({ id }), ...data.pages[0]],
+              ...data.pages.slice(1),
+            ],
+          },
       );
     });
     await act(() => jest.advanceTimersByTime(0));
@@ -108,14 +140,24 @@ describe("useMarkReadWhileOpen", () => {
   type Props = { readUpTo: number | null | undefined };
 
   async function renderOpenChat(
-    options: { newest?: number[]; lastRead?: number | null; readUpTo?: number | null } = {},
+    options: {
+      newest?: number[];
+      lastRead?: number | null;
+      readUpTo?: number | null;
+    } = {},
   ) {
     const { newest = [12, 11, 10], lastRead = 5 } = options;
     const readUpTo = "readUpTo" in options ? options.readUpTo : 5;
     const queryClient = createTestQueryClient();
     seedLists(queryClient);
-    jest.mocked(getChatMessages).mockResolvedValue(axiosResponse(messages(...newest)));
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: CHAT_ID, lastReadMessageId: lastRead })));
+    jest
+      .mocked(getChatMessages)
+      .mockResolvedValue(axiosResponse(messages(...newest)));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(
+        axiosResponse(makeChat({ id: CHAT_ID, lastReadMessageId: lastRead })),
+      );
     const view = await renderHookWithProviders(
       ({ readUpTo: upTo }: Props) => useMarkReadWhileOpen(CHAT_ID, upTo),
       { queryClient, initialProps: { readUpTo } },
@@ -215,7 +257,11 @@ describe("useMarkReadWhileOpen", () => {
 
   it("does not retry a failed message, but tries again for the next one", async () => {
     jest.mocked(markChatRead).mockRejectedValueOnce(axiosError(500));
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: CHAT_ID, lastReadMessageId: 5 })));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(
+        axiosResponse(makeChat({ id: CHAT_ID, lastReadMessageId: 5 })),
+      );
     const { queryClient, rerender } = await renderOpenChat();
     await waitFor(() => expect(markChatRead).toHaveBeenCalledTimes(1));
     // The failure reloads the chat, which still has the old read position.

@@ -49,7 +49,8 @@ describe("useDebouncedValue", () => {
 
   it("restarts the timer when the delay changes", async () => {
     const { result, rerender } = await renderHook(
-      ({ value, delay }: { value: number; delay: number }) => useDebouncedValue(value, delay),
+      ({ value, delay }: { value: number; delay: number }) =>
+        useDebouncedValue(value, delay),
       { initialProps: { value: 1, delay: 100 } },
     );
 
@@ -72,7 +73,9 @@ describe("useDebouncedValue", () => {
     );
     setTimeoutSpy.mockClear();
     await rerender({ value: "b" });
-    const callIndex = setTimeoutSpy.mock.calls.findIndex(([, delay]) => delay === 300);
+    const callIndex = setTimeoutSpy.mock.calls.findIndex(
+      ([, delay]) => delay === 300,
+    );
     const pendingTimer = setTimeoutSpy.mock.results[callIndex].value;
 
     await unmount();

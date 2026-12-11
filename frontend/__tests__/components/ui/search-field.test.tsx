@@ -27,14 +27,22 @@ describe("SearchField", () => {
     expect(onChangeText).toHaveBeenLastCalledWith("an");
 
     await view.rerender(
-      <SearchField placeholder="Search friends" value="ann" onChangeText={onChangeText} />,
+      <SearchField
+        placeholder="Search friends"
+        value="ann"
+        onChangeText={onChangeText}
+      />,
     );
     expect(screen.getByRole("searchbox")).toHaveDisplayValue("ann");
   });
 
   it("lets props override the defaults", async () => {
     await renderWithProviders(
-      <SearchField placeholder="Search" autoCapitalize="words" className="mx-4" />,
+      <SearchField
+        placeholder="Search"
+        autoCapitalize="words"
+        className="mx-4"
+      />,
     );
 
     expect(screen.getByRole("searchbox")).toHaveProp("autoCapitalize", "words");

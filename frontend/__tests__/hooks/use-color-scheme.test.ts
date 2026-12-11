@@ -5,9 +5,14 @@ describe("useColorScheme (native)", () => {
   it.each([
     [false, "light"],
     [true, "dark"],
-  ] as const)("returns the app theme's color scheme (isDark %s → %s)", async (isDark, expected) => {
-    const { result } = await renderHookWithProviders(() => useColorScheme(), { isDark });
+  ] as const)(
+    "returns the app theme's color scheme (isDark %s → %s)",
+    async (isDark, expected) => {
+      const { result } = await renderHookWithProviders(() => useColorScheme(), {
+        isDark,
+      });
 
-    expect(result.current).toBe(expected);
-  });
+      expect(result.current).toBe(expected);
+    },
+  );
 });

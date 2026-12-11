@@ -39,12 +39,15 @@ const PROFILE = makeProfile({
 });
 
 const field = (label: string) => screen.getByLabelText(label);
-const saveButton = () => screen.getByRole("button", { name: /Save changes|Saving…/ });
+const saveButton = () =>
+  screen.getByRole("button", { name: /Save changes|Saving…/ });
 
 async function renderForm(profile: ProfileResponse = PROFILE) {
   jest.mocked(getMe).mockResolvedValue(axiosResponse(profile));
   const result = await renderWithProviders(<EditProfileScreen />);
-  expect(await screen.findByRole("heading", { name: "Edit profile" })).toBeOnTheScreen();
+  expect(
+    await screen.findByRole("heading", { name: "Edit profile" }),
+  ).toBeOnTheScreen();
   return result;
 }
 
@@ -58,8 +61,12 @@ describe("EditProfileScreen loading and errors", () => {
 
     await renderWithProviders(<EditProfileScreen />);
 
-    expect(screen.queryByRole("heading", { name: "Edit profile" })).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("heading", { name: "Edit profile" }),
+    ).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Retry" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows the error with a retry that loads the form", async () => {
@@ -75,11 +82,15 @@ describe("EditProfileScreen loading and errors", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
 
-    expect(await screen.findByRole("heading", { name: "Edit profile" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("heading", { name: "Edit profile" }),
+    ).toBeOnTheScreen();
   });
 
   it("goes back from the error state", async () => {
-    jest.mocked(getMe).mockRejectedValue(axiosError(500, { message: "Server is down" }));
+    jest
+      .mocked(getMe)
+      .mockRejectedValue(axiosError(500, { message: "Server is down" }));
     await renderWithProviders(<EditProfileScreen />);
     expect(await screen.findByText("Server is down")).toBeOnTheScreen();
 
@@ -113,7 +124,11 @@ describe("EditProfileScreen form", () => {
   });
 
   it("saves changed profile fields and goes back", async () => {
-    const saved = makeProfile({ ...PROFILE, firstName: "Janek", bio: "Walker" });
+    const saved = makeProfile({
+      ...PROFILE,
+      firstName: "Janek",
+      bio: "Walker",
+    });
     jest.mocked(updateMe).mockResolvedValue(axiosResponse(saved));
     const { queryClient } = await renderForm();
 
@@ -123,13 +138,18 @@ describe("EditProfileScreen form", () => {
 
     await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
     // updateMe is the mutation function, so React Query passes its context as well.
-    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({ firstName: "Janek", bio: "Walker" });
+    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({
+      firstName: "Janek",
+      bio: "Walker",
+    });
     expect(changeEmail).not.toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith("Profile updated");
     expect(Haptics.notificationAsync).toHaveBeenCalledWith(
       Haptics.NotificationFeedbackType.Success,
     );
-    expect(queryClient.getQueryData(profileQueryOptions.queryKey)).toEqual(saved);
+    expect(queryClient.getQueryData(profileQueryOptions.queryKey)).toEqual(
+      saved,
+    );
   });
 
   it("changes only the email and signs in with the new tokens", async () => {
@@ -141,13 +161,16 @@ describe("EditProfileScreen form", () => {
     await fireEvent.press(saveButton());
 
     await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-    expect(jest.mocked(changeEmail).mock.calls[0][0]).toEqual({ email: "jan.new@example.com" });
+    expect(jest.mocked(changeEmail).mock.calls[0][0]).toEqual({
+      email: "jan.new@example.com",
+    });
     expect(updateMe).not.toHaveBeenCalled();
     expect(auth.signIn).toHaveBeenCalledWith(tokens);
   });
 
   it("shows Saving… and locks the button while saving", async () => {
-    const request = deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
     jest.mocked(updateMe).mockReturnValue(request.promise);
     await renderForm();
 
@@ -159,7 +182,9 @@ describe("EditProfileScreen form", () => {
     expect(saveButton()).toBeDisabled();
 
     await act(async () => {
-      request.resolve(axiosResponse(makeProfile({ ...PROFILE, lastName: "Nowak" })));
+      request.resolve(
+        axiosResponse(makeProfile({ ...PROFILE, lastName: "Nowak" })),
+      );
       await pressing;
     });
 
@@ -175,7 +200,9 @@ describe("EditProfileScreen form", () => {
 
     expect(screen.getByText("First name is required")).toBeOnTheScreen();
     expect(updateMe).not.toHaveBeenCalled();
-    expect(Haptics.notificationAsync).toHaveBeenCalledWith(Haptics.NotificationFeedbackType.Error);
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+      Haptics.NotificationFeedbackType.Error,
+    );
     expect(router.back).not.toHaveBeenCalled();
   });
 
@@ -184,15 +211,18 @@ describe("EditProfileScreen form", () => {
     ["Last name", "", "Last name is required"],
     ["Username", "j", "Username must be between 3 and 30 characters"],
     ["Email", "jan@", "Please provide a valid email address"],
-  ])("shows the %s error once the field loses focus", async (label, value, message) => {
-    await renderForm();
+  ])(
+    "shows the %s error once the field loses focus",
+    async (label, value, message) => {
+      await renderForm();
 
-    await fireEvent.changeText(field(label), value);
-    expect(screen.queryByText(message)).not.toBeOnTheScreen();
+      await fireEvent.changeText(field(label), value);
+      expect(screen.queryByText(message)).not.toBeOnTheScreen();
 
-    await fireEvent(field(label), "blur");
-    expect(screen.getByText(message)).toBeOnTheScreen();
-  });
+      await fireEvent(field(label), "blur");
+      expect(screen.getByText(message)).toBeOnTheScreen();
+    },
+  );
 
   it("shows a bio error once the bio loses focus", async () => {
     await renderForm();
@@ -201,7 +231,9 @@ describe("EditProfileScreen form", () => {
     await fireEvent.changeText(field("Bio"), "x".repeat(161));
     await fireEvent(field("Bio"), "blur");
 
-    expect(screen.getByText("Bio must be at most 160 characters")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Bio must be at most 160 characters"),
+    ).toBeOnTheScreen();
   });
 
   it("lowercases the username while typing", async () => {
@@ -234,7 +266,10 @@ describe("EditProfileScreen form", () => {
       axiosError(400, {
         code: "VALIDATION_FAILED",
         message: "Validation failed",
-        fieldErrors: { username: "Username is already taken", firstname: "Name is reserved" },
+        fieldErrors: {
+          username: "Username is already taken",
+          firstname: "Name is reserved",
+        },
       }),
     );
     await renderForm();
@@ -244,13 +279,17 @@ describe("EditProfileScreen form", () => {
     await waitFor(() => expect(saveButton()).toBeEnabled());
     await fireEvent.press(saveButton());
 
-    expect(await screen.findByText("Username is already taken")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Username is already taken"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Name is reserved")).toBeOnTheScreen();
     expect(toast.error).toHaveBeenCalledWith("Validation failed");
     expect(router.back).not.toHaveBeenCalled();
 
     await fireEvent.changeText(field("Username"), "anna2");
-    expect(screen.queryByText("Username is already taken")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Username is already taken"),
+    ).not.toBeOnTheScreen();
   });
 
   it("falls back to a generic message when saving fails without details", async () => {
@@ -260,13 +299,17 @@ describe("EditProfileScreen form", () => {
     await fireEvent.changeText(field("Last name"), "Nowak");
     await fireEvent.press(saveButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Could not update your profile"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Could not update your profile"),
+    );
   });
 
   it("tells the user when the profile saved but the email change failed", async () => {
     jest
       .mocked(updateMe)
-      .mockResolvedValue(axiosResponse(makeProfile({ ...PROFILE, firstName: "Janek" })));
+      .mockResolvedValue(
+        axiosResponse(makeProfile({ ...PROFILE, firstName: "Janek" })),
+      );
     jest.mocked(changeEmail).mockRejectedValue(
       axiosError(409, {
         code: "EMAIL_ALREADY_EXISTS",
@@ -281,11 +324,16 @@ describe("EditProfileScreen form", () => {
     await fireEvent.press(saveButton());
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Profile saved, but your email wasn't changed", {
-        description: "Email already in use",
-      }),
+      expect(toast.error).toHaveBeenCalledWith(
+        "Profile saved, but your email wasn't changed",
+        {
+          description: "Email already in use",
+        },
+      ),
     );
-    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({ firstName: "Janek" });
+    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({
+      firstName: "Janek",
+    });
     expect(screen.getByText("This email is taken")).toBeOnTheScreen();
     expect(router.back).not.toHaveBeenCalled();
   });
@@ -293,14 +341,17 @@ describe("EditProfileScreen form", () => {
   it.each([
     { os: "ios", behavior: "padding" },
     { os: "android", behavior: "height" },
-  ] as const)("avoids the keyboard with $behavior on $os", async ({ os, behavior }) => {
-    jest.replaceProperty(Platform, "OS", os);
+  ] as const)(
+    "avoids the keyboard with $behavior on $os",
+    async ({ os, behavior }) => {
+      jest.replaceProperty(Platform, "OS", os);
 
-    await renderForm();
+      await renderForm();
 
-    // The form's top element is the KeyboardAvoidingView.
-    expect(screen.root).toHaveProp("behavior", behavior);
-  });
+      // The form's top element is the KeyboardAvoidingView.
+      expect(screen.root).toHaveProp("behavior", behavior);
+    },
+  );
 });
 
 describe("EditProfileScreen username availability", () => {
@@ -318,7 +369,9 @@ describe("EditProfileScreen username availability", () => {
     // Checking: Save stays disabled until the answer arrives.
     expect(saveButton()).toBeDisabled();
 
-    expect(await screen.findByText("This username is already taken")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This username is already taken"),
+    ).toBeOnTheScreen();
     expect(checkUsernameAvailability).toHaveBeenCalledWith("anna");
     expect(saveButton()).toBeDisabled();
   });
@@ -332,7 +385,9 @@ describe("EditProfileScreen username availability", () => {
     await fireEvent.changeText(field("Username"), "janek");
 
     await waitFor(() => expect(saveButton()).toBeEnabled());
-    expect(screen.queryByText("This username is already taken")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("This username is already taken"),
+    ).not.toBeOnTheScreen();
   });
 
   it("does not check an invalid username and shows its validation error", async () => {
@@ -355,7 +410,9 @@ describe("EditProfileScreen avatar", () => {
   it("opens and closes the avatar sheet", async () => {
     await renderForm();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Change avatar" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Change avatar" }),
+    );
     expect(screen.getByText("Change Profile Photo")).toBeOnTheScreen();
     expect(screen.queryByText("Remove Photo")).not.toBeOnTheScreen();
 
@@ -364,17 +421,28 @@ describe("EditProfileScreen avatar", () => {
   });
 
   it("removes the avatar, showing progress on the avatar meanwhile", async () => {
-    const request = deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
     jest.mocked(removeAvatar).mockReturnValue(request.promise);
-    await renderForm(makeProfile({ ...PROFILE, avatarUrl: "https://cdn.shmap.test/a.jpg" }));
+    await renderForm(
+      makeProfile({ ...PROFILE, avatarUrl: "https://cdn.shmap.test/a.jpg" }),
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Edit avatar" }));
     await fireEvent.press(screen.getByText("Remove Photo"));
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Change avatar" })).toBeDisabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Change avatar" }),
+      ).toBeDisabled(),
+    );
 
-    await act(async () => request.resolve(axiosResponse(makeProfile({ ...PROFILE }))));
+    await act(async () =>
+      request.resolve(axiosResponse(makeProfile({ ...PROFILE }))),
+    );
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Avatar removed"));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Avatar removed"),
+    );
   });
 });

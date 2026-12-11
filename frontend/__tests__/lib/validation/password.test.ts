@@ -8,7 +8,11 @@ const LENGTH_ERROR = "Password must be between 8 and 72 characters";
 
 describe("validateNewPassword", () => {
   it("allows 8 to 72 characters and at most 72 UTF-8 bytes", () => {
-    expect(PASSWORD_LIMITS).toEqual({ minLength: 8, maxLength: 72, maxBytes: 72 });
+    expect(PASSWORD_LIMITS).toEqual({
+      minLength: 8,
+      maxLength: 72,
+      maxBytes: 72,
+    });
   });
 
   it.each([
@@ -66,20 +70,32 @@ describe("validatePasswordChange", () => {
 
   it("requires the new password", () => {
     expect(
-      validatePasswordChange({ ...valid, newPassword: "", confirmPassword: "" }),
+      validatePasswordChange({
+        ...valid,
+        newPassword: "",
+        confirmPassword: "",
+      }),
     ).toEqual({ newPassword: "New password is required" });
   });
 
   it("reports the length of a short new password", () => {
     expect(
-      validatePasswordChange({ ...valid, newPassword: "short", confirmPassword: "short" }),
+      validatePasswordChange({
+        ...valid,
+        newPassword: "short",
+        confirmPassword: "short",
+      }),
     ).toEqual({ newPassword: LENGTH_ERROR });
   });
 
   it("reports a new password over the byte limit", () => {
     const long = "ż".repeat(40);
     expect(
-      validatePasswordChange({ ...valid, newPassword: long, confirmPassword: long }),
+      validatePasswordChange({
+        ...valid,
+        newPassword: long,
+        confirmPassword: long,
+      }),
     ).toEqual({ newPassword: "Password is too long" });
   });
 
@@ -90,18 +106,26 @@ describe("validatePasswordChange", () => {
         newPassword: "same-password",
         confirmPassword: "same-password",
       }),
-    ).toEqual({ newPassword: "New password must be different from the current password" });
+    ).toEqual({
+      newPassword: "New password must be different from the current password",
+    });
   });
 
   it("requires the confirmation to match", () => {
-    expect(validatePasswordChange({ ...valid, confirmPassword: "new-passwort" })).toEqual({
+    expect(
+      validatePasswordChange({ ...valid, confirmPassword: "new-passwort" }),
+    ).toEqual({
       confirmPassword: "Passwords do not match",
     });
   });
 
   it("reports every problem at once", () => {
     expect(
-      validatePasswordChange({ currentPassword: "", newPassword: "short", confirmPassword: "" }),
+      validatePasswordChange({
+        currentPassword: "",
+        newPassword: "short",
+        confirmPassword: "",
+      }),
     ).toEqual({
       currentPassword: "Current password is required",
       newPassword: LENGTH_ERROR,

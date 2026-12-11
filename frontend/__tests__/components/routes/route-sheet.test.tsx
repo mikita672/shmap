@@ -3,7 +3,10 @@ import { Dimensions, Text } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import type { BottomSheetProps } from "@gorhom/bottom-sheet";
 
-import { RouteSheet, type RouteSheetProps } from "@/components/routes/route-sheet";
+import {
+  RouteSheet,
+  type RouteSheetProps,
+} from "@/components/routes/route-sheet";
 import { getMe } from "@/lib/api/users";
 import type { RouteResponse } from "@/lib/types/api";
 import {
@@ -64,7 +67,10 @@ const stops = [
 
 function tenStops() {
   return Array.from({ length: 10 }, (_, index) =>
-    makeRouteStop({ id: 500 + index, place: makePlace({ name: `Stop ${index}` }) }),
+    makeRouteStop({
+      id: 500 + index,
+      place: makePlace({ name: `Stop ${index}` }),
+    }),
   );
 }
 
@@ -106,7 +112,8 @@ describe("RouteSheet", () => {
     await renderSheet(makeRoute());
 
     const handle = screen.container.queryAll(
-      (node) => node.props.className === "h-1 w-10 rounded-sm bg-on-surface-muted/30",
+      (node) =>
+        node.props.className === "h-1 w-10 rounded-sm bg-on-surface-muted/30",
     );
     const background = screen.container.queryAll(
       (node) =>
@@ -123,12 +130,18 @@ describe("RouteSheet", () => {
     await renderSheet(makeRoute({ stops: [], path: makeEmptyPath() }));
 
     expect(screen.getByText("No stops yet")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /^Stop / })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /^Stop / }),
+    ).not.toBeOnTheScreen();
     expect(
       screen.queryByRole("button", { name: /Open in maps/ }),
     ).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Add place/ })).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Suggestions/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Add place/ }),
+    ).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Suggestions/ }),
+    ).not.toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Walking" })).toBeDisabled();
   });
 
@@ -169,14 +182,20 @@ describe("RouteSheet", () => {
     await renderSheet(makeRoute({ stops }), { onAddPlace: jest.fn() });
 
     expect(screen.getByRole("button", { name: /Add place/ })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Suggestions/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Suggestions/ }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows only the suggestions button when places cannot be added", async () => {
     await renderSheet(makeRoute({ stops }), { onOpenSuggestions: jest.fn() });
 
-    expect(screen.getByRole("button", { name: /Suggestions/ })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Add place/ })).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: /Suggestions/ }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Add place/ }),
+    ).not.toBeOnTheScreen();
   });
 
   it("tells that a full route takes no more places", async () => {
@@ -191,9 +210,12 @@ describe("RouteSheet", () => {
 
   it("retries a path that could not be loaded", async () => {
     const onRetryPath = jest.fn();
-    await renderSheet(makeRoute({ stops, path: makeEmptyPath("UNAVAILABLE") }), {
-      onRetryPath,
-    });
+    await renderSheet(
+      makeRoute({ stops, path: makeEmptyPath("UNAVAILABLE") }),
+      {
+        onRetryPath,
+      },
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: /Try again/ }));
 
@@ -272,7 +294,9 @@ describe("RouteSheet", () => {
   it("shows the selected stop without remove action to viewers", async () => {
     await renderSheet(makeRoute({ stops }), { selectedStopId: 401 });
 
-    expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Remove/ }),
+    ).not.toBeOnTheScreen();
     // Closing without a select handler is a no-op.
     await fireEvent.press(
       screen.getByRole("button", { name: "Dismiss place details" }),

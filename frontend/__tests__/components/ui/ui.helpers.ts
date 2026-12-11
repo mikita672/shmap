@@ -33,7 +33,9 @@ export function queryAllHosts(type: string): TestInstance[] {
 export function getHost(type: string): TestInstance {
   const hosts = queryAllHosts(type);
   if (hosts.length !== 1) {
-    throw new Error(`Expected one <${type}> host element, found ${hosts.length}`);
+    throw new Error(
+      `Expected one <${type}> host element, found ${hosts.length}`,
+    );
   }
   return hosts[0];
 }

@@ -1,6 +1,9 @@
 import { waitFor } from "@testing-library/react-native";
 
-import { friendActivityQueryOptions, useFriendActivity } from "@/hooks/useFriendActivity";
+import {
+  friendActivityQueryOptions,
+  useFriendActivity,
+} from "@/hooks/useFriendActivity";
 import { getFriendActivity } from "@/lib/api/friend-activity";
 import { axiosError, axiosResponse, makeFriendActivity } from "@/test/fixtures";
 import { renderHookWithProviders } from "@/test/utils";
@@ -12,7 +15,9 @@ describe("useFriendActivity", () => {
     const activity = [makeFriendActivity(), makeFriendActivity({ id: 21 })];
     jest.mocked(getFriendActivity).mockResolvedValue(axiosResponse(activity));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useFriendActivity());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useFriendActivity(),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(activity);

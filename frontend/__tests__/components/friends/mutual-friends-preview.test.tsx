@@ -6,7 +6,11 @@ import { makeUser } from "@/test/fixtures";
 import { avatarPhotoUris, placeholderAvatarCount } from "./friends.helpers";
 
 const users = ["a", "b", "c", "d"].map((name, index) =>
-  makeUser({ id: index + 10, username: name, avatarUrl: `https://cdn.test/${name}.jpg` }),
+  makeUser({
+    id: index + 10,
+    username: name,
+    avatarUrl: `https://cdn.test/${name}.jpg`,
+  }),
 );
 
 describe("MutualFriendsPreview", () => {
@@ -48,8 +52,12 @@ describe("MutualFriendsPreview", () => {
     const view = await render(<MutualFriendsPreview count={2} users={users} />);
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
 
-    await view.rerender(<MutualFriendsPreview count={2} users={users} onPress={onPress} />);
-    await fireEvent.press(screen.getByRole("button", { name: /2 mutual friends/ }));
+    await view.rerender(
+      <MutualFriendsPreview count={2} users={users} onPress={onPress} />,
+    );
+    await fireEvent.press(
+      screen.getByRole("button", { name: /2 mutual friends/ }),
+    );
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

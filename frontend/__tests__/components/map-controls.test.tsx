@@ -37,19 +37,31 @@ function makeProps(overrides: Partial<Props> = {}): Props {
   };
 }
 
-const compass = () => screen.getByRole("button", { name: "Reset compass to north" });
-const myLocation = () => screen.getByRole("button", { name: "Go to my location" });
-const spinners = () => screen.container.queryAll((node) => node.type === "ActivityIndicator");
+const compass = () =>
+  screen.getByRole("button", { name: "Reset compass to north" });
+const myLocation = () =>
+  screen.getByRole("button", { name: "Go to my location" });
+const spinners = () =>
+  screen.container.queryAll((node) => node.type === "ActivityIndicator");
 
 describe("MapControls", () => {
   it("shows only the top control when location is off", async () => {
     await renderWithProviders(
-      <MapControls {...makeProps({ locationEnabled: false, topControl: <Text>Layers</Text> })} />,
+      <MapControls
+        {...makeProps({
+          locationEnabled: false,
+          topControl: <Text>Layers</Text>,
+        })}
+      />,
     );
 
     expect(screen.getByText("Layers")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Go to my location" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Reset compass to north" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Go to my location" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Reset compass to north" }),
+    ).toBeNull();
     expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
     expect(LocationManager.addListener).not.toHaveBeenCalled();
   });
@@ -131,7 +143,10 @@ describe("MapControls", () => {
   });
 
   it("only reports the compass press while the map is not mounted", async () => {
-    const props = makeProps({ cameraRef: { current: null }, mapRef: { current: null } });
+    const props = makeProps({
+      cameraRef: { current: null },
+      mapRef: { current: null },
+    });
     await renderWithProviders(<MapControls {...props} />);
 
     await fireEvent.press(compass());
@@ -145,7 +160,9 @@ describe("MapControls", () => {
     const bearing = new Animated.Value(90);
     await renderWithProviders(<MapControls {...makeProps({ bearing })} />);
 
-    const icon = compass().children[0] as unknown as { props: { style: unknown } };
+    const icon = compass().children[0] as unknown as {
+      props: { style: unknown };
+    };
     expect(icon).toHaveStyle({ transform: [{ rotate: "-135deg" }] });
   });
 
@@ -184,17 +201,34 @@ describe("MapControls", () => {
   it("lifts above the bottom sheet by the animated offset", async () => {
     const offset = makeMutable(120);
     await renderWithProviders(
-      <MapControls {...makeProps({ animatedBottomOffset: offset, locationEnabled: false, topControl: <Text>Layers</Text> })} />,
+      <MapControls
+        {...makeProps({
+          animatedBottomOffset: offset,
+          locationEnabled: false,
+          topControl: <Text>Layers</Text>,
+        })}
+      />,
     );
 
-    expect(getAnimatedStyle(screen.root!)).toEqual({ bottom: 16, transform: [{ translateY: -120 }] });
+    expect(getAnimatedStyle(screen.root!)).toEqual({
+      bottom: 16,
+      transform: [{ translateY: -120 }],
+    });
   });
 
   it("stays at the bottom without an offset", async () => {
     await renderWithProviders(
-      <MapControls {...makeProps({ locationEnabled: false, topControl: <Text>Layers</Text> })} />,
+      <MapControls
+        {...makeProps({
+          locationEnabled: false,
+          topControl: <Text>Layers</Text>,
+        })}
+      />,
     );
 
-    expect(getAnimatedStyle(screen.root!)).toEqual({ bottom: 16, transform: [{ translateY: -0 }] });
+    expect(getAnimatedStyle(screen.root!)).toEqual({
+      bottom: 16,
+      transform: [{ translateY: -0 }],
+    });
   });
 });

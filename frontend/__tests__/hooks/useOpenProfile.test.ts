@@ -38,7 +38,9 @@ describe("useOpenProfile", () => {
   });
 
   it("opens someone else inside the Friends tab when you are in it", async () => {
-    jest.mocked(useSegments).mockReturnValue(["(tabs)", "friends", "index"] as never);
+    jest
+      .mocked(useSegments)
+      .mockReturnValue(["(tabs)", "friends", "index"] as never);
     const { result } = await renderHookWithProviders(() => useOpenProfile(), {
       queryClient: clientWithMe(),
     });

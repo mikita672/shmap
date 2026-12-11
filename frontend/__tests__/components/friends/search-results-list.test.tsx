@@ -4,7 +4,12 @@ import { notifyManager } from "@tanstack/react-query";
 import { SearchResultsList } from "@/components/friends/search-results-list";
 import { searchUsers } from "@/lib/api/users";
 import type { UserSearchResultResponse } from "@/lib/types/api";
-import { axiosError, axiosResponse, makeSearchResult, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeSearchResult,
+  makeUser,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
 import { deferred, getScrollView, isSpinnerShown } from "./friends.helpers";
@@ -17,10 +22,20 @@ jest.mock("@/lib/api/users");
 notifyManager.setScheduler(queueMicrotask);
 
 const ola = makeSearchResult({
-  user: makeUser({ id: 7, username: "ola", firstName: "Ola", lastName: "Kowalczyk" }),
+  user: makeUser({
+    id: 7,
+    username: "ola",
+    firstName: "Ola",
+    lastName: "Kowalczyk",
+  }),
 });
 const ewa = makeSearchResult({
-  user: makeUser({ id: 8, username: "ewa", firstName: "Ewa", lastName: "Mazur" }),
+  user: makeUser({
+    id: 8,
+    username: "ewa",
+    firstName: "Ewa",
+    lastName: "Mazur",
+  }),
   relationship: "FRIENDS",
 });
 
@@ -57,7 +72,8 @@ describe("SearchResultsList", () => {
     await settleDebounce();
     await screen.findByText("Ola Kowalczyk");
 
-    const next = deferred<ReturnType<typeof axiosResponse<UserSearchResultResponse[]>>>();
+    const next =
+      deferred<ReturnType<typeof axiosResponse<UserSearchResultResponse[]>>>();
     jest.mocked(searchUsers).mockReturnValueOnce(next.promise);
     await view.rerender(<SearchResultsList query="ewa" />);
     await settleDebounce();
@@ -72,7 +88,9 @@ describe("SearchResultsList", () => {
     await settleDebounce();
 
     expect(await screen.findByText("No people found")).toBeOnTheScreen();
-    expect(screen.getByText("Try another name or @username.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Try another name or @username."),
+    ).toBeOnTheScreen();
   });
 
   it("shows the error and retries", async () => {

@@ -17,7 +17,11 @@ describe("RouteHeader", () => {
   it("shows the route name, the chat and the options button", async () => {
     const onMore = jest.fn();
     await render(
-      <RouteHeader name="Old Town walk" chatTitle="Anna Nowak" onMore={onMore} />,
+      <RouteHeader
+        name="Old Town walk"
+        chatTitle="Anna Nowak"
+        onMore={onMore}
+      />,
     );
 
     expect(

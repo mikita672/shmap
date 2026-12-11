@@ -7,25 +7,36 @@ describe("validateAvatar", () => {
     expect(AVATAR_LIMITS.maxSizeBytes).toBe(5 * MB);
   });
 
-  it.each(["image/jpeg", "image/png", "image/webp"])("accepts %s", (contentType) => {
-    expect(validateAvatar(contentType, 200_000)).toBeUndefined();
-  });
-
-  it.each(["image/gif", "image/heic", "image/jpg", "IMAGE/JPEG", "application/pdf", ""])(
-    "rejects the content type %j",
+  it.each(["image/jpeg", "image/png", "image/webp"])(
+    "accepts %s",
     (contentType) => {
-      expect(validateAvatar(contentType, 200_000)).toBe(
-        "Avatar must be a JPEG, PNG or WebP image",
-      );
+      expect(validateAvatar(contentType, 200_000)).toBeUndefined();
     },
   );
 
+  it.each([
+    "image/gif",
+    "image/heic",
+    "image/jpg",
+    "IMAGE/JPEG",
+    "application/pdf",
+    "",
+  ])("rejects the content type %j", (contentType) => {
+    expect(validateAvatar(contentType, 200_000)).toBe(
+      "Avatar must be a JPEG, PNG or WebP image",
+    );
+  });
+
   it("checks the content type before the size", () => {
-    expect(validateAvatar("image/gif", 0)).toBe("Avatar must be a JPEG, PNG or WebP image");
+    expect(validateAvatar("image/gif", 0)).toBe(
+      "Avatar must be a JPEG, PNG or WebP image",
+    );
   });
 
   it.each([0, -1])("rejects an image of %i bytes as unreadable", (size) => {
-    expect(validateAvatar("image/png", size)).toBe("Couldn't read the selected image");
+    expect(validateAvatar("image/png", size)).toBe(
+      "Couldn't read the selected image",
+    );
   });
 
   it.each([

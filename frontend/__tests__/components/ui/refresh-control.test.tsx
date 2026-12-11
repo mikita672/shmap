@@ -15,9 +15,14 @@ function nativeProps() {
 
 describe("RefreshControl", () => {
   it("colours the spinner on both platforms when a spinner colour is set", async () => {
-    await renderWithProviders(<RefreshControl refreshing={false} spinnerColor="#C4661F" />);
+    await renderWithProviders(
+      <RefreshControl refreshing={false} spinnerColor="#C4661F" />,
+    );
 
-    expect(nativeProps()).toMatchObject({ colors: ["#C4661F"], tintColor: "#C4661F" });
+    expect(nativeProps()).toMatchObject({
+      colors: ["#C4661F"],
+      tintColor: "#C4661F",
+    });
   });
 
   it("keeps the platform spinner colours without a spinner colour", async () => {
@@ -30,7 +35,11 @@ describe("RefreshControl", () => {
   it("passes the refresh state and handler through", async () => {
     const onRefresh = jest.fn();
     await renderWithProviders(
-      <RefreshControl refreshing onRefresh={onRefresh} progressBackgroundColor="#000" />,
+      <RefreshControl
+        refreshing
+        onRefresh={onRefresh}
+        progressBackgroundColor="#000"
+      />,
     );
 
     expect(nativeProps()).toMatchObject({
@@ -42,9 +51,17 @@ describe("RefreshControl", () => {
 
   it("lets explicit colours override the spinner colour", async () => {
     await renderWithProviders(
-      <RefreshControl refreshing={false} spinnerColor="red" colors={["blue"]} tintColor="blue" />,
+      <RefreshControl
+        refreshing={false}
+        spinnerColor="red"
+        colors={["blue"]}
+        tintColor="blue"
+      />,
     );
 
-    expect(nativeProps()).toMatchObject({ colors: ["blue"], tintColor: "blue" });
+    expect(nativeProps()).toMatchObject({
+      colors: ["blue"],
+      tintColor: "blue",
+    });
   });
 });

@@ -20,7 +20,9 @@ jest.mock("nativewind", () => {
   const { useState } = jest.requireActual<typeof import("react")>("react");
   return {
     useColorScheme() {
-      const [choice, setChoice] = useState<"light" | "dark" | "system">("system");
+      const [choice, setChoice] = useState<"light" | "dark" | "system">(
+        "system",
+      );
       return {
         colorScheme: choice === "system" ? mockSystemScheme : choice,
         setColorScheme(value: "light" | "dark" | "system") {
@@ -82,17 +84,24 @@ describe("ThemeProvider without a saved preference", () => {
 
     const { result } = await renderTheme();
 
-    expect(result.current).toMatchObject({ colorScheme: "light", isDark: false });
+    expect(result.current).toMatchObject({
+      colorScheme: "light",
+      isDark: false,
+    });
   });
 
   it("is loading until the saved preference has been read", async () => {
     const read = deferred<string | null>();
-    jest.mocked(AsyncStorage.getItem).mockImplementationOnce(() => read.promise);
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementationOnce(() => read.promise);
 
     const { result } = await renderHook(useTheme, { wrapper: ThemeProvider });
 
     expect(result.current.isLoading).toBe(true);
-    expect(AsyncStorage.getItem).toHaveBeenCalledWith("@shmap:theme-preference");
+    expect(AsyncStorage.getItem).toHaveBeenCalledWith(
+      "@shmap:theme-preference",
+    );
 
     await act(async () => read.resolve(null));
 
@@ -122,14 +131,17 @@ describe("ThemeProvider with a saved preference", () => {
     },
   );
 
-  it.each(["", "blue", "DARK", "system"])("ignores the invalid saved value %j", async (stored) => {
-    await AsyncStorage.setItem(THEME_STORAGE_KEY, stored);
+  it.each(["", "blue", "DARK", "system"])(
+    "ignores the invalid saved value %j",
+    async (stored) => {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, stored);
 
-    const { result } = await renderTheme();
+      const { result } = await renderTheme();
 
-    expect(result.current.themePreference).toBe("auto");
-    expect(mockSetColorScheme).not.toHaveBeenCalled();
-  });
+      expect(result.current.themePreference).toBe("auto");
+      expect(mockSetColorScheme).not.toHaveBeenCalled();
+    },
+  );
 
   it("falls back to the system scheme and warns when storage cannot be read", async () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
@@ -139,13 +151,21 @@ describe("ThemeProvider with a saved preference", () => {
 
     const { result } = await renderTheme();
 
-    expect(result.current).toMatchObject({ themePreference: "auto", isDark: true });
-    expect(warn).toHaveBeenCalledWith("Failed to load theme preference from storage", failure);
+    expect(result.current).toMatchObject({
+      themePreference: "auto",
+      isDark: true,
+    });
+    expect(warn).toHaveBeenCalledWith(
+      "Failed to load theme preference from storage",
+      failure,
+    );
   });
 
   it("keeps a choice the user made while the saved preference was loading", async () => {
     const read = deferred<string | null>();
-    jest.mocked(AsyncStorage.getItem).mockImplementationOnce(() => read.promise);
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementationOnce(() => read.promise);
     const { result } = await renderHook(useTheme, { wrapper: ThemeProvider });
 
     await act(() => result.current.setThemePreference("dark"));
@@ -161,7 +181,9 @@ describe("ThemeProvider with a saved preference", () => {
 
   it("does not apply a preference that loads after unmounting", async () => {
     const read = deferred<string | null>();
-    jest.mocked(AsyncStorage.getItem).mockImplementationOnce(() => read.promise);
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementationOnce(() => read.promise);
     const error = jest.spyOn(console, "error");
     const { unmount } = await renderHook(useTheme, { wrapper: ThemeProvider });
 
@@ -176,8 +198,18 @@ describe("ThemeProvider with a saved preference", () => {
 describe("setThemePreference", () => {
   it.each([
     { preference: "dark", system: "light", scheme: "dark", nativewind: "dark" },
-    { preference: "light", system: "dark", scheme: "light", nativewind: "light" },
-    { preference: "auto", system: "dark", scheme: "dark", nativewind: "system" },
+    {
+      preference: "light",
+      system: "dark",
+      scheme: "light",
+      nativewind: "light",
+    },
+    {
+      preference: "auto",
+      system: "dark",
+      scheme: "dark",
+      nativewind: "system",
+    },
   ] as const)(
     "applies and saves $preference (system $system)",
     async ({ preference, system, scheme, nativewind }) => {
@@ -192,7 +224,9 @@ describe("setThemePreference", () => {
         isDark: scheme === "dark",
       });
       expect(mockSetColorScheme).toHaveBeenLastCalledWith(nativewind);
-      await expect(AsyncStorage.getItem(THEME_STORAGE_KEY)).resolves.toBe(preference);
+      await expect(AsyncStorage.getItem(THEME_STORAGE_KEY)).resolves.toBe(
+        preference,
+      );
     },
   );
 
@@ -204,7 +238,10 @@ describe("setThemePreference", () => {
 
     await act(() => result.current.setThemePreference("auto"));
 
-    expect(result.current).toMatchObject({ themePreference: "auto", isDark: false });
+    expect(result.current).toMatchObject({
+      themePreference: "auto",
+      isDark: false,
+    });
   });
 
   it("applies the choice and warns when it cannot be saved", async () => {
@@ -213,10 +250,15 @@ describe("setThemePreference", () => {
     const failure = new Error("disk full");
     jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(failure);
 
-    await act(() => result.current.setThemePreference("dark" satisfies ThemePreference));
+    await act(() =>
+      result.current.setThemePreference("dark" satisfies ThemePreference),
+    );
 
     expect(result.current.isDark).toBe(true);
-    expect(warn).toHaveBeenCalledWith("Failed to save theme preference to storage", failure);
+    expect(warn).toHaveBeenCalledWith(
+      "Failed to save theme preference to storage",
+      failure,
+    );
   });
 });
 

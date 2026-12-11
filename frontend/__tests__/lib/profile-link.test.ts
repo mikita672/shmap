@@ -33,12 +33,19 @@ describe("profile hrefs", () => {
     [getProfileHref, "root", "/user/[username]"],
     [getProfileFriendsHref, "tabs", "/friends/profile/[username]/friends"],
     [getProfileFriendsHref, "root", "/user/[username]/friends"],
-    [getMutualFriendsHref, "tabs", "/friends/profile/[username]/mutual-friends"],
+    [
+      getMutualFriendsHref,
+      "tabs",
+      "/friends/profile/[username]/mutual-friends",
+    ],
     [getMutualFriendsHref, "root", "/user/[username]/mutual-friends"],
     [getProfileRoutesHref, "tabs", "/friends/profile/[username]/routes"],
     [getProfileRoutesHref, "root", "/user/[username]/routes"],
   ] as const)("%p in the %s scope opens %s", (getHref, scope, pathname) => {
-    expect(getHref("anna", scope)).toEqual({ pathname, params: { username: "anna" } });
+    expect(getHref("anna", scope)).toEqual({
+      pathname,
+      params: { username: "anna" },
+    });
   });
 });
 
@@ -77,20 +84,29 @@ describe("parseProfileLink", () => {
   });
 
   it("reads back the link it shares", () => {
-    expect(parseProfileLink(getProfileUrl("jan.kowalski"))).toBe("jan.kowalski");
+    expect(parseProfileLink(getProfileUrl("jan.kowalski"))).toBe(
+      "jan.kowalski",
+    );
   });
 });
 
 describe("shareProfile", () => {
   beforeEach(() => {
-    jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    jest
+      .spyOn(Share, "share")
+      .mockResolvedValue({ action: Share.sharedAction });
   });
 
   it("shares my own profile with the link in the message on Android", async () => {
-    await expect(shareProfile("jan")).resolves.toEqual({ action: Share.sharedAction });
+    await expect(shareProfile("jan")).resolves.toEqual({
+      action: Share.sharedAction,
+    });
 
     expect(Share.share).toHaveBeenCalledWith(
-      { title: "Shmap profile", message: "Add me on Shmap! https://shmap.dev/u/jan" },
+      {
+        title: "Shmap profile",
+        message: "Add me on Shmap! https://shmap.dev/u/jan",
+      },
       { dialogTitle: "Share profile", subject: "My Shmap profile" },
     );
   });
@@ -99,7 +115,10 @@ describe("shareProfile", () => {
     await shareProfile("anna", "Anna Nowak");
 
     expect(Share.share).toHaveBeenCalledWith(
-      { title: "Shmap profile", message: "Add Anna Nowak on Shmap! https://shmap.dev/u/anna" },
+      {
+        title: "Shmap profile",
+        message: "Add Anna Nowak on Shmap! https://shmap.dev/u/anna",
+      },
       { dialogTitle: "Share profile", subject: "Anna Nowak on Shmap" },
     );
   });

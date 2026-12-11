@@ -9,7 +9,12 @@ import { renderWithProviders } from "@/test/utils";
 jest.mock("@/lib/api/blocks");
 
 const blocked = makeBlockedUser({
-  user: makeUser({ id: 7, username: "anna", firstName: "Anna", lastName: "Nowak" }),
+  user: makeUser({
+    id: 7,
+    username: "anna",
+    firstName: "Anna",
+    lastName: "Nowak",
+  }),
 });
 
 describe("BlockedUserRow", () => {
@@ -22,19 +27,27 @@ describe("BlockedUserRow", () => {
 
   it("shows the verified tick for verified users", async () => {
     await renderWithProviders(
-      <BlockedUserRow blocked={makeBlockedUser({ user: makeUser({ verified: true }) })} />,
+      <BlockedUserRow
+        blocked={makeBlockedUser({ user: makeUser({ verified: true }) })}
+      />,
     );
 
-    expect(screen.getByRole("button", { name: "Verified account" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Verified account" }),
+    ).toBeOnTheScreen();
   });
 
   it("unblocks the user from the Unblock button", async () => {
     jest.mocked(unblockUser).mockResolvedValue(axiosResponse(undefined));
     await renderWithProviders(<BlockedUserRow blocked={blocked} />);
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Unblock Anna Nowak" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Unblock Anna Nowak" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Unblock Anna Nowak" })).toBeEnabled(),
+      expect(
+        screen.getByRole("button", { name: "Unblock Anna Nowak" }),
+      ).toBeEnabled(),
     );
 
     expect(unblockUser).toHaveBeenCalledWith(7);
@@ -56,7 +69,9 @@ describe("BlockedUserRow", () => {
     expect(button).toBeDisabled();
     await act(async () => resolve());
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Unblock Anna Nowak" })).toBeEnabled(),
+      expect(
+        screen.getByRole("button", { name: "Unblock Anna Nowak" }),
+      ).toBeEnabled(),
     );
   });
 });

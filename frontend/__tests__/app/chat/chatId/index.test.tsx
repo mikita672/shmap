@@ -6,7 +6,12 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import ChatScreen from "@/app/chat/[chatId]/index";
 import { blockUser } from "@/lib/api/blocks";
-import { getChat, getChatMessages, markChatRead, sendChatMessage } from "@/lib/api/chats";
+import {
+  getChat,
+  getChatMessages,
+  markChatRead,
+  sendChatMessage,
+} from "@/lib/api/chats";
 import { getFriends } from "@/lib/api/friends";
 import { getPublicProfile } from "@/lib/api/profiles";
 import { createRoute, getChatRoutes } from "@/lib/api/routes";
@@ -79,13 +84,21 @@ beforeEach(() => {
   jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile()));
   jest
     .mocked(getChatMessages)
-    .mockResolvedValue(axiosResponse([makeTextMessage({ id: 100, sender: anna, text: "Hi Jan" })]));
-  jest.mocked(getFriends).mockResolvedValue(axiosResponse([makeFriend({ user: anna })]));
+    .mockResolvedValue(
+      axiosResponse([
+        makeTextMessage({ id: 100, sender: anna, text: "Hi Jan" }),
+      ]),
+    );
+  jest
+    .mocked(getFriends)
+    .mockResolvedValue(axiosResponse([makeFriend({ user: anna })]));
   jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([]));
   jest.mocked(markChatRead).mockResolvedValue(axiosResponse(undefined));
   jest
     .mocked(getPublicProfile)
-    .mockResolvedValue(axiosResponse(makePublicProfile({ relationship: "NONE" })));
+    .mockResolvedValue(
+      axiosResponse(makePublicProfile({ relationship: "NONE" })),
+    );
 });
 
 describe("ChatScreen", () => {
@@ -102,20 +115,29 @@ describe("ChatScreen", () => {
     await renderScreen();
 
     expect(isSpinnerShown()).toBe(true);
-    expect(screen.queryByRole("button", { name: "Chat options" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Chat options" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("marks the chat as open while focused and clears its notifications", async () => {
-    jest.mocked(Notifications.getPresentedNotificationsAsync).mockResolvedValue([
-      {
-        request: { identifier: "n-1", content: { data: { type: "chat.message", chatId: 50 } } },
-      },
-    ] as unknown as Notifications.Notification[]);
+    jest
+      .mocked(Notifications.getPresentedNotificationsAsync)
+      .mockResolvedValue([
+        {
+          request: {
+            identifier: "n-1",
+            content: { data: { type: "chat.message", chatId: 50 } },
+          },
+        },
+      ] as unknown as Notifications.Notification[]);
     await renderScreen();
 
     expect(getOpenChatId()).toBe(50);
     await waitFor(() =>
-      expect(Notifications.dismissNotificationAsync).toHaveBeenCalledWith("n-1"),
+      expect(Notifications.dismissNotificationAsync).toHaveBeenCalledWith(
+        "n-1",
+      ),
     );
     await screen.findByText("Hi Jan");
 
@@ -126,7 +148,9 @@ describe("ChatScreen", () => {
   it("logs a warning when clearing notifications fails", async () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const failure = new Error("notifications unavailable");
-    jest.mocked(Notifications.getPresentedNotificationsAsync).mockRejectedValue(failure);
+    jest
+      .mocked(Notifications.getPresentedNotificationsAsync)
+      .mockRejectedValue(failure);
     await renderScreen();
 
     await waitFor(() => expect(warn).toHaveBeenCalledWith(failure));
@@ -136,16 +160,26 @@ describe("ChatScreen", () => {
   it("explains a chat that is no longer available", async () => {
     jest
       .mocked(getChat)
-      .mockRejectedValue(axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }));
+      .mockRejectedValue(
+        axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }),
+      );
     await renderScreen();
 
-    expect(await screen.findByText("This chat isn't available")).toBeOnTheScreen();
-    expect(screen.getByText("You may have left it, or it no longer exists")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(
+      await screen.findByText("This chat isn't available"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("You may have left it, or it no longer exists"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Retry" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows other load errors and retries", async () => {
-    jest.mocked(getChat).mockRejectedValue(axiosError(500, { message: "Chats are down" }));
+    jest
+      .mocked(getChat)
+      .mockRejectedValue(axiosError(500, { message: "Chats are down" }));
     await renderScreen();
 
     expect(await screen.findByText("Chats are down")).toBeOnTheScreen();
@@ -161,11 +195,17 @@ describe("ChatScreen", () => {
       jest
         .mocked(getChatMessages)
         .mockResolvedValue(
-          axiosResponse([makeTextMessage({ id: 101, sender: anna, text: "Are you coming?" })]),
+          axiosResponse([
+            makeTextMessage({ id: 101, sender: anna, text: "Are you coming?" }),
+          ]),
         );
       jest
         .mocked(sendChatMessage)
-        .mockResolvedValue(axiosResponse(makeTextMessage({ id: 102, sender: makeUser({ id: 1 }) })));
+        .mockResolvedValue(
+          axiosResponse(
+            makeTextMessage({ id: 102, sender: makeUser({ id: 1 }) }),
+          ),
+        );
       await renderScreen();
 
       expect(await screen.findByText("Are you coming?")).toBeOnTheScreen();
@@ -175,14 +215,19 @@ describe("ChatScreen", () => {
       await fireEvent.press(screen.getByRole("button", { name: "Send" }));
 
       await waitFor(() =>
-        expect(sendChatMessage).toHaveBeenCalledWith(50, { text: "On my way", clientId: "client-1" }),
+        expect(sendChatMessage).toHaveBeenCalledWith(50, {
+          text: "On my way",
+          clientId: "client-1",
+        }),
       );
     });
 
     it("opens the other person's profile from the header", async () => {
       await renderScreen();
 
-      await fireEvent.press(await screen.findByRole("button", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: /Anna Nowak/ }),
+      );
 
       expect(router.push).toHaveBeenCalledWith({
         pathname: "/user/[username]",
@@ -193,20 +238,32 @@ describe("ChatScreen", () => {
     it("opens the friend menu with the friend's settings and leaves after blocking", async () => {
       jest
         .mocked(getFriends)
-        .mockResolvedValue(axiosResponse([makeFriend({ user: anna, favorite: true, muted: true })]));
+        .mockResolvedValue(
+          axiosResponse([
+            makeFriend({ user: anna, favorite: true, muted: true }),
+          ]),
+        );
       jest.mocked(blockUser).mockResolvedValue(axiosResponse(undefined));
       await renderScreen();
       await screen.findByText("Hi Jan");
       await waitFor(() => expect(getFriends).toHaveBeenCalled());
       await settleAsyncWork();
 
-      await fireEvent.press(screen.getByRole("button", { name: "Chat options" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Chat options" }),
+      );
 
-      expect(screen.getByRole("menuitem", { name: "Remove from favorites" })).toBeOnTheScreen();
-      expect(screen.getByRole("menuitem", { name: "Unmute routes" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("menuitem", { name: "Remove from favorites" }),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByRole("menuitem", { name: "Unmute routes" }),
+      ).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole("menuitem", { name: "Block" }));
-      await fireEvent.press(screen.getByRole("button", { name: /^Block$|Block$/ }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: /^Block$|Block$/ }),
+      );
 
       await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
       expect(blockUser).toHaveBeenCalledWith(2);
@@ -219,14 +276,22 @@ describe("ChatScreen", () => {
       await waitFor(() => expect(getFriends).toHaveBeenCalled());
       await settleAsyncWork();
 
-      await fireEvent.press(screen.getByRole("button", { name: "Chat options" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Chat options" }),
+      );
 
-      expect(screen.getByRole("menuitem", { name: "Add to favorites" })).toBeOnTheScreen();
-      expect(screen.getByRole("menuitem", { name: "Mute routes" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("menuitem", { name: "Add to favorites" }),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByRole("menuitem", { name: "Mute routes" }),
+      ).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole("button", { name: "Close" }));
       await waitFor(() =>
-        expect(screen.queryByRole("menuitem", { name: "Mute routes" })).not.toBeOnTheScreen(),
+        expect(
+          screen.queryByRole("menuitem", { name: "Mute routes" }),
+        ).not.toBeOnTheScreen(),
       );
     });
 
@@ -235,12 +300,16 @@ describe("ChatScreen", () => {
       await renderScreen();
       await screen.findByText("Hi Jan");
 
-      await fireEvent.press(screen.getByRole("button", { name: "Chat options" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Chat options" }),
+      );
       // The header title has no text without the other person, so its accessible name is empty.
       await fireEvent.press(screen.getByRole("button", { name: "" }));
 
       expect(router.push).not.toHaveBeenCalled();
-      expect(screen.queryByRole("menuitem", { name: "Block" })).not.toBeOnTheScreen();
+      expect(
+        screen.queryByRole("menuitem", { name: "Block" }),
+      ).not.toBeOnTheScreen();
     });
 
     it("shows a read-only bar instead of the composer for an ex-friend", async () => {
@@ -248,7 +317,9 @@ describe("ChatScreen", () => {
       await renderScreen();
 
       expect(await screen.findByText("Hi Jan")).toBeOnTheScreen();
-      expect(await screen.findByRole("button", { name: "Add friend" })).toBeOnTheScreen();
+      expect(
+        await screen.findByRole("button", { name: "Add friend" }),
+      ).toBeOnTheScreen();
       expect(screen.queryByLabelText("Message")).not.toBeOnTheScreen();
       expect(getPublicProfile).toHaveBeenCalledWith("anna");
     });
@@ -269,10 +340,17 @@ describe("ChatScreen", () => {
     it("opens the group info from the title and the options button", async () => {
       await renderScreen();
 
-      await fireEvent.press(await screen.findByRole("button", { name: /Weekend crew/ }));
-      await fireEvent.press(screen.getByRole("button", { name: "Chat options" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: /Weekend crew/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Chat options" }),
+      );
 
-      const info = { pathname: "/chat/[chatId]/info", params: { chatId: "50" } };
+      const info = {
+        pathname: "/chat/[chatId]/info",
+        params: { chatId: "50" },
+      };
       expect(router.push).toHaveBeenNthCalledWith(1, info);
       expect(router.push).toHaveBeenNthCalledWith(2, info);
     });
@@ -282,19 +360,27 @@ describe("ChatScreen", () => {
         axiosResponse([
           makeRouteSummary({ id: 300, name: "Old Town walk" }),
           makeRouteSummary({ id: 301, name: "Park loop" }),
-          makeRouteSummary({ id: 302, name: "Done walk", finishedOn: "2026-01-10" }),
+          makeRouteSummary({
+            id: 302,
+            name: "Done walk",
+            finishedOn: "2026-01-10",
+          }),
         ]),
       );
       await renderScreen();
 
-      await fireEvent.press(await screen.findByRole("button", { name: "Open route Old Town walk" }));
+      await fireEvent.press(
+        await screen.findByRole("button", { name: "Open route Old Town walk" }),
+      );
       expect(router.push).toHaveBeenLastCalledWith({
         pathname: "/route/[routeId]",
         params: { routeId: "300" },
       });
       expect(screen.getByText("2 stops · 2.4 km · +1 more")).toBeOnTheScreen();
 
-      await fireEvent.press(screen.getByRole("button", { name: "All routes in this chat" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "All routes in this chat" }),
+      );
       expect(router.push).toHaveBeenLastCalledWith({
         pathname: "/chat/[chatId]/routes",
         params: { chatId: "50" },
@@ -307,7 +393,9 @@ describe("ChatScreen", () => {
       await screen.findByText("Hi Jan");
 
       await fireEvent.press(screen.getByRole("button", { name: "Attach" }));
-      await fireEvent.press(await screen.findByRole("menuitem", { name: /Send place/ }));
+      await fireEvent.press(
+        await screen.findByRole("menuitem", { name: /Send place/ }),
+      );
 
       expect(router.push).toHaveBeenCalledWith({
         pathname: "/chat/[chatId]/pick-place",
@@ -317,21 +405,29 @@ describe("ChatScreen", () => {
 
     it("starts a shared route from the attach menu and opens it", async () => {
       mockViewMeasure();
-      jest.mocked(createRoute).mockResolvedValue(axiosResponse(makeRoute({ id: 900, chatId: 50 })));
+      jest
+        .mocked(createRoute)
+        .mockResolvedValue(axiosResponse(makeRoute({ id: 900, chatId: 50 })));
       await renderScreen();
       await screen.findByText("Hi Jan");
 
       await fireEvent.press(screen.getByRole("button", { name: "Attach" }));
-      await fireEvent.press(await screen.findByRole("menuitem", { name: /Start shared route/ }));
+      await fireEvent.press(
+        await screen.findByRole("menuitem", { name: /Start shared route/ }),
+      );
       expect(
-        screen.getByText("Everyone in Weekend crew can add places and change the route."),
+        screen.getByText(
+          "Everyone in Weekend crew can add places and change the route.",
+        ),
       ).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
       expect(screen.queryByText("New shared route")).not.toBeOnTheScreen();
 
       await fireEvent.press(screen.getByRole("button", { name: "Attach" }));
-      await fireEvent.press(await screen.findByRole("menuitem", { name: /Start shared route/ }));
+      await fireEvent.press(
+        await screen.findByRole("menuitem", { name: /Start shared route/ }),
+      );
       await fireEvent.changeText(screen.getByLabelText("Name"), "Night walk");
       await fireEvent.press(screen.getByRole("button", { name: "Create" }));
 
@@ -347,23 +443,34 @@ describe("ChatScreen", () => {
     it("adds a place from the chat to a route on long press", async () => {
       jest
         .mocked(getChatMessages)
-        .mockResolvedValue(axiosResponse([makePlaceMessage({ id: 100, sender: anna })]));
-      jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([makeRouteSummary()]));
+        .mockResolvedValue(
+          axiosResponse([makePlaceMessage({ id: 100, sender: anna })]),
+        );
+      jest
+        .mocked(getChatRoutes)
+        .mockResolvedValue(axiosResponse([makeRouteSummary()]));
       await renderScreen();
 
-      await fireEvent(await screen.findByHintText("Opens the place on the map"), "longPress");
+      await fireEvent(
+        await screen.findByHintText("Opens the place on the map"),
+        "longPress",
+      );
 
       expect(await screen.findByText("Add to route")).toBeOnTheScreen();
       await screen.findByText(/OpenStreetMap/);
       await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-      await waitFor(() => expect(screen.queryByText("Add to route")).not.toBeOnTheScreen());
+      await waitFor(() =>
+        expect(screen.queryByText("Add to route")).not.toBeOnTheScreen(),
+      );
     });
 
     it("does not offer adding places to routes in a read-only group", async () => {
       useChatResponse({ ...group, canSend: false });
       jest
         .mocked(getChatMessages)
-        .mockResolvedValue(axiosResponse([makePlaceMessage({ id: 100, sender: anna })]));
+        .mockResolvedValue(
+          axiosResponse([makePlaceMessage({ id: 100, sender: anna })]),
+        );
       await renderScreen();
 
       const card = await screen.findByHintText("Opens the place on the map");

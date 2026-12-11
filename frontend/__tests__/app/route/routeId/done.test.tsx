@@ -28,7 +28,12 @@ jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
 const NOW = new Date(2026, 0, 15, 12, 0);
 const me = makeProfile({ id: 1, username: "jan" });
-const anna = makeUser({ id: 2, firstName: "Anna", lastName: "Nowak", username: "anna" });
+const anna = makeUser({
+  id: 2,
+  firstName: "Anna",
+  lastName: "Nowak",
+  username: "anna",
+});
 const chat = makeChat({ id: 50, type: "DIRECT", name: null, members: [anna] });
 const route = makeRoute({
   id: 300,
@@ -42,7 +47,11 @@ interface Seed {
   profile?: boolean;
 }
 
-function renderScreen({ route: seededRoute = route, chat: seededChat = chat, profile = true }: Seed = {}) {
+function renderScreen({
+  route: seededRoute = route,
+  chat: seededChat = chat,
+  profile = true,
+}: Seed = {}) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
   queryClient.setQueryData(["routes", 300], seededRoute);
@@ -97,7 +106,9 @@ describe("DoneRouteScreen", () => {
       jest.mocked(getRoute).mockReturnValue(new Promise(() => {}));
       await renderUncached();
 
-      expect(screen.getByRole("heading", { name: "Mark as done" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("heading", { name: "Mark as done" }),
+      ).toBeOnTheScreen();
       expect(
         screen.container.queryAll((node) => node.type === "ActivityIndicator"),
       ).toHaveLength(1);
@@ -106,10 +117,14 @@ describe("DoneRouteScreen", () => {
     it("explains that the route was deleted", async () => {
       jest
         .mocked(getRoute)
-        .mockRejectedValue(axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Not found" }));
+        .mockRejectedValue(
+          axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Not found" }),
+        );
       await renderUncached();
 
-      expect(await screen.findByText("This route was deleted")).toBeOnTheScreen();
+      expect(
+        await screen.findByText("This route was deleted"),
+      ).toBeOnTheScreen();
       expect(getRoute).toHaveBeenCalledTimes(1);
     });
 
@@ -132,7 +147,9 @@ describe("DoneRouteScreen", () => {
       jest.mocked(getRoute).mockRejectedValue(new Error(""));
       await renderUncached();
 
-      expect(await screen.findByText("Couldn't load this route")).toBeOnTheScreen();
+      expect(
+        await screen.findByText("Couldn't load this route"),
+      ).toBeOnTheScreen();
     });
   });
 
@@ -140,30 +157,45 @@ describe("DoneRouteScreen", () => {
     it("starts with today, everyone in the chat and friends visibility", async () => {
       await renderScreen();
 
-      expect(screen.getByRole("heading", { name: "Mark as done" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("heading", { name: "Mark as done" }),
+      ).toBeOnTheScreen();
       expect(screen.getByText("Today · 15 Jan 2026")).toBeOnTheScreen();
       expect(screen.getByText("Who took part · 2")).toBeOnTheScreen();
       expect(screen.getByText("2 selected")).toBeOnTheScreen();
       expect(screen.getByRole("checkbox", { name: /You/ })).toBeChecked();
-      expect(screen.getByRole("checkbox", { name: /Anna Nowak/ })).toBeChecked();
-      expect(screen.getByRole("radio", { name: /Friends of participants/ })).toBeChecked();
       expect(
-        screen.getByText("Private accounts still show it only to their friends"),
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      ).toBeChecked();
+      expect(
+        screen.getByRole("radio", { name: /Friends of participants/ }),
+      ).toBeChecked();
+      expect(
+        screen.getByText(
+          "Private accounts still show it only to their friends",
+        ),
       ).toBeOnTheScreen();
     });
 
     it("saves the chosen date, participants and visibility, then goes back", async () => {
-      jest.mocked(completeRoute).mockResolvedValue(
-        axiosResponse({ ...route, completion: makeCompletion() }),
-      );
+      jest
+        .mocked(completeRoute)
+        .mockResolvedValue(
+          axiosResponse({ ...route, completion: makeCompletion() }),
+        );
       await renderScreen();
 
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
       expect(screen.getByText("1 selected")).toBeOnTheScreen();
       await fireEvent.press(screen.getByRole("radio", { name: /Everyone/ }));
       await fireEvent.press(screen.getByRole("button", { name: /^Date, / }));
-      const [{ onValueChange }] = jest.mocked(DateTimePickerAndroid.open).mock.calls[0];
-      await act(async () => onValueChange?.({} as never, new Date(2026, 0, 12)));
+      const [{ onValueChange }] = jest.mocked(DateTimePickerAndroid.open).mock
+        .calls[0];
+      await act(async () =>
+        onValueChange?.({} as never, new Date(2026, 0, 12)),
+      );
       expect(screen.getByText("12 Jan 2026")).toBeOnTheScreen();
 
       await fireEvent.press(submitButton("Mark as done"));
@@ -179,18 +211,26 @@ describe("DoneRouteScreen", () => {
     it("adds a participant back after removing them", async () => {
       await renderScreen();
 
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
 
       expect(screen.getByText("2 selected")).toBeOnTheScreen();
-      expect(screen.getByRole("checkbox", { name: /Anna Nowak/ })).toBeChecked();
+      expect(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      ).toBeChecked();
     });
 
     it("needs at least one participant", async () => {
       await renderScreen();
 
       await fireEvent.press(screen.getByRole("checkbox", { name: /You/ }));
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
 
       expect(screen.getByText("0 selected")).toBeOnTheScreen();
       expect(submitButton("Mark as done")).toBeDisabled();
@@ -202,7 +242,9 @@ describe("DoneRouteScreen", () => {
 
       await fireEvent.press(submitButton("Mark as done"));
 
-      expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: "Saving…" }),
+      ).toBeDisabled();
       expect(screen.getByRole("radio", { name: /Everyone/ })).toBeDisabled();
       expect(screen.getByRole("button", { name: /^Date, / })).toBeDisabled();
     });
@@ -215,7 +257,9 @@ describe("DoneRouteScreen", () => {
 
       await fireEvent.press(submitButton("Mark as done"));
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Too few stops"));
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("Too few stops"),
+      );
       expect(router.back).not.toHaveBeenCalled();
       expect(submitButton("Mark as done")).toBeEnabled();
     });
@@ -232,7 +276,12 @@ describe("DoneRouteScreen", () => {
   });
 
   describe("editing a finished route", () => {
-    const leaver = makeUser({ id: 9, firstName: "Ola", lastName: "Lis", username: "ola" });
+    const leaver = makeUser({
+      id: 9,
+      firstName: "Ola",
+      lastName: "Lis",
+      username: "ola",
+    });
     const finished = {
       ...route,
       completion: makeCompletion({
@@ -246,21 +295,29 @@ describe("DoneRouteScreen", () => {
     it("starts from the saved details", async () => {
       await renderScreen({ route: finished });
 
-      expect(screen.getByRole("heading", { name: "Edit details" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("heading", { name: "Edit details" }),
+      ).toBeOnTheScreen();
       expect(screen.getByText("10 Jan 2026")).toBeOnTheScreen();
       expect(screen.getByText("Who took part · 3")).toBeOnTheScreen();
       expect(screen.getByText("2 selected")).toBeOnTheScreen();
-      expect(screen.getByRole("checkbox", { name: /Anna Nowak/ })).not.toBeChecked();
+      expect(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      ).not.toBeChecked();
       expect(screen.getByRole("checkbox", { name: /Ola Lis/ })).toBeChecked();
       expect(screen.getByText("Left the chat")).toBeOnTheScreen();
-      expect(screen.getByRole("radio", { name: /Only participants/ })).toBeChecked();
+      expect(
+        screen.getByRole("radio", { name: /Only participants/ }),
+      ).toBeChecked();
     });
 
     it("saves the edited details", async () => {
       jest.mocked(completeRoute).mockResolvedValue(axiosResponse(finished));
       await renderScreen({ route: finished });
 
-      await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
+      await fireEvent.press(
+        screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+      );
       await fireEvent.press(submitButton("Save"));
 
       await waitFor(() => expect(router.back).toHaveBeenCalled());

@@ -13,7 +13,10 @@ function secondsAgo(seconds: number) {
   return new Date(NOW.getTime() - seconds * 1000).toISOString();
 }
 
-function pendingRoute(updatedSecondsAgo: number, overrides: Partial<RouteResponse> = {}) {
+function pendingRoute(
+  updatedSecondsAgo: number,
+  overrides: Partial<RouteResponse> = {},
+) {
   return makeRoute({
     id: 300,
     path: makeEmptyPath("PENDING"),
@@ -25,9 +28,12 @@ function pendingRoute(updatedSecondsAgo: number, overrides: Partial<RouteRespons
 type Props = { route: RouteResponse | undefined; retry: () => void };
 
 async function renderRetry(initialProps: Props) {
-  return renderHookWithProviders(({ route, retry }: Props) => useStalePathRetry(route, retry), {
-    initialProps,
-  });
+  return renderHookWithProviders(
+    ({ route, retry }: Props) => useStalePathRetry(route, retry),
+    {
+      initialProps,
+    },
+  );
 }
 
 beforeEach(() => {
@@ -100,8 +106,17 @@ describe("useStalePathRetry", () => {
 
   it.each([
     { name: "no route", route: undefined },
-    { name: "a ready path", route: makeRoute({ path: makeReadyPath(), updatedAt: secondsAgo(120) }) },
-    { name: "no path", route: makeRoute({ path: makeEmptyPath("NONE"), updatedAt: secondsAgo(120) }) },
+    {
+      name: "a ready path",
+      route: makeRoute({ path: makeReadyPath(), updatedAt: secondsAgo(120) }),
+    },
+    {
+      name: "no path",
+      route: makeRoute({
+        path: makeEmptyPath("NONE"),
+        updatedAt: secondsAgo(120),
+      }),
+    },
     { name: "no update time", route: pendingRoute(0, { updatedAt: "" }) },
   ])("does nothing for $name", async ({ route }) => {
     const retry = jest.fn();
@@ -127,7 +142,9 @@ describe("useStalePathRetry", () => {
         useStalePathRetry(route, retry);
         return edit;
       },
-      { initialProps: { route: makeRoute({ id: 300, path: makeReadyPath() }) } },
+      {
+        initialProps: { route: makeRoute({ id: 300, path: makeReadyPath() }) },
+      },
     );
 
     await act(() => {
@@ -155,7 +172,10 @@ describe("useStalePathRetry", () => {
     );
     const { result } = await renderHookWithProviders(() => {
       // Like useRetryPath, the retry request is itself a route edit.
-      const retryPath = useMutation({ mutationKey: routeEditMutationKey(300), mutationFn: requestPath });
+      const retryPath = useMutation({
+        mutationKey: routeEditMutationKey(300),
+        mutationFn: requestPath,
+      });
       useStalePathRetry(route, () => retryPath.mutate());
       return retryPath;
     });

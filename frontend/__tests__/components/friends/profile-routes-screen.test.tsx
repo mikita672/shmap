@@ -16,7 +16,11 @@ import {
 } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
-import { createNoDelayQueryClient, getScrollView, isSpinnerShown } from "./friends.helpers";
+import {
+  createNoDelayQueryClient,
+  getScrollView,
+  isSpinnerShown,
+} from "./friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -26,13 +30,22 @@ jest.mock("@/lib/api/users");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
+const anna = makeUser({
+  id: 2,
+  username: "anna",
+  firstName: "Anna",
+  lastName: "Nowak",
+});
 
 function profile(overrides: Partial<PublicProfileResponse> = {}) {
-  return makePublicProfile({ user: anna, ...overrides } as Partial<PublicProfileResponse>);
+  return makePublicProfile({
+    user: anna,
+    ...overrides,
+  } as Partial<PublicProfileResponse>);
 }
 
-const page = (routes = [makeFeedRoute()]) => axiosResponse({ routes, nextCursor: null });
+const page = (routes = [makeFeedRoute()]) =>
+  axiosResponse({ routes, nextCursor: null });
 
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ username: "anna" });
@@ -67,7 +80,9 @@ describe("ProfileRoutesScreen", () => {
     expect(
       await screen.findByRole("button", { name: "Open route Old Town walk" }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "Anna's routes" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Anna's routes" }),
+    ).toBeOnTheScreen();
     expect(getProfileRoutes).toHaveBeenCalledWith("anna", null);
   });
 
@@ -76,7 +91,9 @@ describe("ProfileRoutesScreen", () => {
     await renderScreen();
 
     expect(
-      await screen.findByText("Routes Anna finishes and shares with you show up here"),
+      await screen.findByText(
+        "Routes Anna finishes and shares with you show up here",
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByText("No routes yet")).toBeOnTheScreen();
   });
@@ -88,8 +105,12 @@ describe("ProfileRoutesScreen", () => {
     jest.mocked(getProfileRoutes).mockResolvedValue(page([]));
     await renderScreen();
 
-    expect(await screen.findByText("Routes you mark as done show up here")).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "Your routes" })).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Routes you mark as done show up here"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Your routes" }),
+    ).toBeOnTheScreen();
   });
 
   it("uses a generic empty note while the profile is unknown", async () => {
@@ -98,7 +119,9 @@ describe("ProfileRoutesScreen", () => {
     await renderScreen();
 
     expect(
-      await screen.findByText("Routes they finish and share with you show up here"),
+      await screen.findByText(
+        "Routes they finish and share with you show up here",
+      ),
     ).toBeOnTheScreen();
   });
 
@@ -109,7 +132,9 @@ describe("ProfileRoutesScreen", () => {
     jest.mocked(getProfileRoutes).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This profile isn't available")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This profile isn't available"),
+    ).toBeOnTheScreen();
   });
 
   it("shows the private note for a preview-only profile", async () => {
@@ -119,8 +144,12 @@ describe("ProfileRoutesScreen", () => {
     jest.mocked(getProfileRoutes).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This account is private")).toBeOnTheScreen();
-    expect(screen.getByText("Become friends to see their routes")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This account is private"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("Become friends to see their routes"),
+    ).toBeOnTheScreen();
   });
 
   it.each([
@@ -138,7 +167,9 @@ describe("ProfileRoutesScreen", () => {
   });
 
   it("shows other list errors with Retry", async () => {
-    jest.mocked(getProfileRoutes).mockRejectedValue(axiosError(500, { message: "Boom" }));
+    jest
+      .mocked(getProfileRoutes)
+      .mockRejectedValue(axiosError(500, { message: "Boom" }));
     await renderScreen();
 
     expect(await screen.findByText("Boom")).toBeOnTheScreen();
@@ -154,7 +185,10 @@ describe("ProfileRoutesScreen", () => {
     await userEvent.setup().pullToRefresh(getScrollView());
 
     await waitFor(() =>
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profiles", "anna"], exact: true }),
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ["profiles", "anna"],
+        exact: true,
+      }),
     );
     expect(getProfileRoutes).toHaveBeenCalledTimes(2);
   });

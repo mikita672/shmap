@@ -1,5 +1,10 @@
 import { Alert } from "react-native";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  userEvent,
+} from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { toast } from "sonner-native";
@@ -21,8 +26,14 @@ const ASSET = {
 const GRANTED = { granted: true } as ImagePicker.PermissionResponse;
 const DENIED = { granted: false } as ImagePicker.PermissionResponse;
 
-function renderSheet(props: { visible?: boolean; hasCurrentAvatar?: boolean } = {}) {
-  const handlers = { onClose: jest.fn(), onPickImage: jest.fn(), onRemove: jest.fn() };
+function renderSheet(
+  props: { visible?: boolean; hasCurrentAvatar?: boolean } = {},
+) {
+  const handlers = {
+    onClose: jest.fn(),
+    onPickImage: jest.fn(),
+    onRemove: jest.fn(),
+  };
   const rendered = renderWithProviders(
     <ChangeAvatarSheet
       visible={props.visible ?? true}
@@ -69,14 +80,20 @@ describe("ChangeAvatarSheet", () => {
 
   describe("choose from library", () => {
     it("picks a square image and closes", async () => {
-      jest.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValue(GRANTED);
-      jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({ canceled: false, assets: [ASSET] });
+      jest
+        .mocked(ImagePicker.requestMediaLibraryPermissionsAsync)
+        .mockResolvedValue(GRANTED);
+      jest
+        .mocked(ImagePicker.launchImageLibraryAsync)
+        .mockResolvedValue({ canceled: false, assets: [ASSET] });
       const { rendered, onPickImage, onClose } = renderSheet();
       await rendered;
 
       await press("Choose from Library");
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
       expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith({
         mediaTypes: ["images"],
         allowsEditing: true,
@@ -88,7 +105,9 @@ describe("ChangeAvatarSheet", () => {
     });
 
     it("explains how to allow access when permission is denied", async () => {
-      jest.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValue(DENIED);
+      jest
+        .mocked(ImagePicker.requestMediaLibraryPermissionsAsync)
+        .mockResolvedValue(DENIED);
       const { rendered, onPickImage, onClose } = renderSheet();
       await rendered;
 
@@ -107,8 +126,12 @@ describe("ChangeAvatarSheet", () => {
       ["cancelled", { canceled: true, assets: null }],
       ["returned no assets", { canceled: false, assets: [] }],
     ] as const)("stays open when the picker is %s", async (_label, result) => {
-      jest.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValue(GRANTED);
-      jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue(result as ImagePicker.ImagePickerResult);
+      jest
+        .mocked(ImagePicker.requestMediaLibraryPermissionsAsync)
+        .mockResolvedValue(GRANTED);
+      jest
+        .mocked(ImagePicker.launchImageLibraryAsync)
+        .mockResolvedValue(result as ImagePicker.ImagePickerResult);
       const { rendered, onPickImage, onClose } = renderSheet();
       await rendered;
 
@@ -120,8 +143,12 @@ describe("ChangeAvatarSheet", () => {
 
     it("logs and shows a toast when picking fails", async () => {
       const error = new Error("picker crashed");
-      const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-      jest.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockRejectedValue(error);
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      jest
+        .mocked(ImagePicker.requestMediaLibraryPermissionsAsync)
+        .mockRejectedValue(error);
       const { rendered, onClose } = renderSheet();
       await rendered;
 
@@ -135,14 +162,20 @@ describe("ChangeAvatarSheet", () => {
 
   describe("take photo", () => {
     it("takes a square photo and closes", async () => {
-      jest.mocked(ImagePicker.requestCameraPermissionsAsync).mockResolvedValue(GRANTED);
-      jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({ canceled: false, assets: [ASSET] });
+      jest
+        .mocked(ImagePicker.requestCameraPermissionsAsync)
+        .mockResolvedValue(GRANTED);
+      jest
+        .mocked(ImagePicker.launchCameraAsync)
+        .mockResolvedValue({ canceled: false, assets: [ASSET] });
       const { rendered, onPickImage, onClose } = renderSheet();
       await rendered;
 
       await press("Take Photo");
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
       expect(ImagePicker.launchCameraAsync).toHaveBeenCalledWith({
         allowsEditing: true,
         aspect: [1, 1],
@@ -153,7 +186,9 @@ describe("ChangeAvatarSheet", () => {
     });
 
     it("explains how to allow camera access when permission is denied", async () => {
-      jest.mocked(ImagePicker.requestCameraPermissionsAsync).mockResolvedValue(DENIED);
+      jest
+        .mocked(ImagePicker.requestCameraPermissionsAsync)
+        .mockResolvedValue(DENIED);
       const { rendered, onPickImage } = renderSheet();
       await rendered;
 
@@ -171,8 +206,12 @@ describe("ChangeAvatarSheet", () => {
       ["cancelled", { canceled: true, assets: null }],
       ["returned no assets", { canceled: false, assets: [] }],
     ] as const)("stays open when the camera is %s", async (_label, result) => {
-      jest.mocked(ImagePicker.requestCameraPermissionsAsync).mockResolvedValue(GRANTED);
-      jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue(result as ImagePicker.ImagePickerResult);
+      jest
+        .mocked(ImagePicker.requestCameraPermissionsAsync)
+        .mockResolvedValue(GRANTED);
+      jest
+        .mocked(ImagePicker.launchCameraAsync)
+        .mockResolvedValue(result as ImagePicker.ImagePickerResult);
       const { rendered, onPickImage, onClose } = renderSheet();
       await rendered;
 
@@ -184,8 +223,12 @@ describe("ChangeAvatarSheet", () => {
 
     it("logs and shows a toast when the camera fails", async () => {
       const error = new Error("camera busy");
-      const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-      jest.mocked(ImagePicker.requestCameraPermissionsAsync).mockResolvedValue(GRANTED);
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      jest
+        .mocked(ImagePicker.requestCameraPermissionsAsync)
+        .mockResolvedValue(GRANTED);
       jest.mocked(ImagePicker.launchCameraAsync).mockRejectedValue(error);
       const { rendered } = renderSheet();
       await rendered;
@@ -198,12 +241,16 @@ describe("ChangeAvatarSheet", () => {
   });
 
   it("removes the current photo and closes", async () => {
-    const { rendered, onRemove, onClose } = renderSheet({ hasCurrentAvatar: true });
+    const { rendered, onRemove, onClose } = renderSheet({
+      hasCurrentAvatar: true,
+    });
     await rendered;
 
     await press("Remove Photo");
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Medium,
+    );
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });

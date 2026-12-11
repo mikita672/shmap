@@ -16,7 +16,9 @@ describe("useAuth", () => {
 
   it("throws a clear error when used outside an AuthProvider", async () => {
     // React logs the render error before rethrowing it.
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     await expect(renderHook(() => useAuth())).rejects.toThrow(
       "useAuth must be used within an AuthProvider",

@@ -21,7 +21,9 @@ describe("AccountCircleIcon", () => {
   });
 
   it("fills the glyph with the current text colour so className colours apply", async () => {
-    await renderWithProviders(<AccountCircleIcon size={24} className="text-avatar-foreground" />);
+    await renderWithProviders(
+      <AccountCircleIcon size={24} className="text-avatar-foreground" />,
+    );
 
     // react-native-svg encodes fill="currentColor" as { type: 2 }.
     expect(getHost("RNSVGPath")).toHaveProp("fill", { type: 2 });

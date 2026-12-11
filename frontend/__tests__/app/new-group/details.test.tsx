@@ -26,7 +26,12 @@ jest.mock("@/lib/api/friends");
 jest.mock("@/lib/api/users");
 
 const anna = makeUser({ id: 2 });
-const ola = makeUser({ id: 3, username: "ola", firstName: "Ola", lastName: "Wiśniewska" });
+const ola = makeUser({
+  id: 3,
+  username: "ola",
+  firstName: "Ola",
+  lastName: "Wiśniewska",
+});
 
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ memberIds: "[2,3]" });
@@ -34,13 +39,16 @@ beforeEach(() => {
   jest.mocked(getChats).mockResolvedValue(axiosResponse([]));
   jest
     .mocked(getFriends)
-    .mockResolvedValue(axiosResponse([makeFriend({ user: anna }), makeFriend({ user: ola })]));
+    .mockResolvedValue(
+      axiosResponse([makeFriend({ user: anna }), makeFriend({ user: ola })]),
+    );
 });
 
 // The keyboard-controller mock renders KeyboardAvoidingView as a plain View with its props.
 function keyboardAvoidingView() {
   return screen.container.queryAll(
-    (node) => typeof node.type === "string" && node.props.behavior !== undefined,
+    (node) =>
+      typeof node.type === "string" && node.props.behavior !== undefined,
   )[0];
 }
 
@@ -57,7 +65,9 @@ describe("NewGroupDetailsScreen", () => {
     expect(await screen.findByText("Jan Kowalski")).toBeOnTheScreen();
     expect(screen.getByText("you")).toBeOnTheScreen();
     expect(screen.getByText("@anna")).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "Members · 3" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Members · 3" }),
+    ).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("Group name"), "   ");
     expect(screen.getByRole("button", { name: "Create group" })).toBeDisabled();
@@ -70,7 +80,9 @@ describe("NewGroupDetailsScreen", () => {
     jest.mocked(getMe).mockReturnValue(
       new Promise((resolve) => {
         answerMe = () =>
-          resolve(axiosResponse(makeProfile({ id: 1, firstName: "", lastName: " " })));
+          resolve(
+            axiosResponse(makeProfile({ id: 1, firstName: "", lastName: " " })),
+          );
       }) as ReturnType<typeof getMe>,
     );
     await renderWithProviders(<NewGroupDetailsScreen />);
@@ -83,14 +95,19 @@ describe("NewGroupDetailsScreen", () => {
   it("creates the group from the keyboard and opens it", async () => {
     jest
       .mocked(createGroupChat)
-      .mockResolvedValue(axiosResponse(makeChat({ id: 77, type: "GROUP", name: "Trip" })));
+      .mockResolvedValue(
+        axiosResponse(makeChat({ id: 77, type: "GROUP", name: "Trip" })),
+      );
     await renderWithProviders(<NewGroupDetailsScreen />);
     await screen.findByText("Ola Wiśniewska");
 
     await fireEvent.changeText(screen.getByLabelText("Group name"), "  Trip ");
     await fireEvent(screen.getByLabelText("Group name"), "submitEditing");
 
-    expect(createGroupChat).toHaveBeenCalledWith({ name: "Trip", memberIds: [2, 3] });
+    expect(createGroupChat).toHaveBeenCalledWith({
+      name: "Trip",
+      memberIds: [2, 3],
+    });
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith({
         pathname: "/chat/[chatId]",
@@ -113,11 +130,17 @@ describe("NewGroupDetailsScreen", () => {
     await fireEvent.changeText(screen.getByLabelText("Group name"), "Trip");
     await fireEvent.press(screen.getByRole("button", { name: "Create group" }));
 
-    expect(await screen.findByRole("button", { name: "Creating…" })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: "Creating…" }),
+    ).toBeDisabled();
     await act(async () => fail());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Groups are down"));
-    expect(await screen.findByRole("button", { name: "Create group" })).toBeEnabled();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Groups are down"),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Create group" }),
+    ).toBeEnabled();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -129,7 +152,9 @@ describe("NewGroupDetailsScreen", () => {
     await fireEvent.changeText(screen.getByLabelText("Group name"), "Trip");
 
     expect(screen.getByRole("button", { name: "Create group" })).toBeDisabled();
-    expect(screen.getByRole("heading", { name: "Members · 1" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Members · 1" }),
+    ).toBeOnTheScreen();
   });
 
   it.each([

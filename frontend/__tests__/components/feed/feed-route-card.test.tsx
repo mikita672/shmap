@@ -29,14 +29,22 @@ describe("FeedRouteCard", () => {
 
   it("shows the header, a static map of the route and the footer", async () => {
     await renderWithProviders(
-      <FeedRouteCard route={route} now={NOW} mapWidth={320} onPress={jest.fn()} />,
+      <FeedRouteCard
+        route={route}
+        now={NOW}
+        mapWidth={320}
+        onPress={jest.fn()}
+      />,
       { queryClient },
     );
 
     expect(screen.getByText("Anna Nowak")).toBeOnTheScreen();
     expect(screen.getByText("2h ago")).toBeOnTheScreen();
     expect(screen.getByText("2 stops · 2.4 km")).toBeOnTheScreen();
-    expect(await screen.findByLabelText("Route map preview")).toHaveStyle({ width: 320, height: 220 });
+    expect(await screen.findByLabelText("Route map preview")).toHaveStyle({
+      width: 320,
+      height: 220,
+    });
     expect(StaticMapImageManager.createImage).toHaveBeenCalledWith(
       expect.objectContaining({ width: 320, height: 220 }),
     );
@@ -45,12 +53,19 @@ describe("FeedRouteCard", () => {
   it("opens the route from the map and footer", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
-      <FeedRouteCard route={route} now={NOW} mapWidth={320} onPress={onPress} />,
+      <FeedRouteCard
+        route={route}
+        now={NOW}
+        mapWidth={320}
+        onPress={onPress}
+      />,
       { queryClient },
     );
     await screen.findByLabelText("Route map preview");
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Open route Old Town walk" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Open route Old Town walk" }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -59,16 +74,32 @@ describe("FeedRouteCard", () => {
     const onAuthorPress = jest.fn();
     const onPress = jest.fn();
     const view = await renderWithProviders(
-      <FeedRouteCard route={route} now={NOW} mapWidth={320} onPress={onPress} />,
+      <FeedRouteCard
+        route={route}
+        now={NOW}
+        mapWidth={320}
+        onPress={onPress}
+      />,
       { queryClient },
     );
     await screen.findByLabelText("Route map preview");
-    expect(screen.queryByRole("button", { name: /profile/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /profile/ }),
+    ).not.toBeOnTheScreen();
 
     await view.rerender(
-      <FeedRouteCard route={route} myId={1} now={NOW} mapWidth={320} onPress={onPress} onAuthorPress={onAuthorPress} />,
+      <FeedRouteCard
+        route={route}
+        myId={1}
+        now={NOW}
+        mapWidth={320}
+        onPress={onPress}
+        onAuthorPress={onAuthorPress}
+      />,
     );
-    await userEvent.setup().press(screen.getByRole("button", { name: "Open Anna Nowak's profile" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Open Anna Nowak's profile" }));
 
     expect(onAuthorPress).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();

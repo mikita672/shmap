@@ -39,37 +39,54 @@ import {
 
 jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/upload");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-jest.mock("expo-image-manipulator", () => require("./avatar.helpers").imageManipulatorMock);
+jest.mock(
+  "expo-image-manipulator",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("./avatar.helpers").imageManipulatorMock,
+);
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-file-system", () => require("./avatar.helpers").fileSystemMock);
 
 const before = makeProfile();
-const getCachedProfile = (queryClient: { getQueryData: (key: readonly unknown[]) => unknown }) =>
-  queryClient.getQueryData(profileQueryOptions.queryKey) as ProfileResponse | undefined;
+const getCachedProfile = (queryClient: {
+  getQueryData: (key: readonly unknown[]) => unknown;
+}) =>
+  queryClient.getQueryData(profileQueryOptions.queryKey) as
+    ProfileResponse | undefined;
 
 describe("useUpdateProfile", () => {
   it("saves the changes and puts the returned profile in the cache", async () => {
     const after = makeProfile({ firstName: "Janek", bio: "Hiker" });
     jest.mocked(updateMe).mockResolvedValue(axiosResponse(after));
-    const { result, queryClient } = await renderHookWithProviders(() => useUpdateProfile());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUpdateProfile(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
-    await act(() => result.current.mutate({ firstName: "Janek", bio: "Hiker" }));
+    await act(() =>
+      result.current.mutate({ firstName: "Janek", bio: "Hiker" }),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({ firstName: "Janek", bio: "Hiker" });
+    expect(jest.mocked(updateMe).mock.calls[0][0]).toEqual({
+      firstName: "Janek",
+      bio: "Hiker",
+    });
     expect(getCachedProfile(queryClient)).toEqual(after);
   });
 
   it("does not let an older profile fetch that is still running overwrite the saved profile", async () => {
     let resolveFetch!: (value: Awaited<ReturnType<typeof getMe>>) => void;
-    jest.mocked(getMe).mockImplementation(
-      () => new Promise((resolve) => (resolveFetch = resolve)),
-    );
+    jest
+      .mocked(getMe)
+      .mockImplementation(
+        () => new Promise((resolve) => (resolveFetch = resolve)),
+      );
     const after = makeProfile({ firstName: "Janek" });
     jest.mocked(updateMe).mockResolvedValue(axiosResponse(after));
-    const { result, queryClient } = await renderHookWithProviders(() => useUpdateProfile());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUpdateProfile(),
+    );
     void queryClient.prefetchQuery(profileQueryOptions);
     await flushPromises();
     expect(getMe).toHaveBeenCalledTimes(1);
@@ -83,9 +100,13 @@ describe("useUpdateProfile", () => {
   });
 
   it("keeps the cached profile and leaves the message to the screen when it fails", async () => {
-    const error = axiosError(400, { fieldErrors: { username: "Username is taken" } });
+    const error = axiosError(400, {
+      fieldErrors: { username: "Username is taken" },
+    });
     jest.mocked(updateMe).mockRejectedValue(error);
-    const { result, queryClient } = await renderHookWithProviders(() => useUpdateProfile());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUpdateProfile(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
     await act(() => result.current.mutate({ username: "anna" }));
@@ -101,7 +122,9 @@ describe("useUpdatePrivacy", () => {
   it("sends only the privacy settings and caches the returned profile", async () => {
     const after = makeProfile({ privateAccount: true });
     jest.mocked(updateMe).mockResolvedValue(axiosResponse(after));
-    const { result, queryClient } = await renderHookWithProviders(() => useUpdatePrivacy());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUpdatePrivacy(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
     await act(() => result.current.mutate({ privateAccount: true }));
@@ -113,37 +136,57 @@ describe("useUpdatePrivacy", () => {
   });
 
   it.each([
-    ["a server error", axiosError(500, { message: "Try again later" }), "Try again later"],
+    [
+      "a server error",
+      axiosError(500, { message: "Try again later" }),
+      "Try again later",
+    ],
     [
       "no connection",
       networkError(),
       "Unable to connect to the server. Please check your internet connection.",
     ],
-    ["an error without a message", new Error(""), "Couldn't update privacy settings"],
-  ])("shows an error toast and keeps the cached profile on %s", async (_, error, message) => {
-    jest.mocked(updateMe).mockRejectedValue(error);
-    const { result, queryClient } = await renderHookWithProviders(() => useUpdatePrivacy());
-    queryClient.setQueryData(profileQueryOptions.queryKey, before);
+    [
+      "an error without a message",
+      new Error(""),
+      "Couldn't update privacy settings",
+    ],
+  ])(
+    "shows an error toast and keeps the cached profile on %s",
+    async (_, error, message) => {
+      jest.mocked(updateMe).mockRejectedValue(error);
+      const { result, queryClient } = await renderHookWithProviders(() =>
+        useUpdatePrivacy(),
+      );
+      queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
-    await act(() => result.current.mutate({ friendsListHidden: true }));
+      await act(() => result.current.mutate({ friendsListHidden: true }));
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(toast.error).toHaveBeenCalledWith(message);
-    expect(getCachedProfile(queryClient)).toEqual(before);
-  });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(toast.error).toHaveBeenCalledWith(message);
+      expect(getCachedProfile(queryClient)).toEqual(before);
+    },
+  );
 });
 
 describe("useChangeEmail", () => {
   it("signs in with the new tokens, then refreshes the profile", async () => {
-    const tokens = makeAuthResponse({ access_token: "new-access", refresh_token: "new-refresh" });
+    const tokens = makeAuthResponse({
+      access_token: "new-access",
+      refresh_token: "new-refresh",
+    });
     jest.mocked(changeEmail).mockResolvedValue(axiosResponse(tokens));
-    const { result, queryClient, auth } = await renderHookWithProviders(() => useChangeEmail());
+    const { result, queryClient, auth } = await renderHookWithProviders(() =>
+      useChangeEmail(),
+    );
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
 
     await act(() => result.current.mutate({ email: "janek@example.com" }));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(jest.mocked(changeEmail).mock.calls[0][0]).toEqual({ email: "janek@example.com" });
+    expect(jest.mocked(changeEmail).mock.calls[0][0]).toEqual({
+      email: "janek@example.com",
+    });
     expect(auth.signIn).toHaveBeenCalledWith(tokens);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users", "me"] });
     expect(jest.mocked(auth.signIn).mock.invocationCallOrder[0]).toBeLessThan(
@@ -152,9 +195,14 @@ describe("useChangeEmail", () => {
   });
 
   it("keeps the old session when the change fails", async () => {
-    const error = axiosError(409, { code: "EMAIL_ALREADY_EXISTS", message: "Email taken" });
+    const error = axiosError(409, {
+      code: "EMAIL_ALREADY_EXISTS",
+      message: "Email taken",
+    });
     jest.mocked(changeEmail).mockRejectedValue(error);
-    const { result, queryClient, auth } = await renderHookWithProviders(() => useChangeEmail());
+    const { result, queryClient, auth } = await renderHookWithProviders(() =>
+      useChangeEmail(),
+    );
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
 
     await act(() => result.current.mutate({ email: "anna@example.com" }));
@@ -173,7 +221,9 @@ describe("useUploadAvatar", () => {
     key: "avatars/1/abc.jpg",
     expiresAt: "2026-01-15T10:15:00Z",
   };
-  const withAvatar = makeProfile({ avatarUrl: "https://cdn.test/avatars/1/abc.jpg" });
+  const withAvatar = makeProfile({
+    avatarUrl: "https://cdn.test/avatars/1/abc.jpg",
+  });
 
   beforeEach(() => {
     mockProcessedImage();
@@ -184,7 +234,9 @@ describe("useUploadAvatar", () => {
 
   it("uploads the processed JPEG, confirms it and caches the new profile", async () => {
     const file = mockTemporaryFile({ size: 48_000 });
-    const { result, queryClient } = await renderHookWithProviders(() => useUploadAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUploadAvatar(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
     await act(() => result.current.mutate(makeAsset()));
@@ -195,7 +247,11 @@ describe("useUploadAvatar", () => {
       contentType: "image/jpeg",
       contentLength: 48_000,
     });
-    expect(uploadFile).toHaveBeenCalledWith(upload.uploadUrl, PROCESSED_URI, "image/jpeg");
+    expect(uploadFile).toHaveBeenCalledWith(
+      upload.uploadUrl,
+      PROCESSED_URI,
+      "image/jpeg",
+    );
     expect(confirmAvatar).toHaveBeenCalledWith({ key: upload.key });
     expect(result.current.data).toEqual(withAvatar);
     expect(getCachedProfile(queryClient)).toEqual(withAvatar);
@@ -204,13 +260,17 @@ describe("useUploadAvatar", () => {
 
   it("fails with a friendly message when the photo cannot be processed", async () => {
     mockUnreadableImage();
-    const { result, queryClient } = await renderHookWithProviders(() => useUploadAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUploadAvatar(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
     await act(() => result.current.mutate(makeAsset()));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe("Couldn't process this photo. Try another one.");
+    expect(result.current.error?.message).toBe(
+      "Couldn't process this photo. Try another one.",
+    );
     expect(File).not.toHaveBeenCalled();
     expect(createAvatarUploadUrl).not.toHaveBeenCalled();
     expect(getCachedProfile(queryClient)).toEqual(before);
@@ -219,24 +279,29 @@ describe("useUploadAvatar", () => {
   it.each([
     [0, "Couldn't read the selected image"],
     [5 * 1024 * 1024 + 1, "Avatar must be at most 5 MB"],
-  ])("rejects a processed file of %i bytes before asking for an upload URL", async (size, message) => {
-    const file = mockTemporaryFile({ size });
-    const { result } = await renderHookWithProviders(() => useUploadAvatar());
+  ])(
+    "rejects a processed file of %i bytes before asking for an upload URL",
+    async (size, message) => {
+      const file = mockTemporaryFile({ size });
+      const { result } = await renderHookWithProviders(() => useUploadAvatar());
 
-    await act(() => result.current.mutate(makeAsset()));
+      await act(() => result.current.mutate(makeAsset()));
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe(message);
-    expect(createAvatarUploadUrl).not.toHaveBeenCalled();
-    expect(uploadFile).not.toHaveBeenCalled();
-    expect(file.delete).toHaveBeenCalledTimes(1);
-  });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(result.current.error?.message).toBe(message);
+      expect(createAvatarUploadUrl).not.toHaveBeenCalled();
+      expect(uploadFile).not.toHaveBeenCalled();
+      expect(file.delete).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("does not confirm the avatar and still deletes the temporary file when the upload fails", async () => {
     const file = mockTemporaryFile();
     const error = new Error("Upload failed with status 403");
     jest.mocked(uploadFile).mockRejectedValue(error);
-    const { result, queryClient } = await renderHookWithProviders(() => useUploadAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUploadAvatar(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, before);
 
     await act(() => result.current.mutate(makeAsset()));
@@ -262,12 +327,17 @@ describe("useUploadAvatar", () => {
     const deleteError = new Error("EACCES");
     mockTemporaryFile({ deleteError });
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
-    const { result, queryClient } = await renderHookWithProviders(() => useUploadAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useUploadAvatar(),
+    );
 
     await act(() => result.current.mutate(makeAsset()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(warn).toHaveBeenCalledWith("Failed to delete temporary avatar file", deleteError);
+    expect(warn).toHaveBeenCalledWith(
+      "Failed to delete temporary avatar file",
+      deleteError,
+    );
     expect(getCachedProfile(queryClient)).toEqual(withAvatar);
   });
 });
@@ -276,7 +346,9 @@ describe("useRemoveAvatar", () => {
   it("removes the avatar and caches the returned profile", async () => {
     const after = makeProfile({ avatarUrl: null });
     jest.mocked(removeAvatar).mockResolvedValue(axiosResponse(after));
-    const { result, queryClient } = await renderHookWithProviders(() => useRemoveAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useRemoveAvatar(),
+    );
     queryClient.setQueryData(
       profileQueryOptions.queryKey,
       makeProfile({ avatarUrl: "https://cdn.test/a.jpg" }),
@@ -292,7 +364,9 @@ describe("useRemoveAvatar", () => {
   it("keeps the cached profile when it fails", async () => {
     const cached = makeProfile({ avatarUrl: "https://cdn.test/a.jpg" });
     jest.mocked(removeAvatar).mockRejectedValue(axiosError(500));
-    const { result, queryClient } = await renderHookWithProviders(() => useRemoveAvatar());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useRemoveAvatar(),
+    );
     queryClient.setQueryData(profileQueryOptions.queryKey, cached);
 
     await act(() => result.current.mutate());

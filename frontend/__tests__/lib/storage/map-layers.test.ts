@@ -1,6 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { getFriendsRoutesLayer, setFriendsRoutesLayer } from "@/lib/storage/map-layers";
+import {
+  getFriendsRoutesLayer,
+  setFriendsRoutesLayer,
+} from "@/lib/storage/map-layers";
 
 const KEY = "@shmap:map-layers/friends-routes";
 
@@ -30,13 +33,17 @@ describe("friends routes layer setting", () => {
   });
 
   it("is off when storage cannot be read", async () => {
-    jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(new Error("disk I/O error"));
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockRejectedValueOnce(new Error("disk I/O error"));
 
     await expect(getFriendsRoutesLayer()).resolves.toBe(false);
   });
 
   it("ignores a failed save", async () => {
-    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error("disk full"));
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockRejectedValueOnce(new Error("disk full"));
 
     await expect(setFriendsRoutesLayer(true)).resolves.toBeUndefined();
     await expect(getFriendsRoutesLayer()).resolves.toBe(false);

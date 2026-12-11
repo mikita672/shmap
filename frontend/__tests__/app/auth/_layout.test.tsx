@@ -4,11 +4,18 @@ import type { Href } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 
 import { renderRouter, screen } from "@/test/router";
-import { createAuthValue, createTestQueryClient, type AuthContextValue } from "@/test/utils";
+import {
+  createAuthValue,
+  createTestQueryClient,
+  type AuthContextValue,
+} from "@/test/utils";
 import AuthLayout from "@/app/(auth)/_layout";
 import { AuthContext } from "@/providers/AuthProvider";
 
-function renderAuthStack(auth: Partial<AuthContextValue>, initialUrl = "/login") {
+function renderAuthStack(
+  auth: Partial<AuthContextValue>,
+  initialUrl = "/login",
+) {
   const value = createAuthValue({ isAuthenticated: false, ...auth });
   const queryClient = createTestQueryClient();
   function Wrapper({ children }: { children: React.ReactNode }) {
@@ -52,7 +59,9 @@ describe("app/(auth)/_layout", () => {
   });
 
   it("opens the pending redirect once and clears it", async () => {
-    const { view, auth } = renderAuthStack({ pendingRedirect: "/passwordReset" as Href });
+    const { view, auth } = renderAuthStack({
+      pendingRedirect: "/passwordReset" as Href,
+    });
 
     const result = await view;
 

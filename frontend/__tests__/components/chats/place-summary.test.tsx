@@ -27,11 +27,15 @@ describe("PlaceSummary", () => {
 
   it("leaves the address out when the place has none", async () => {
     await renderWithProviders(
-      <PlaceSummary place={makePlace({ name: "Dropped Pin", address: null })} />,
+      <PlaceSummary
+        place={makePlace({ name: "Dropped Pin", address: null })}
+      />,
     );
 
     expect(screen.getByText("Dropped Pin")).toBeOnTheScreen();
-    expect(screen.queryByText("plac Defilad 1, Warszawa")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("plac Defilad 1, Warszawa"),
+    ).not.toBeOnTheScreen();
     await screen.findByText(/OpenStreetMap/);
   });
 });

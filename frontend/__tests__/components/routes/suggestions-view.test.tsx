@@ -6,10 +6,7 @@ import {
 } from "@/components/routes/suggestions-view";
 import { addRouteStop, suggestRoutePlaces } from "@/lib/api/routes";
 import { getMe } from "@/lib/api/users";
-import type {
-  RouteResponse,
-  RouteSuggestionsResponse,
-} from "@/lib/types/api";
+import type { RouteResponse, RouteSuggestionsResponse } from "@/lib/types/api";
 import {
   axiosError,
   axiosResponse,
@@ -22,7 +19,11 @@ import {
 } from "@/test/fixtures";
 import { LocationManager, mockPosition } from "@/test/mocks/maplibre";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
-import { makeCompletion, makeSuggestion, makeSuggestions } from "./routes.helpers";
+import {
+  makeCompletion,
+  makeSuggestion,
+  makeSuggestions,
+} from "./routes.helpers";
 
 jest.mock("@/lib/api/routes");
 jest.mock("@/lib/api/users");
@@ -58,7 +59,9 @@ const pickedRoute = makeRoute({
 });
 
 function tenStops() {
-  return Array.from({ length: 10 }, (_, index) => makeRouteStop({ id: 500 + index }));
+  return Array.from({ length: 10 }, (_, index) =>
+    makeRouteStop({ id: 500 + index }),
+  );
 }
 
 interface RenderOptions extends Partial<SuggestionsViewProps> {
@@ -143,9 +146,13 @@ describe("SuggestionsView", () => {
         screen.getByRole("button", { name: "Edit my interests" }),
       );
 
-      expect(screen.getByText("What would you like to visit?")).toBeOnTheScreen();
+      expect(
+        screen.getByText("What would you like to visit?"),
+      ).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Parks" })).toBeSelected();
-      expect(screen.getByRole("button", { name: "Museums" })).not.toBeSelected();
+      expect(
+        screen.getByRole("button", { name: "Museums" }),
+      ).not.toBeSelected();
 
       await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
       expect(
@@ -157,12 +164,18 @@ describe("SuggestionsView", () => {
       const { view } = renderView();
       await view;
 
-      await fireEvent.press(screen.getByRole("button", { name: "Edit my interests" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Edit my interests" }),
+      );
       await fireEvent.press(screen.getByRole("button", { name: "Museums" }));
       await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
-      await fireEvent.press(screen.getByRole("button", { name: "Edit my interests" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Edit my interests" }),
+      );
 
-      expect(screen.getByRole("button", { name: "Museums" })).not.toBeSelected();
+      expect(
+        screen.getByRole("button", { name: "Museums" }),
+      ).not.toBeSelected();
     });
 
     it("starts with no picks when I have none yet", async () => {
@@ -174,10 +187,14 @@ describe("SuggestionsView", () => {
       });
       await view;
 
-      await fireEvent.press(screen.getByRole("button", { name: "Edit my interests" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Edit my interests" }),
+      );
 
       expect(
-        screen.getAllByRole("button").filter((button) => button.props.accessibilityState?.selected),
+        screen
+          .getAllByRole("button")
+          .filter((button) => button.props.accessibilityState?.selected),
       ).toHaveLength(0);
     });
 
@@ -200,7 +217,9 @@ describe("SuggestionsView", () => {
 
       await fireEvent.press(askButton(/Pick interests/));
 
-      expect(screen.getByText("What would you like to visit?")).toBeOnTheScreen();
+      expect(
+        screen.getByText("What would you like to visit?"),
+      ).toBeOnTheScreen();
     });
 
     it("asks AI for places near the stops with the note and reports success", async () => {
@@ -212,9 +231,14 @@ describe("SuggestionsView", () => {
 
       await fireEvent.press(askButton(/Ask AI for places/));
       expect(
-        screen.getByText("New suggestions replace the current ones for you and Anna."),
+        screen.getByText(
+          "New suggestions replace the current ones for you and Anna.",
+        ),
       ).toBeOnTheScreen();
-      await fireEvent.changeText(screen.getByLabelText("Note (optional)"), " cheap ");
+      await fireEvent.changeText(
+        screen.getByLabelText("Note (optional)"),
+        " cheap ",
+      );
       await fireEvent.press(screen.getByRole("button", { name: "Suggest" }));
 
       await waitFor(() => expect(onAsked).toHaveBeenCalledTimes(1));
@@ -224,7 +248,9 @@ describe("SuggestionsView", () => {
         suggestionSet,
       );
       expect(
-        screen.queryByText("New suggestions replace the current ones for you and Anna."),
+        screen.queryByText(
+          "New suggestions replace the current ones for you and Anna.",
+        ),
       ).not.toBeOnTheScreen();
     });
 
@@ -238,7 +264,9 @@ describe("SuggestionsView", () => {
       await askWithNote();
 
       await waitFor(() =>
-        expect(suggestRoutePlaces).toHaveBeenCalledWith(300, { note: undefined }),
+        expect(suggestRoutePlaces).toHaveBeenCalledWith(300, {
+          note: undefined,
+        }),
       );
     });
 
@@ -247,7 +275,10 @@ describe("SuggestionsView", () => {
       await view;
 
       await fireEvent.press(askButton(/Ask AI for places/));
-      await fireEvent.changeText(screen.getByLabelText("Note (optional)"), "cheap");
+      await fireEvent.changeText(
+        screen.getByLabelText("Note (optional)"),
+        "cheap",
+      );
       await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
       await fireEvent.press(askButton(/Ask AI for places/));
 
@@ -261,14 +292,18 @@ describe("SuggestionsView", () => {
 
       await askWithNote();
 
-      expect(await screen.findByText("This can take up to half a minute")).toBeOnTheScreen();
+      expect(
+        await screen.findByText("This can take up to half a minute"),
+      ).toBeOnTheScreen();
       expect(askButton(/Finding places…/)).toBeBusy();
     });
 
     it("shows why asking failed", async () => {
       jest
         .mocked(suggestRoutePlaces)
-        .mockRejectedValue(axiosError(429, { message: "Try again in an hour" }));
+        .mockRejectedValue(
+          axiosError(429, { message: "Try again in an hour" }),
+        );
       const { view, onAsked } = renderView();
       await view;
 
@@ -280,7 +315,9 @@ describe("SuggestionsView", () => {
     });
 
     it("asks near my location for a route without stops", async () => {
-      LocationManager.getCurrentPosition.mockResolvedValue(mockPosition(21.5, 52.5));
+      LocationManager.getCurrentPosition.mockResolvedValue(
+        mockPosition(21.5, 52.5),
+      );
       jest
         .mocked(suggestRoutePlaces)
         .mockResolvedValue(axiosResponse(suggestionSet));
@@ -305,8 +342,12 @@ describe("SuggestionsView", () => {
 
       await askWithNote();
 
-      expect(await screen.findByRole("button", { name: /Finding places…/ })).toBeBusy();
-      expect(screen.queryByText("This can take up to half a minute")).not.toBeOnTheScreen();
+      expect(
+        await screen.findByRole("button", { name: /Finding places…/ }),
+      ).toBeBusy();
+      expect(
+        screen.queryByText("This can take up to half a minute"),
+      ).not.toBeOnTheScreen();
       expect(suggestRoutePlaces).not.toHaveBeenCalled();
     });
 
@@ -346,7 +387,9 @@ describe("SuggestionsView", () => {
     });
 
     it("cannot ask for a full route", async () => {
-      const { view } = renderView({ route: { ...pickedRoute, stops: tenStops() } });
+      const { view } = renderView({
+        route: { ...pickedRoute, stops: tenStops() },
+      });
       await view;
 
       expect(askButton(/Route is full · 10 stops/)).toBeDisabled();
@@ -364,7 +407,9 @@ describe("SuggestionsView", () => {
           "You can see these suggestions, but you can't ask for new ones or add them to this route.",
         ),
       ).toBeOnTheScreen();
-      expect(screen.queryByRole("button", { name: /Ask AI/ })).not.toBeOnTheScreen();
+      expect(
+        screen.queryByRole("button", { name: /Ask AI/ }),
+      ).not.toBeOnTheScreen();
       expect(
         screen.queryByRole("button", { name: "Edit my interests" }),
       ).not.toBeOnTheScreen();
@@ -376,13 +421,17 @@ describe("SuggestionsView", () => {
 
   describe("suggestion list", () => {
     it("lists the suggestions with who asked and the place credit", async () => {
-      const { view, onSelectSuggestion } = renderView({ suggestions: suggestionSet });
+      const { view, onSelectSuggestion } = renderView({
+        suggestions: suggestionSet,
+      });
       await view;
 
       expect(screen.getByText("AI suggestions")).toBeOnTheScreen();
       expect(screen.getByText("National Museum")).toBeOnTheScreen();
       expect(screen.getByText("Łazienki Park")).toBeOnTheScreen();
-      expect(screen.getByText("Places © OpenStreetMap contributors")).toBeOnTheScreen();
+      expect(
+        screen.getByText("Places © OpenStreetMap contributors"),
+      ).toBeOnTheScreen();
 
       await fireEvent.press(screen.getByText("Łazienki Park"));
 
@@ -390,7 +439,10 @@ describe("SuggestionsView", () => {
     });
 
     it("adds a suggestion to the route and drops it from the list", async () => {
-      const updated = makeRoute({ id: 300, stops: [stop, makeRouteStop({ id: 402 })] });
+      const updated = makeRoute({
+        id: 300,
+        stops: [stop, makeRouteStop({ id: 402 })],
+      });
       jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(updated));
       const { view } = renderView({
         suggestions: suggestionSet,
@@ -399,7 +451,9 @@ describe("SuggestionsView", () => {
       const { queryClient } = await view;
 
       await fireEvent.press(
-        screen.getByRole("button", { name: "Add National Museum to the route" }),
+        screen.getByRole("button", {
+          name: "Add National Museum to the route",
+        }),
       );
 
       await waitFor(() =>
@@ -421,7 +475,9 @@ describe("SuggestionsView", () => {
       const { queryClient } = await view;
 
       await fireEvent.press(
-        screen.getByRole("button", { name: "Add National Museum to the route" }),
+        screen.getByRole("button", {
+          name: "Add National Museum to the route",
+        }),
       );
 
       await waitFor(() =>
@@ -438,7 +494,9 @@ describe("SuggestionsView", () => {
       await view;
 
       await fireEvent.press(
-        screen.getByRole("button", { name: "Add National Museum to the route" }),
+        screen.getByRole("button", {
+          name: "Add National Museum to the route",
+        }),
       );
 
       const adding = await screen.findByRole("button", {
@@ -446,7 +504,9 @@ describe("SuggestionsView", () => {
         busy: true,
       });
       expect(adding).toBeDisabled();
-      const other = screen.getByRole("button", { name: "Add Łazienki Park to the route" });
+      const other = screen.getByRole("button", {
+        name: "Add Łazienki Park to the route",
+      });
       expect(other).not.toBeBusy();
       expect(other).toBeDisabled();
     });
@@ -459,7 +519,9 @@ describe("SuggestionsView", () => {
       await view;
 
       expect(
-        screen.getByRole("button", { name: "Add National Museum to the route" }),
+        screen.getByRole("button", {
+          name: "Add National Museum to the route",
+        }),
       ).toBeDisabled();
     });
   });
@@ -474,27 +536,26 @@ describe("SuggestionsView", () => {
     });
 
     it.each([
-      [
-        "an editor",
-        pickedRoute,
-        "Ask AI again for more places.",
-      ],
+      ["an editor", pickedRoute, "Ask AI again for more places."],
       [
         "a viewer",
         { ...pickedRoute, canEdit: false },
         "Everything AI suggested is on the route now.",
       ],
-    ])("tells %s that every suggestion was added", async (_label, route, description) => {
-      const { view } = renderView({
-        route,
-        suggestions: makeSuggestions({ suggestions: [] }),
-      });
-      await view;
+    ])(
+      "tells %s that every suggestion was added",
+      async (_label, route, description) => {
+        const { view } = renderView({
+          route,
+          suggestions: makeSuggestions({ suggestions: [] }),
+        });
+        await view;
 
-      expect(screen.getByText("All suggestions added")).toBeOnTheScreen();
-      expect(screen.getByText(description)).toBeOnTheScreen();
-      expect(screen.queryByText("AI suggestions")).not.toBeOnTheScreen();
-    });
+        expect(screen.getByText("All suggestions added")).toBeOnTheScreen();
+        expect(screen.getByText(description)).toBeOnTheScreen();
+        expect(screen.queryByText("AI suggestions")).not.toBeOnTheScreen();
+      },
+    );
 
     it.each([
       [
@@ -512,13 +573,16 @@ describe("SuggestionsView", () => {
         pickedRoute,
         "Ask AI for up to 8 real places near this route, based on everyone's picks.",
       ],
-    ])("explains to %s that nobody asked yet", async (_label, route, description) => {
-      const { view } = renderView({ route, suggestions: null });
-      await view;
+    ])(
+      "explains to %s that nobody asked yet",
+      async (_label, route, description) => {
+        const { view } = renderView({ route, suggestions: null });
+        await view;
 
-      expect(screen.getByText("No suggestions yet")).toBeOnTheScreen();
-      expect(screen.getByText(description)).toBeOnTheScreen();
-    });
+        expect(screen.getByText("No suggestions yet")).toBeOnTheScreen();
+        expect(screen.getByText(description)).toBeOnTheScreen();
+      },
+    );
   });
 
   describe("selected suggestion", () => {
@@ -543,16 +607,22 @@ describe("SuggestionsView", () => {
       let resolveAdd!: (value: unknown) => void;
       jest
         .mocked(addRouteStop)
-        .mockReturnValue(new Promise((resolve) => (resolveAdd = resolve)) as never);
+        .mockReturnValue(
+          new Promise((resolve) => (resolveAdd = resolve)) as never,
+        );
       const { view } = renderView({
         suggestions: suggestionSet,
         selectedSuggestionId: 702,
       });
       await view;
 
-      await fireEvent.press(screen.getByRole("button", { name: /Add to route/ }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Add to route/ }),
+      );
 
-      expect(await screen.findByRole("button", { name: /Adding…/ })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: /Adding…/ }),
+      ).toBeDisabled();
       expect(addRouteStop).toHaveBeenCalledWith(300, park.place);
       await act(async () => resolveAdd(axiosResponse(makeRoute())));
     });

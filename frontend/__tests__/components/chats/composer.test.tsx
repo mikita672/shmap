@@ -65,11 +65,15 @@ describe("Composer", () => {
     await renderComposer({ onSendPlace, onStartRoute });
 
     await fireEvent.press(screen.getByRole("button", { name: "Attach" }));
-    await fireEvent.press(await screen.findByRole("menuitem", { name: /Send place/ }));
+    await fireEvent.press(
+      await screen.findByRole("menuitem", { name: /Send place/ }),
+    );
     expect(onSendPlace).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByRole("button", { name: "Attach" }));
-    await fireEvent.press(await screen.findByRole("menuitem", { name: /Start shared route/ }));
+    await fireEvent.press(
+      await screen.findByRole("menuitem", { name: /Start shared route/ }),
+    );
     expect(onStartRoute).toHaveBeenCalledTimes(1);
   });
 });

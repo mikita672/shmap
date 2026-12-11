@@ -14,14 +14,18 @@ describe("PillButton", () => {
   });
 
   it("uses an accessibility label when one is given", async () => {
-    await renderWithProviders(<PillButton label="Add" accessibilityLabel="Add Anna" />);
+    await renderWithProviders(
+      <PillButton label="Add" accessibilityLabel="Add Anna" />,
+    );
 
     expect(screen.getByRole("button", { name: "Add Anna" })).toBeOnTheScreen();
   });
 
   it("cannot be pressed while disabled", async () => {
     const onPress = jest.fn();
-    await renderWithProviders(<PillButton label="Add" disabled onPress={onPress} />);
+    await renderWithProviders(
+      <PillButton label="Add" disabled onPress={onPress} />,
+    );
 
     const button = screen.getByRole("button", { name: "Add" });
     expect(button).toBeDisabled();

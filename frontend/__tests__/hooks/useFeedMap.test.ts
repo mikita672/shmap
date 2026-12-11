@@ -12,7 +12,9 @@ describe("useFeedMap", () => {
     const data = { routes: [makeFeedRoute()] };
     jest.mocked(getFeedMap).mockResolvedValue(axiosResponse(data));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useFeedMap(true));
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useFeedMap(true),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(data);

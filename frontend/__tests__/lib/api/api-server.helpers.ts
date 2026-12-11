@@ -59,7 +59,11 @@ export function installFakeApiServer(): FakeServer {
 }
 
 /** Answers the next request with `data` (and `status`). */
-export function respondOnce(server: FakeServer, data: unknown, status = 200): void {
+export function respondOnce(
+  server: FakeServer,
+  data: unknown,
+  status = 200,
+): void {
   server.mockImplementationOnce(async (config) => reply(config, data, status));
 }
 
@@ -76,7 +80,8 @@ export function sentRequests(server: FakeServer): SentRequest[] {
   return server.mock.calls.map(([config]) => ({
     method: (config.method ?? "get").toUpperCase(),
     uri: apiClient.getUri(config),
-    body: typeof config.data === "string" ? JSON.parse(config.data) : config.data,
+    body:
+      typeof config.data === "string" ? JSON.parse(config.data) : config.data,
     timeout: config.timeout,
     contentType: config.headers["Content-Type"],
   }));

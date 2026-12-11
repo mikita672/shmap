@@ -1,18 +1,31 @@
 import { waitFor } from "@testing-library/react-native";
 
-import { blockedUsersQueryOptions, useBlockedUsers } from "@/hooks/useBlockedUsers";
+import {
+  blockedUsersQueryOptions,
+  useBlockedUsers,
+} from "@/hooks/useBlockedUsers";
 import { getBlockedUsers } from "@/lib/api/blocks";
-import { axiosError, axiosResponse, makeBlockedUser, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeBlockedUser,
+  makeUser,
+} from "@/test/fixtures";
 import { renderHookWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/blocks");
 
 describe("useBlockedUsers", () => {
   it("loads the blocked users into the ['blocks'] query", async () => {
-    const blocked = [makeBlockedUser(), makeBlockedUser({ user: makeUser({ id: 9 }) })];
+    const blocked = [
+      makeBlockedUser(),
+      makeBlockedUser({ user: makeUser({ id: 9 }) }),
+    ];
     jest.mocked(getBlockedUsers).mockResolvedValue(axiosResponse(blocked));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useBlockedUsers());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useBlockedUsers(),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(blocked);

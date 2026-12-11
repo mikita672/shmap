@@ -1,6 +1,9 @@
 import { screen, userEvent } from "@testing-library/react-native";
 
-import { RouteCardFooter, RouteCardHeader } from "@/components/feed/route-card-parts";
+import {
+  RouteCardFooter,
+  RouteCardHeader,
+} from "@/components/feed/route-card-parts";
 import {
   FIXED_DATE,
   makeEmptyPath,
@@ -15,21 +18,30 @@ import { queryAllHosts } from "../ui/ui.helpers";
 const COMPLETED = new Date(FIXED_DATE).getTime();
 const FIVE_MINUTES_LATER = COMPLETED + 5 * 60 * 1000;
 
-const anna = makeUser({ id: 2, firstName: "Anna", lastName: "Nowak", avatarUrl: "https://cdn.shmap.test/anna.jpg" });
+const anna = makeUser({
+  id: 2,
+  firstName: "Anna",
+  lastName: "Nowak",
+  avatarUrl: "https://cdn.shmap.test/anna.jpg",
+});
 const piotr = makeUser({ id: 3, firstName: "Piotr", lastName: "Zieliński" });
 const me = makeUser({ id: 1, firstName: "Jan", lastName: "Kowalski" });
 
 describe("RouteCardHeader", () => {
   it("shows the author with their photo and how long ago the route was finished", async () => {
     await renderWithProviders(
-      <RouteCardHeader route={makeFeedRoute({ participants: [anna] })} now={FIVE_MINUTES_LATER} />,
+      <RouteCardHeader
+        route={makeFeedRoute({ participants: [anna] })}
+        now={FIVE_MINUTES_LATER}
+      />,
     );
 
     expect(screen.getByText("Anna Nowak")).toBeOnTheScreen();
     expect(screen.getByText("5m ago")).toBeOnTheScreen();
-    expect(queryAllHosts("ViewManagerAdapter_ExpoImage")[0]).toHaveProp("source", [
-      { uri: "https://cdn.shmap.test/anna.jpg" },
-    ]);
+    expect(queryAllHosts("ViewManagerAdapter_ExpoImage")[0]).toHaveProp(
+      "source",
+      [{ uri: "https://cdn.shmap.test/anna.jpg" }],
+    );
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
   });
 
@@ -55,7 +67,9 @@ describe("RouteCardHeader", () => {
       />,
     );
 
-    const header = screen.getByRole("button", { name: "Open Anna Nowak's profile" });
+    const header = screen.getByRole("button", {
+      name: "Open Anna Nowak's profile",
+    });
     expect(header).toHaveTextContent(/with Piotr · 5m ago/);
     await userEvent.setup().press(header);
 
@@ -64,7 +78,10 @@ describe("RouteCardHeader", () => {
 
   it("falls back to the placeholder avatar without participants", async () => {
     await renderWithProviders(
-      <RouteCardHeader route={makeFeedRoute({ participants: [] })} now={FIVE_MINUTES_LATER} />,
+      <RouteCardHeader
+        route={makeFeedRoute({ participants: [] })}
+        now={FIVE_MINUTES_LATER}
+      />,
     );
 
     expect(queryAllHosts("ViewManagerAdapter_ExpoImage")).toHaveLength(0);
@@ -76,7 +93,12 @@ describe("RouteCardHeader", () => {
 describe("RouteCardFooter", () => {
   it("shows the route name, stop count and distance of a ready path", async () => {
     await renderWithProviders(
-      <RouteCardFooter route={makeFeedRoute({ name: "Old Town walk", path: makeReadyPath({ distanceMeters: 2_400 }) })} />,
+      <RouteCardFooter
+        route={makeFeedRoute({
+          name: "Old Town walk",
+          path: makeReadyPath({ distanceMeters: 2_400 }),
+        })}
+      />,
     );
 
     expect(screen.getByText("Old Town walk")).toBeOnTheScreen();

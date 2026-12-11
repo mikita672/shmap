@@ -1,10 +1,19 @@
-import { DARK_PALETTE, LIGHT_PALETTE, type MapPalette } from "@/lib/map-style/palette";
+import {
+  DARK_PALETTE,
+  LIGHT_PALETTE,
+  type MapPalette,
+} from "@/lib/map-style/palette";
 
-const NUMBER_KEYS = ["reliefBrightness", "reliefSaturation", "patternOpacity"] as const;
+const NUMBER_KEYS = [
+  "reliefBrightness",
+  "reliefSaturation",
+  "patternOpacity",
+] as const;
 
 function colorEntries(palette: MapPalette) {
   return Object.entries(palette).filter(
-    ([key]) => key !== "light" && !(NUMBER_KEYS as readonly string[]).includes(key),
+    ([key]) =>
+      key !== "light" && !(NUMBER_KEYS as readonly string[]).includes(key),
   );
 }
 
@@ -14,7 +23,10 @@ describe.each([
 ])("%s", (_, palette) => {
   it("uses six-digit hex colors", () => {
     for (const [key, value] of colorEntries(palette)) {
-      expect([key, value]).toEqual([key, expect.stringMatching(/^#[0-9A-Fa-f]{6}$/)]);
+      expect([key, value]).toEqual([
+        key,
+        expect.stringMatching(/^#[0-9A-Fa-f]{6}$/),
+      ]);
     }
   });
 
@@ -39,7 +51,9 @@ describe.each([
 
 describe("palettes", () => {
   it("define the same keys", () => {
-    expect(Object.keys(DARK_PALETTE).sort()).toEqual(Object.keys(LIGHT_PALETTE).sort());
+    expect(Object.keys(DARK_PALETTE).sort()).toEqual(
+      Object.keys(LIGHT_PALETTE).sort(),
+    );
   });
 
   it("give every map color a dark variant", () => {

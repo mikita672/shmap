@@ -16,7 +16,9 @@ describe("getGoogleMapsDirectionsUrl", () => {
   });
 
   it("navigates to a single stop from the current location", () => {
-    expect(getGoogleMapsDirectionsUrl([stop(52.2297, 21.0122)], "WALKING")).toBe(
+    expect(
+      getGoogleMapsDirectionsUrl([stop(52.2297, 21.0122)], "WALKING"),
+    ).toBe(
       "https://www.google.com/maps/dir/?api=1&destination=52.2297%2C21.0122&travelmode=walking&dir_action=navigate",
     );
   });
@@ -41,7 +43,10 @@ describe("getGoogleMapsDirectionsUrl", () => {
 
   it("decodes back to the coordinates of every stop", () => {
     const url = new URL(
-      getGoogleMapsDirectionsUrl([stop(-33.8688, 151.2093), stop(50.0647, 19.945)], "WALKING")!,
+      getGoogleMapsDirectionsUrl(
+        [stop(-33.8688, 151.2093), stop(50.0647, 19.945)],
+        "WALKING",
+      )!,
     );
 
     expect(url.searchParams.get("destination")).toBe("50.0647,19.945");

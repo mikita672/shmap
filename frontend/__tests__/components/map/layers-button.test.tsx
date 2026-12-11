@@ -43,7 +43,9 @@ describe("LayersButton", () => {
     const onPress = jest.fn();
     await renderWithProviders(<LayersButton on={false} onPress={onPress} />);
 
-    await fireEvent.press(screen.getByRole("switch", { name: "Friends' routes" }));
+    await fireEvent.press(
+      screen.getByRole("switch", { name: "Friends' routes" }),
+    );
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });

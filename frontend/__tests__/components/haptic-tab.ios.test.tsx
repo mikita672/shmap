@@ -27,7 +27,9 @@ describe("HapticTab (iOS)", () => {
       nativeEvent: {},
     });
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
     expect(onPressIn).toHaveBeenCalledTimes(1);
   });
 

@@ -2,7 +2,11 @@ import { createRef } from "react";
 import type { View } from "react-native";
 import { screen, userEvent } from "@testing-library/react-native";
 
-import { Button, buttonTextVariants, buttonVariants } from "@/components/ui/button";
+import {
+  Button,
+  buttonTextVariants,
+  buttonVariants,
+} from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { renderWithProviders } from "@/test/utils";
 
@@ -62,7 +66,9 @@ describe("Button", () => {
         </Button>,
       );
 
-      expect(screen.getByText("Label").props.className).toContain(expectedClass);
+      expect(screen.getByText("Label").props.className).toContain(
+        expectedClass,
+      );
     },
   );
 
@@ -81,7 +87,10 @@ describe("Button", () => {
   it.each([
     [{}, ["bg-primary", "h-10"]],
     [{ variant: "destructive" }, ["bg-destructive"]],
-    [{ variant: "secondary", size: "xl" }, ["bg-action", "h-14", "rounded-full"]],
+    [
+      { variant: "secondary", size: "xl" },
+      ["bg-action", "h-14", "rounded-full"],
+    ],
     [{ size: "icon-xl" }, ["h-14", "w-14"]],
   ] as const)("exports container classes for %p", (props, expected) => {
     const classes = buttonVariants(props);
@@ -89,7 +98,9 @@ describe("Button", () => {
   });
 
   it("exports the text classes used for each variant", () => {
-    expect(buttonTextVariants({ variant: "secondary" })).toContain("text-action-foreground");
+    expect(buttonTextVariants({ variant: "secondary" })).toContain(
+      "text-action-foreground",
+    );
     expect(buttonTextVariants({ size: "xl" })).toContain("text-xl");
   });
 });

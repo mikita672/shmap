@@ -9,9 +9,17 @@ import {
   searchUsers,
   updateMe,
 } from "@/lib/api/users";
-import { makeAuthResponse, makeProfile, makeSearchResult } from "@/test/fixtures";
+import {
+  makeAuthResponse,
+  makeProfile,
+  makeSearchResult,
+} from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -44,7 +52,11 @@ describe("users API", () => {
     },
     {
       name: "changePassword",
-      call: () => changePassword({ currentPassword: "old12345", newPassword: "new12345" }),
+      call: () =>
+        changePassword({
+          currentPassword: "old12345",
+          newPassword: "new12345",
+        }),
       method: "PATCH",
       path: "/api/v1/users/me/password",
       body: { currentPassword: "old12345", newPassword: "new12345" },
@@ -60,11 +72,19 @@ describe("users API", () => {
     },
     {
       name: "createAvatarUploadUrl",
-      call: () => createAvatarUploadUrl({ contentType: "image/jpeg", contentLength: 1024 }),
+      call: () =>
+        createAvatarUploadUrl({
+          contentType: "image/jpeg",
+          contentLength: 1024,
+        }),
       method: "POST",
       path: "/api/v1/users/me/avatar/upload-url",
       body: { contentType: "image/jpeg", contentLength: 1024 },
-      data: { uploadUrl: "https://storage.test/u", key: "k", expiresAt: "2026-01-01T00:00:00Z" },
+      data: {
+        uploadUrl: "https://storage.test/u",
+        key: "k",
+        expiresAt: "2026-01-01T00:00:00Z",
+      },
     },
     {
       name: "confirmAvatar",
@@ -90,22 +110,27 @@ describe("users API", () => {
       body: undefined,
       data: [makeSearchResult()],
     },
-  ])("$name sends $method $path", async ({ call, method, path, body, data }) => {
-    respondOnce(server, data);
+  ])(
+    "$name sends $method $path",
+    async ({ call, method, path, body, data }) => {
+      respondOnce(server, data);
 
-    const response = await call();
+      const response = await call();
 
-    expect(response.data).toEqual(data);
-    expect(lastRequest(server)).toEqual(
-      expect.objectContaining({ method, uri: `${API}${path}`, body }),
-    );
-  });
+      expect(response.data).toEqual(data);
+      expect(lastRequest(server)).toEqual(
+        expect.objectContaining({ method, uri: `${API}${path}`, body }),
+      );
+    },
+  );
 
   it("rejects with the server error", async () => {
     respondOnce(server, { message: "Wrong password" }, 400);
 
     await expect(
       changePassword({ currentPassword: "bad", newPassword: "new12345" }),
-    ).rejects.toMatchObject({ response: { status: 400, data: { message: "Wrong password" } } });
+    ).rejects.toMatchObject({
+      response: { status: 400, data: { message: "Wrong password" } },
+    });
   });
 });

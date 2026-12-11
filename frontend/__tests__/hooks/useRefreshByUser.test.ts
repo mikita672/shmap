@@ -14,7 +14,9 @@ function deferred() {
 
 describe("useRefreshByUser", () => {
   it("is not refreshing initially", async () => {
-    const { result } = await renderHook(() => useRefreshByUser(jest.fn(async () => {})));
+    const { result } = await renderHook(() =>
+      useRefreshByUser(jest.fn(async () => {})),
+    );
 
     expect(result.current.isRefetchingByUser).toBe(false);
   });
@@ -40,7 +42,9 @@ describe("useRefreshByUser", () => {
 
   it("clears the refreshing state and rethrows when the refetch fails", async () => {
     const pending = deferred();
-    const { result } = await renderHook(() => useRefreshByUser(() => pending.promise));
+    const { result } = await renderHook(() =>
+      useRefreshByUser(() => pending.promise),
+    );
 
     let refresh!: Promise<void>;
     await act(async () => {

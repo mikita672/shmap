@@ -16,7 +16,11 @@ import {
 } from "@/lib/api/routes";
 import { makePlace, makeRoute, makeRouteSummary } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -33,7 +37,12 @@ describe("routes API", () => {
     },
     {
       name: "createRoute",
-      call: () => createRoute(7, { name: "Old town", travelMode: "WALKING", message: "Let's go" }),
+      call: () =>
+        createRoute(7, {
+          name: "Old town",
+          travelMode: "WALKING",
+          message: "Let's go",
+        }),
       method: "POST",
       path: "/api/v1/chats/7/routes",
       body: { name: "Old town", travelMode: "WALKING", message: "Let's go" },
@@ -105,7 +114,11 @@ describe("routes API", () => {
         }),
       method: "PUT",
       path: "/api/v1/routes/30/completion",
-      body: { finishedOn: "2026-01-14", participantIds: [1, 2], visibility: "FRIENDS" },
+      body: {
+        finishedOn: "2026-01-14",
+        participantIds: [1, 2],
+        visibility: "FRIENDS",
+      },
       data: makeRoute(),
     },
     {
@@ -132,16 +145,24 @@ describe("routes API", () => {
       body: undefined,
       data: { suggestions: [] },
     },
-  ])("$name sends $method $path with the default timeout", async ({ call, method, path, body, data }) => {
-    respondOnce(server, data);
+  ])(
+    "$name sends $method $path with the default timeout",
+    async ({ call, method, path, body, data }) => {
+      respondOnce(server, data);
 
-    const response = await call();
+      const response = await call();
 
-    expect(response.data).toEqual(data);
-    expect(lastRequest(server)).toEqual(
-      expect.objectContaining({ method, uri: `${API}${path}`, body, timeout: 15_000 }),
-    );
-  });
+      expect(response.data).toEqual(data);
+      expect(lastRequest(server)).toEqual(
+        expect.objectContaining({
+          method,
+          uri: `${API}${path}`,
+          body,
+          timeout: 15_000,
+        }),
+      );
+    },
+  );
 
   it("suggestRoutePlaces posts the request with a 45 s timeout for the AI planner", async () => {
     const suggestions = { suggestions: [] };

@@ -8,9 +8,10 @@ import { makePlace, makeRouteStop, makeUser } from "@/test/fixtures";
 
 // Drag gestures cannot be driven in Jest, so the real Sortable.Grid is wrapped to record
 // its props; the test then calls onDragEnd the way the library does after a drop.
-const mockGridProps: { current: SortableGridProps<RouteStopResponse> | null } = {
-  current: null,
-};
+const mockGridProps: { current: SortableGridProps<RouteStopResponse> | null } =
+  {
+    current: null,
+  };
 jest.mock("react-native-sortables", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const actual = jest.requireActual<typeof import("react-native-sortables")>(
@@ -33,7 +34,11 @@ jest.mock("react-native-sortables", () => {
 const stops = [
   makeRouteStop({
     id: 401,
-    place: makePlace({ name: "Palace of Culture", osmKey: "tourism", osmValue: "attraction" }),
+    place: makePlace({
+      name: "Palace of Culture",
+      osmKey: "tourism",
+      osmValue: "attraction",
+    }),
     addedBy: makeUser({ id: 1, firstName: "Jan" }),
   }),
   makeRouteStop({
@@ -65,7 +70,9 @@ function connectorLines(stopName: string) {
         typeof node.props.className === "string" &&
         node.props.className.includes("w-0.5"),
     )
-    .map((node) => (node.props.className.includes("top-0") ? "above" : "below"));
+    .map((node) =>
+      node.props.className.includes("top-0") ? "above" : "below",
+    );
 }
 
 describe("StopList", () => {
@@ -117,7 +124,9 @@ describe("StopList", () => {
       <Harness stops={stops} canReorder={false} onSelectStop={onSelectStop} />,
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Stop 2: Old Town" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Stop 2: Old Town" }),
+    );
 
     expect(onSelectStop).toHaveBeenCalledWith(402);
   });

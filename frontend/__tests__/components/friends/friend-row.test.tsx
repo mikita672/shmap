@@ -19,10 +19,18 @@ describe("FriendRow", () => {
   it("calls onLongPress on a long press", async () => {
     const onLongPress = jest.fn();
     await render(
-      <FriendRow variant="plain" {...base} onPress={jest.fn()} onLongPress={onLongPress} />,
+      <FriendRow
+        variant="plain"
+        {...base}
+        onPress={jest.fn()}
+        onLongPress={onLongPress}
+      />,
     );
 
-    await fireEvent(screen.getByRole("button", { name: /Anna Nowak/ }), "longPress");
+    await fireEvent(
+      screen.getByRole("button", { name: /Anna Nowak/ }),
+      "longPress",
+    );
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 
@@ -34,7 +42,9 @@ describe("FriendRow", () => {
 
   it("keeps a long-press-only row enabled without the button role", async () => {
     const onLongPress = jest.fn();
-    await render(<FriendRow variant="plain" {...base} onLongPress={onLongPress} />);
+    await render(
+      <FriendRow variant="plain" {...base} onLongPress={onLongPress} />,
+    );
 
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
     await fireEvent(screen.getByText("Anna Nowak"), "longPress");
@@ -51,17 +61,25 @@ describe("FriendRow", () => {
     await render(<FriendRow variant="plain" {...base} verified />);
 
     expect(
-      screen.queryByText("Shmap confirmed that this account belongs to Anna Nowak"),
+      screen.queryByText(
+        "Shmap confirmed that this account belongs to Anna Nowak",
+      ),
     ).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Verified account" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Verified account" }),
+    );
     expect(
-      screen.getByText("Shmap confirmed that this account belongs to Anna Nowak"),
+      screen.getByText(
+        "Shmap confirmed that this account belongs to Anna Nowak",
+      ),
     ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     expect(
-      screen.queryByText("Shmap confirmed that this account belongs to Anna Nowak"),
+      screen.queryByText(
+        "Shmap confirmed that this account belongs to Anna Nowak",
+      ),
     ).not.toBeOnTheScreen();
   });
 
@@ -70,10 +88,17 @@ describe("FriendRow", () => {
       const onMessage = jest.fn();
       const onMore = jest.fn();
       await render(
-        <FriendRow variant="actions" {...base} onMessage={onMessage} onMore={onMore} />,
+        <FriendRow
+          variant="actions"
+          {...base}
+          onMessage={onMessage}
+          onMore={onMore}
+        />,
       );
 
-      await fireEvent.press(screen.getByRole("button", { name: "Message Anna Nowak" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Message Anna Nowak" }),
+      );
       await fireEvent.press(
         screen.getByRole("button", { name: "More actions for Anna Nowak" }),
       );
@@ -83,9 +108,13 @@ describe("FriendRow", () => {
     });
 
     it("disables Message when there is no message handler", async () => {
-      await render(<FriendRow variant="actions" {...base} onMore={jest.fn()} />);
+      await render(
+        <FriendRow variant="actions" {...base} onMore={jest.fn()} />,
+      );
 
-      expect(screen.getByRole("button", { name: "Message Anna Nowak" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Message Anna Nowak" }),
+      ).toBeDisabled();
       expect(
         screen.getByRole("button", { name: "More actions for Anna Nowak" }),
       ).toBeEnabled();
@@ -104,8 +133,12 @@ describe("FriendRow", () => {
         />,
       );
 
-      const message = screen.getByRole("button", { name: "Message Anna Nowak" });
-      const more = screen.getByRole("button", { name: "More actions for Anna Nowak" });
+      const message = screen.getByRole("button", {
+        name: "Message Anna Nowak",
+      });
+      const more = screen.getByRole("button", {
+        name: "More actions for Anna Nowak",
+      });
       expect(message).toBeDisabled();
       expect(more).toBeDisabled();
 
@@ -121,11 +154,20 @@ describe("FriendRow", () => {
       const onAccept = jest.fn();
       const onDecline = jest.fn();
       await render(
-        <FriendRow variant="request" {...base} onAccept={onAccept} onDecline={onDecline} />,
+        <FriendRow
+          variant="request"
+          {...base}
+          onAccept={onAccept}
+          onDecline={onDecline}
+        />,
       );
 
-      await fireEvent.press(screen.getByRole("button", { name: "Accept Anna Nowak" }));
-      await fireEvent.press(screen.getByRole("button", { name: "Decline Anna Nowak" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Accept Anna Nowak" }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Decline Anna Nowak" }),
+      );
 
       expect(onAccept).toHaveBeenCalledTimes(1);
       expect(onDecline).toHaveBeenCalledTimes(1);
@@ -142,8 +184,12 @@ describe("FriendRow", () => {
         />,
       );
 
-      expect(screen.getByRole("button", { name: "Accept Anna Nowak" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Decline Anna Nowak" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Accept Anna Nowak" }),
+      ).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Decline Anna Nowak" }),
+      ).toBeDisabled();
     });
   });
 
@@ -152,7 +198,9 @@ describe("FriendRow", () => {
       const onCancel = jest.fn();
       await render(<FriendRow variant="sent" {...base} onCancel={onCancel} />);
 
-      const button = screen.getByRole("button", { name: "Cancel request to Anna Nowak" });
+      const button = screen.getByRole("button", {
+        name: "Cancel request to Anna Nowak",
+      });
       expect(button).toHaveTextContent("Cancel");
 
       await fireEvent.press(button);
@@ -161,10 +209,18 @@ describe("FriendRow", () => {
 
     it("uses a custom label and can be disabled", async () => {
       await render(
-        <FriendRow variant="sent" {...base} label="Requested" disabled onCancel={jest.fn()} />,
+        <FriendRow
+          variant="sent"
+          {...base}
+          label="Requested"
+          disabled
+          onCancel={jest.fn()}
+        />,
       );
 
-      const button = screen.getByRole("button", { name: "Cancel request to Anna Nowak" });
+      const button = screen.getByRole("button", {
+        name: "Cancel request to Anna Nowak",
+      });
       expect(button).toHaveTextContent("Requested");
       expect(button).toBeDisabled();
     });
@@ -175,11 +231,20 @@ describe("FriendRow", () => {
       const onAdd = jest.fn();
       const onDismiss = jest.fn();
       await render(
-        <FriendRow variant="suggestion" {...base} onAdd={onAdd} onDismiss={onDismiss} />,
+        <FriendRow
+          variant="suggestion"
+          {...base}
+          onAdd={onAdd}
+          onDismiss={onDismiss}
+        />,
       );
 
-      await fireEvent.press(screen.getByRole("button", { name: "Add Anna Nowak" }));
-      await fireEvent.press(screen.getByRole("button", { name: "Dismiss Anna Nowak" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Add Anna Nowak" }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Dismiss Anna Nowak" }),
+      );
 
       expect(onAdd).toHaveBeenCalledTimes(1);
       expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -196,8 +261,12 @@ describe("FriendRow", () => {
         />,
       );
 
-      expect(screen.getByRole("button", { name: "Add Anna Nowak" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Dismiss Anna Nowak" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Add Anna Nowak" }),
+      ).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Dismiss Anna Nowak" }),
+      ).toBeDisabled();
     });
   });
 
@@ -205,26 +274,33 @@ describe("FriendRow", () => {
     ["add", "Add Anna Nowak", "Add"],
     ["accept", "Accept Anna Nowak", "Accept"],
     ["unblock", "Unblock Anna Nowak", "Unblock"],
-  ] as const)("%s variant calls its single action", async (variant, name, label) => {
-    const action = jest.fn();
-    const props =
-      variant === "add"
-        ? { variant, onAdd: action }
-        : variant === "accept"
-          ? { variant, onAccept: action }
-          : { variant, onUnblock: action };
-    await render(<FriendRow {...base} {...props} />);
+  ] as const)(
+    "%s variant calls its single action",
+    async (variant, name, label) => {
+      const action = jest.fn();
+      const props =
+        variant === "add"
+          ? { variant, onAdd: action }
+          : variant === "accept"
+            ? { variant, onAccept: action }
+            : { variant, onUnblock: action };
+      await render(<FriendRow {...base} {...props} />);
 
-    const button = screen.getByRole("button", { name });
-    expect(button).toHaveTextContent(label);
-    await fireEvent.press(button);
-    expect(action).toHaveBeenCalledTimes(1);
-  });
+      const button = screen.getByRole("button", { name });
+      expect(button).toHaveTextContent(label);
+      await fireEvent.press(button);
+      expect(action).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it.each([
     ["add", { variant: "add", onAdd: jest.fn() }, "Add Anna Nowak"],
     ["accept", { variant: "accept", onAccept: jest.fn() }, "Accept Anna Nowak"],
-    ["unblock", { variant: "unblock", onUnblock: jest.fn() }, "Unblock Anna Nowak"],
+    [
+      "unblock",
+      { variant: "unblock", onUnblock: jest.fn() },
+      "Unblock Anna Nowak",
+    ],
   ] as const)("%s variant can be disabled", async (_variant, props, name) => {
     await render(<FriendRow {...base} {...props} disabled />);
 

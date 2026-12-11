@@ -1,6 +1,9 @@
 import { screen, userEvent, within } from "@testing-library/react-native";
 
-import { ConfirmCard, type ConfirmCardProps } from "@/components/ui/confirm-card";
+import {
+  ConfirmCard,
+  type ConfirmCardProps,
+} from "@/components/ui/confirm-card";
 import { renderWithProviders } from "@/test/utils";
 
 import { materialGlyph } from "./ui.helpers";
@@ -28,7 +31,9 @@ describe("ConfirmCard", () => {
     await renderCard().view;
 
     expect(screen.getByText("Block Anna?")).toBeOnTheScreen();
-    expect(screen.getByText("She won't be able to find you.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("She won't be able to find you."),
+    ).toBeOnTheScreen();
     // Once in the header circle and once inside the destructive button.
     expect(screen.getAllByText(materialGlyph("block"))).toHaveLength(2);
   });
@@ -50,16 +55,25 @@ describe("ConfirmCard", () => {
 
     const confirm = screen.getByRole("button", { name: /Block$/ });
     expect(within(confirm).getByText(materialGlyph("block"))).toBeOnTheScreen();
-    expect(within(confirm).getByText("Block").props.className).toContain("font-medium");
-    expect(within(confirm).getByText("Block").props.className).toContain("text-white");
+    expect(within(confirm).getByText("Block").props.className).toContain(
+      "font-medium",
+    );
+    expect(within(confirm).getByText("Block").props.className).toContain(
+      "text-white",
+    );
   });
 
   it("drops the icon from a non-destructive confirm button", async () => {
-    await renderCard({ destructive: false, icon: "logout", confirmLabel: "OK" }).view;
+    await renderCard({ destructive: false, icon: "logout", confirmLabel: "OK" })
+      .view;
 
     const confirm = screen.getByRole("button", { name: "OK" });
-    expect(within(confirm).queryByText(materialGlyph("logout"))).not.toBeOnTheScreen();
-    expect(within(confirm).getByText("OK").props.className).toContain("text-primary-foreground");
+    expect(
+      within(confirm).queryByText(materialGlyph("logout")),
+    ).not.toBeOnTheScreen();
+    expect(within(confirm).getByText("OK").props.className).toContain(
+      "text-primary-foreground",
+    );
   });
 
   it("shows the pending label and disables both buttons while pending", async () => {

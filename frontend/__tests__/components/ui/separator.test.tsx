@@ -15,7 +15,9 @@ describe("Separator", () => {
   });
 
   it("draws a vertical line", async () => {
-    await renderWithProviders(<Separator testID="line" orientation="vertical" />);
+    await renderWithProviders(
+      <Separator testID="line" orientation="vertical" />,
+    );
 
     const line = screen.getByTestId("line", { includeHiddenElements: true });
     expect(line).toHaveProp("aria-orientation", "vertical");
@@ -23,7 +25,9 @@ describe("Separator", () => {
   });
 
   it("is announced as a separator when not decorative", async () => {
-    await renderWithProviders(<Separator testID="line" decorative={false} className="my-2" />);
+    await renderWithProviders(
+      <Separator testID="line" decorative={false} className="my-2" />,
+    );
 
     const line = screen.getByTestId("line");
     expect(line).toHaveProp("role", "separator");

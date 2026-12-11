@@ -9,7 +9,9 @@ jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
 function openLink(username: string, isAuthenticated: boolean) {
   jest.mocked(useLocalSearchParams).mockReturnValue({ username });
-  return renderWithProviders(<ProfileLinkScreen />, { auth: { isAuthenticated } });
+  return renderWithProviders(<ProfileLinkScreen />, {
+    auth: { isAuthenticated },
+  });
 }
 
 describe("app/u/[username] (profile share link)", () => {

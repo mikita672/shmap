@@ -25,23 +25,30 @@ const SUMMARY: AchievementsSummary = {
   ],
 };
 
-const header = () => screen.getByRole("button", { name: "3 of 11 achievements" });
+const header = () =>
+  screen.getByRole("button", { name: "3 of 11 achievements" });
 
 describe("AchievementsCard", () => {
   it("renders nothing without any series", async () => {
-    await renderWithProviders(<AchievementsCard summary={{ earnedCount: 0, series: [] }} />);
+    await renderWithProviders(
+      <AchievementsCard summary={{ earnedCount: 0, series: [] }} />,
+    );
 
     expect(screen.toJSON()).toBeNull();
   });
 
   it("starts collapsed with the earned count and one chip per series", async () => {
-    await renderWithProviders(<AchievementsCard summary={SUMMARY} className="mx-6" />);
+    await renderWithProviders(
+      <AchievementsCard summary={SUMMARY} className="mx-6" />,
+    );
 
     expect(header()).toBeCollapsed();
     expect(header()).toHaveTextContent(
       `3 / 11achievements${materialGlyph("route")}${materialGlyph("workspace-premium")}${materialGlyph("expand-more")}`,
     );
-    expect(screen.queryByRole("button", { name: /^Routes,/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /^Routes,/ }),
+    ).not.toBeOnTheScreen();
   });
 
   it("expands into one column per series and collapses again", async () => {
@@ -51,14 +58,22 @@ describe("AchievementsCard", () => {
     await user.press(header());
 
     expect(header()).toBeExpanded();
-    expect(header()).toHaveTextContent(`3 / 11achievements${materialGlyph("expand-less")}`);
-    expect(screen.getByRole("button", { name: "Routes, 4 of 10" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Early member, Before 2027" })).toBeOnTheScreen();
+    expect(header()).toHaveTextContent(
+      `3 / 11achievements${materialGlyph("expand-less")}`,
+    );
+    expect(
+      screen.getByRole("button", { name: "Routes, 4 of 10" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Early member, Before 2027" }),
+    ).toBeOnTheScreen();
 
     await user.press(header());
 
     expect(header()).toBeCollapsed();
-    expect(screen.queryByRole("button", { name: "Routes, 4 of 10" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Routes, 4 of 10" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("opens the levels of a series from its column and closes them", async () => {
@@ -66,13 +81,17 @@ describe("AchievementsCard", () => {
     const user = userEvent.setup();
     await user.press(header());
 
-    await user.press(screen.getByRole("button", { name: "Early member, Before 2027" }));
+    await user.press(
+      screen.getByRole("button", { name: "Early member, Before 2027" }),
+    );
 
     expect(screen.getByText("Joined Shmap before 2027")).toBeOnTheScreen();
 
     await user.press(screen.getByRole("button", { name: "Close" }));
 
-    expect(screen.queryByText("Joined Shmap before 2027")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Joined Shmap before 2027"),
+    ).not.toBeOnTheScreen();
   });
 
   describe("on a narrow screen", () => {
@@ -88,7 +107,9 @@ describe("AchievementsCard", () => {
       await renderWithProviders(<AchievementsCard summary={SUMMARY} />);
 
       expect(screen.getByText(materialGlyph("route"))).toBeOnTheScreen();
-      expect(screen.getByText(materialGlyph("workspace-premium"))).toBeOnTheScreen();
+      expect(
+        screen.getByText(materialGlyph("workspace-premium")),
+      ).toBeOnTheScreen();
     });
   });
 });

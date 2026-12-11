@@ -51,7 +51,9 @@ describe("google-signin in Expo Go", () => {
   it("uses a stub whose configure and hasPlayServices do nothing", async () => {
     const { GoogleSignin } = loadInExpoGo().module;
 
-    expect(GoogleSignin.configure({ webClientId: "web-client-id" })).toBeUndefined();
+    expect(
+      GoogleSignin.configure({ webClientId: "web-client-id" }),
+    ).toBeUndefined();
     await expect(GoogleSignin.hasPlayServices()).resolves.toBeUndefined();
   });
 

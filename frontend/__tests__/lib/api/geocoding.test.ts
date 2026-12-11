@@ -24,10 +24,26 @@ beforeAll(() => {
   axios.defaults.adapter = previous;
 });
 
-function reply(config: InternalAxiosRequestConfig, data: unknown, status = 200): AxiosResponse {
-  const response: AxiosResponse = { data, status, statusText: String(status), headers: {}, config };
+function reply(
+  config: InternalAxiosRequestConfig,
+  data: unknown,
+  status = 200,
+): AxiosResponse {
+  const response: AxiosResponse = {
+    data,
+    status,
+    statusText: String(status),
+    headers: {},
+    config,
+  };
   if (status >= 400) {
-    throw new AxiosError(`Request failed with status code ${status}`, "ERR", config, null, response);
+    throw new AxiosError(
+      `Request failed with status code ${status}`,
+      "ERR",
+      config,
+      null,
+      response,
+    );
   }
   return response;
 }
@@ -75,7 +91,9 @@ describe("searchPlaces", () => {
       reply(config, { type: "FeatureCollection", features }),
     );
 
-    await expect(geocoding.searchPlaces({ query: "  cafe  " })).resolves.toEqual(features);
+    await expect(
+      geocoding.searchPlaces({ query: "  cafe  " }),
+    ).resolves.toEqual(features);
 
     const config = lastPhotonRequest();
     expect(config.baseURL).toBe("https://photon.komoot.io");
@@ -116,7 +134,13 @@ describe("searchPlaces", () => {
   });
 
   it("sends zero values of the optional parameters", async () => {
-    await geocoding.searchPlaces({ query: "cafe", lat: 0, lon: 0, zoom: 0, locationBiasScale: 0 });
+    await geocoding.searchPlaces({
+      query: "cafe",
+      lat: 0,
+      lon: 0,
+      zoom: 0,
+      locationBiasScale: 0,
+    });
 
     expect(lastPhotonRequest().params).toEqual({
       q: "cafe",
@@ -132,16 +156,25 @@ describe("searchPlaces", () => {
   it.each([
     { lat: 52.2, lon: undefined },
     { lat: undefined, lon: 21.01 },
-  ])("sends no location bias when only one coordinate is given (%o)", async ({ lat, lon }) => {
-    await geocoding.searchPlaces({ query: "cafe", lat, lon });
+  ])(
+    "sends no location bias when only one coordinate is given (%o)",
+    async ({ lat, lon }) => {
+      await geocoding.searchPlaces({ query: "cafe", lat, lon });
 
-    expect(lastPhotonRequest().params).toEqual({ q: "cafe", limit: 5, lang: "en" });
-  });
+      expect(lastPhotonRequest().params).toEqual({
+        q: "cafe",
+        limit: 5,
+        lang: "en",
+      });
+    },
+  );
 
   it("rejects when Photon fails", async () => {
     photon.mockImplementationOnce(async (config) => reply(config, {}, 503));
 
-    await expect(geocoding.searchPlaces({ query: "cafe" })).rejects.toMatchObject({
+    await expect(
+      geocoding.searchPlaces({ query: "cafe" }),
+    ).rejects.toMatchObject({
       response: { status: 503 },
     });
   });
@@ -153,13 +186,23 @@ describe("reverseGeocode", () => {
 
     const config = lastPhotonRequest();
     expect(config.url).toBe("/reverse");
-    expect(config.params).toEqual({ lat: 52.2297, lon: 21.0122, lang: "en", limit: 1 });
+    expect(config.params).toEqual({
+      lat: 52.2297,
+      lon: 21.0122,
+      lang: "en",
+      limit: 1,
+    });
   });
 
   it("sends the requested language", async () => {
     await geocoding.reverseGeocode({ lat: 1, lon: 2, lang: "pl" });
 
-    expect(lastPhotonRequest().params).toEqual({ lat: 1, lon: 2, lang: "pl", limit: 1 });
+    expect(lastPhotonRequest().params).toEqual({
+      lat: 1,
+      lon: 2,
+      lang: "pl",
+      limit: 1,
+    });
   });
 
   it("returns the details of the first feature at the requested point", async () => {
@@ -173,7 +216,10 @@ describe("reverseGeocode", () => {
       }),
     );
 
-    const details = await geocoding.reverseGeocode({ lat: 52.2297, lon: 21.0122 });
+    const details = await geocoding.reverseGeocode({
+      lat: 52.2297,
+      lon: 21.0122,
+    });
 
     expect(details).toMatchObject({
       id: "N123",
@@ -187,18 +233,25 @@ describe("reverseGeocode", () => {
   });
 
   it.each([
-    { name: "an empty feature list", data: { type: "FeatureCollection", features: [] } },
+    {
+      name: "an empty feature list",
+      data: { type: "FeatureCollection", features: [] },
+    },
     { name: "a reply without features", data: { type: "FeatureCollection" } },
   ])("returns null for $name", async ({ data }) => {
     photon.mockImplementationOnce(async (config) => reply(config, data));
 
-    await expect(geocoding.reverseGeocode({ lat: 1, lon: 2 })).resolves.toBeNull();
+    await expect(
+      geocoding.reverseGeocode({ lat: 1, lon: 2 }),
+    ).resolves.toBeNull();
   });
 
   it("rejects when Photon fails", async () => {
     photon.mockImplementationOnce(async (config) => reply(config, {}, 500));
 
-    await expect(geocoding.reverseGeocode({ lat: 1, lon: 2 })).rejects.toMatchObject({
+    await expect(
+      geocoding.reverseGeocode({ lat: 1, lon: 2 }),
+    ).rejects.toMatchObject({
       response: { status: 500 },
     });
   });
@@ -229,7 +282,8 @@ describe("featureToPlaceDetails", () => {
     expect(details).toEqual({
       id: "N123",
       name: "National Museum",
-      displayName: "Aleje Jerozolimskie, Śródmieście Południowe, Warsaw, 00-495, Poland",
+      displayName:
+        "Aleje Jerozolimskie, Śródmieście Południowe, Warsaw, 00-495, Poland",
       category: "Museum",
       osmKey: "tourism",
       osmValue: "museum",
@@ -250,7 +304,11 @@ describe("featureToPlaceDetails", () => {
   it.each([
     {
       case: "an unnamed address: street and number, without repeating the street",
-      properties: { street: "Marszałkowska", housenumber: "10", city: "Warsaw" },
+      properties: {
+        street: "Marszałkowska",
+        housenumber: "10",
+        city: "Warsaw",
+      },
       name: "Marszałkowska 10",
       displayName: "Warsaw",
     },
@@ -274,7 +332,12 @@ describe("featureToPlaceDetails", () => {
     },
     {
       case: "only parts equal to the name: district, state and country instead",
-      properties: { name: "Poland", district: "Mokotów", state: "Masovian", country: "Poland" },
+      properties: {
+        name: "Poland",
+        district: "Mokotów",
+        state: "Masovian",
+        country: "Poland",
+      },
       name: "Poland",
       displayName: "Mokotów, Masovian, Poland",
     },
@@ -336,7 +399,11 @@ describe("toSearchPlace", () => {
   });
 
   it("uses the street alone when there is no house number", () => {
-    const place = geocoding.toSearchPlace({ ...base, street: "Marszałkowska", city: "Warsaw" });
+    const place = geocoding.toSearchPlace({
+      ...base,
+      street: "Marszałkowska",
+      city: "Warsaw",
+    });
 
     expect(place.displayName).toBe("Marszałkowska, Warsaw");
   });
@@ -361,9 +428,15 @@ describe("toSearchPlace", () => {
 describe("featureToPlace", () => {
   it("turns a search result into a place at the feature's coordinates", () => {
     const place = geocoding.featureToPlace(
-      feature({ name: "Cafe A", street: "Nowy Świat", housenumber: "5", city: "Warsaw" }, [
-        21.02, 52.23,
-      ]),
+      feature(
+        {
+          name: "Cafe A",
+          street: "Nowy Świat",
+          housenumber: "5",
+          city: "Warsaw",
+        },
+        [21.02, 52.23],
+      ),
     );
 
     expect(place).toMatchObject({
@@ -372,7 +445,11 @@ describe("featureToPlace", () => {
       displayName: "Nowy Świat 5, Warsaw",
       latitude: 52.23,
       longitude: 21.02,
-      details: expect.objectContaining({ category: "Café", latitude: 52.23, longitude: 21.02 }),
+      details: expect.objectContaining({
+        category: "Café",
+        latitude: 52.23,
+        longitude: 21.02,
+      }),
     });
   });
 });
@@ -419,11 +496,14 @@ describe("formatOsmCategory", () => {
     ["natural", "Natural Feature"],
     ["place", "Place"],
     ["building", "Building"],
-  ])("falls back to the %s group name for unknown or missing values", (key, expected) => {
-    expect(geocoding.formatOsmCategory(key, "something_else")).toBe(expected);
-    expect(geocoding.formatOsmCategory(key, undefined)).toBe(expected);
-    expect(geocoding.formatOsmCategory(key, "")).toBe(expected);
-  });
+  ])(
+    "falls back to the %s group name for unknown or missing values",
+    (key, expected) => {
+      expect(geocoding.formatOsmCategory(key, "something_else")).toBe(expected);
+      expect(geocoding.formatOsmCategory(key, undefined)).toBe(expected);
+      expect(geocoding.formatOsmCategory(key, "")).toBe(expected);
+    },
+  );
 
   it.each([
     ["office", "Office"],
@@ -442,7 +522,9 @@ describe("formatOsmCategory", () => {
     ["state", "State / Region"],
     ["country", "Country"],
   ])("uses the Photon type %s for other keys: %s", (type, expected) => {
-    expect(geocoding.formatOsmCategory("boundary", "administrative", type)).toBe(expected);
+    expect(
+      geocoding.formatOsmCategory("boundary", "administrative", type),
+    ).toBe(expected);
   });
 
   it.each([
@@ -454,6 +536,8 @@ describe("formatOsmCategory", () => {
   });
 
   it("prefers the OSM key over the Photon type", () => {
-    expect(geocoding.formatOsmCategory("shop", "bakery", "house")).toBe("Bakery");
+    expect(geocoding.formatOsmCategory("shop", "bakery", "house")).toBe(
+      "Bakery",
+    );
   });
 });

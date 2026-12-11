@@ -18,14 +18,20 @@ describe("ChatHeader", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Go back" }));
     expect(router.back).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", { name: "Chat options" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Chat options" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows the other person of a direct chat and opens their profile and options", async () => {
     const onPress = jest.fn();
     const onMore = jest.fn();
     await renderWithProviders(
-      <ChatHeader chat={makeChat({ members: [anna] })} onPress={onPress} onMore={onMore} />,
+      <ChatHeader
+        chat={makeChat({ members: [anna] })}
+        onPress={onPress}
+        onMore={onMore}
+      />,
     );
 
     expect(screen.getByText("Anna Nowak")).toBeOnTheScreen();
@@ -61,7 +67,9 @@ describe("ChatHeader", () => {
     expect(screen.getByText("Weekend crew")).toBeOnTheScreen();
     expect(screen.getByText("3 members")).toBeOnTheScreen();
     expect(screen.getByText(materialGlyph("groups"))).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Weekend crew/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Weekend crew/ }),
+    ).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Chat options" })).toBeDisabled();
   });
 });

@@ -81,7 +81,9 @@ describe("getBounds", () => {
   });
 
   it("returns a zero-size box for one point", () => {
-    expect(getBounds([[21.0122, 52.2297]])).toEqual([21.0122, 52.2297, 21.0122, 52.2297]);
+    expect(getBounds([[21.0122, 52.2297]])).toEqual([
+      21.0122, 52.2297, 21.0122, 52.2297,
+    ]);
   });
 
   it("returns [west, south, east, north] around all points", () => {

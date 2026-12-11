@@ -15,7 +15,12 @@ jest.mock("@/lib/api/users");
 notifyManager.setScheduler(queueMicrotask);
 
 const me = makeProfile({ id: 1, username: "jan" });
-const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
+const anna = makeUser({
+  id: 2,
+  username: "anna",
+  firstName: "Anna",
+  lastName: "Nowak",
+});
 const piotr = makeUser({
   id: 3,
   username: "piotr",
@@ -32,7 +37,11 @@ async function renderList(users = [anna, piotr]) {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(["users", "me"], me);
   return renderWithProviders(
-    <UserList users={users} emptyTitle="No friends yet" emptyDescription="Nothing here" />,
+    <UserList
+      users={users}
+      emptyTitle="No friends yet"
+      emptyDescription="Nothing here"
+    />,
     { queryClient },
   );
 }
@@ -44,7 +53,9 @@ describe("UserList", () => {
     expect(screen.getByText("Anna Nowak")).toBeOnTheScreen();
     expect(screen.getByText("@anna")).toBeOnTheScreen();
     expect(screen.getByText("Piotr Zieliński")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Verified account" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Verified account" }),
+    ).toBeOnTheScreen();
     expect(screen.queryByText("No friends yet")).not.toBeOnTheScreen();
   });
 
@@ -64,7 +75,9 @@ describe("UserList", () => {
     jest.mocked(useSegments).mockReturnValue(["chat", "[chatId]"] as never);
     await renderList();
 
-    await fireEvent.press(screen.getByRole("button", { name: /Piotr Zieliński/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Piotr Zieliński/ }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/user/[username]",
@@ -73,7 +86,12 @@ describe("UserList", () => {
   });
 
   it("opens your own profile screen for yourself", async () => {
-    const self = makeUser({ id: me.id, username: "jan", firstName: "Jan", lastName: "Kowalski" });
+    const self = makeUser({
+      id: me.id,
+      username: "jan",
+      firstName: "Jan",
+      lastName: "Kowalski",
+    });
     await renderList([self]);
 
     await fireEvent.press(screen.getByRole("button", { name: /Jan Kowalski/ }));

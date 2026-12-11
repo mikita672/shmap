@@ -4,11 +4,14 @@ import { FriendsRoutesLayer } from "@/components/map/friends-routes-layer";
 import { makeEmptyPath, makeFeedRoute } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
-const source = () => screen.getByTestId("maplibre.GeoJSONSource.friends-routes");
+const source = () =>
+  screen.getByTestId("maplibre.GeoJSONSource.friends-routes");
 const layer = (id: string) => screen.getByTestId(`maplibre.Layer.${id}`);
 
 /** A press on the routes source, as MapLibre reports it: the features under the finger. */
-function pressEvent(features: { properties?: Record<string, unknown> | null }[]) {
+function pressEvent(
+  features: { properties?: Record<string, unknown> | null }[],
+) {
   return {
     stopPropagation: jest.fn(),
     nativeEvent: { features },
@@ -46,9 +49,21 @@ describe("FriendsRoutesLayer", () => {
         [21.0067, 52.2319],
       ],
     });
-    expect(layer("friends-routes-casing").props.filter).toEqual(["==", ["get", "dashed"], false]);
-    expect(layer("friends-routes-line").props.filter).toEqual(["==", ["get", "dashed"], false]);
-    expect(layer("friends-routes-dashed").props.filter).toEqual(["==", ["get", "dashed"], true]);
+    expect(layer("friends-routes-casing").props.filter).toEqual([
+      "==",
+      ["get", "dashed"],
+      false,
+    ]);
+    expect(layer("friends-routes-line").props.filter).toEqual([
+      "==",
+      ["get", "dashed"],
+      false,
+    ]);
+    expect(layer("friends-routes-dashed").props.filter).toEqual([
+      "==",
+      ["get", "dashed"],
+      true,
+    ]);
     expect(layer("friends-routes-dashed").props.paint).toMatchObject({
       "line-dasharray": [1.6, 1.6],
     });
@@ -56,10 +71,18 @@ describe("FriendsRoutesLayer", () => {
 
   it("highlights nothing when no route is selected", async () => {
     await renderWithProviders(
-      <FriendsRoutesLayer routes={[newest]} selectedRouteId={null} onPressRoute={jest.fn()} />,
+      <FriendsRoutesLayer
+        routes={[newest]}
+        selectedRouteId={null}
+        onPressRoute={jest.fn()}
+      />,
     );
 
-    expect(layer("friends-routes-selected").props.filter).toEqual(["==", ["get", "id"], -1]);
+    expect(layer("friends-routes-selected").props.filter).toEqual([
+      "==",
+      ["get", "id"],
+      -1,
+    ]);
     expect(layer("friends-routes-selected-casing").props.filter).toEqual([
       "==",
       ["get", "id"],
@@ -69,33 +92,56 @@ describe("FriendsRoutesLayer", () => {
 
   it("highlights the selected route", async () => {
     await renderWithProviders(
-      <FriendsRoutesLayer routes={[newest, oldest]} selectedRouteId={3} onPressRoute={jest.fn()} />,
+      <FriendsRoutesLayer
+        routes={[newest, oldest]}
+        selectedRouteId={3}
+        onPressRoute={jest.fn()}
+      />,
     );
 
-    expect(layer("friends-routes-selected").props.filter).toEqual(["==", ["get", "id"], 3]);
-    expect(layer("friends-routes-selected-casing").props.filter).toEqual(["==", ["get", "id"], 3]);
+    expect(layer("friends-routes-selected").props.filter).toEqual([
+      "==",
+      ["get", "id"],
+      3,
+    ]);
+    expect(layer("friends-routes-selected-casing").props.filter).toEqual([
+      "==",
+      ["get", "id"],
+      3,
+    ]);
   });
 
   it.each([
     [false, "#5F6F52", "#783D19"],
     [true, "#A9B388", "#B99470"],
-  ])("uses the theme colors (dark: %s)", async (isDark, lineColor, selectedColor) => {
-    await renderWithProviders(
-      <FriendsRoutesLayer routes={[newest]} selectedRouteId={1} onPressRoute={jest.fn()} />,
-      { isDark },
-    );
+  ])(
+    "uses the theme colors (dark: %s)",
+    async (isDark, lineColor, selectedColor) => {
+      await renderWithProviders(
+        <FriendsRoutesLayer
+          routes={[newest]}
+          selectedRouteId={1}
+          onPressRoute={jest.fn()}
+        />,
+        { isDark },
+      );
 
-    expect(layer("friends-routes-line").props.paint).toEqual({
-      "line-color": lineColor,
-      "line-width": 5,
-    });
-    expect(layer("friends-routes-dashed").props.paint).toMatchObject({ "line-color": lineColor });
-    expect(layer("friends-routes-selected").props.paint).toEqual({
-      "line-color": selectedColor,
-      "line-width": 7,
-    });
-    expect(layer("friends-routes-casing").props.paint).toMatchObject({ "line-color": "#FEFAE0" });
-  });
+      expect(layer("friends-routes-line").props.paint).toEqual({
+        "line-color": lineColor,
+        "line-width": 5,
+      });
+      expect(layer("friends-routes-dashed").props.paint).toMatchObject({
+        "line-color": lineColor,
+      });
+      expect(layer("friends-routes-selected").props.paint).toEqual({
+        "line-color": selectedColor,
+        "line-width": 7,
+      });
+      expect(layer("friends-routes-casing").props.paint).toMatchObject({
+        "line-color": "#FEFAE0",
+      });
+    },
+  );
 
   it("reports the top-most route under the finger and keeps the press from reaching the map", async () => {
     const onPressRoute = jest.fn();
@@ -122,10 +168,18 @@ describe("FriendsRoutesLayer", () => {
   it("ignores features that are not friends' routes", async () => {
     const onPressRoute = jest.fn();
     await renderWithProviders(
-      <FriendsRoutesLayer routes={[newest]} selectedRouteId={null} onPressRoute={onPressRoute} />,
+      <FriendsRoutesLayer
+        routes={[newest]}
+        selectedRouteId={null}
+        onPressRoute={onPressRoute}
+      />,
     );
 
-    const event = pressEvent([{ properties: null }, { properties: { id: 99 } }, {}]);
+    const event = pressEvent([
+      { properties: null },
+      { properties: { id: 99 } },
+      {},
+    ]);
     await act(() => source().props.onPress(event));
 
     expect(event.stopPropagation).toHaveBeenCalled();

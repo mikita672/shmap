@@ -1,16 +1,36 @@
-import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { notifyManager } from "@tanstack/react-query";
 import { router } from "expo-router";
 import type { AxiosResponse } from "axios";
 
-import { FriendsList, type FriendsListProps } from "@/components/friends/friends-list";
+import {
+  FriendsList,
+  type FriendsListProps,
+} from "@/components/friends/friends-list";
 import { openDirectChat } from "@/lib/api/chats";
 import { getFriends } from "@/lib/api/friends";
 import type { ChatResponse, FriendResponse } from "@/lib/types/api";
-import { axiosError, axiosResponse, makeChat, makeFriend, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeChat,
+  makeFriend,
+  makeUser,
+} from "@/test/fixtures";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
-import { deferred, getScrollView, isSpinnerShown, settleQueryClient } from "./friends.helpers";
+import {
+  deferred,
+  getScrollView,
+  isSpinnerShown,
+  settleQueryClient,
+} from "./friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -21,14 +41,29 @@ jest.mock("@/lib/api/chats");
 notifyManager.setScheduler(queueMicrotask);
 
 const anna = makeFriend({
-  user: makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" }),
+  user: makeUser({
+    id: 2,
+    username: "anna",
+    firstName: "Anna",
+    lastName: "Nowak",
+  }),
   favorite: true,
 });
 const piotr = makeFriend({
-  user: makeUser({ id: 3, username: "piotr", firstName: "Piotr", lastName: "Zieliński" }),
+  user: makeUser({
+    id: 3,
+    username: "piotr",
+    firstName: "Piotr",
+    lastName: "Zieliński",
+  }),
 });
 const ola = makeFriend({
-  user: makeUser({ id: 4, username: "ola", firstName: "Ola", lastName: "Kowalczyk" }),
+  user: makeUser({
+    id: 4,
+    username: "ola",
+    firstName: "Ola",
+    lastName: "Kowalczyk",
+  }),
   muted: true,
 });
 
@@ -50,7 +85,9 @@ afterEach(() => settleQueryClient(queryClient));
 async function renderLoaded(friends: FriendResponse[], listProps = props()) {
   jest.mocked(getFriends).mockResolvedValue(axiosResponse(friends));
   queryClient = createTestQueryClient();
-  const view = await renderWithProviders(<FriendsList {...listProps} />, { queryClient });
+  const view = await renderWithProviders(<FriendsList {...listProps} />, {
+    queryClient,
+  });
   await screen.findByPlaceholderText("Search friends");
   return { ...view, listProps };
 }
@@ -61,7 +98,9 @@ describe("FriendsList", () => {
     await renderWithProviders(<FriendsList {...props()} />);
 
     expect(isSpinnerShown()).toBe(true);
-    expect(screen.queryByPlaceholderText("Search friends")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByPlaceholderText("Search friends"),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows the error and retries", async () => {
@@ -82,15 +121,23 @@ describe("FriendsList", () => {
     await renderLoaded([]);
 
     expect(screen.getByText("No friends yet")).toBeOnTheScreen();
-    expect(screen.getByText("Tap + to find people you know.")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Select" })).not.toBeOnTheScreen();
+    expect(
+      screen.getByText("Tap + to find people you know."),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Select" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("splits favorites from all friends and puts Select on all friends", async () => {
     const { listProps } = await renderLoaded([anna, piotr, ola]);
 
-    expect(screen.getByRole("heading", { name: "Favorites" })).toBeOnTheScreen();
-    expect(screen.getByRole("heading", { name: "All friends · 3" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Favorites" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "All friends · 3" }),
+    ).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Select" })).toHaveLength(1);
 
     await fireEvent.press(screen.getByRole("button", { name: "Select" }));
@@ -100,7 +147,9 @@ describe("FriendsList", () => {
   it("puts Select on Favorites when every friend is a favorite", async () => {
     const { listProps } = await renderLoaded([anna]);
 
-    expect(screen.queryByRole("heading", { name: /All friends/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("heading", { name: /All friends/ }),
+    ).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Select" }));
     expect(listProps.onStartSelect).toHaveBeenCalledTimes(1);
   });
@@ -113,7 +162,9 @@ describe("FriendsList", () => {
     expect(screen.getByText("Piotr Zieliński")).toBeOnTheScreen();
     expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen();
     // The count is the total number of friends, not the matches.
-    expect(screen.getByRole("heading", { name: "All friends · 3" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "All friends · 3" }),
+    ).toBeOnTheScreen();
 
     await fireEvent.changeText(search, "@ol");
     expect(screen.getByText("Ola Kowalczyk")).toBeOnTheScreen();
@@ -123,10 +174,15 @@ describe("FriendsList", () => {
   it("shows a no-results note when the search matches nobody", async () => {
     await renderLoaded([anna, piotr]);
 
-    await fireEvent.changeText(screen.getByPlaceholderText("Search friends"), "xyz");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Search friends"),
+      "xyz",
+    );
 
     expect(screen.getByText("No friends found")).toBeOnTheScreen();
-    expect(screen.getByText("Try another name or @username.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Try another name or @username."),
+    ).toBeOnTheScreen();
   });
 
   it("opens a profile on press and reports a long press", async () => {
@@ -148,10 +204,14 @@ describe("FriendsList", () => {
     jest.mocked(openDirectChat).mockReturnValue(pending.promise);
     await renderLoaded([piotr, ola]);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Message Piotr Zieliński" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Message Piotr Zieliński" }),
+    );
     expect(openDirectChat).toHaveBeenCalledWith(3);
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Message Piotr Zieliński" })).toBeDisabled(),
+      expect(
+        screen.getByRole("button", { name: "Message Piotr Zieliński" }),
+      ).toBeDisabled(),
     );
     const other = screen.getByRole("button", { name: "Message Ola Kowalczyk" });
     expect(other).toBeEnabled();
@@ -171,10 +231,16 @@ describe("FriendsList", () => {
   it("opens the actions menu for a friend and closes it", async () => {
     await renderLoaded([ola]);
 
-    await fireEvent.press(screen.getByRole("button", { name: "More actions for Ola Kowalczyk" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "More actions for Ola Kowalczyk" }),
+    );
 
-    expect(screen.getByRole("menuitem", { name: "Unmute routes" })).toBeOnTheScreen();
-    expect(screen.getByRole("menuitem", { name: "Add to favorites" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("menuitem", { name: "Unmute routes" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("menuitem", { name: "Add to favorites" }),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("menuitem")).not.toBeOnTheScreen();
@@ -188,9 +254,15 @@ describe("FriendsList", () => {
 
     const boxes = screen.getAllByRole("checkbox");
     expect(boxes).toHaveLength(2);
-    expect(screen.getByRole("checkbox", { name: /Piotr Zieliński/ })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: /Anna Nowak/ })).not.toBeChecked();
-    expect(screen.queryByRole("button", { name: "Select" })).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("checkbox", { name: /Piotr Zieliński/ }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: /Anna Nowak/ }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByRole("button", { name: "Select" }),
+    ).not.toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("checkbox", { name: /Anna Nowak/ }));
     expect(listProps.onToggle).toHaveBeenCalledWith(2);
@@ -200,9 +272,7 @@ describe("FriendsList", () => {
     await renderLoaded([piotr]);
     jest.mocked(getFriends).mockResolvedValue(axiosResponse([piotr, ola]));
 
-    await userEvent.setup().pullToRefresh(
-      getScrollView(),
-    );
+    await userEvent.setup().pullToRefresh(getScrollView());
 
     expect(await screen.findByText("Ola Kowalczyk")).toBeOnTheScreen();
     await waitFor(() =>

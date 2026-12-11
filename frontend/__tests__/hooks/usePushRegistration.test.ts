@@ -15,10 +15,14 @@ jest.mock("expo-constants", () => ({
 }));
 
 const TOKEN = "ExponentPushToken[test-token]";
-const DEVICE_TOKEN = { type: "android", data: "fcm-2" } as Notifications.DevicePushToken;
+const DEVICE_TOKEN = {
+  type: "android",
+  data: "fcm-2",
+} as Notifications.DevicePushToken;
 
 let appStateListener: ((status: AppStateStatus) => void) | null = null;
-let pushTokenListener: ((token: Notifications.DevicePushToken) => void) | null = null;
+let pushTokenListener: ((token: Notifications.DevicePushToken) => void) | null =
+  null;
 const removeAppState = jest.fn();
 const removePushToken = jest.fn();
 let warn: jest.SpyInstance;
@@ -55,14 +59,18 @@ beforeEach(() => {
   appStateListener = null;
   pushTokenListener = null;
   warn = jest.spyOn(console, "warn").mockImplementation(() => {});
-  jest.mocked(AppState.addEventListener).mockImplementation((_type, listener) => {
-    appStateListener = listener as (status: AppStateStatus) => void;
-    return { remove: removeAppState };
-  });
-  jest.mocked(Notifications.addPushTokenListener).mockImplementation((listener) => {
-    pushTokenListener = listener;
-    return { remove: removePushToken };
-  });
+  jest
+    .mocked(AppState.addEventListener)
+    .mockImplementation((_type, listener) => {
+      appStateListener = listener as (status: AppStateStatus) => void;
+      return { remove: removeAppState };
+    });
+  jest
+    .mocked(Notifications.addPushTokenListener)
+    .mockImplementation((listener) => {
+      pushTokenListener = listener;
+      return { remove: removePushToken };
+    });
   jest.mocked(registerPushToken).mockResolvedValue(axiosResponse(undefined));
 });
 
@@ -118,7 +126,10 @@ describe("usePushRegistration", () => {
       projectId: "test-project",
       devicePushToken: DEVICE_TOKEN,
     });
-    expect(jest.mocked(registerPushToken).mock.calls).toEqual([[TOKEN], ["ExponentPushToken[new]"]]);
+    expect(jest.mocked(registerPushToken).mock.calls).toEqual([
+      [TOKEN],
+      ["ExponentPushToken[new]"],
+    ]);
   });
 
   it.each([
@@ -126,26 +137,31 @@ describe("usePushRegistration", () => {
     { name: "a server error", error: axiosError(503) },
     { name: "a timeout", error: axiosError(408) },
     { name: "rate limiting", error: axiosError(429) },
-  ])("retries after $name with a growing delay, three times at most", async ({ error }) => {
-    jest.mocked(registerPushToken).mockRejectedValue(error);
-    await renderRegistration();
-    expect(warn).toHaveBeenCalledWith("Failed to register push token", error);
+  ])(
+    "retries after $name with a growing delay, three times at most",
+    async ({ error }) => {
+      jest.mocked(registerPushToken).mockRejectedValue(error);
+      await renderRegistration();
+      expect(warn).toHaveBeenCalledWith("Failed to register push token", error);
 
-    for (const [index, delay] of [5000, 10_000, 20_000].entries()) {
-      await advance(delay - 1);
-      expect(registerPushToken).toHaveBeenCalledTimes(index + 1);
-      await advance(1);
-      expect(registerPushToken).toHaveBeenCalledTimes(index + 2);
-    }
-    await advance(120_000);
+      for (const [index, delay] of [5000, 10_000, 20_000].entries()) {
+        await advance(delay - 1);
+        expect(registerPushToken).toHaveBeenCalledTimes(index + 1);
+        await advance(1);
+        expect(registerPushToken).toHaveBeenCalledTimes(index + 2);
+      }
+      await advance(120_000);
 
-    expect(registerPushToken).toHaveBeenCalledTimes(4);
-    expect(warn).toHaveBeenCalledTimes(4);
-  });
+      expect(registerPushToken).toHaveBeenCalledTimes(4);
+      expect(warn).toHaveBeenCalledTimes(4);
+    },
+  );
 
   it("retries when the Expo token cannot be fetched", async () => {
     const error = new Error("Expo push service unavailable");
-    jest.mocked(Notifications.getExpoPushTokenAsync).mockRejectedValueOnce(error);
+    jest
+      .mocked(Notifications.getExpoPushTokenAsync)
+      .mockRejectedValueOnce(error);
     await renderRegistration();
     expect(warn).toHaveBeenCalledWith("Failed to register push token", error);
 
@@ -199,7 +215,10 @@ describe("usePushRegistration", () => {
     await flush();
     await advance(60_000);
 
-    expect(jest.mocked(registerPushToken).mock.calls).toEqual([[TOKEN], ["ExponentPushToken[new]"]]);
+    expect(jest.mocked(registerPushToken).mock.calls).toEqual([
+      [TOKEN],
+      ["ExponentPushToken[new]"],
+    ]);
   });
 
   it("tries again when the app becomes active after giving up", async () => {

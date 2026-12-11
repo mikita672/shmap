@@ -55,7 +55,13 @@ describe("getSearchHistory", () => {
     // Saved by an older version, which showed no house number.
     await AsyncStorage.setItem(
       KEY,
-      JSON.stringify([place("N1", { name: "Cafe A", displayName: "Nowy Świat, Warsaw", details })]),
+      JSON.stringify([
+        place("N1", {
+          name: "Cafe A",
+          displayName: "Nowy Świat, Warsaw",
+          details,
+        }),
+      ]),
     );
 
     await expect(getSearchHistory()).resolves.toEqual([
@@ -80,7 +86,9 @@ describe("getSearchHistory", () => {
   );
 
   it("rejects when storage cannot be read", async () => {
-    jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(new Error("disk I/O error"));
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockRejectedValueOnce(new Error("disk I/O error"));
 
     await expect(getSearchHistory()).rejects.toThrow("disk I/O error");
   });
@@ -99,7 +107,10 @@ describe("addToSearchHistory", () => {
     await addToSearchHistory(place("b"));
     await addToSearchHistory(place("a", { name: "Renamed" }));
 
-    expect(await stored()).toEqual([place("a", { name: "Renamed" }), place("b")]);
+    expect(await stored()).toEqual([
+      place("a", { name: "Renamed" }),
+      place("b"),
+    ]);
   });
 
   it("keeps only the 5 most recent places", async () => {
@@ -107,7 +118,13 @@ describe("addToSearchHistory", () => {
       await addToSearchHistory(place(id));
     }
 
-    expect((await stored()).map(({ id }) => id)).toEqual(["6", "5", "4", "3", "2"]);
+    expect((await stored()).map(({ id }) => id)).toEqual([
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+    ]);
   });
 
   it("keeps every place added at the same time", async () => {
@@ -121,7 +138,9 @@ describe("addToSearchHistory", () => {
   });
 
   it("rejects a failed save and still saves the next place", async () => {
-    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error("disk full"));
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockRejectedValueOnce(new Error("disk full"));
 
     await expect(addToSearchHistory(place("a"))).rejects.toThrow("disk full");
     await addToSearchHistory(place("b"));
@@ -140,7 +159,10 @@ describe("addToSearchHistory", () => {
 
 describe("removeFromSearchHistory", () => {
   it("removes only the place with the id", async () => {
-    await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b"), place("c")]));
+    await AsyncStorage.setItem(
+      KEY,
+      JSON.stringify([place("a"), place("b"), place("c")]),
+    );
 
     await removeFromSearchHistory("b");
 
@@ -151,13 +173,19 @@ describe("removeFromSearchHistory", () => {
   // that serializes addToSearchHistory, so an add that is in flight writes back the list it
   // read before the removal and the removed place comes back: [c, a, b].
   // Expected: both changes are kept: [c, a].
-  it.failing("[BUG SCRUM-182] keeps a removal made while another place is being added", async () => {
-    await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
+  it.failing(
+    "[BUG SCRUM-182] keeps a removal made while another place is being added",
+    async () => {
+      await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
 
-    await Promise.all([addToSearchHistory(place("c")), removeFromSearchHistory("b")]);
+      await Promise.all([
+        addToSearchHistory(place("c")),
+        removeFromSearchHistory("b"),
+      ]);
 
-    expect((await stored()).map(({ id }) => id)).toEqual(["c", "a"]);
-  });
+      expect((await stored()).map(({ id }) => id)).toEqual(["c", "a"]);
+    },
+  );
 
   it("leaves the history unchanged for an unknown id", async () => {
     await AsyncStorage.setItem(KEY, JSON.stringify([place("a")]));

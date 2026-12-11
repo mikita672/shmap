@@ -1,6 +1,9 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 
-import { GroupPicker, type GroupPickerProps } from "@/components/chats/group-picker";
+import {
+  GroupPicker,
+  type GroupPickerProps,
+} from "@/components/chats/group-picker";
 import { getChats } from "@/lib/api/chats";
 import {
   axiosError,
@@ -14,8 +17,16 @@ import { isSpinnerShown } from "./chats.helpers";
 
 jest.mock("@/lib/api/chats");
 
-const weekend = makeGroupChatSummary({ id: 51, name: "Weekend crew", memberIds: [3, 4] });
-const withAnna = makeGroupChatSummary({ id: 52, name: "Book club", memberIds: [2, 3, 4] });
+const weekend = makeGroupChatSummary({
+  id: 51,
+  name: "Weekend crew",
+  memberIds: [3, 4],
+});
+const withAnna = makeGroupChatSummary({
+  id: 52,
+  name: "Book club",
+  memberIds: [2, 3, 4],
+});
 const direct = makeDirectChatSummary({ id: 50 });
 
 function renderPicker(props: Partial<GroupPickerProps> = {}) {
@@ -32,7 +43,9 @@ function renderPicker(props: Partial<GroupPickerProps> = {}) {
 }
 
 beforeEach(() => {
-  jest.mocked(getChats).mockResolvedValue(axiosResponse([direct, weekend, withAnna]));
+  jest
+    .mocked(getChats)
+    .mockResolvedValue(axiosResponse([direct, weekend, withAnna]));
 });
 
 describe("GroupPicker", () => {
@@ -44,7 +57,9 @@ describe("GroupPicker", () => {
   });
 
   it("shows the load error and retries", async () => {
-    jest.mocked(getChats).mockRejectedValueOnce(axiosError(500, { message: "Groups are down" }));
+    jest
+      .mocked(getChats)
+      .mockRejectedValueOnce(axiosError(500, { message: "Groups are down" }));
     await renderPicker();
 
     expect(await screen.findByText("Groups are down")).toBeOnTheScreen();
@@ -103,11 +118,17 @@ describe("GroupPicker", () => {
   it("filters groups by name", async () => {
     await renderPicker();
 
-    await fireEvent.changeText(await screen.findByPlaceholderText("Search groups"), "book");
+    await fireEvent.changeText(
+      await screen.findByPlaceholderText("Search groups"),
+      "book",
+    );
     expect(screen.getByText("Book club")).toBeOnTheScreen();
     expect(screen.queryByText("Weekend crew")).not.toBeOnTheScreen();
 
-    await fireEvent.changeText(screen.getByPlaceholderText("Search groups"), "zzz");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Search groups"),
+      "zzz",
+    );
     expect(screen.getByText("No groups found")).toBeOnTheScreen();
     expect(screen.getByText("Groups · 2")).toBeOnTheScreen();
   });

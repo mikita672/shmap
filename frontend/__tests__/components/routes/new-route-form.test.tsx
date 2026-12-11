@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { NewRouteForm } from "@/components/routes/new-route-form";
 
-function renderForm(props: Partial<React.ComponentProps<typeof NewRouteForm>> = {}) {
+function renderForm(
+  props: Partial<React.ComponentProps<typeof NewRouteForm>> = {},
+) {
   const onSubmit = jest.fn();
   const onCancel = jest.fn();
   const view = render(

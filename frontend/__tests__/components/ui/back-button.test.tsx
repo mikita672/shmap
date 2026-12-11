@@ -19,7 +19,9 @@ describe("BackButton", () => {
   it("navigates back by default", async () => {
     await renderWithProviders(<BackButton />);
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Go back" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Go back" }));
 
     expect(router.back).toHaveBeenCalledTimes(1);
   });
@@ -28,7 +30,9 @@ describe("BackButton", () => {
     const onPress = jest.fn();
     await renderWithProviders(<BackButton onPress={onPress} />);
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Go back" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Go back" }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(router.back).not.toHaveBeenCalled();
@@ -46,7 +50,9 @@ describe("BackButton", () => {
   });
 
   it("passes extra pressable props through", async () => {
-    await renderWithProviders(<BackButton testID="back" disabled style={{ top: 10 }} />);
+    await renderWithProviders(
+      <BackButton testID="back" disabled style={{ top: 10 }} />,
+    );
 
     const button = screen.getByTestId("back");
     expect(button).toBeDisabled();

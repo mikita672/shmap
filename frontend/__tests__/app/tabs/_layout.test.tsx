@@ -33,22 +33,31 @@ function Screen({ label }: { label: string }) {
   return <Text>{`${label} ${usePathname()}`}</Text>;
 }
 
-const friendsLayout = Object.assign(() => <Stack screenOptions={{ headerShown: false }} />, {
-  unstable_settings: { anchor: "index" },
-});
+const friendsLayout = Object.assign(
+  () => <Stack screenOptions={{ headerShown: false }} />,
+  {
+    unstable_settings: { anchor: "index" },
+  },
+);
 
 async function renderTabs({
   auth = {},
   initialUrl = "/map",
   queryClient = createTestQueryClient(),
-}: { auth?: Partial<AuthContextValue>; initialUrl?: string; queryClient?: QueryClient } = {}) {
+}: {
+  auth?: Partial<AuthContextValue>;
+  initialUrl?: string;
+  queryClient?: QueryClient;
+} = {}) {
   const authValue = createAuthValue(auth);
   const themeValue = createThemeValue();
   function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
         <ThemeContext.Provider value={themeValue}>
-          <AuthContext.Provider value={authValue}>{children}</AuthContext.Provider>
+          <AuthContext.Provider value={authValue}>
+            {children}
+          </AuthContext.Provider>
         </ThemeContext.Provider>
       </QueryClientProvider>
     );
@@ -60,7 +69,9 @@ async function renderTabs({
       "(tabs)/chats": () => <Screen label="CHATS" />,
       "(tabs)/friends/_layout": friendsLayout,
       "(tabs)/friends/index": () => <Screen label="FRIENDS" />,
-      "(tabs)/friends/profile/[username]/index": () => <Screen label="PROFILE" />,
+      "(tabs)/friends/profile/[username]/index": () => (
+        <Screen label="PROFILE" />
+      ),
     },
     { initialUrl, wrapper: Wrapper },
   );
@@ -74,7 +85,9 @@ function tab(name: string) {
 }
 
 beforeEach(() => {
-  jest.mocked(getUnreadChatCount).mockResolvedValue(axiosResponse({ count: 0 }));
+  jest
+    .mocked(getUnreadChatCount)
+    .mockResolvedValue(axiosResponse({ count: 0 }));
 });
 
 describe("app/(tabs)/_layout", () => {
@@ -92,14 +105,22 @@ describe("app/(tabs)/_layout", () => {
     await renderTabs();
 
     expect(within(tab("Map")).getByTestId("icon:map")).toBeOnTheScreen();
-    expect(within(tab("Chats")).getByTestId("icon:chatbox-ellipses-outline")).toBeOnTheScreen();
-    expect(within(tab("Friends")).getByTestId("icon:people-outline")).toBeOnTheScreen();
+    expect(
+      within(tab("Chats")).getByTestId("icon:chatbox-ellipses-outline"),
+    ).toBeOnTheScreen();
+    expect(
+      within(tab("Friends")).getByTestId("icon:people-outline"),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(tab("Chats"));
 
     expect(screen.getByText("CHATS /chats")).toBeOnTheScreen();
-    expect(within(tab("Map")).getByTestId("icon:map-outline")).toBeOnTheScreen();
-    expect(within(tab("Chats")).getByTestId("icon:chatbox-ellipses")).toBeOnTheScreen();
+    expect(
+      within(tab("Map")).getByTestId("icon:map-outline"),
+    ).toBeOnTheScreen();
+    expect(
+      within(tab("Chats")).getByTestId("icon:chatbox-ellipses"),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(tab("Friends"));
 

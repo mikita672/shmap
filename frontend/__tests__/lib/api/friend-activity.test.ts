@@ -1,7 +1,11 @@
 import { getFriendActivity } from "@/lib/api/friend-activity";
 import { makeFriendActivity } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const server = installFakeApiServer();
 
@@ -22,6 +26,8 @@ describe("friend activity API", () => {
   it("rejects with the server error", async () => {
     respondOnce(server, {}, 500);
 
-    await expect(getFriendActivity()).rejects.toMatchObject({ response: { status: 500 } });
+    await expect(getFriendActivity()).rejects.toMatchObject({
+      response: { status: 500 },
+    });
   });
 });

@@ -5,7 +5,8 @@
  * permission, a fixed Expo push token, no presented notifications); test/setup.ts calls it
  * before every test. Constants are copied from expo-notifications 57.
  */
-export const DEFAULT_ACTION_IDENTIFIER = "expo.modules.notifications.actions.DEFAULT";
+export const DEFAULT_ACTION_IDENTIFIER =
+  "expo.modules.notifications.actions.DEFAULT";
 
 export enum AndroidImportance {
   UNKNOWN = 0,
@@ -58,11 +59,19 @@ export function resetExpoNotificationsMock(): void {
   setNotificationChannelAsync.mockResolvedValue(null);
   getPermissionsAsync.mockResolvedValue(grantedPermissions());
   requestPermissionsAsync.mockResolvedValue(grantedPermissions());
-  getExpoPushTokenAsync.mockResolvedValue({ type: "expo", data: MOCK_EXPO_PUSH_TOKEN });
-  getDevicePushTokenAsync.mockResolvedValue({ type: "android", data: "device-token" });
+  getExpoPushTokenAsync.mockResolvedValue({
+    type: "expo",
+    data: MOCK_EXPO_PUSH_TOKEN,
+  });
+  getDevicePushTokenAsync.mockResolvedValue({
+    type: "android",
+    data: "device-token",
+  });
   addPushTokenListener.mockReturnValue({ remove: jest.fn() });
   addNotificationReceivedListener.mockReturnValue({ remove: jest.fn() });
-  addNotificationResponseReceivedListener.mockReturnValue({ remove: jest.fn() });
+  addNotificationResponseReceivedListener.mockReturnValue({
+    remove: jest.fn(),
+  });
   useLastNotificationResponse.mockReturnValue(undefined);
   getLastNotificationResponse.mockReturnValue(null);
   getLastNotificationResponseAsync.mockResolvedValue(null);

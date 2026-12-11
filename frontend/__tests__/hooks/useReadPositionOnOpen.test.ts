@@ -13,11 +13,14 @@ describe("useReadPositionOnOpen", () => {
     let respond!: () => void;
     jest.mocked(getChat).mockReturnValue(
       new Promise((resolve) => {
-        respond = () => resolve(axiosResponse(makeChat({ id: 3, lastReadMessageId: 41 })));
+        respond = () =>
+          resolve(axiosResponse(makeChat({ id: 3, lastReadMessageId: 41 })));
       }),
     );
 
-    const { result } = await renderHookWithProviders(() => useReadPositionOnOpen(3));
+    const { result } = await renderHookWithProviders(() =>
+      useReadPositionOnOpen(3),
+    );
 
     expect(result.current).toBeUndefined();
     await act(() => respond());
@@ -25,26 +28,39 @@ describe("useReadPositionOnOpen", () => {
   });
 
   it("returns null when nothing in the chat was read yet", async () => {
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 3, lastReadMessageId: null })));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(
+        axiosResponse(makeChat({ id: 3, lastReadMessageId: null })),
+      );
 
-    const { result } = await renderHookWithProviders(() => useReadPositionOnOpen(3));
+    const { result } = await renderHookWithProviders(() =>
+      useReadPositionOnOpen(3),
+    );
 
     await waitFor(() => expect(result.current).toBeNull());
   });
 
   it("waits for the refetch of a cached chat so the position is fresh", async () => {
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(["chats", 3], makeChat({ id: 3, lastReadMessageId: 10 }));
+    queryClient.setQueryData(
+      ["chats", 3],
+      makeChat({ id: 3, lastReadMessageId: 10 }),
+    );
     let respond!: () => void;
     jest.mocked(getChat).mockReturnValue(
       new Promise((resolve) => {
-        respond = () => resolve(axiosResponse(makeChat({ id: 3, lastReadMessageId: 20 })));
+        respond = () =>
+          resolve(axiosResponse(makeChat({ id: 3, lastReadMessageId: 20 })));
       }),
     );
 
-    const { result } = await renderHookWithProviders(() => useReadPositionOnOpen(3), {
-      queryClient,
-    });
+    const { result } = await renderHookWithProviders(
+      () => useReadPositionOnOpen(3),
+      {
+        queryClient,
+      },
+    );
 
     expect(result.current).toBeUndefined();
     await act(() => respond());
@@ -52,8 +68,14 @@ describe("useReadPositionOnOpen", () => {
   });
 
   it("keeps the position from opening even when the chat is read later", async () => {
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 3, lastReadMessageId: 5 })));
-    const { result, queryClient } = await renderHookWithProviders(() => useReadPositionOnOpen(3));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(
+        axiosResponse(makeChat({ id: 3, lastReadMessageId: 5 })),
+      );
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useReadPositionOnOpen(3),
+    );
     await waitFor(() => expect(result.current).toBe(5));
 
     await act(() => {
@@ -62,7 +84,9 @@ describe("useReadPositionOnOpen", () => {
       );
     });
 
-    expect(queryClient.getQueryData<ChatResponse>(["chats", 3])?.lastReadMessageId).toBe(99);
+    expect(
+      queryClient.getQueryData<ChatResponse>(["chats", 3])?.lastReadMessageId,
+    ).toBe(99);
     expect(result.current).toBe(5);
   });
 });

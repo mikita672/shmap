@@ -10,7 +10,9 @@ import { createTestQueryClient } from "@/test/utils";
 
 type HostElement = NonNullable<typeof screen.root>;
 
-function hostElements(predicate: (node: HostElement) => boolean): HostElement[] {
+function hostElements(
+  predicate: (node: HostElement) => boolean,
+): HostElement[] {
   const root = screen.root;
   if (!root) return [];
   return [root, ...root.queryAll(predicate)].filter(predicate);
@@ -32,9 +34,9 @@ export function getScrollView(): HostElement {
 
 /** URIs of the avatar photos (expo-image) on the screen, in render order. */
 export function avatarPhotoUris(): string[] {
-  return hostElements((node) => node.type === "ViewManagerAdapter_ExpoImage").map(
-    (node) => (node.props.source as { uri: string }[])[0].uri,
-  );
+  return hostElements(
+    (node) => node.type === "ViewManagerAdapter_ExpoImage",
+  ).map((node) => (node.props.source as { uri: string }[])[0].uri);
 }
 
 /** Number of placeholder avatars (the account_circle SVG) on the screen. */

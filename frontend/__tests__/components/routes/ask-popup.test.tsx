@@ -11,7 +11,11 @@ describe("AskPopup", () => {
   it.each([
     [
       "a group",
-      makeChat({ type: "GROUP", name: "Weekend crew", members: [anna] } as Partial<ChatResponse>),
+      makeChat({
+        type: "GROUP",
+        name: "Weekend crew",
+        members: [anna],
+      } as Partial<ChatResponse>),
       "New suggestions replace the current ones for everyone in Weekend crew.",
     ],
     [
@@ -29,14 +33,22 @@ describe("AskPopup", () => {
       undefined,
       "New suggestions replace the current ones for everyone in this chat.",
     ],
-  ])("warns who loses the current suggestions in %s", async (_label, chat, message) => {
-    await render(
-      <AskPopup chat={chat} visible onClose={jest.fn()} onSuggest={jest.fn()} />,
-    );
+  ])(
+    "warns who loses the current suggestions in %s",
+    async (_label, chat, message) => {
+      await render(
+        <AskPopup
+          chat={chat}
+          visible
+          onClose={jest.fn()}
+          onSuggest={jest.fn()}
+        />,
+      );
 
-    expect(screen.getByText("Ask AI for places")).toBeOnTheScreen();
-    expect(screen.getByText(message)).toBeOnTheScreen();
-  });
+      expect(screen.getByText("Ask AI for places")).toBeOnTheScreen();
+      expect(screen.getByText(message)).toBeOnTheScreen();
+    },
+  );
 
   it("sends the trimmed note and counts its characters", async () => {
     const onSuggest = jest.fn();

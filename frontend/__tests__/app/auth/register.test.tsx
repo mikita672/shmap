@@ -1,6 +1,12 @@
 import React from "react";
 import { Platform } from "react-native";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
 
@@ -16,7 +22,11 @@ jest.mock("@/lib/api/auth");
 // The real module picks a stub or the native library depending on Expo Go; mock it at the
 // boundary so each test controls availability and sign-in results.
 jest.mock("@/lib/google-signin", () => ({
-  GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(), signIn: jest.fn() },
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(),
+    signIn: jest.fn(),
+  },
   statusCodes: {
     SIGN_IN_CANCELLED: "SIGN_IN_CANCELLED",
     IN_PROGRESS: "IN_PROGRESS",
@@ -25,16 +35,18 @@ jest.mock("@/lib/google-signin", () => ({
   isGoogleSigninUnavailable: false,
 }));
 
-const googleSigninModule = jest.requireMock<{ isGoogleSigninUnavailable: boolean }>(
-  "@/lib/google-signin",
-);
+const googleSigninModule = jest.requireMock<{
+  isGoogleSigninUnavailable: boolean;
+}>("@/lib/google-signin");
 
 // expo/virtual/env keeps a reference to process.env, so change its keys in place.
 const GOOGLE_ENV_KEYS = [
   "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
   "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID",
 ] as const;
-const ORIGINAL_GOOGLE_ENV = GOOGLE_ENV_KEYS.map((key) => [key, process.env[key]] as const);
+const ORIGINAL_GOOGLE_ENV = GOOGLE_ENV_KEYS.map(
+  (key) => [key, process.env[key]] as const,
+);
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -84,7 +96,11 @@ async function fillForm(overrides: Partial<FormValues> = {}) {
 
 async function submitWithFieldErrors(fieldErrors: Record<string, string>) {
   jest.mocked(registerUser).mockRejectedValueOnce(
-    axiosError(400, { code: "VALIDATION_FAILED", message: "Validation failed", fieldErrors }),
+    axiosError(400, {
+      code: "VALIDATION_FAILED",
+      message: "Validation failed",
+      fieldErrors,
+    }),
   );
   await fillForm();
   await fireEvent.press(buttons().register);
@@ -94,9 +110,10 @@ beforeEach(() => {
   for (const key of GOOGLE_ENV_KEYS) delete process.env[key];
   googleSigninModule.isGoogleSigninUnavailable = false;
   jest.mocked(GoogleSignin.hasPlayServices).mockResolvedValue(undefined);
-  jest
-    .mocked(GoogleSignin.signIn)
-    .mockResolvedValue({ type: "success", data: { idToken: "google-id-token" } });
+  jest.mocked(GoogleSignin.signIn).mockResolvedValue({
+    type: "success",
+    data: { idToken: "google-id-token" },
+  });
 });
 
 afterAll(() => {
@@ -180,38 +197,55 @@ describe("RegisterScreen form", () => {
   it.each([
     ["too short", "short", "Password must be between 8 and 72 characters"],
     ["over 72 bytes", "ą".repeat(40), "Password is too long"],
-  ])("rejects a password that is %s before calling the API", async (_, password, message) => {
-    await renderWithProviders(<RegisterScreen />);
+  ])(
+    "rejects a password that is %s before calling the API",
+    async (_, password, message) => {
+      await renderWithProviders(<RegisterScreen />);
 
-    await fillForm({ password, confirmPassword: password });
-    await fireEvent.press(buttons().register);
+      await fillForm({ password, confirmPassword: password });
+      await fireEvent.press(buttons().register);
 
-    expect(screen.getByText(message)).toBeOnTheScreen();
-    expect(registerUser).not.toHaveBeenCalled();
+      expect(screen.getByText(message)).toBeOnTheScreen();
+      expect(registerUser).not.toHaveBeenCalled();
 
-    await fireEvent.changeText(input("Password"), "secret1234");
-    expect(screen.queryByText(message)).not.toBeOnTheScreen();
-  });
+      await fireEvent.changeText(input("Password"), "secret1234");
+      expect(screen.queryByText(message)).not.toBeOnTheScreen();
+    },
+  );
 
   it("shows a spinner and locks the form while registering", async () => {
     const request = deferred<ReturnType<typeof axiosResponse>>();
-    jest.mocked(registerUser).mockReturnValue(request.promise as ReturnType<typeof registerUser>);
+    jest
+      .mocked(registerUser)
+      .mockReturnValue(request.promise as ReturnType<typeof registerUser>);
     await renderWithProviders(<RegisterScreen />);
 
     await fillForm();
     await fireEvent.press(buttons().register);
 
     await waitFor(() =>
-      expect(within(buttons().register).queryByText("Register")).not.toBeOnTheScreen(),
+      expect(
+        within(buttons().register).queryByText("Register"),
+      ).not.toBeOnTheScreen(),
     );
     expect(buttons().register).toBeDisabled();
     expect(buttons().google).toBeDisabled();
-    for (const placeholder of ["First name", "Last name", "Username", "Email", "Password"]) {
+    for (const placeholder of [
+      "First name",
+      "Last name",
+      "Username",
+      "Email",
+      "Password",
+    ]) {
       expect(input(placeholder)).not.toBeEnabled();
     }
 
     await act(async () => request.resolve(axiosResponse(makeAuthResponse())));
-    await waitFor(() => expect(within(buttons().register).getByText("Register")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(
+        within(buttons().register).getByText("Register"),
+      ).toBeOnTheScreen(),
+    );
   });
 
   it("shows server field errors under each field without a toast", async () => {
@@ -243,23 +277,32 @@ describe("RegisterScreen form", () => {
   ])("clears server errors when %s changes", async (placeholder, value) => {
     await renderWithProviders(<RegisterScreen />);
     await submitWithFieldErrors({ username: "Username is already taken" });
-    expect(await screen.findByText("Username is already taken")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Username is already taken"),
+    ).toBeOnTheScreen();
 
     await fireEvent.changeText(input(placeholder), value);
 
-    expect(screen.queryByText("Username is already taken")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Username is already taken"),
+    ).not.toBeOnTheScreen();
   });
 
   it("toasts an error without field errors once", async () => {
     jest.mocked(registerUser).mockRejectedValue(
-      axiosError(409, { code: "EMAIL_ALREADY_EXISTS", message: "Email already in use" }),
+      axiosError(409, {
+        code: "EMAIL_ALREADY_EXISTS",
+        message: "Email already in use",
+      }),
     );
     const { auth } = await renderWithProviders(<RegisterScreen />);
 
     await fillForm();
     await fireEvent.press(buttons().register);
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Email already in use"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Email already in use"),
+    );
     await fireEvent.press(screen.getByText("SHMAP"));
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(auth.signUp).not.toHaveBeenCalled();
@@ -278,14 +321,17 @@ describe("RegisterScreen form", () => {
   it.each([
     { os: "ios", behavior: "padding" },
     { os: "android", behavior: "height" },
-  ] as const)("avoids the keyboard with $behavior on $os", async ({ os, behavior }) => {
-    jest.replaceProperty(Platform, "OS", os);
+  ] as const)(
+    "avoids the keyboard with $behavior on $os",
+    async ({ os, behavior }) => {
+      jest.replaceProperty(Platform, "OS", os);
 
-    const view = await renderWithProviders(<RegisterScreen />);
+      const view = await renderWithProviders(<RegisterScreen />);
 
-    // The screen's top element is the KeyboardAvoidingView.
-    expect(view.root).toHaveProp("behavior", behavior);
-  });
+      // The screen's top element is the KeyboardAvoidingView.
+      expect(view.root).toHaveProp("behavior", behavior);
+    },
+  );
 });
 
 describe("RegisterScreen Google sign-up", () => {
@@ -332,7 +378,9 @@ describe("RegisterScreen Google sign-up", () => {
     await fireEvent.press(buttons().google);
 
     await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(response));
-    expect(jest.mocked(verifyGoogleToken).mock.calls[0][0]).toBe("google-id-token");
+    expect(jest.mocked(verifyGoogleToken).mock.calls[0][0]).toBe(
+      "google-id-token",
+    );
   });
 
   it("locks the form while the Google dialog is open", async () => {
@@ -375,12 +423,16 @@ describe("RegisterScreen Google sign-up", () => {
   });
 
   it("tells the user when Google returns no ID token", async () => {
-    jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "success", data: { idToken: null } });
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockResolvedValue({ type: "success", data: { idToken: null } });
     await renderWithProviders(<RegisterScreen />);
 
     await fireEvent.press(buttons().google);
 
-    expect(toast.error).toHaveBeenCalledWith("Failed to obtain ID token from Google.");
+    expect(toast.error).toHaveBeenCalledWith(
+      "Failed to obtain ID token from Google.",
+    );
     expect(verifyGoogleToken).not.toHaveBeenCalled();
   });
 
@@ -388,7 +440,9 @@ describe("RegisterScreen Google sign-up", () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {});
     jest
       .mocked(GoogleSignin.signIn)
-      .mockRejectedValue(Object.assign(new Error("cancelled"), { code: "SIGN_IN_CANCELLED" }));
+      .mockRejectedValue(
+        Object.assign(new Error("cancelled"), { code: "SIGN_IN_CANCELLED" }),
+      );
     await renderWithProviders(<RegisterScreen />);
 
     await fireEvent.press(buttons().google);
@@ -404,7 +458,9 @@ describe("RegisterScreen Google sign-up", () => {
       message: "Google Play Services is not available on this device.",
     },
   ])("explains the $code error", async ({ code, message }) => {
-    jest.mocked(GoogleSignin.signIn).mockRejectedValue(Object.assign(new Error(code), { code }));
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockRejectedValue(Object.assign(new Error(code), { code }));
     await renderWithProviders(<RegisterScreen />);
 
     await fireEvent.press(buttons().google);
@@ -413,18 +469,26 @@ describe("RegisterScreen Google sign-up", () => {
   });
 
   it.each([
-    { error: Object.assign(new Error("DEVELOPER_ERROR"), { code: "10" }), message: "DEVELOPER_ERROR" },
+    {
+      error: Object.assign(new Error("DEVELOPER_ERROR"), { code: "10" }),
+      message: "DEVELOPER_ERROR",
+    },
     { error: { code: "UNKNOWN" }, message: "Google Sign-In failed." },
-  ])("logs other Google errors and shows $message", async ({ error, message }) => {
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-    jest.mocked(GoogleSignin.signIn).mockRejectedValue(error);
-    await renderWithProviders(<RegisterScreen />);
+  ])(
+    "logs other Google errors and shows $message",
+    async ({ error, message }) => {
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      jest.mocked(GoogleSignin.signIn).mockRejectedValue(error);
+      await renderWithProviders(<RegisterScreen />);
 
-    await fireEvent.press(buttons().google);
+      await fireEvent.press(buttons().google);
 
-    expect(toast.error).toHaveBeenCalledWith(message);
-    expect(consoleError).toHaveBeenCalledWith("Google Sign-In Error:", error);
-  });
+      expect(toast.error).toHaveBeenCalledWith(message);
+      expect(consoleError).toHaveBeenCalledWith("Google Sign-In Error:", error);
+    },
+  );
 
   it("toasts a rejected Google token and clears it when a field changes", async () => {
     jest.mocked(verifyGoogleToken).mockRejectedValue(
@@ -438,33 +502,48 @@ describe("RegisterScreen Google sign-up", () => {
 
     await fireEvent.press(buttons().google);
 
-    expect(await screen.findByText("Google account email is not verified")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Google account email is not verified"),
+    ).toBeOnTheScreen();
     expect(toast.error).not.toHaveBeenCalled();
 
     await fireEvent.changeText(input("Email"), "jan@example.com");
 
-    expect(screen.queryByText("Google account email is not verified")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Google account email is not verified"),
+    ).not.toBeOnTheScreen();
   });
 
   it("toasts a Google error without field errors", async () => {
-    jest
-      .mocked(verifyGoogleToken)
-      .mockRejectedValue(axiosError(401, { code: "INVALID_GOOGLE_TOKEN", message: "Invalid Google token" }));
+    jest.mocked(verifyGoogleToken).mockRejectedValue(
+      axiosError(401, {
+        code: "INVALID_GOOGLE_TOKEN",
+        message: "Invalid Google token",
+      }),
+    );
     await renderWithProviders(<RegisterScreen />);
 
     await fireEvent.press(buttons().google);
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid Google token"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Invalid Google token"),
+    );
   });
 
   it("clears an earlier register error when Google sign-up starts", async () => {
-    jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "cancelled", data: null });
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockResolvedValue({ type: "cancelled", data: null });
     await renderWithProviders(<RegisterScreen />);
     await submitWithFieldErrors({ username: "Username is already taken" });
-    expect(await screen.findByText("Username is already taken")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Username is already taken"),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(buttons().google);
 
-    expect(screen.queryByText("Username is already taken")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Username is already taken"),
+    ).not.toBeOnTheScreen();
   });
 });

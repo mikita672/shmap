@@ -10,7 +10,9 @@ jest.mock("expo-clipboard");
 
 describe("ProfileInfo", () => {
   it("shows the username and email", async () => {
-    await renderWithProviders(<ProfileInfo username="jan" email="jan@example.com" />);
+    await renderWithProviders(
+      <ProfileInfo username="jan" email="jan@example.com" />,
+    );
 
     expect(screen.getByText("@jan")).toBeOnTheScreen();
     expect(screen.getByText("jan@example.com")).toBeOnTheScreen();
@@ -19,12 +21,18 @@ describe("ProfileInfo", () => {
 
   it("copies the username and confirms with a toast", async () => {
     jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
-    await renderWithProviders(<ProfileInfo username="jan" email="jan@example.com" className="mt-2" />);
+    await renderWithProviders(
+      <ProfileInfo username="jan" email="jan@example.com" className="mt-2" />,
+    );
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Copy username" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Copy username" }));
     await act(async () => {});
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("jan");
     expect(toast.success).toHaveBeenCalledWith("Username copied to clipboard!");
   });
@@ -32,18 +40,29 @@ describe("ProfileInfo", () => {
   it("shows a pressable verified tick for verified accounts", async () => {
     const onVerifiedPress = jest.fn();
     await renderWithProviders(
-      <ProfileInfo username="jan" email="jan@example.com" verified onVerifiedPress={onVerifiedPress} />,
+      <ProfileInfo
+        username="jan"
+        email="jan@example.com"
+        verified
+        onVerifiedPress={onVerifiedPress}
+      />,
     );
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Verified account" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Verified account" }));
 
     expect(onVerifiedPress).toHaveBeenCalledTimes(1);
   });
 
   it("shows a plain verified tick without a handler", async () => {
-    await renderWithProviders(<ProfileInfo username="jan" email="jan@example.com" verified />);
+    await renderWithProviders(
+      <ProfileInfo username="jan" email="jan@example.com" verified />,
+    );
 
     expect(screen.getByLabelText("Verified account")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Verified account" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Verified account" }),
+    ).not.toBeOnTheScreen();
   });
 });

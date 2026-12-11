@@ -21,15 +21,22 @@ describe("useIncomingRequests", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(requests);
-    expect(incomingRequestsQueryOptions.queryKey).toEqual(["friend-requests", "incoming"]);
-    expect(queryClient.getQueryData(["friend-requests", "incoming"])).toEqual(requests);
+    expect(incomingRequestsQueryOptions.queryKey).toEqual([
+      "friend-requests",
+      "incoming",
+    ]);
+    expect(queryClient.getQueryData(["friend-requests", "incoming"])).toEqual(
+      requests,
+    );
   });
 
   it("exposes the API error when the request fails", async () => {
     const error = axiosError(500);
     jest.mocked(getIncomingRequests).mockRejectedValue(error);
 
-    const { result } = await renderHookWithProviders(() => useIncomingRequests());
+    const { result } = await renderHookWithProviders(() =>
+      useIncomingRequests(),
+    );
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toBe(error);

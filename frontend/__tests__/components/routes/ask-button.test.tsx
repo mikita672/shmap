@@ -54,9 +54,7 @@ describe("AskButton", () => {
       });
       expect(button).toBeDisabled();
       expect(button.props.className).toContain("opacity-45");
-      expect(
-        screen.getByText(materialGlyph("auto-awesome")),
-      ).toBeOnTheScreen();
+      expect(screen.getByText(materialGlyph("auto-awesome"))).toBeOnTheScreen();
     },
   );
 

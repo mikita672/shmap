@@ -2,7 +2,12 @@ import { waitFor } from "@testing-library/react-native";
 
 import { friendsQueryOptions, useFriends } from "@/hooks/useFriends";
 import { getFriends } from "@/lib/api/friends";
-import { axiosError, axiosResponse, makeFriend, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeFriend,
+  makeUser,
+} from "@/test/fixtures";
 import { renderHookWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/friends");
@@ -11,11 +16,16 @@ describe("useFriends", () => {
   it("loads the friends list into the ['friends'] query", async () => {
     const friends = [
       makeFriend(),
-      makeFriend({ user: makeUser({ id: 3, username: "ola" }), favorite: true }),
+      makeFriend({
+        user: makeUser({ id: 3, username: "ola" }),
+        favorite: true,
+      }),
     ];
     jest.mocked(getFriends).mockResolvedValue(axiosResponse(friends));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useFriends());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useFriends(),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(friends);

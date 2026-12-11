@@ -17,11 +17,15 @@ describe("parseLocalDate", () => {
     expect(date.getFullYear()).toBe(2026);
     expect(date.getMonth()).toBe(2);
     expect(date.getDate()).toBe(5);
-    expect([date.getHours(), date.getMinutes(), date.getSeconds()]).toEqual([0, 0, 0]);
+    expect([date.getHours(), date.getMinutes(), date.getSeconds()]).toEqual([
+      0, 0, 0,
+    ]);
   });
 
   it("reads the last day of a leap-year February", () => {
-    expect(parseLocalDate("2028-02-29").getTime()).toBe(localTime(2028, 2, 29, 0).getTime());
+    expect(parseLocalDate("2028-02-29").getTime()).toBe(
+      localTime(2028, 2, 29, 0).getTime(),
+    );
   });
 });
 

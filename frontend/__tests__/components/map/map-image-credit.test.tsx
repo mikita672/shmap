@@ -9,7 +9,9 @@ describe("MapImageCredit", () => {
     await renderWithProviders(<MapImageCredit />);
 
     expect(screen.getByText(MAP_DATA_CREDIT)).toBeOnTheScreen();
-    expect(screen.getByText("© OpenStreetMap  © OpenMapTiles")).toBeOnTheScreen();
+    expect(
+      screen.getByText("© OpenStreetMap  © OpenMapTiles"),
+    ).toBeOnTheScreen();
   });
 
   it("does not catch touches meant for the image below", async () => {

@@ -19,8 +19,9 @@ import { rejectUnmockedRequest, unmockedNetworkError } from "./mocks/network";
 require("react-native-reanimated").setUpTests();
 
 // Official mocks published by the libraries.
-jest.mock("react-native-safe-area-context", () =>
-  require("react-native-safe-area-context/jest/mock").default,
+jest.mock(
+  "react-native-safe-area-context",
+  () => require("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
@@ -81,7 +82,10 @@ timeoutManager.setTimeoutProvider({
   },
   clearTimeout: (id) => clearQueryTimer(id, globalThis.clearTimeout),
   setInterval: (callback, delay) =>
-    trackQueryTimer(globalThis.setInterval(callback, delay), globalThis.clearInterval),
+    trackQueryTimer(
+      globalThis.setInterval(callback, delay),
+      globalThis.clearInterval,
+    ),
   clearInterval: (id) => clearQueryTimer(id, globalThis.clearInterval),
 });
 

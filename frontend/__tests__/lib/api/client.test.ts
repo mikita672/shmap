@@ -52,8 +52,18 @@ beforeAll(() => {
 });
 
 // Not imported from api-server.helpers: that module imports the client before beforeAll runs.
-function reply(config: InternalAxiosRequestConfig, data: unknown, status = 200): AxiosResponse {
-  const response: AxiosResponse = { data, status, statusText: String(status), headers: {}, config };
+function reply(
+  config: InternalAxiosRequestConfig,
+  data: unknown,
+  status = 200,
+): AxiosResponse {
+  const response: AxiosResponse = {
+    data,
+    status,
+    statusText: String(status),
+    headers: {},
+    config,
+  };
   if (status >= 400) {
     throw new AxiosError(
       `Request failed with status code ${status}`,
@@ -177,9 +187,13 @@ describe("apiClient errors without a token refresh", () => {
     "rejects a %i response as it is",
     async (status) => {
       storeTokens();
-      server.mockImplementationOnce(async (config) => reply(config, { status }, status));
+      server.mockImplementationOnce(async (config) =>
+        reply(config, { status }, status),
+      );
 
-      await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject({
+      await expect(
+        client.apiClient.get("/api/v1/friends"),
+      ).rejects.toMatchObject({
         response: { status, data: { status } },
       });
       expect(requestsTo(REFRESH_PATH)).toHaveLength(0);
@@ -190,12 +204,18 @@ describe("apiClient errors without a token refresh", () => {
   it("rejects a network error (no response) as it is", async () => {
     storeTokens();
     server.mockImplementationOnce(async (config) => {
-      throw new AxiosError("timeout of 15000ms exceeded", AxiosError.ECONNABORTED, config);
+      throw new AxiosError(
+        "timeout of 15000ms exceeded",
+        AxiosError.ECONNABORTED,
+        config,
+      );
     });
 
-    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject({
-      code: AxiosError.ECONNABORTED,
-    });
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject(
+      {
+        code: AxiosError.ECONNABORTED,
+      },
+    );
     expect(requestsTo(REFRESH_PATH)).toHaveLength(0);
   });
 
@@ -218,17 +238,20 @@ describe("apiClient errors without a token refresh", () => {
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/verify-otp",
     "/api/v1/auth/reset-password",
-  ])("rejects a 401 from the auth endpoint %s without refreshing", async (path) => {
-    storeTokens();
-    serveApi();
+  ])(
+    "rejects a 401 from the auth endpoint %s without refreshing",
+    async (path) => {
+      storeTokens();
+      serveApi();
 
-    await expect(client.apiClient.post(path, {})).rejects.toMatchObject({
-      response: { status: 401 },
-    });
-    expect(requestsTo(REFRESH_PATH)).toHaveLength(0);
-    expect(secureStoreValues.get("access_token")).toBe("old-access");
-    expect(onSessionClear).not.toHaveBeenCalled();
-  });
+      await expect(client.apiClient.post(path, {})).rejects.toMatchObject({
+        response: { status: 401 },
+      });
+      expect(requestsTo(REFRESH_PATH)).toHaveLength(0);
+      expect(secureStoreValues.get("access_token")).toBe("old-access");
+      expect(onSessionClear).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("apiClient token refresh after a 401", () => {
@@ -248,7 +271,10 @@ describe("apiClient token refresh after a 401", () => {
     expect(authorizationOf(refresh)).toBe("Bearer old-refresh");
 
     const attempts = requestsTo("/api/v1/friends");
-    expect(attempts.map(authorizationOf)).toEqual(["Bearer old-access", "Bearer new-access"]);
+    expect(attempts.map(authorizationOf)).toEqual([
+      "Bearer old-access",
+      "Bearer new-access",
+    ]);
 
     expect(secureStoreValues.get("access_token")).toBe("new-access");
     expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
@@ -273,7 +299,10 @@ describe("apiClient token refresh after a 401", () => {
     serveApi({
       refreshReply: async (config) => {
         await refreshGate.promise;
-        return reply(config, { access_token: "new-access", refresh_token: "new-refresh" });
+        return reply(config, {
+          access_token: "new-access",
+          refresh_token: "new-refresh",
+        });
       },
     });
 
@@ -285,8 +314,12 @@ describe("apiClient token refresh after a 401", () => {
     expect(requestsTo(REFRESH_PATH)).toHaveLength(1);
     refreshGate.resolve();
 
-    await expect(first).resolves.toMatchObject({ data: { path: "/api/v1/friends" } });
-    await expect(second).resolves.toMatchObject({ data: { path: "/api/v1/chats" } });
+    await expect(first).resolves.toMatchObject({
+      data: { path: "/api/v1/friends" },
+    });
+    await expect(second).resolves.toMatchObject({
+      data: { path: "/api/v1/chats" },
+    });
     expect(requestsTo(REFRESH_PATH)).toHaveLength(1);
     expect(requestsTo("/api/v1/chats").map(authorizationOf)).toEqual([
       "Bearer old-access",
@@ -299,9 +332,11 @@ describe("apiClient token refresh after a 401", () => {
     // The refreshed token is not accepted either.
     serveApi({ validAccess: "never-valid" });
 
-    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject({
-      response: { status: 401 },
-    });
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject(
+      {
+        response: { status: 401 },
+      },
+    );
     expect(requestsTo(REFRESH_PATH)).toHaveLength(1);
     expect(requestsTo("/api/v1/friends")).toHaveLength(2);
     expect(onSessionClear).not.toHaveBeenCalled();
@@ -313,7 +348,9 @@ describe("apiClient token refresh after a 401", () => {
       storeTokens();
       serveApi({ refreshReply: async (config) => reply(config, {}, status) });
 
-      await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject({
+      await expect(
+        client.apiClient.get("/api/v1/friends"),
+      ).rejects.toMatchObject({
         config: { url: REFRESH_PATH },
         response: { status },
       });
@@ -328,25 +365,33 @@ describe("apiClient token refresh after a 401", () => {
   it.each([
     {
       reason: "a server error",
-      refreshReply: async (config: InternalAxiosRequestConfig) => reply(config, {}, 500),
+      refreshReply: async (config: InternalAxiosRequestConfig) =>
+        reply(config, {}, 500),
       expected: { response: { status: 500 } },
     },
     {
       reason: "a network error",
-      refreshReply: async (config: InternalAxiosRequestConfig): Promise<AxiosResponse> => {
+      refreshReply: async (
+        config: InternalAxiosRequestConfig,
+      ): Promise<AxiosResponse> => {
         throw new AxiosError("Network Error", AxiosError.ERR_NETWORK, config);
       },
       expected: { code: AxiosError.ERR_NETWORK },
     },
-  ])("keeps the session when the refresh fails with $reason", async ({ refreshReply, expected }) => {
-    storeTokens();
-    serveApi({ refreshReply });
+  ])(
+    "keeps the session when the refresh fails with $reason",
+    async ({ refreshReply, expected }) => {
+      storeTokens();
+      serveApi({ refreshReply });
 
-    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject(expected);
-    expect(secureStoreValues.get("access_token")).toBe("old-access");
-    expect(secureStoreValues.get("refresh_token")).toBe("old-refresh");
-    expect(onSessionClear).not.toHaveBeenCalled();
-  });
+      await expect(
+        client.apiClient.get("/api/v1/friends"),
+      ).rejects.toMatchObject(expected);
+      expect(secureStoreValues.get("access_token")).toBe("old-access");
+      expect(secureStoreValues.get("refresh_token")).toBe("old-refresh");
+      expect(onSessionClear).not.toHaveBeenCalled();
+    },
+  );
 
   it("signs out without calling the server when no refresh token is stored", async () => {
     secureStoreValues.set("access_token", "old-access");
@@ -363,9 +408,13 @@ describe("apiClient token refresh after a 401", () => {
   it("rejects when the new tokens cannot be saved, without signing out", async () => {
     storeTokens();
     serveApi();
-    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error("Keystore locked"));
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockRejectedValueOnce(new Error("Keystore locked"));
 
-    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow("Keystore locked");
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow(
+      "Keystore locked",
+    );
     expect(onSessionClear).not.toHaveBeenCalled();
   });
 });
@@ -398,13 +447,18 @@ describe("refreshAccessToken", () => {
     await client.refreshAccessToken();
 
     const refreshes = requestsTo(REFRESH_PATH);
-    expect(refreshes.map(authorizationOf)).toEqual(["Bearer old-refresh", "Bearer new-refresh"]);
+    expect(refreshes.map(authorizationOf)).toEqual([
+      "Bearer old-refresh",
+      "Bearer new-refresh",
+    ]);
   });
 
   it("starts a new refresh after a failed one", async () => {
     storeTokens();
     serveApi({ refreshReply: async (config) => reply(config, {}, 500) });
-    await expect(client.refreshAccessToken()).rejects.toMatchObject({ response: { status: 500 } });
+    await expect(client.refreshAccessToken()).rejects.toMatchObject({
+      response: { status: 500 },
+    });
 
     serveApi();
 
@@ -425,8 +479,12 @@ describe("refreshAccessToken", () => {
     });
 
     await expect(isolatedRefresh).rejects.toThrow("No refresh token available");
-    expect(isolatedSecureStore.deleteItemAsync).toHaveBeenCalledWith("access_token");
-    expect(isolatedSecureStore.deleteItemAsync).toHaveBeenCalledWith("refresh_token");
+    expect(isolatedSecureStore.deleteItemAsync).toHaveBeenCalledWith(
+      "access_token",
+    );
+    expect(isolatedSecureStore.deleteItemAsync).toHaveBeenCalledWith(
+      "refresh_token",
+    );
     expect(onSessionClear).not.toHaveBeenCalled();
   });
 });
@@ -435,7 +493,9 @@ describe("refreshAccessToken", () => {
 async function waitForCalls(condition: () => boolean): Promise<void> {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     if (condition()) return;
-    await new Promise((resolve) => jest.requireActual("timers").setImmediate(resolve));
+    await new Promise((resolve) =>
+      jest.requireActual("timers").setImmediate(resolve),
+    );
   }
   throw new Error("Condition was not met");
 }

@@ -31,7 +31,12 @@ describe("PickerRow", () => {
 
   it("shows a check when selected", async () => {
     await renderWithProviders(
-      <PickerRow name="Anna" subtitle="@anna" selected="on" onPress={jest.fn()} />,
+      <PickerRow
+        name="Anna"
+        subtitle="@anna"
+        selected="on"
+        onPress={jest.fn()}
+      />,
     );
 
     const row = screen.getByRole("checkbox", { name: /Anna/ });
@@ -67,7 +72,12 @@ describe("PickerRow", () => {
   it("is a plain button without the check circle when showCheck is off", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
-      <PickerRow name="Jan Kowalski" subtitle="you" showCheck={false} onPress={onPress} />,
+      <PickerRow
+        name="Jan Kowalski"
+        subtitle="you"
+        showCheck={false}
+        onPress={onPress}
+      />,
     );
 
     expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();

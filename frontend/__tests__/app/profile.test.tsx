@@ -44,7 +44,9 @@ function mockProfileApis(profile: ProfileResponse = PROFILE) {
   );
   jest
     .mocked(getProfileAchievements)
-    .mockResolvedValue(axiosResponse([makeAchievement({ achievement: "ROUTES_1" })]));
+    .mockResolvedValue(
+      axiosResponse([makeAchievement({ achievement: "ROUTES_1" })]),
+    );
 }
 
 async function renderProfile(profile: ProfileResponse = PROFILE) {
@@ -64,7 +66,9 @@ describe("ProfileScreen loading and errors", () => {
 
     await renderWithProviders(<ProfileScreen />);
 
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Retry" }),
+    ).not.toBeOnTheScreen();
     expect(screen.queryByText(/^@/)).not.toBeOnTheScreen();
     expect(getPublicProfile).not.toHaveBeenCalled();
   });
@@ -89,7 +93,9 @@ describe("ProfileScreen loading and errors", () => {
   });
 
   it("goes back from the error state", async () => {
-    jest.mocked(getMe).mockRejectedValue(axiosError(500, { message: "Server is down" }));
+    jest
+      .mocked(getMe)
+      .mockRejectedValue(axiosError(500, { message: "Server is down" }));
     await renderWithProviders(<ProfileScreen />);
     expect(await screen.findByText("Server is down")).toBeOnTheScreen();
 
@@ -144,14 +150,18 @@ describe("ProfileScreen content", () => {
 
     expect(screen.queryByText("routes")).not.toBeOnTheScreen();
     expect(screen.queryByText("achievements")).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Retry" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("offers a retry when the stats fail to load", async () => {
     mockProfileApis();
     jest
       .mocked(getPublicProfile)
-      .mockRejectedValueOnce(axiosError(500, { message: "Stats are unavailable" }));
+      .mockRejectedValueOnce(
+        axiosError(500, { message: "Stats are unavailable" }),
+      );
 
     await renderWithProviders(<ProfileScreen />);
 
@@ -168,12 +178,19 @@ describe("ProfileScreen content", () => {
     mockProfileApis();
     jest
       .mocked(getProfileAchievements)
-      .mockRejectedValue(axiosError(500, { message: "Achievements are unavailable" }));
+      .mockRejectedValue(
+        axiosError(500, { message: "Achievements are unavailable" }),
+      );
 
     await renderWithProviders(<ProfileScreen />);
 
-    expect(await screen.findByText("Achievements are unavailable", {}, { timeout: 10_000 }))
-      .toBeOnTheScreen();
+    expect(
+      await screen.findByText(
+        "Achievements are unavailable",
+        {},
+        { timeout: 10_000 },
+      ),
+    ).toBeOnTheScreen();
     expect(getProfileAchievements).toHaveBeenCalledTimes(3);
 
     jest
@@ -207,14 +224,23 @@ describe("ProfileScreen content", () => {
 
 describe("ProfileScreen sharing", () => {
   it("shares the profile link", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const share = jest
+      .spyOn(Share, "share")
+      .mockResolvedValue({ action: Share.sharedAction });
     await renderProfile();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Share profile" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Share profile" }),
+    );
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
     expect(share).toHaveBeenCalledWith(
-      { title: "Shmap profile", message: "Add me on Shmap! https://shmap.dev/u/jan" },
+      {
+        title: "Shmap profile",
+        message: "Add me on Shmap! https://shmap.dev/u/jan",
+      },
       { dialogTitle: "Share profile", subject: "My Shmap profile" },
     );
     expect(toast.error).not.toHaveBeenCalled();
@@ -224,7 +250,9 @@ describe("ProfileScreen sharing", () => {
     jest.spyOn(Share, "share").mockRejectedValue(new Error("no activity"));
     await renderProfile();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Share profile" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Share profile" }),
+    );
 
     expect(toast.error).toHaveBeenCalledWith("Couldn't open the share dialog");
   });
@@ -234,7 +262,9 @@ describe("ProfileScreen sharing", () => {
     const qrLabel = "QR code linking to https://shmap.dev/u/jan";
     expect(screen.queryByLabelText(qrLabel)).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Show profile QR code" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Show profile QR code" }),
+    );
     expect(screen.getByLabelText(qrLabel)).toBeOnTheScreen();
     expect(screen.getByText("Jan Kowalski")).toBeOnTheScreen();
 
@@ -247,14 +277,21 @@ describe("ProfileScreen verified badge", () => {
   it("has no verified badge for an unverified account", async () => {
     await renderProfile(makeProfile({ verified: false }));
 
-    expect(screen.queryByRole("button", { name: "Verified account" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Verified account" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("explains the verified badge in a popup", async () => {
-    await renderProfile(makeProfile({ verified: true, firstName: "Jan", lastName: "Kowalski" }));
+    await renderProfile(
+      makeProfile({ verified: true, firstName: "Jan", lastName: "Kowalski" }),
+    );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Verified account" }));
-    const explanation = "Shmap confirmed that this account belongs to Jan Kowalski";
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Verified account" }),
+    );
+    const explanation =
+      "Shmap confirmed that this account belongs to Jan Kowalski";
     expect(screen.getByText(explanation)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
@@ -266,7 +303,9 @@ describe("ProfileScreen avatar", () => {
   it("opens the avatar sheet without a remove option when there is no avatar", async () => {
     await renderProfile(makeProfile({ avatarUrl: null }));
 
-    await fireEvent.press(screen.getByRole("button", { name: "Change avatar" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Change avatar" }),
+    );
 
     expect(screen.getByText("Change Profile Photo")).toBeOnTheScreen();
     expect(screen.queryByText("Remove Photo")).not.toBeOnTheScreen();
@@ -276,20 +315,35 @@ describe("ProfileScreen avatar", () => {
   });
 
   it("removes the avatar, showing progress on the avatar meanwhile", async () => {
-    const request = deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
+    const request =
+      deferred<ReturnType<typeof axiosResponse<ProfileResponse>>>();
     jest.mocked(removeAvatar).mockReturnValue(request.promise);
-    await renderProfile(makeProfile({ avatarUrl: "https://cdn.shmap.test/a.jpg" }));
+    await renderProfile(
+      makeProfile({ avatarUrl: "https://cdn.shmap.test/a.jpg" }),
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Edit avatar" }));
     await fireEvent.press(screen.getByText("Remove Photo"));
 
     expect(screen.queryByText("Change Profile Photo")).not.toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Change avatar" })).toBeDisabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Change avatar" }),
+      ).toBeDisabled(),
+    );
     expect(removeAvatar).toHaveBeenCalledTimes(1);
 
-    await act(async () => request.resolve(axiosResponse(makeProfile({ avatarUrl: null }))));
+    await act(async () =>
+      request.resolve(axiosResponse(makeProfile({ avatarUrl: null }))),
+    );
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Avatar removed"));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Change avatar" })).toBeEnabled());
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Avatar removed"),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Change avatar" }),
+      ).toBeEnabled(),
+    );
   });
 });

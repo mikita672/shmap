@@ -17,7 +17,13 @@ import {
 } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
-import { hostsWithClass, imageUris, isRefreshing, isSpinnerShown, pullToRefresh } from "./chats.helpers";
+import {
+  hostsWithClass,
+  imageUris,
+  isRefreshing,
+  isSpinnerShown,
+  pullToRefresh,
+} from "./chats.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -28,36 +34,64 @@ jest.mock("@/lib/api/users");
 // the compiler, so with the real hook every re-render in a test would refetch again (an endless
 // fetch loop on errors). The hook itself is tested on its own; here we record its callback
 // and call it to simulate the screen regaining focus.
-jest.mock("@/hooks/useRefreshOnFocus", () => ({ useRefreshOnFocus: jest.fn() }));
+jest.mock("@/hooks/useRefreshOnFocus", () => ({
+  useRefreshOnFocus: jest.fn(),
+}));
 
 const me = makeProfile({ id: 1 });
 const anna = makeUser({ id: 2, avatarUrl: "https://cdn.shmap.test/anna.jpg" });
-const ola = makeUser({ id: 3, username: "ola", firstName: "Ola", lastName: "Wiśniewska" });
+const ola = makeUser({
+  id: 3,
+  username: "ola",
+  firstName: "Ola",
+  lastName: "Wiśniewska",
+});
 
 const direct = makeDirectChatSummary({
   id: 50,
   otherUser: anna,
   unreadCount: 2,
-  lastMessage: makeTextMessage({ sender: anna, text: "See you at 6", createdAt: "2026-01-15T09:30:00" }),
+  lastMessage: makeTextMessage({
+    sender: anna,
+    text: "See you at 6",
+    createdAt: "2026-01-15T09:30:00",
+  }),
 });
 const group = makeGroupChatSummary({
   id: 51,
   name: "Weekend crew",
-  lastMessage: makePlaceMessage({ sender: ola, createdAt: "2026-01-14T18:00:00" }),
+  lastMessage: makePlaceMessage({
+    sender: ola,
+    createdAt: "2026-01-14T18:00:00",
+  }),
 });
-const quiet = makeGroupChatSummary({ id: 52, name: "Book club", lastMessage: null });
+const quiet = makeGroupChatSummary({
+  id: 52,
+  name: "Book club",
+  lastMessage: null,
+});
 const mine = makeDirectChatSummary({
   id: 53,
   otherUser: ola,
-  lastMessage: makeTextMessage({ sender: makeUser({ id: 1 }), text: "Thanks!", createdAt: "2026-01-15T08:00:00" }),
+  lastMessage: makeTextMessage({
+    sender: makeUser({ id: 1 }),
+    text: "Thanks!",
+    createdAt: "2026-01-15T08:00:00",
+  }),
 });
 
 beforeEach(() => {
-  jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
+  jest.useFakeTimers({
+    doNotFake: ["nextTick", "setImmediate", "queueMicrotask"],
+  });
   jest.setSystemTime(new Date("2026-01-15T12:00:00"));
   jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
-  jest.mocked(getUnreadChatCount).mockResolvedValue(axiosResponse({ count: 2 }));
-  jest.mocked(getChats).mockResolvedValue(axiosResponse([direct, group, quiet, mine]));
+  jest
+    .mocked(getUnreadChatCount)
+    .mockResolvedValue(axiosResponse({ count: 2 }));
+  jest
+    .mocked(getChats)
+    .mockResolvedValue(axiosResponse([direct, group, quiet, mine]));
 });
 
 afterEach(() => {
@@ -88,7 +122,9 @@ describe("ChatsList", () => {
     expect(screen.getByText("Book club")).toBeOnTheScreen();
     expect(screen.getByText("No messages yet")).toBeOnTheScreen();
 
-    await waitFor(() => expect(screen.getByText("You: Thanks!")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.getByText("You: Thanks!")).toBeOnTheScreen(),
+    );
     expect(screen.getByText("08:00")).toBeOnTheScreen();
 
     expect(imageUris()).toEqual(["https://cdn.shmap.test/anna.jpg"]);
@@ -100,7 +136,9 @@ describe("ChatsList", () => {
   it("opens a chat on press", async () => {
     await renderWithProviders(<ChatsList searchQuery="" />);
 
-    await fireEvent.press(await screen.findByRole("button", { name: /Weekend crew/ }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Weekend crew/ }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/chat/[chatId]",
@@ -126,14 +164,18 @@ describe("ChatsList", () => {
     jest.mocked(getChats).mockResolvedValue(axiosResponse([]));
     await renderWithProviders(<ChatsList searchQuery="" />);
 
-    await fireEvent.press(await screen.findByRole("button", { name: /New group/ }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /New group/ }),
+    );
 
     expect(screen.getByText("No chats yet")).toBeOnTheScreen();
     expect(router.push).toHaveBeenCalledWith("/new-group");
   });
 
   it("shows the load error and retries", async () => {
-    jest.mocked(getChats).mockRejectedValueOnce(axiosError(500, { message: "Server is down" }));
+    jest
+      .mocked(getChats)
+      .mockRejectedValueOnce(axiosError(500, { message: "Server is down" }));
     await renderWithProviders(<ChatsList searchQuery="" />);
 
     expect(await screen.findByText("Server is down")).toBeOnTheScreen();
@@ -180,7 +222,9 @@ describe("ChatsList", () => {
 
     expect(getChats).toHaveBeenCalledTimes(2);
     expect(getUnreadChatCount).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen(),
+    );
     expect(screen.getByText("Weekend crew")).toBeOnTheScreen();
   });
 });

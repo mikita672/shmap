@@ -25,12 +25,16 @@ describe("API_BASE_URL", () => {
   it("throws at import time when EXPO_PUBLIC_API_URL is missing", () => {
     delete process.env.EXPO_PUBLIC_API_URL;
 
-    expect(loadConfig).toThrow("EXPO_PUBLIC_API_URL environment variable is missing.");
+    expect(loadConfig).toThrow(
+      "EXPO_PUBLIC_API_URL environment variable is missing.",
+    );
   });
 
   it("throws at import time when EXPO_PUBLIC_API_URL is empty", () => {
     process.env.EXPO_PUBLIC_API_URL = "";
 
-    expect(loadConfig).toThrow("EXPO_PUBLIC_API_URL environment variable is missing.");
+    expect(loadConfig).toThrow(
+      "EXPO_PUBLIC_API_URL environment variable is missing.",
+    );
   });
 });

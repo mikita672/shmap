@@ -6,14 +6,21 @@ import { mockPosition } from "@/test/mocks/maplibre";
 
 describe("getCurrentLocation", () => {
   it("returns the current coordinates once location permission is granted", async () => {
-    jest.mocked(LocationManager.getCurrentPosition).mockResolvedValueOnce(mockPosition(19.94, 50.06));
+    jest
+      .mocked(LocationManager.getCurrentPosition)
+      .mockResolvedValueOnce(mockPosition(19.94, 50.06));
 
-    await expect(getCurrentLocation()).resolves.toEqual({ latitude: 50.06, longitude: 19.94 });
+    await expect(getCurrentLocation()).resolves.toEqual({
+      latitude: 50.06,
+      longitude: 19.94,
+    });
     expect(LocationManager.requestPermissions).toHaveBeenCalledTimes(1);
   });
 
   it("returns null without reading the position when permission is denied", async () => {
-    jest.mocked(LocationManager.requestPermissions).mockResolvedValueOnce(false);
+    jest
+      .mocked(LocationManager.requestPermissions)
+      .mockResolvedValueOnce(false);
 
     await expect(getCurrentLocation()).resolves.toBeNull();
     expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
@@ -22,13 +29,17 @@ describe("getCurrentLocation", () => {
   it("returns null when no position is available", async () => {
     jest
       .mocked(LocationManager.getCurrentPosition)
-      .mockResolvedValueOnce(undefined as unknown as ReturnType<typeof mockPosition>);
+      .mockResolvedValueOnce(
+        undefined as unknown as ReturnType<typeof mockPosition>,
+      );
 
     await expect(getCurrentLocation()).resolves.toBeNull();
   });
 
   it("returns null when the permission request fails", async () => {
-    jest.mocked(LocationManager.requestPermissions).mockRejectedValueOnce(new Error("no activity"));
+    jest
+      .mocked(LocationManager.requestPermissions)
+      .mockRejectedValueOnce(new Error("no activity"));
 
     await expect(getCurrentLocation()).resolves.toBeNull();
   });
@@ -55,7 +66,10 @@ describe("getCurrentLocation", () => {
     releasePrompt();
     await otherPrompt;
 
-    await expect(location).resolves.toEqual({ latitude: 52.2297, longitude: 21.0122 });
+    await expect(location).resolves.toEqual({
+      latitude: 52.2297,
+      longitude: 21.0122,
+    });
     expect(LocationManager.requestPermissions).toHaveBeenCalledTimes(1);
   });
 });

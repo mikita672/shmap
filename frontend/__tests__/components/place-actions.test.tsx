@@ -37,7 +37,6 @@ const place: PlaceDetails = {
   longitude: 21.0067,
 };
 
-
 describe("openSendPlace", () => {
   it("opens the send-place screen with the place as a chat place", () => {
     openSendPlace(place);
@@ -92,14 +91,18 @@ describe("copyText / copyPlace", () => {
   it("copyPlace copies the place's copy text", async () => {
     await copyPlace(place);
 
-    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(getPlaceCopyText(place));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+      getPlaceCopyText(place),
+    );
     expect(toast.success).toHaveBeenCalledWith("Copied to clipboard");
   });
 });
 
 describe("sharePlace", () => {
   it("opens the share sheet with the place text and name", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    const share = jest
+      .spyOn(Share, "share")
+      .mockResolvedValue({ action: "sharedAction" });
 
     await sharePlace(place);
 
@@ -113,7 +116,9 @@ describe("sharePlace", () => {
   });
 
   it("stays quiet when the user cancels sharing", async () => {
-    jest.spyOn(Share, "share").mockRejectedValue(new Error("User did not share"));
+    jest
+      .spyOn(Share, "share")
+      .mockRejectedValue(new Error("User did not share"));
 
     await sharePlace(place);
 
@@ -143,20 +148,30 @@ describe("place action buttons", () => {
     await renderWithProviders(<CopyPlaceButton place={place} />);
 
     expect(screen.getByText("Copy")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Copy place info" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Copy place info" }),
+    );
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"));
-    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(getPlaceCopyText(place));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"),
+    );
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+      getPlaceCopyText(place),
+    );
   });
 
   it("shares the place from the Share button", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    const share = jest
+      .spyOn(Share, "share")
+      .mockResolvedValue({ action: "sharedAction" });
     await renderWithProviders(<SharePlaceButton place={place} />);
 
     expect(screen.getByText("Share")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Share place" }));
 
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: "Palace of Culture" }));
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Palace of Culture" }),
+    );
   });
 
   it("shows a Send button by default", async () => {
@@ -171,7 +186,9 @@ describe("place action buttons", () => {
 
   it("uses a custom label and can be disabled", async () => {
     const onPress = jest.fn();
-    await renderWithProviders(<SendPlaceButton label="Add stop" disabled onPress={onPress} />);
+    await renderWithProviders(
+      <SendPlaceButton label="Add stop" disabled onPress={onPress} />,
+    );
 
     const button = screen.getByRole("button", { name: "Add stop" });
     expect(button).toBeDisabled();

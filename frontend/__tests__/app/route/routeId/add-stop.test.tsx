@@ -38,7 +38,8 @@ const mockPlaceMapProps: { current: PlaceMapProps | null } = { current: null };
 // is tested on its own. This stand-in shows the screen's map children and the actions it
 // renders for a picked place.
 jest.mock("@/components/place-map", () => {
-  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
   return {
     PlaceMap: (props: PlaceMapProps) => {
       mockPlaceMapProps.current = props;
@@ -86,14 +87,20 @@ describe("AddStopScreen", () => {
       leading: "back",
       sheetOpensExpanded: true,
     });
-    expect(screen.getByTestId("maplibre.ViewAnnotation.stop-401")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("maplibre.ViewAnnotation.stop-401"),
+    ).toBeOnTheScreen();
     expect(
       screen.getByRole("button", { name: /Add to Old Town walk/ }),
     ).toBeEnabled();
   });
 
   it("adds the picked place, focuses it on the route and goes back", async () => {
-    const added = makePlace({ name: "Barbican", latitude: 52.2513, longitude: 21.0094 });
+    const added = makePlace({
+      name: "Barbican",
+      latitude: 52.2513,
+      longitude: 21.0094,
+    });
     jest.mocked(addRouteStop).mockResolvedValue(
       axiosResponse({
         ...route,
@@ -102,7 +109,9 @@ describe("AddStopScreen", () => {
     );
     await renderScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /Add to Old Town walk/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Add to Old Town walk/ }),
+    );
 
     await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
     expect(addRouteStop).toHaveBeenCalledWith(300, {
@@ -123,7 +132,9 @@ describe("AddStopScreen", () => {
       .mockResolvedValue(axiosResponse({ ...route, stops: [] }));
     await renderScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /Add to Old Town walk/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Add to Old Town walk/ }),
+    );
 
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(takeRouteFocus(300)).toBeNull();
@@ -133,9 +144,13 @@ describe("AddStopScreen", () => {
     jest.mocked(addRouteStop).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /Add to Old Town walk/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Add to Old Town walk/ }),
+    );
 
-    expect(await screen.findByRole("button", { name: /Adding…/ })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: /Adding…/ }),
+    ).toBeDisabled();
   });
 
   it("stays when the place cannot be added", async () => {
@@ -144,10 +159,14 @@ describe("AddStopScreen", () => {
       .mockRejectedValue(axiosError(409, { message: "Route is full" }));
     await renderScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /Add to Old Town walk/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Add to Old Town walk/ }),
+    );
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Add to Old Town walk/ })).toBeEnabled(),
+      expect(
+        screen.getByRole("button", { name: /Add to Old Town walk/ }),
+      ).toBeEnabled(),
     );
     expect(router.back).not.toHaveBeenCalled();
   });
@@ -164,7 +183,9 @@ describe("AddStopScreen", () => {
   it("explains that a full route takes no more places", async () => {
     const full = {
       ...route,
-      stops: Array.from({ length: 10 }, (_, index) => makeRouteStop({ id: 500 + index })),
+      stops: Array.from({ length: 10 }, (_, index) =>
+        makeRouteStop({ id: 500 + index }),
+      ),
     };
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(["routes", 300], full);

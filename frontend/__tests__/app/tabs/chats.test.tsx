@@ -20,14 +20,23 @@ jest.mock("@/lib/api/users");
 // ChatsList passes a new callback to useRefreshOnFocus on every render and relies on the React
 // Compiler (not enabled under babel-jest) to keep it stable; with the real hook each re-render
 // would refetch. The hook and the list's focus refresh are tested on their own.
-jest.mock("@/hooks/useRefreshOnFocus", () => ({ useRefreshOnFocus: jest.fn() }));
+jest.mock("@/hooks/useRefreshOnFocus", () => ({
+  useRefreshOnFocus: jest.fn(),
+}));
 
 beforeEach(() => {
   jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile()));
-  jest.mocked(getUnreadChatCount).mockResolvedValue(axiosResponse({ count: 0 }));
-  jest.mocked(getChats).mockResolvedValue(
-    axiosResponse([makeDirectChatSummary(), makeGroupChatSummary({ name: "Weekend crew" })]),
-  );
+  jest
+    .mocked(getUnreadChatCount)
+    .mockResolvedValue(axiosResponse({ count: 0 }));
+  jest
+    .mocked(getChats)
+    .mockResolvedValue(
+      axiosResponse([
+        makeDirectChatSummary(),
+        makeGroupChatSummary({ name: "Weekend crew" }),
+      ]),
+    );
 });
 
 function pressHardwareBack() {
@@ -59,7 +68,10 @@ describe("ChatsScreen", () => {
     await screen.findByText("Anna Nowak");
 
     await fireEvent.press(screen.getByRole("button", { name: "Search chats" }));
-    await fireEvent.changeText(screen.getByPlaceholderText("Search chats"), "weekend");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Search chats"),
+      "weekend",
+    );
 
     expect(screen.queryByText("Anna Nowak")).not.toBeOnTheScreen();
     expect(screen.getByText("Weekend crew")).toBeOnTheScreen();
@@ -71,12 +83,17 @@ describe("ChatsScreen", () => {
   });
 
   it("closes the search on the hardware back press instead of leaving", async () => {
-    const exitApp = jest.spyOn(BackHandler, "exitApp").mockImplementation(() => {});
+    const exitApp = jest
+      .spyOn(BackHandler, "exitApp")
+      .mockImplementation(() => {});
     await renderWithProviders(<ChatsScreen />);
     await screen.findByText("Anna Nowak");
 
     await fireEvent.press(screen.getByRole("button", { name: "Search chats" }));
-    await fireEvent.changeText(screen.getByPlaceholderText("Search chats"), "weekend");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Search chats"),
+      "weekend",
+    );
     await pressHardwareBack();
 
     expect(exitApp).not.toHaveBeenCalled();
@@ -89,7 +106,9 @@ describe("ChatsScreen", () => {
   });
 
   it("stops handling the back press when it unmounts mid-search", async () => {
-    const exitApp = jest.spyOn(BackHandler, "exitApp").mockImplementation(() => {});
+    const exitApp = jest
+      .spyOn(BackHandler, "exitApp")
+      .mockImplementation(() => {});
     await renderWithProviders(<ChatsScreen />);
     await screen.findByText("Anna Nowak");
     await fireEvent.press(screen.getByRole("button", { name: "Search chats" }));

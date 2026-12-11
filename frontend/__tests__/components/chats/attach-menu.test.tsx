@@ -1,7 +1,10 @@
 import { PortalHost } from "@rn-primitives/portal";
 import { fireEvent, screen } from "@testing-library/react-native";
 
-import { AttachMenu, type AttachMenuProps } from "@/components/chats/attach-menu";
+import {
+  AttachMenu,
+  type AttachMenuProps,
+} from "@/components/chats/attach-menu";
 import { renderWithProviders } from "@/test/utils";
 
 import { hostsWithClass, mockViewMeasure } from "./chats.helpers";
@@ -42,7 +45,9 @@ describe("AttachMenu", () => {
 
     await openMenu();
     expect(screen.getByRole("menuitem", { name: /Send place/ })).toBeEnabled();
-    expect(screen.getByRole("menuitem", { name: /Start shared route/ })).toBeEnabled();
+    expect(
+      screen.getByRole("menuitem", { name: /Start shared route/ }),
+    ).toBeEnabled();
     expect(hostsWithClass("opacity-50")).toHaveLength(0);
 
     await fireEvent.press(screen.getByRole("menuitem", { name: /Send place/ }));
@@ -56,7 +61,9 @@ describe("AttachMenu", () => {
     await renderMenu({ onSendPlace: jest.fn(), onStartRoute });
 
     await openMenu();
-    await fireEvent.press(screen.getByRole("menuitem", { name: /Start shared route/ }));
+    await fireEvent.press(
+      screen.getByRole("menuitem", { name: /Start shared route/ }),
+    );
 
     expect(onStartRoute).toHaveBeenCalledTimes(1);
   });
@@ -67,7 +74,9 @@ describe("AttachMenu", () => {
     await openMenu();
 
     expect(screen.getByRole("menuitem", { name: /Send place/ })).toBeDisabled();
-    expect(screen.getByRole("menuitem", { name: /Start shared route/ })).toBeEnabled();
+    expect(
+      screen.getByRole("menuitem", { name: /Start shared route/ }),
+    ).toBeEnabled();
     expect(hostsWithClass("opacity-50")).toHaveLength(1);
   });
 });

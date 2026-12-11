@@ -17,7 +17,9 @@ export const fileSystemMock = { File: jest.fn() };
 
 export const PROCESSED_URI = "file:///cache/ImageManipulator/avatar.jpg";
 
-export function makeAsset(overrides: Partial<ImagePickerAsset> = {}): ImagePickerAsset {
+export function makeAsset(
+  overrides: Partial<ImagePickerAsset> = {},
+): ImagePickerAsset {
   return {
     uri: "file:///picker/IMG_0001.HEIC",
     width: 3024,
@@ -32,7 +34,11 @@ export function mockProcessedImage() {
   const image = {
     width: 480,
     height: 640,
-    saveAsync: jest.fn(async () => ({ uri: PROCESSED_URI, width: 480, height: 640 })),
+    saveAsync: jest.fn(async () => ({
+      uri: PROCESSED_URI,
+      width: 480,
+      height: 640,
+    })),
     release: jest.fn(),
   };
   const context = {
@@ -46,7 +52,9 @@ export function mockProcessedImage() {
 }
 
 /** The manipulator cannot decode the picked file. */
-export function mockUnreadableImage(error = new Error("Unsupported image format")) {
+export function mockUnreadableImage(
+  error = new Error("Unsupported image format"),
+) {
   const context = {
     renderAsync: jest.fn(async () => {
       throw error;

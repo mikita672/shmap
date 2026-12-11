@@ -29,7 +29,9 @@ import type {
 
 export const FIXED_DATE = "2026-01-15T10:00:00Z";
 
-export function makeUser(overrides: Partial<UserSummaryResponse> = {}): UserSummaryResponse {
+export function makeUser(
+  overrides: Partial<UserSummaryResponse> = {},
+): UserSummaryResponse {
   return {
     id: 2,
     username: "anna",
@@ -41,7 +43,9 @@ export function makeUser(overrides: Partial<UserSummaryResponse> = {}): UserSumm
   };
 }
 
-export function makeProfile(overrides: Partial<ProfileResponse> = {}): ProfileResponse {
+export function makeProfile(
+  overrides: Partial<ProfileResponse> = {},
+): ProfileResponse {
   return {
     id: 1,
     firstName: "Jan",
@@ -68,7 +72,9 @@ export function makeAuthResponse(
   };
 }
 
-export function makeFriend(overrides: Partial<FriendResponse> = {}): FriendResponse {
+export function makeFriend(
+  overrides: Partial<FriendResponse> = {},
+): FriendResponse {
   return {
     user: makeUser(),
     favorite: false,
@@ -255,7 +261,15 @@ export function makeGroupChatSummary(
 export function makeChat(overrides: Partial<ChatResponse> = {}): ChatResponse {
   return {
     id: 50,
-    members: [makeUser({ id: 1, username: "jan", firstName: "Jan", lastName: "Kowalski" }), makeUser()],
+    members: [
+      makeUser({
+        id: 1,
+        username: "jan",
+        firstName: "Jan",
+        lastName: "Kowalski",
+      }),
+      makeUser(),
+    ],
     canSend: true,
     lastReadMessageId: null,
     type: "DIRECT",
@@ -280,10 +294,17 @@ export function makeReadyPath(
 export function makeEmptyPath(
   status: Exclude<RoutePathResponse["status"], "READY"> = "NONE",
 ): RoutePathResponse {
-  return { status, distanceMeters: null, durationSeconds: null, polyline: null };
+  return {
+    status,
+    distanceMeters: null,
+    durationSeconds: null,
+    polyline: null,
+  };
 }
 
-export function makeRouteStop(overrides: Partial<RouteStopResponse> = {}): RouteStopResponse {
+export function makeRouteStop(
+  overrides: Partial<RouteStopResponse> = {},
+): RouteStopResponse {
   return {
     id: 400,
     place: makePlace(),
@@ -293,7 +314,9 @@ export function makeRouteStop(overrides: Partial<RouteStopResponse> = {}): Route
   };
 }
 
-export function makeRoute(overrides: Partial<RouteResponse> = {}): RouteResponse {
+export function makeRoute(
+  overrides: Partial<RouteResponse> = {},
+): RouteResponse {
   return {
     id: 300,
     chatId: 50,
@@ -330,7 +353,9 @@ export function makeRouteSummary(
   };
 }
 
-export function makeFeedRoute(overrides: Partial<FeedRouteResponse> = {}): FeedRouteResponse {
+export function makeFeedRoute(
+  overrides: Partial<FeedRouteResponse> = {},
+): FeedRouteResponse {
   return {
     id: 300,
     name: "Old Town walk",
@@ -359,7 +384,11 @@ export function axiosResponse<T>(data: T, status = 200): AxiosResponse<T> {
 }
 
 /** An AxiosError with an HTTP response, as rejected by apiClient calls. */
-export function axiosError(status: number, data: unknown = {}, url = "/api/v1/test"): AxiosError {
+export function axiosError(
+  status: number,
+  data: unknown = {},
+  url = "/api/v1/test",
+): AxiosError {
   const config = { url, headers: new AxiosHeaders() };
   return new AxiosError(
     `Request failed with status code ${status}`,
@@ -371,6 +400,13 @@ export function axiosError(status: number, data: unknown = {}, url = "/api/v1/te
 }
 
 /** An AxiosError without a response (offline, DNS, timeout). */
-export function networkError(code: string = AxiosError.ERR_NETWORK): AxiosError {
-  return new AxiosError("Network Error", code, { headers: new AxiosHeaders() }, {});
+export function networkError(
+  code: string = AxiosError.ERR_NETWORK,
+): AxiosError {
+  return new AxiosError(
+    "Network Error",
+    code,
+    { headers: new AxiosHeaders() },
+    {},
+  );
 }

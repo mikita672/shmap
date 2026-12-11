@@ -27,7 +27,9 @@ export const secureStoreValues = store;
 
 export function resetSecureStoreMock(): void {
   store.clear();
-  getItemAsync.mockImplementation(async (key: string) => store.get(key) ?? null);
+  getItemAsync.mockImplementation(
+    async (key: string) => store.get(key) ?? null,
+  );
   setItemAsync.mockImplementation(async (key: string, value: string) => {
     store.set(key, value);
   });

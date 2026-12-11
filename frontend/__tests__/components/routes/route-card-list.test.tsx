@@ -1,9 +1,4 @@
-import {
-  act,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Text } from "react-native";
 import type { QueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -122,7 +117,9 @@ describe("RouteCardList", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
 
-    expect(await screen.findByRole("button", { name: "Open route Route 300" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Open route Route 300" }),
+    ).toBeOnTheScreen();
   });
 
   it("falls back to the screen's error message", async () => {
@@ -137,7 +134,10 @@ describe("RouteCardList", () => {
     await renderList();
 
     await screen.findByRole("button", { name: "Open route Route 300" });
-    expect(cardNames()).toEqual(["Open route Route 300", "Open route Route 301"]);
+    expect(cardNames()).toEqual([
+      "Open route Route 300",
+      "Open route Route 301",
+    ]);
     expect(
       screen.queryByRole("button", { name: "Open Anna Nowak's profile" }),
     ).not.toBeOnTheScreen();
@@ -202,7 +202,10 @@ describe("RouteCardList", () => {
     await act(async () => resolveNext(axiosResponse(page([301]))));
 
     await waitFor(() =>
-      expect(cardNames()).toEqual(["Open route Route 300", "Open route Route 301"]),
+      expect(cardNames()).toEqual([
+        "Open route Route 300",
+        "Open route Route 301",
+      ]),
     );
     expect(spinners()).toHaveLength(0);
   });
@@ -227,7 +230,9 @@ describe("RouteCardList", () => {
     await screen.findByRole("button", { name: "Open route Route 300" });
 
     await reachEnd();
-    expect(await screen.findByText("Couldn't load more routes")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Couldn't load more routes"),
+    ).toBeOnTheScreen();
 
     // No automatic retries from scrolling after a failed page.
     await reachEnd();
@@ -237,7 +242,9 @@ describe("RouteCardList", () => {
 
     await screen.findByRole("button", { name: "Open route Route 301" });
     expect(getFeed).toHaveBeenLastCalledWith("cursor-1");
-    expect(screen.queryByText("Couldn't load more routes")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Couldn't load more routes"),
+    ).not.toBeOnTheScreen();
   });
 
   it("starts over when the next page's cursor is rejected", async () => {
@@ -286,7 +293,10 @@ describe("RouteCardList", () => {
 
     expect(isRefreshing()).toBe(false);
     expect(onRefreshed).toHaveBeenCalledTimes(1);
-    expect(cardNames()).toEqual(["Open route Route 299", "Open route Route 300"]);
+    expect(cardNames()).toEqual([
+      "Open route Route 299",
+      "Open route Route 300",
+    ]);
   });
 
   it("does not load more while a refresh is running", async () => {

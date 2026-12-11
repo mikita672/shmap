@@ -3,7 +3,12 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { InterestsPopup } from "@/components/routes/interests-popup";
 import { setRouteInterests } from "@/lib/api/routes";
 import type { PlaceCategory } from "@/lib/types/api";
-import { axiosError, axiosResponse, makeRoute, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeRoute,
+  makeUser,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import { requestPopupClose } from "./routes.helpers";
 
@@ -12,7 +17,12 @@ jest.mock("@/lib/api/routes");
 function renderPopup(initial: PlaceCategory[] = []) {
   const onClose = jest.fn();
   const view = renderWithProviders(
-    <InterestsPopup routeId={300} initial={initial} visible onClose={onClose} />,
+    <InterestsPopup
+      routeId={300}
+      initial={initial}
+      visible
+      onClose={onClose}
+    />,
   );
   return { view, onClose };
 }
@@ -34,7 +44,9 @@ describe("InterestsPopup", () => {
 
   it("saves the toggled categories in the app's order and closes", async () => {
     const saved = makeRoute({
-      interests: [{ user: makeUser({ id: 1 }), categories: ["MUSEUMS", "CAFES"] }],
+      interests: [
+        { user: makeUser({ id: 1 }), categories: ["MUSEUMS", "CAFES"] },
+      ],
     });
     jest.mocked(setRouteInterests).mockResolvedValue(axiosResponse(saved));
     const { view, onClose } = renderPopup(["PARKS"]);

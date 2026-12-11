@@ -1,4 +1,7 @@
-import type { LayerSpecification, StyleSpecification } from "@maplibre/maplibre-react-native";
+import type {
+  LayerSpecification,
+  StyleSpecification,
+} from "@maplibre/maplibre-react-native";
 
 import { buildMapStyle } from "@/lib/map-style/build-map-style";
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/lib/map-style/palette";
@@ -8,7 +11,9 @@ function baseStyle(layers: LayerSpecification[]): StyleSpecification {
     version: 8,
     name: "Test",
     glyphs: "https://tiles.test/fonts/{fontstack}/{range}.pbf",
-    sources: { openmaptiles: { type: "vector", url: "https://tiles.test/planet" } },
+    sources: {
+      openmaptiles: { type: "vector", url: "https://tiles.test/planet" },
+    },
     layers,
   };
 }
@@ -30,7 +35,11 @@ const building: LayerSpecification = {
   type: "fill",
   source: "openmaptiles",
   "source-layer": "building",
-  paint: { "fill-color": "#ff0000", "fill-outline-color": "#ff0000", "fill-antialias": true },
+  paint: {
+    "fill-color": "#ff0000",
+    "fill-outline-color": "#ff0000",
+    "fill-antialias": true,
+  },
 };
 const oneWayArrow: LayerSpecification = {
   id: "road_one_way_arrow",
@@ -44,7 +53,11 @@ const cityLabel: LayerSpecification = {
   type: "symbol",
   source: "openmaptiles",
   "source-layer": "place",
-  paint: { "text-color": "#333", "text-halo-color": "#fff", "text-halo-width": 1.2 },
+  paint: {
+    "text-color": "#333",
+    "text-halo-color": "#fff",
+    "text-halo-width": 1.2,
+  },
 };
 
 describe("buildMapStyle", () => {
@@ -55,7 +68,10 @@ describe("buildMapStyle", () => {
   });
 
   it("recolors the layers with the palette and keeps their other paint properties", () => {
-    const style = buildMapStyle(baseStyle([background, building, cityLabel]), LIGHT_PALETTE);
+    const style = buildMapStyle(
+      baseStyle([background, building, cityLabel]),
+      LIGHT_PALETTE,
+    );
 
     expect(style.layers).toEqual([
       { ...background, paint: { "background-color": LIGHT_PALETTE.land } },
@@ -80,19 +96,30 @@ describe("buildMapStyle", () => {
   });
 
   it("uses the dark palette's colors and light for the dark style", () => {
-    const style = buildMapStyle(baseStyle([background, building]), DARK_PALETTE);
+    const style = buildMapStyle(
+      baseStyle([background, building]),
+      DARK_PALETTE,
+    );
 
     expect(style.light).toEqual(DARK_PALETTE.light);
-    expect(style.layers[0]).toMatchObject({ paint: { "background-color": DARK_PALETTE.land } });
+    expect(style.layers[0]).toMatchObject({
+      paint: { "background-color": DARK_PALETTE.land },
+    });
     expect(style.layers[1]).toMatchObject({
       paint: { "fill-color": DARK_PALETTE.building },
     });
   });
 
   it("removes the park outline layer", () => {
-    const style = buildMapStyle(baseStyle([background, parkOutline, building]), LIGHT_PALETTE);
+    const style = buildMapStyle(
+      baseStyle([background, parkOutline, building]),
+      LIGHT_PALETTE,
+    );
 
-    expect(style.layers.map((layer) => layer.id)).toEqual(["background", "building"]);
+    expect(style.layers.map((layer) => layer.id)).toEqual([
+      "background",
+      "building",
+    ]);
   });
 
   it("keeps a layer without a matching rule as it is", () => {
@@ -111,7 +138,10 @@ describe("buildMapStyle", () => {
     };
     const style = buildMapStyle(baseStyle([water]), LIGHT_PALETTE);
 
-    expect(style.layers[0]).toEqual({ ...water, paint: { "fill-color": LIGHT_PALETTE.water } });
+    expect(style.layers[0]).toEqual({
+      ...water,
+      paint: { "fill-color": LIGHT_PALETTE.water },
+    });
   });
 
   it("keeps the rest of the base style, sets the palette's light and leaves the base alone", () => {
@@ -183,7 +213,11 @@ describe("buildMapStyle", () => {
   });
 
   it("does not check the rules in production builds", () => {
-    jest.replaceProperty(globalThis as typeof globalThis & { __DEV__: boolean }, "__DEV__", false);
+    jest.replaceProperty(
+      globalThis as typeof globalThis & { __DEV__: boolean },
+      "__DEV__",
+      false,
+    );
     const unthemed: LayerSpecification = {
       id: "custom_line",
       type: "line",
@@ -192,9 +226,14 @@ describe("buildMapStyle", () => {
       paint: { "line-color": "#123456" },
     };
 
-    const style = buildMapStyle(baseStyle([unthemed, background]), LIGHT_PALETTE);
+    const style = buildMapStyle(
+      baseStyle([unthemed, background]),
+      LIGHT_PALETTE,
+    );
 
     expect(warn).not.toHaveBeenCalled();
-    expect(style.layers[1]).toMatchObject({ paint: { "background-color": LIGHT_PALETTE.land } });
+    expect(style.layers[1]).toMatchObject({
+      paint: { "background-color": LIGHT_PALETTE.land },
+    });
   });
 });

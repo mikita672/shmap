@@ -9,7 +9,11 @@ import {
 } from "@/lib/api/friend-requests";
 import { makeFriendRequest } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -72,20 +76,25 @@ describe("friend requests API", () => {
       body: undefined,
       data: { count: 2 },
     },
-  ])("$name sends $method $path", async ({ call, method, path, body, data }) => {
-    respondOnce(server, data);
+  ])(
+    "$name sends $method $path",
+    async ({ call, method, path, body, data }) => {
+      respondOnce(server, data);
 
-    const response = await call();
+      const response = await call();
 
-    expect(response.data).toEqual(data);
-    expect(lastRequest(server)).toEqual(
-      expect.objectContaining({ method, uri: `${API}${path}`, body }),
-    );
-  });
+      expect(response.data).toEqual(data);
+      expect(lastRequest(server)).toEqual(
+        expect.objectContaining({ method, uri: `${API}${path}`, body }),
+      );
+    },
+  );
 
   it("rejects with the server error", async () => {
     respondOnce(server, { message: "Already friends" }, 409);
 
-    await expect(sendFriendRequest(5)).rejects.toMatchObject({ response: { status: 409 } });
+    await expect(sendFriendRequest(5)).rejects.toMatchObject({
+      response: { status: 409 },
+    });
   });
 });

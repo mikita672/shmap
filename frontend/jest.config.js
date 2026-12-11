@@ -80,7 +80,10 @@ module.exports = {
       preset: "jest-expo/android",
       transform: transformFor("android"),
       testMatch: ["<rootDir>/__tests__/**/*.test.[jt]s?(x)"],
-      testPathIgnorePatterns: ["/node_modules/", "\\.(ios|web)\\.test\\.[jt]sx?$"],
+      testPathIgnorePatterns: [
+        "/node_modules/",
+        "\\.(ios|web)\\.test\\.[jt]sx?$",
+      ],
     },
     {
       ...shared,

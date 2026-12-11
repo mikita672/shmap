@@ -72,7 +72,9 @@ describe("useUsernameAvailability", () => {
   });
 
   it("reports a taken username once the answer arrives", async () => {
-    jest.mocked(checkUsernameAvailability).mockResolvedValue(answer("anna", false));
+    jest
+      .mocked(checkUsernameAvailability)
+      .mockResolvedValue(answer("anna", false));
     const { result, rerender } = await renderAvailability(CURRENT);
 
     await rerender({ value: "anna" });
@@ -83,7 +85,9 @@ describe("useUsernameAvailability", () => {
   });
 
   it("checks the trimmed username", async () => {
-    jest.mocked(checkUsernameAvailability).mockResolvedValue(answer("anna", false));
+    jest
+      .mocked(checkUsernameAvailability)
+      .mockResolvedValue(answer("anna", false));
     const { result, rerender } = await renderAvailability(CURRENT);
 
     await rerender({ value: "  anna " });
@@ -94,7 +98,9 @@ describe("useUsernameAvailability", () => {
   });
 
   it("checks only the text you stopped typing at", async () => {
-    jest.mocked(checkUsernameAvailability).mockResolvedValue(answer("annabel", true));
+    jest
+      .mocked(checkUsernameAvailability)
+      .mockResolvedValue(answer("annabel", true));
     const { rerender } = await renderAvailability(CURRENT);
 
     await rerender({ value: "anna" });
@@ -126,7 +132,9 @@ describe("useUsernameAvailability", () => {
   });
 
   it("stops checking right away when you type your current username back", async () => {
-    jest.mocked(checkUsernameAvailability).mockResolvedValue(answer("anna", false));
+    jest
+      .mocked(checkUsernameAvailability)
+      .mockResolvedValue(answer("anna", false));
     const { result, rerender } = await renderAvailability(CURRENT);
     await rerender({ value: "anna" });
     await act(() => jest.advanceTimersByTime(400));

@@ -14,8 +14,12 @@ describe("MAP_STYLE_NOTICES", () => {
     expect(liberty.paragraphs[0]).toBe(
       "Mapbox Open Styles are copyright (c) 2014, Mapbox, all rights reserved.",
     );
-    expect(liberty.paragraphs.filter((text) => text.startsWith("* "))).toHaveLength(3);
-    expect(liberty.paragraphs.at(-1)).toMatch(/^THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT/);
+    expect(
+      liberty.paragraphs.filter((text) => text.startsWith("* ")),
+    ).toHaveLength(3);
+    expect(liberty.paragraphs.at(-1)).toMatch(
+      /^THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT/,
+    );
   });
 
   it("keeps the MIT copyright, permission and disclaimer for OpenFreeMap", () => {
@@ -25,8 +29,12 @@ describe("MAP_STYLE_NOTICES", () => {
       "MIT License",
       "Copyright (c) 2023 Zsolt Ero",
     ]);
-    expect(openFreeMap.paragraphs[2]).toMatch(/^Permission is hereby granted, free of charge/);
-    expect(openFreeMap.paragraphs.at(-1)).toMatch(/^THE SOFTWARE IS PROVIDED "AS IS"/);
+    expect(openFreeMap.paragraphs[2]).toMatch(
+      /^Permission is hereby granted, free of charge/,
+    );
+    expect(openFreeMap.paragraphs.at(-1)).toMatch(
+      /^THE SOFTWARE IS PROVIDED "AS IS"/,
+    );
   });
 
   it("has no empty paragraphs", () => {

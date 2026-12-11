@@ -15,19 +15,31 @@ import { renderWithProviders } from "@/test/utils";
 
 import { hostsWithClass, ioniconGlyph, materialGlyph } from "./chats.helpers";
 
-const base = { name: "Old Town walk", text: null, time: "10:00", isMine: false };
+const base = {
+  name: "Old Town walk",
+  text: null,
+  time: "10:00",
+  isMine: false,
+};
 
 const routeWithStops = makeRoute({
   name: "Old Town walk (renamed)",
   path: makeReadyPath(),
   stops: [
     makeRouteStop({ id: 401 }),
-    makeRouteStop({ id: 402, place: makePlace({ latitude: 52.2297, longitude: 21.0122 }) }),
+    makeRouteStop({
+      id: 402,
+      place: makePlace({ latitude: 52.2297, longitude: 21.0122 }),
+    }),
   ],
 });
 
-async function renderCard(props: Partial<RouteMessageCardProps> & Pick<RouteMessageCardProps, "state">) {
-  await renderWithProviders(<RouteMessageCard {...base} {...(props as RouteMessageCardProps)} />);
+async function renderCard(
+  props: Partial<RouteMessageCardProps> & Pick<RouteMessageCardProps, "state">,
+) {
+  await renderWithProviders(
+    <RouteMessageCard {...base} {...(props as RouteMessageCardProps)} />,
+  );
 }
 
 describe("RouteMessageCard", () => {
@@ -60,32 +72,37 @@ describe("RouteMessageCard", () => {
 
     expect(screen.getByText("No stops yet · Walking")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Route map preview")).not.toBeOnTheScreen();
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
   });
 
   it.each([
     [false, "bg-bubble-in-foreground", "text-bubble-in"],
     [true, "bg-bubble-out-foreground", "text-bubble-out"],
-  ])("marks a finished route as done (isMine=%p)", async (isMine, chipFill, chipInk) => {
-    await renderCard({
-      isMine,
-      state: "active",
-      route: makeRoute({
-        completion: {
-          finishedOn: "2026-01-14",
-          completedAt: FIXED_DATE,
-          visibility: "FRIENDS",
-          effectiveVisibility: "FRIENDS",
-          participants: [],
-        },
-      }),
-    });
+  ])(
+    "marks a finished route as done (isMine=%p)",
+    async (isMine, chipFill, chipInk) => {
+      await renderCard({
+        isMine,
+        state: "active",
+        route: makeRoute({
+          completion: {
+            finishedOn: "2026-01-14",
+            completedAt: FIXED_DATE,
+            visibility: "FRIENDS",
+            effectiveVisibility: "FRIENDS",
+            participants: [],
+          },
+        }),
+      });
 
-    const done = screen.getByText("Done");
-    expect(done).toHaveProp("className", expect.stringContaining(chipInk));
-    expect(screen.getByText(materialGlyph("check-circle"))).toBeOnTheScreen();
-    expect(hostsWithClass(chipFill)).toHaveLength(1);
-  });
+      const done = screen.getByText("Done");
+      expect(done).toHaveProp("className", expect.stringContaining(chipInk));
+      expect(screen.getByText(materialGlyph("check-circle"))).toBeOnTheScreen();
+      expect(hostsWithClass(chipFill)).toHaveLength(1);
+    },
+  );
 
   it("shows a loading placeholder with the name from the message", async () => {
     await renderCard({ state: "loading" });
@@ -93,7 +110,9 @@ describe("RouteMessageCard", () => {
     expect(screen.getByText("Old Town walk")).toBeOnTheScreen();
     expect(screen.getByText("Shared route")).toBeOnTheScreen();
     expect(screen.getByText("Open route")).toBeOnTheScreen();
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
     expect(screen.queryByText(/stops?/)).not.toBeOnTheScreen();
   });
 
@@ -116,12 +135,18 @@ describe("RouteMessageCard", () => {
     expect(screen.getByText("Let's go")).toBeOnTheScreen();
     expect(screen.queryByText("Open route")).not.toBeOnTheScreen();
     expect(screen.queryByText("Shared route")).not.toBeOnTheScreen();
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
   });
 
   it("links the sender name to their profile", async () => {
     const onSenderPress = jest.fn();
-    await renderCard({ state: "loading", senderName: "Anna Nowak", onSenderPress });
+    await renderCard({
+      state: "loading",
+      senderName: "Anna Nowak",
+      onSenderPress,
+    });
 
     const sender = screen.getByRole("button", { name: "Anna Nowak" });
     expect(screen.getByHintText("Opens their profile")).toBe(sender);

@@ -1,6 +1,9 @@
 import { act, waitFor } from "@testing-library/react-native";
 
-import { CHAT_MESSAGES_PAGE_SIZE, useChatMessages } from "@/hooks/useChatMessages";
+import {
+  CHAT_MESSAGES_PAGE_SIZE,
+  useChatMessages,
+} from "@/hooks/useChatMessages";
 import { getChatMessages } from "@/lib/api/chats";
 import { axiosResponse, makeTextMessage } from "@/test/fixtures";
 import { renderHookWithProviders } from "@/test/utils";
@@ -9,7 +12,9 @@ jest.mock("@/lib/api/chats");
 
 /** Messages newest first, as the API returns them. */
 function page(fromId: number, count: number) {
-  return Array.from({ length: count }, (_, index) => makeTextMessage({ id: fromId - index }));
+  return Array.from({ length: count }, (_, index) =>
+    makeTextMessage({ id: fromId - index }),
+  );
 }
 
 describe("useChatMessages", () => {
@@ -21,7 +26,9 @@ describe("useChatMessages", () => {
       .mockResolvedValueOnce(axiosResponse(first))
       .mockResolvedValueOnce(axiosResponse(second));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useChatMessages(9));
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useChatMessages(9),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getChatMessages).toHaveBeenCalledWith(9, null);
@@ -35,7 +42,9 @@ describe("useChatMessages", () => {
     expect(getChatMessages).toHaveBeenLastCalledWith(9, 71);
     expect(result.current.data?.pages).toEqual([first, second]);
     expect(result.current.hasNextPage).toBe(false);
-    expect(queryClient.getQueryData(["chats", 9, "messages"])).toEqual(result.current.data);
+    expect(queryClient.getQueryData(["chats", 9, "messages"])).toEqual(
+      result.current.data,
+    );
   });
 
   it("has no older page when the first page is short", async () => {

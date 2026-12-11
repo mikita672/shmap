@@ -24,14 +24,23 @@ jest.mock("@/lib/api/friend-requests");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const user = makeUser({ id: 7, username: "ola", firstName: "Ola", lastName: "Kowalczyk" });
+const user = makeUser({
+  id: 7,
+  username: "ola",
+  firstName: "Ola",
+  lastName: "Kowalczyk",
+});
 
 describe("SearchResultRow", () => {
   it("dismisses the keyboard and opens the profile on press", async () => {
     const dismiss = jest.spyOn(Keyboard, "dismiss");
-    await renderWithProviders(<SearchResultRow result={makeSearchResult({ user })} />);
+    await renderWithProviders(
+      <SearchResultRow result={makeSearchResult({ user })} />,
+    );
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Ola Kowalczyk/ }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /^Ola Kowalczyk/ }),
+    );
 
     expect(dismiss).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith({
@@ -42,12 +51,16 @@ describe("SearchResultRow", () => {
 
   it("shows the mutual friends count, or the username without any", async () => {
     const view = await renderWithProviders(
-      <SearchResultRow result={makeSearchResult({ user, mutualFriendsCount: 1 })} />,
+      <SearchResultRow
+        result={makeSearchResult({ user, mutualFriendsCount: 1 })}
+      />,
     );
     expect(screen.getByText("1 mutual friend")).toBeOnTheScreen();
 
     await view.rerender(
-      <SearchResultRow result={makeSearchResult({ user, mutualFriendsCount: 0 })} />,
+      <SearchResultRow
+        result={makeSearchResult({ user, mutualFriendsCount: 0 })}
+      />,
     );
     expect(screen.getByText("@ola")).toBeOnTheScreen();
   });
@@ -55,7 +68,9 @@ describe("SearchResultRow", () => {
   it("sends a request to a stranger and disables Add while it is pending", async () => {
     const pending = deferred<AxiosResponse<SendFriendRequestResponse>>();
     jest.mocked(sendFriendRequest).mockReturnValue(pending.promise);
-    await renderWithProviders(<SearchResultRow result={makeSearchResult({ user })} />);
+    await renderWithProviders(
+      <SearchResultRow result={makeSearchResult({ user })} />,
+    );
     const add = () => screen.getByRole("button", { name: "Add Ola Kowalczyk" });
 
     await fireEvent.press(add());
@@ -64,7 +79,9 @@ describe("SearchResultRow", () => {
     await waitFor(() => expect(add()).toBeDisabled());
 
     await act(async () =>
-      pending.resolve(axiosResponse({ outcome: "REQUEST_SENT", requestId: 30 })),
+      pending.resolve(
+        axiosResponse({ outcome: "REQUEST_SENT", requestId: 30 }),
+      ),
     );
     await waitFor(() => expect(add()).toBeEnabled());
     expect(toast.success).not.toHaveBeenCalled();
@@ -73,12 +90,20 @@ describe("SearchResultRow", () => {
   it("shows a toast when sending makes you friends right away", async () => {
     jest
       .mocked(sendFriendRequest)
-      .mockResolvedValue(axiosResponse({ outcome: "BECAME_FRIENDS", requestId: null }));
-    await renderWithProviders(<SearchResultRow result={makeSearchResult({ user })} />);
+      .mockResolvedValue(
+        axiosResponse({ outcome: "BECAME_FRIENDS", requestId: null }),
+      );
+    await renderWithProviders(
+      <SearchResultRow result={makeSearchResult({ user })} />,
+    );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Add Ola Kowalczyk" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Add Ola Kowalczyk" }),
+    );
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("You're now friends"));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("You're now friends"),
+    );
   });
 
   it("cancels a sent request from the Requested button", async () => {
@@ -86,7 +111,11 @@ describe("SearchResultRow", () => {
     jest.mocked(cancelFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(
       <SearchResultRow
-        result={makeSearchResult({ user, relationship: "REQUESTED", requestId: 31 })}
+        result={makeSearchResult({
+          user,
+          relationship: "REQUESTED",
+          requestId: 31,
+        })}
       />,
     );
     const requested = () =>
@@ -106,10 +135,15 @@ describe("SearchResultRow", () => {
     jest.mocked(acceptFriendRequest).mockReturnValue(pending.promise);
     await renderWithProviders(
       <SearchResultRow
-        result={makeSearchResult({ user, relationship: "INCOMING", requestId: 32 })}
+        result={makeSearchResult({
+          user,
+          relationship: "INCOMING",
+          requestId: 32,
+        })}
       />,
     );
-    const accept = () => screen.getByRole("button", { name: "Accept Ola Kowalczyk" });
+    const accept = () =>
+      screen.getByRole("button", { name: "Accept Ola Kowalczyk" });
 
     await fireEvent.press(accept());
 
@@ -121,10 +155,14 @@ describe("SearchResultRow", () => {
 
   it("shows a Friends label for friends", async () => {
     await renderWithProviders(
-      <SearchResultRow result={makeSearchResult({ user, relationship: "FRIENDS" })} />,
+      <SearchResultRow
+        result={makeSearchResult({ user, relationship: "FRIENDS" })}
+      />,
     );
 
     expect(screen.getByText("Friends")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Add|Accept|Cancel/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Add|Accept|Cancel/ }),
+    ).not.toBeOnTheScreen();
   });
 });

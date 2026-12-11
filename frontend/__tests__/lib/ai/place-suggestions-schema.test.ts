@@ -18,7 +18,9 @@ describe("PlaceSuggestionsReplySchema", () => {
   });
 
   it("accepts a reply without picks", () => {
-    expect(PlaceSuggestionsReplySchema.parse({ suggestions: [] })).toEqual({ suggestions: [] });
+    expect(PlaceSuggestionsReplySchema.parse({ suggestions: [] })).toEqual({
+      suggestions: [],
+    });
   });
 
   it("drops unknown fields", () => {
@@ -32,7 +34,12 @@ describe("PlaceSuggestionsReplySchema", () => {
 
   it.each([
     ["null", null, [], "Invalid input: expected object, received null"],
-    ["no suggestions", {}, ["suggestions"], "Invalid input: expected array, received undefined"],
+    [
+      "no suggestions",
+      {},
+      ["suggestions"],
+      "Invalid input: expected array, received undefined",
+    ],
     [
       "suggestions that are not a list",
       { suggestions: "c1" },
@@ -56,14 +63,20 @@ describe("PlaceSuggestionsReplySchema", () => {
 
     expect(result.success).toBe(false);
     expect(result.error?.issues).toEqual([
-      expect.objectContaining({ code: "invalid_type", path: issuePath, message }),
+      expect.objectContaining({
+        code: "invalid_type",
+        path: issuePath,
+        message,
+      }),
     ]);
   });
 
   it("describes each field for the model", () => {
     const suggestions = PlaceSuggestionsReplySchema.shape.suggestions;
 
-    expect(suggestions.description).toBe("Up to 8 picks from the candidate list, best first");
+    expect(suggestions.description).toBe(
+      "Up to 8 picks from the candidate list, best first",
+    );
     expect(suggestions.element.shape.candidateId.description).toBe(
       "The id of one candidate from the list, for example c12",
     );

@@ -16,7 +16,9 @@ function pill() {
 
 describe("TravelModeSwitch", () => {
   it("marks the selected travel mode and slides the pill under it", async () => {
-    await render(<TravelModeSwitch value="DRIVING" onValueChange={jest.fn()} />);
+    await render(
+      <TravelModeSwitch value="DRIVING" onValueChange={jest.fn()} />,
+    );
 
     expect(screen.root).toHaveProp("accessibilityRole", "tablist");
     expect(screen.getByRole("tab", { name: "Driving" })).toBeSelected();

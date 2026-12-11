@@ -16,7 +16,9 @@ describe("useTheme", () => {
 
   it("throws a clear error when used outside a ThemeProvider", async () => {
     // React logs the render error before rethrowing it.
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     await expect(renderHook(() => useTheme())).rejects.toThrow(
       "useTheme must be used within a ThemeProvider",

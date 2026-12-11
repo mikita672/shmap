@@ -44,7 +44,10 @@ const planned = makeRoute({
   createdBy: makeUser({ id: 1 }),
   stops: twoStops,
 });
-const done = { ...planned, completion: makeCompletion({ finishedOn: "2026-01-14" }) };
+const done = {
+  ...planned,
+  completion: makeCompletion({ finishedOn: "2026-01-14" }),
+};
 
 function renderMenu(
   route: RouteResponse = planned,
@@ -75,12 +78,12 @@ function item(label: string) {
   return screen.getByRole("menuitem", { name: new RegExp(`^${label}`) });
 }
 
-
 function menuLabels() {
   return screen
     .queryAllByRole("menuitem")
-    .map((node) =>
-      node.queryAll((child) => child.type === "Text")[0].props.children,
+    .map(
+      (node) =>
+        node.queryAll((child) => child.type === "Text")[0].props.children,
     );
 }
 
@@ -127,7 +130,9 @@ describe("RouteActionsMenu", () => {
       });
       await view;
 
-      expect(screen.getByText("Created by Anna · Done 14 Jan")).toBeOnTheScreen();
+      expect(
+        screen.getByText("Created by Anna · Done 14 Jan"),
+      ).toBeOnTheScreen();
       expect(menuLabels()).toEqual([
         "Edit details",
         "Rename",
@@ -138,7 +143,11 @@ describe("RouteActionsMenu", () => {
     });
 
     it("shows only the chat's routes to a viewer", async () => {
-      const { view } = renderMenu({ ...planned, canEdit: false, createdBy: null });
+      const { view } = renderMenu({
+        ...planned,
+        canEdit: false,
+        createdBy: null,
+      });
       await view;
 
       expect(menuLabels()).toEqual(["All routes in this chat"]);
@@ -256,7 +265,9 @@ describe("RouteActionsMenu", () => {
       await fireEvent.changeText(screen.getByLabelText("Name"), "Food walk");
       await fireEvent.press(screen.getByRole("button", { name: "Save" }));
 
-      expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: "Saving…" }),
+      ).toBeDisabled();
       expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
       await requestPopupClose();
       // A keyboard "done" already on its way still reaches the handler.
@@ -299,7 +310,9 @@ describe("RouteActionsMenu", () => {
       await view;
       await fireEvent.press(item("Delete route"));
 
-      await fireEvent.press(screen.getByRole("button", { name: /Delete route/ }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Delete route/ }),
+      );
 
       await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
       expect(onClose).toHaveBeenCalledTimes(1);
@@ -311,9 +324,13 @@ describe("RouteActionsMenu", () => {
       const { view, onClose } = renderMenu();
       await view;
       await fireEvent.press(item("Delete route"));
-      await fireEvent.press(screen.getByRole("button", { name: /Delete route/ }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Delete route/ }),
+      );
 
-      expect(await screen.findByRole("button", { name: /Deleting…/ })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: /Deleting…/ }),
+      ).toBeDisabled();
       await requestPopupClose();
       expect(onClose).not.toHaveBeenCalled();
     });
@@ -323,7 +340,9 @@ describe("RouteActionsMenu", () => {
       await view;
       await fireEvent.press(item("Delete route"));
 
-      await fireEvent.press(screen.getByRole("button", { name: /Delete route/ }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Delete route/ }),
+      );
 
       expect(deleteRoute).not.toHaveBeenCalled();
       expect(onDeleted).not.toHaveBeenCalled();
@@ -352,7 +371,9 @@ describe("RouteActionsMenu", () => {
           "Old Town walk goes back to planning. Its date, participants and visibility are cleared.",
         ),
       ).toBeOnTheScreen();
-      await fireEvent.press(screen.getByRole("button", { name: "Mark as not done" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Mark as not done" }),
+      );
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
       expect(reopenRoute).toHaveBeenCalledWith(300);
@@ -363,9 +384,13 @@ describe("RouteActionsMenu", () => {
       const { view, onClose } = renderMenu(done);
       await view;
       await fireEvent.press(item("Mark as not done"));
-      await fireEvent.press(screen.getByRole("button", { name: "Mark as not done" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Mark as not done" }),
+      );
 
-      expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
+      expect(
+        await screen.findByRole("button", { name: "Saving…" }),
+      ).toBeDisabled();
       await requestPopupClose();
       expect(onClose).not.toHaveBeenCalled();
     });

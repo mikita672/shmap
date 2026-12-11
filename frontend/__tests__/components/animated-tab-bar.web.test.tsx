@@ -18,7 +18,10 @@ type TabBarProps = React.ComponentProps<typeof AnimatedTabBar>;
 
 describe("AnimatedTabBar (web)", () => {
   it("navigates without haptics on web", async () => {
-    const navigation = { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() };
+    const navigation = {
+      emit: jest.fn(() => ({ defaultPrevented: false })),
+      navigate: jest.fn(),
+    };
     // Label functions that render nothing keep the tree free of text (web limits).
     const options = { tabBarLabel: () => null };
     const props = {

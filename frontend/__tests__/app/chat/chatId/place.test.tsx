@@ -7,7 +7,12 @@ import type { PlaceDetails } from "@/lib/api/geocoding";
 import { getChat } from "@/lib/api/chats";
 import { getChatRoutes } from "@/lib/api/routes";
 import { toChatPlace, toPlaceDetails } from "@/lib/chat-place";
-import { axiosResponse, makeChat, makePlace, makeRouteSummary } from "@/test/fixtures";
+import {
+  axiosResponse,
+  makeChat,
+  makePlace,
+  makeRouteSummary,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
 import { settleAsyncWork } from "../../../components/chats/chats.helpers";
@@ -21,7 +26,8 @@ jest.mock("@/lib/api/routes");
 // is all the screen adds to it.
 jest.mock("@/components/place-map", () => {
   const React = jest.requireActual<typeof import("react")>("react");
-  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
   const sheetPlace = {
     id: "N123",
     name: "Palace of Culture",
@@ -59,7 +65,9 @@ beforeEach(() => {
     .mocked(useLocalSearchParams)
     .mockReturnValue({ chatId: "51", place: JSON.stringify(place) });
   jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 51 })));
-  jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([makeRouteSummary()]));
+  jest
+    .mocked(getChatRoutes)
+    .mockResolvedValue(axiosResponse([makeRouteSummary()]));
 });
 
 describe("PlaceScreen", () => {
@@ -68,14 +76,18 @@ describe("PlaceScreen", () => {
   });
 
   it("explains when the place in the link cannot be read", async () => {
-    jest.mocked(useLocalSearchParams).mockReturnValue({ chatId: "51", place: "{oops" });
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ chatId: "51", place: "{oops" });
     const { queryClient } = await renderWithProviders(<PlaceScreen />);
 
     expect(screen.getByRole("heading", { name: "Place" })).toBeOnTheScreen();
     expect(screen.getByText("This place couldn't be opened")).toBeOnTheScreen();
     expect(screen.getByText("Go back and try again.")).toBeOnTheScreen();
     expect(screen.queryByTestId("place-map")).not.toBeOnTheScreen();
-    await waitFor(() => expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"),
+    );
     await settleAsyncWork();
   });
 
@@ -83,10 +95,17 @@ describe("PlaceScreen", () => {
     await renderWithProviders(<PlaceScreen />);
 
     expect(jest.mocked(PlaceMap).mock.lastCall![0]).toEqual(
-      expect.objectContaining({ initialPlace: toPlaceDetails(place), leading: "back" }),
+      expect.objectContaining({
+        initialPlace: toPlaceDetails(place),
+        leading: "back",
+      }),
     );
-    expect(screen.getByRole("button", { name: "Copy place info" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Share place" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Copy place info" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Share place" }),
+    ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     expect(router.push).toHaveBeenCalledWith({
@@ -99,7 +118,9 @@ describe("PlaceScreen", () => {
   it("adds the place to one of the chat's routes", async () => {
     await renderWithProviders(<PlaceScreen />);
 
-    await fireEvent.press(await screen.findByRole("button", { name: /Add to route/ }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Add to route/ }),
+    );
 
     // The route picker opens for the place shown in the sheet.
     expect(await screen.findByText("Old Town walk")).toBeOnTheScreen();
@@ -107,17 +128,25 @@ describe("PlaceScreen", () => {
     expect(getChatRoutes).toHaveBeenCalledWith(51);
 
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByText("Old Town walk")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByText("Old Town walk")).not.toBeOnTheScreen(),
+    );
   });
 
   it("does not offer adding to a route in a read-only chat", async () => {
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 51, canSend: false })));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 51, canSend: false })));
     const { queryClient } = await renderWithProviders(<PlaceScreen />);
 
-    await waitFor(() => expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"),
+    );
 
     await settleAsyncWork();
-    expect(screen.queryByRole("button", { name: /Add to route/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Add to route/ }),
+    ).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Send" })).toBeOnTheScreen();
   });
 
@@ -125,7 +154,9 @@ describe("PlaceScreen", () => {
     jest.mocked(getChat).mockReturnValue(new Promise(() => {}));
     await renderWithProviders(<PlaceScreen />);
 
-    expect(screen.queryByRole("button", { name: /Add to route/ })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Add to route/ }),
+    ).not.toBeOnTheScreen();
     expect(getChatRoutes).not.toHaveBeenCalled();
   });
 });

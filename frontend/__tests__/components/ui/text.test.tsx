@@ -18,21 +18,32 @@ describe("Text", () => {
     ["h2", "2"],
     ["h3", "3"],
     ["h4", "4"],
-  ] as const)("announces the %s variant as a level-%s heading", async (variant, level) => {
-    await renderWithProviders(<Text variant={variant}>Title</Text>);
+  ] as const)(
+    "announces the %s variant as a level-%s heading",
+    async (variant, level) => {
+      await renderWithProviders(<Text variant={variant}>Title</Text>);
 
-    expect(screen.getByRole("heading", { name: "Title" })).toHaveProp("aria-level", level);
-  });
-
-  it.each(["p", "blockquote", "code", "lead", "large", "small", "muted"] as const)(
-    "gives the %s variant no role on native",
-    async (variant) => {
-      await renderWithProviders(<Text variant={variant}>Body</Text>);
-
-      expect(screen.getByText("Body").props.role).toBeUndefined();
-      expect(screen.queryByRole("heading")).not.toBeOnTheScreen();
+      expect(screen.getByRole("heading", { name: "Title" })).toHaveProp(
+        "aria-level",
+        level,
+      );
     },
   );
+
+  it.each([
+    "p",
+    "blockquote",
+    "code",
+    "lead",
+    "large",
+    "small",
+    "muted",
+  ] as const)("gives the %s variant no role on native", async (variant) => {
+    await renderWithProviders(<Text variant={variant}>Body</Text>);
+
+    expect(screen.getByText("Body").props.role).toBeUndefined();
+    expect(screen.queryByRole("heading")).not.toBeOnTheScreen();
+  });
 
   it("falls back to the base style for a null variant", async () => {
     await renderWithProviders(<Text variant={null}>Body</Text>);

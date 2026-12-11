@@ -8,7 +8,9 @@ describe("SheetItem", () => {
     const onPress = jest.fn();
     await renderWithProviders(<SheetItem label="Mute" onPress={onPress} />);
 
-    await userEvent.setup().press(screen.getByRole("menuitem", { name: "Mute" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("menuitem", { name: "Mute" }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -25,7 +27,9 @@ describe("SheetItem", () => {
 
   it("cannot be pressed while disabled", async () => {
     const onPress = jest.fn();
-    await renderWithProviders(<SheetItem label="Block" disabled onPress={onPress} />);
+    await renderWithProviders(
+      <SheetItem label="Block" disabled onPress={onPress} />,
+    );
 
     const item = screen.getByRole("menuitem", { name: "Block" });
     expect(item).toBeDisabled();
@@ -38,7 +42,9 @@ describe("SheetItem", () => {
     ["default", "text-card-title"],
     ["danger", "text-card-danger"],
   ] as const)("uses the %s tone for the label", async (tone, textClass) => {
-    await renderWithProviders(<SheetItem label="Remove" tone={tone} className="mt-1" />);
+    await renderWithProviders(
+      <SheetItem label="Remove" tone={tone} className="mt-1" />,
+    );
 
     expect(screen.getByText("Remove").props.className).toContain(textClass);
   });

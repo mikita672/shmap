@@ -16,8 +16,14 @@ jest.mock("@/modules/app-chooser/src/AppChooserModule", () => ({
 const route = makeRoute({
   travelMode: "WALKING",
   stops: [
-    makeRouteStop({ id: 1, place: makePlace({ latitude: 52.1, longitude: 21.1 }) }),
-    makeRouteStop({ id: 2, place: makePlace({ latitude: 52.2, longitude: 21.2 }) }),
+    makeRouteStop({
+      id: 1,
+      place: makePlace({ latitude: 52.1, longitude: 21.1 }),
+    }),
+    makeRouteStop({
+      id: 2,
+      place: makePlace({ latitude: 52.2, longitude: 21.2 }),
+    }),
   ],
 });
 const directionsUrl =
@@ -33,11 +39,16 @@ beforeEach(() => {
 
 describe("openRouteInMaps", () => {
   it("opens the Google Maps directions through the app chooser when it exists", async () => {
-    mockAppChooser = { openWithChooser: jest.fn().mockResolvedValue(undefined) };
+    mockAppChooser = {
+      openWithChooser: jest.fn().mockResolvedValue(undefined),
+    };
 
     await openRouteInMaps(route);
 
-    expect(mockAppChooser.openWithChooser).toHaveBeenCalledWith(directionsUrl, "Open route with");
+    expect(mockAppChooser.openWithChooser).toHaveBeenCalledWith(
+      directionsUrl,
+      "Open route with",
+    );
     expect(openURL).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -60,7 +71,9 @@ describe("openRouteInMaps", () => {
   });
 
   it("shows an error toast when the app chooser fails", async () => {
-    mockAppChooser = { openWithChooser: jest.fn().mockRejectedValue(new Error("no activity")) };
+    mockAppChooser = {
+      openWithChooser: jest.fn().mockRejectedValue(new Error("no activity")),
+    };
 
     await expect(openRouteInMaps(route)).resolves.toBeUndefined();
 

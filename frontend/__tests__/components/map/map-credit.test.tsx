@@ -29,7 +29,10 @@ describe("MapCredit", () => {
     await renderWithProviders(<MapCredit ready dismissed={false} />);
 
     expect(screen.getByText(MAP_DATA_CREDIT)).toBeOnTheScreen();
-    expect(chip()).toHaveProp("accessibilityHint", "Opens map data and licenses");
+    expect(chip()).toHaveProp(
+      "accessibilityHint",
+      "Opens map data and licenses",
+    );
 
     await fireEvent.press(chip());
 
@@ -76,7 +79,9 @@ describe("MapCredit", () => {
   });
 
   it("does not start the timer before the map is ready", async () => {
-    const view = await renderWithProviders(<MapCredit ready={false} dismissed={false} />);
+    const view = await renderWithProviders(
+      <MapCredit ready={false} dismissed={false} />,
+    );
     await act(async () => {
       jest.advanceTimersByTime(10_000);
     });
@@ -90,7 +95,9 @@ describe("MapCredit", () => {
   });
 
   it("hides right away when the user dismisses it", async () => {
-    const view = await renderWithProviders(<MapCredit ready dismissed={false} />);
+    const view = await renderWithProviders(
+      <MapCredit ready dismissed={false} />,
+    );
     await fireEvent.layout(slider(), { width: 100, height: 14 });
 
     await view.rerender(<MapCredit ready dismissed />);
@@ -107,8 +114,12 @@ describe("MapCredit", () => {
   it("clears its timer when unmounted", async () => {
     const setTimeoutSpy = jest.spyOn(globalThis, "setTimeout");
     const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
-    const view = await renderWithProviders(<MapCredit ready dismissed={false} />);
-    const call = setTimeoutSpy.mock.calls.findIndex(([, delay]) => delay === 5000);
+    const view = await renderWithProviders(
+      <MapCredit ready dismissed={false} />,
+    );
+    const call = setTimeoutSpy.mock.calls.findIndex(
+      ([, delay]) => delay === 5000,
+    );
     const timer = setTimeoutSpy.mock.results[call].value;
 
     await view.unmount();
@@ -118,7 +129,11 @@ describe("MapCredit", () => {
 
   it("places the credit with the given style", async () => {
     await renderWithProviders(
-      <MapCredit ready={false} dismissed={false} style={{ bottom: 10, left: 96 }} />,
+      <MapCredit
+        ready={false}
+        dismissed={false}
+        style={{ bottom: 10, left: 96 }}
+      />,
     );
 
     expect(frame()).toHaveStyle({ bottom: 10, left: 96, paddingLeft: 6 });

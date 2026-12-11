@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { Platform } from "react-native";
 import { getAnimatedStyle } from "react-native-reanimated";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  userEvent,
+} from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import type { TestInstance } from "test-renderer";
 
-import { SegmentedControl, type Segment } from "@/components/ui/segmented-control";
+import {
+  SegmentedControl,
+  type Segment,
+} from "@/components/ui/segmented-control";
 import { renderWithProviders } from "@/test/utils";
 
 type Tab = "friends" | "requests" | "add";
@@ -25,11 +33,10 @@ function tabList(): TestInstance {
 // The sliding pill is a decorative Animated.View inside the tab list, the only child
 // that is not a tab.
 function queryPill(): TestInstance | undefined {
-  return tabList()
-    .children.find(
-      (child): child is TestInstance =>
-        typeof child !== "string" && child.props.accessibilityRole !== "tab",
-    );
+  return tabList().children.find(
+    (child): child is TestInstance =>
+      typeof child !== "string" && child.props.accessibilityRole !== "tab",
+  );
 }
 
 function pillTranslateX(): number {
@@ -45,13 +52,23 @@ async function layOut(width: number) {
 
 function ControlledControl({ initial = "friends" as Tab }) {
   const [value, setValue] = useState<Tab>(initial);
-  return <SegmentedControl segments={SEGMENTS} value={value} onValueChange={setValue} />;
+  return (
+    <SegmentedControl
+      segments={SEGMENTS}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
 }
 
 describe("SegmentedControl", () => {
   it("renders one tab per segment and marks the selected one", async () => {
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="requests" onValueChange={jest.fn()} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="requests"
+        onValueChange={jest.fn()}
+      />,
     );
 
     expect(screen.getAllByRole("tab")).toHaveLength(3);
@@ -62,11 +79,19 @@ describe("SegmentedControl", () => {
 
   it("shows a badge only on segments that have one", async () => {
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={jest.fn()} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={jest.fn()}
+      />,
     );
 
-    expect(screen.getByRole("tab", { name: /Requests/ })).toHaveTextContent("Requests3");
-    expect(screen.getByRole("tab", { name: "Friends" })).toHaveTextContent("Friends");
+    expect(screen.getByRole("tab", { name: /Requests/ })).toHaveTextContent(
+      "Requests3",
+    );
+    expect(screen.getByRole("tab", { name: "Friends" })).toHaveTextContent(
+      "Friends",
+    );
   });
 
   it("hides a zero badge", async () => {
@@ -81,25 +106,37 @@ describe("SegmentedControl", () => {
       />,
     );
 
-    expect(screen.getByRole("tab", { name: "Requests" })).toHaveTextContent("Requests");
+    expect(screen.getByRole("tab", { name: "Requests" })).toHaveTextContent(
+      "Requests",
+    );
   });
 
   it("selects another segment with a light haptic tap", async () => {
     const onValueChange = jest.fn();
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={onValueChange} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={onValueChange}
+      />,
     );
 
     await userEvent.setup().press(screen.getByRole("tab", { name: "Add" }));
 
     expect(onValueChange).toHaveBeenCalledWith("add");
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
   });
 
   it("ignores a press on the selected segment", async () => {
     const onValueChange = jest.fn();
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={onValueChange} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={onValueChange}
+      />,
     );
 
     await userEvent.setup().press(screen.getByRole("tab", { name: "Friends" }));
@@ -112,7 +149,11 @@ describe("SegmentedControl", () => {
     jest.replaceProperty(Platform, "OS", "web");
     const onValueChange = jest.fn();
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={onValueChange} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={onValueChange}
+      />,
     );
 
     await userEvent.setup().press(screen.getByRole("tab", { name: "Add" }));
@@ -122,10 +163,16 @@ describe("SegmentedControl", () => {
   });
 
   it("still switches when the haptic engine fails", async () => {
-    jest.mocked(Haptics.impactAsync).mockRejectedValueOnce(new Error("no haptics"));
+    jest
+      .mocked(Haptics.impactAsync)
+      .mockRejectedValueOnce(new Error("no haptics"));
     const onValueChange = jest.fn();
     await renderWithProviders(
-      <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={onValueChange} />,
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={onValueChange}
+      />,
     );
 
     await userEvent.setup().press(screen.getByRole("tab", { name: "Add" }));
@@ -137,7 +184,11 @@ describe("SegmentedControl", () => {
   describe("sliding pill", () => {
     it("is not drawn until the track has been measured", async () => {
       await renderWithProviders(
-        <SegmentedControl segments={SEGMENTS} value="friends" onValueChange={jest.fn()} />,
+        <SegmentedControl
+          segments={SEGMENTS}
+          value="friends"
+          onValueChange={jest.fn()}
+        />,
       );
 
       expect(queryPill()).toBeUndefined();
@@ -145,7 +196,11 @@ describe("SegmentedControl", () => {
 
     it("is sized to one segment and placed under the selected one", async () => {
       await renderWithProviders(
-        <SegmentedControl segments={SEGMENTS} value="add" onValueChange={jest.fn()} />,
+        <SegmentedControl
+          segments={SEGMENTS}
+          value="add"
+          onValueChange={jest.fn()}
+        />,
       );
 
       // (308 - 2 * 4 padding - 2 * 4 gaps) / 3 segments = 97.33 px each.
@@ -168,7 +223,8 @@ describe("SegmentedControl", () => {
       await layOut(308);
 
       expect(pillTranslateX()).toBe(4);
-      for (const tab of screen.getAllByRole("tab")) expect(tab).not.toBeSelected();
+      for (const tab of screen.getAllByRole("tab"))
+        expect(tab).not.toBeSelected();
     });
 
     it("slides to the newly selected segment", async () => {

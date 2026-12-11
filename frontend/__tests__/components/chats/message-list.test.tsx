@@ -4,7 +4,10 @@ import { router } from "expo-router";
 import { Platform, Pressable, ScrollView, Text } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 
-import { MessageList, type MessageListProps } from "@/components/chats/message-list";
+import {
+  MessageList,
+  type MessageListProps,
+} from "@/components/chats/message-list";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import { getChatMessages, sendChatMessage } from "@/lib/api/chats";
 import { getMe } from "@/lib/api/users";
@@ -31,9 +34,19 @@ jest.mock("expo-crypto", () => ({ randomUUID: jest.fn(() => "client-1") }));
 const CHAT_ID = 50;
 const me = makeProfile({ id: 1 });
 const anna = makeUser({ id: 2 });
-const myUser = makeUser({ id: 1, username: "jan", firstName: "Jan", lastName: "Kowalski" });
+const myUser = makeUser({
+  id: 1,
+  username: "jan",
+  firstName: "Jan",
+  lastName: "Kowalski",
+});
 
-const hi = makeTextMessage({ id: 101, sender: anna, text: "Hi", createdAt: "2026-01-14T18:00:00" });
+const hi = makeTextMessage({
+  id: 101,
+  sender: anna,
+  text: "Hi",
+  createdAt: "2026-01-14T18:00:00",
+});
 const onMyWay = makeTextMessage({
   id: 102,
   sender: myUser,
@@ -49,10 +62,18 @@ const seeYou = makeTextMessage({
 const messages = [seeYou, onMyWay, hi];
 
 /** Renders the list next to a composer-like button that sends through the real hook. */
-function SendHarness({ content }: { content: Parameters<ReturnType<typeof useSendMessage>["send"]>[0] }) {
+function SendHarness({
+  content,
+}: {
+  content: Parameters<ReturnType<typeof useSendMessage>["send"]>[0];
+}) {
   const { send } = useSendMessage(CHAT_ID);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Test send" onPress={() => send(content)}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Test send"
+      onPress={() => send(content)}
+    >
       <Text>Test send</Text>
     </Pressable>
   );
@@ -94,9 +115,16 @@ async function scrollUp() {
 }
 
 function addIncoming(queryClient: QueryClient, message: ChatMessageResponse) {
-  queryClient.setQueryData<{ pages: ChatMessageResponse[][]; pageParams: (number | null)[] }>(
+  queryClient.setQueryData<{
+    pages: ChatMessageResponse[][];
+    pageParams: (number | null)[];
+  }>(
     ["chats", CHAT_ID, "messages"],
-    (data) => data && { ...data, pages: [[message, ...data.pages[0]], ...data.pages.slice(1)] },
+    (data) =>
+      data && {
+        ...data,
+        pages: [[message, ...data.pages[0]], ...data.pages.slice(1)],
+      },
   );
 }
 
@@ -121,9 +149,9 @@ describe("MessageList", () => {
   });
 
   it("shows the load error and retries", async () => {
-    jest.mocked(getChatMessages).mockRejectedValueOnce(
-      axiosError(500, { message: "Messages are down" }),
-    );
+    jest
+      .mocked(getChatMessages)
+      .mockRejectedValueOnce(axiosError(500, { message: "Messages are down" }));
     await renderList();
 
     expect(await screen.findByText("Messages are down")).toBeOnTheScreen();
@@ -181,8 +209,12 @@ describe("MessageList", () => {
     const { queryClient } = await renderList({ readUpTo: null });
 
     await waitFor(() => {
-      expect(queryClient.getQueryState(["chats", CHAT_ID, "messages"])?.status).toBe("success");
-      expect(queryClient.getQueryState(["users", "me"])?.status).toBe("success");
+      expect(
+        queryClient.getQueryState(["chats", CHAT_ID, "messages"])?.status,
+      ).toBe("success");
+      expect(queryClient.getQueryState(["users", "me"])?.status).toBe(
+        "success",
+      );
     });
     // Let the list render with both answers before the next message arrives.
     await act(async () => {
@@ -210,15 +242,25 @@ describe("MessageList", () => {
     await screen.findByText("See you");
     const list = scrollHost();
 
-    await fireEvent(list, "touchEnd", { nativeEvent: { pageX: 10, pageY: 10 } });
+    await fireEvent(list, "touchEnd", {
+      nativeEvent: { pageX: 10, pageY: 10 },
+    });
     expect(KeyboardController.dismiss).not.toHaveBeenCalled();
 
-    await fireEvent(list, "touchStart", { nativeEvent: { pageX: 100, pageY: 300 } });
-    await fireEvent(list, "touchEnd", { nativeEvent: { pageX: 100, pageY: 360 } });
+    await fireEvent(list, "touchStart", {
+      nativeEvent: { pageX: 100, pageY: 300 },
+    });
+    await fireEvent(list, "touchEnd", {
+      nativeEvent: { pageX: 100, pageY: 360 },
+    });
     expect(KeyboardController.dismiss).not.toHaveBeenCalled();
 
-    await fireEvent(list, "touchStart", { nativeEvent: { pageX: 100, pageY: 300 } });
-    await fireEvent(list, "touchEnd", { nativeEvent: { pageX: 104, pageY: 306 } });
+    await fireEvent(list, "touchStart", {
+      nativeEvent: { pageX: 100, pageY: 300 },
+    });
+    await fireEvent(list, "touchEnd", {
+      nativeEvent: { pageX: 104, pageY: 306 },
+    });
     expect(KeyboardController.dismiss).toHaveBeenCalledTimes(1);
   });
 
@@ -240,17 +282,29 @@ describe("MessageList", () => {
     await screen.findByText("See you");
 
     await scrollUp();
-    const button = await screen.findByRole("button", { name: "Scroll to the newest message" });
+    const button = await screen.findByRole("button", {
+      name: "Scroll to the newest message",
+    });
     expect(screen.queryByText("1")).not.toBeOnTheScreen();
 
     await act(async () => {
       addIncoming(
         queryClient,
-        makeTextMessage({ id: 104, sender: anna, text: "Where are you?", createdAt: "2026-01-15T11:30:00" }),
+        makeTextMessage({
+          id: 104,
+          sender: anna,
+          text: "Where are you?",
+          createdAt: "2026-01-15T11:30:00",
+        }),
       );
       addIncoming(
         queryClient,
-        makeTextMessage({ id: 105, sender: myUser, text: "Close", createdAt: "2026-01-15T11:31:00" }),
+        makeTextMessage({
+          id: 105,
+          sender: myUser,
+          text: "Close",
+          createdAt: "2026-01-15T11:31:00",
+        }),
       );
     });
     expect(await screen.findByText("Where are you?")).toBeOnTheScreen();
@@ -276,7 +330,12 @@ describe("MessageList", () => {
     await act(async () => {
       addIncoming(
         queryClient,
-        makeTextMessage({ id: 105, sender: myUser, text: "Close", createdAt: "2026-01-15T11:31:00" }),
+        makeTextMessage({
+          id: 105,
+          sender: myUser,
+          text: "Close",
+          createdAt: "2026-01-15T11:31:00",
+        }),
       );
     });
 
@@ -306,7 +365,9 @@ describe("MessageList", () => {
         createdAt: "2026-01-15T11:00:00",
       }),
     );
-    jest.mocked(getChatMessages).mockResolvedValueOnce(axiosResponse(firstPage));
+    jest
+      .mocked(getChatMessages)
+      .mockResolvedValueOnce(axiosResponse(firstPage));
     let resolveOlder: () => void = () => {};
     jest.mocked(getChatMessages).mockReturnValueOnce(
       new Promise((resolve) => {
@@ -348,13 +409,22 @@ describe("MessageList", () => {
 
   it("passes place long presses up", async () => {
     const place = makePlace();
-    jest
-      .mocked(getChatMessages)
-      .mockResolvedValue(axiosResponse([makePlaceMessage({ sender: anna, place, createdAt: "2026-01-15T11:00:00" })]));
+    jest.mocked(getChatMessages).mockResolvedValue(
+      axiosResponse([
+        makePlaceMessage({
+          sender: anna,
+          place,
+          createdAt: "2026-01-15T11:00:00",
+        }),
+      ]),
+    );
     const onPlaceLongPress = jest.fn();
     await renderList({ onPlaceLongPress });
 
-    await fireEvent(await screen.findByHintText("Opens the place on the map"), "longPress");
+    await fireEvent(
+      await screen.findByHintText("Opens the place on the map"),
+      "longPress",
+    );
 
     expect(onPlaceLongPress).toHaveBeenCalledWith(place);
     await screen.findByText(/OpenStreetMap/);
@@ -385,12 +455,19 @@ describe("MessageList", () => {
 
     expect(await screen.findByText("Almost there")).toBeOnTheScreen();
     expect(screen.getByLabelText("Sending")).toBeOnTheScreen();
-    expect(screen.queryByHintText("Sends the message again")).not.toBeOnTheScreen();
-    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, { text: "Almost there", clientId: "client-1" });
+    expect(
+      screen.queryByHintText("Sends the message again"),
+    ).not.toBeOnTheScreen();
+    expect(sendChatMessage).toHaveBeenCalledWith(CHAT_ID, {
+      text: "Almost there",
+      clientId: "client-1",
+    });
 
     await act(async () => resolveSend());
 
-    await waitFor(() => expect(screen.queryByLabelText("Sending")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Sending")).not.toBeOnTheScreen(),
+    );
     expect(screen.getAllByText("Almost there")).toHaveLength(1);
     expect(screen.getByText("11:59")).toBeOnTheScreen();
   });
@@ -419,7 +496,10 @@ describe("MessageList", () => {
 
   it("shows a pending place card while a place is being sent", async () => {
     jest.mocked(sendChatMessage).mockReturnValue(new Promise(() => {}));
-    await renderList({}, <SendHarness content={{ place: makePlace({ name: "Old Town" }) }} />);
+    await renderList(
+      {},
+      <SendHarness content={{ place: makePlace({ name: "Old Town" }) }} />,
+    );
     await screen.findByText("See you");
 
     await fireEvent.press(screen.getByRole("button", { name: "Test send" }));

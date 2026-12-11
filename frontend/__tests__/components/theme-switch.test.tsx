@@ -16,17 +16,20 @@ describe("ThemeSwitch", () => {
     ["light", "Light"],
     ["dark", "Dark"],
     ["auto", "Auto"],
-  ] as const)("marks the %s preference as selected", async (preference, label) => {
-    await renderWithProviders(<ThemeSwitch />, {
-      theme: { themePreference: preference },
-    });
+  ] as const)(
+    "marks the %s preference as selected",
+    async (preference, label) => {
+      await renderWithProviders(<ThemeSwitch />, {
+        theme: { themePreference: preference },
+      });
 
-    for (const name of ["Light", "Dark", "Auto"] as const) {
-      if (name === label) expect(option(name)).toBeSelected();
-      else expect(option(name)).not.toBeSelected();
-    }
-    expect(screen.getByText(label)).toBeOnTheScreen();
-  });
+      for (const name of ["Light", "Dark", "Auto"] as const) {
+        if (name === label) expect(option(name)).toBeSelected();
+        else expect(option(name)).not.toBeSelected();
+      }
+      expect(screen.getByText(label)).toBeOnTheScreen();
+    },
+  );
 
   it("switches to another theme with a light haptic tap", async () => {
     const { theme } = await renderWithProviders(<ThemeSwitch />, {
@@ -35,7 +38,9 @@ describe("ThemeSwitch", () => {
 
     await fireEvent.press(option("Dark"));
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
     expect(theme.setThemePreference).toHaveBeenCalledWith("dark");
   });
 
@@ -51,7 +56,9 @@ describe("ThemeSwitch", () => {
   });
 
   it("still switches the theme when the haptic feedback fails", async () => {
-    jest.mocked(Haptics.impactAsync).mockRejectedValueOnce(new Error("no haptics"));
+    jest
+      .mocked(Haptics.impactAsync)
+      .mockRejectedValueOnce(new Error("no haptics"));
     const { theme } = await renderWithProviders(<ThemeSwitch />, {
       theme: { themePreference: "light" },
     });
@@ -75,7 +82,9 @@ describe("ThemeSwitch", () => {
   });
 
   it("draws the sliding pill only after the track has been measured", async () => {
-    await renderWithProviders(<ThemeSwitch />, { theme: { themePreference: "dark" } });
+    await renderWithProviders(<ThemeSwitch />, {
+      theme: { themePreference: "dark" },
+    });
     expect(track().children).toHaveLength(1);
 
     await fireEvent.layout(track(), { width: 0, height: 60 });

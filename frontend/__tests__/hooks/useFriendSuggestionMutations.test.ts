@@ -4,17 +4,26 @@ import { toast } from "sonner-native";
 import { useDismissFriendSuggestion } from "@/hooks/useFriendSuggestionMutations";
 import { dismissFriendSuggestion } from "@/lib/api/friend-suggestions";
 import type { FriendSuggestionResponse } from "@/lib/types/api";
-import { axiosError, axiosResponse, makeFriendSuggestion, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeFriendSuggestion,
+  makeUser,
+} from "@/test/fixtures";
 import { renderHookWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/friend-suggestions");
 
 const anna = makeFriendSuggestion({ user: makeUser({ id: 2 }) });
-const ola = makeFriendSuggestion({ user: makeUser({ id: 3, username: "ola" }) });
+const ola = makeFriendSuggestion({
+  user: makeUser({ id: 3, username: "ola" }),
+});
 
 describe("useDismissFriendSuggestion", () => {
   it("dismisses the suggestion and removes it from the cached list", async () => {
-    jest.mocked(dismissFriendSuggestion).mockResolvedValue(axiosResponse(undefined));
+    jest
+      .mocked(dismissFriendSuggestion)
+      .mockResolvedValue(axiosResponse(undefined));
     const { result, queryClient } = await renderHookWithProviders(() =>
       useDismissFriendSuggestion(),
     );
@@ -26,14 +35,18 @@ describe("useDismissFriendSuggestion", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(jest.mocked(dismissFriendSuggestion).mock.calls[0][0]).toBe(2);
     expect(cancel).toHaveBeenCalledWith({ queryKey: ["friend-suggestions"] });
-    expect(queryClient.getQueryData<FriendSuggestionResponse[]>(["friend-suggestions"])).toEqual([
-      ola,
-    ]);
+    expect(
+      queryClient.getQueryData<FriendSuggestionResponse[]>([
+        "friend-suggestions",
+      ]),
+    ).toEqual([ola]);
     expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("leaves the cache empty when the suggestions were never loaded", async () => {
-    jest.mocked(dismissFriendSuggestion).mockResolvedValue(axiosResponse(undefined));
+    jest
+      .mocked(dismissFriendSuggestion)
+      .mockResolvedValue(axiosResponse(undefined));
     const { result, queryClient } = await renderHookWithProviders(() =>
       useDismissFriendSuggestion(),
     );
@@ -57,12 +70,17 @@ describe("useDismissFriendSuggestion", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(toast.error).toHaveBeenCalledWith("Try again later");
-    expect(queryClient.getQueryData(["friend-suggestions"])).toEqual([anna, ola]);
+    expect(queryClient.getQueryData(["friend-suggestions"])).toEqual([
+      anna,
+      ola,
+    ]);
   });
 
   it("falls back to a generic message when the error has none", async () => {
     jest.mocked(dismissFriendSuggestion).mockRejectedValue(new Error(""));
-    const { result } = await renderHookWithProviders(() => useDismissFriendSuggestion());
+    const { result } = await renderHookWithProviders(() =>
+      useDismissFriendSuggestion(),
+    );
 
     await act(() => result.current.mutate(2));
 

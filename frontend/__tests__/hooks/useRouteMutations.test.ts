@@ -73,7 +73,9 @@ function seededClient(route: RouteResponse | null = cachedRoute()) {
   const queryClient = createTestQueryClient();
   if (route) queryClient.setQueryData(ROUTE_KEY, route);
   queryClient.setQueryData(["routes", ROUTE_ID, "suggestions"], null);
-  queryClient.setQueryData(CHAT_ROUTES_KEY, [makeRouteSummary({ id: ROUTE_ID })]);
+  queryClient.setQueryData(CHAT_ROUTES_KEY, [
+    makeRouteSummary({ id: ROUTE_ID }),
+  ]);
   queryClient.setQueryData(["feed"], {
     pages: [{ routes: [makeFeedRoute()], nextCursor: null }],
     pageParams: [null],
@@ -119,7 +121,10 @@ describe("useCreateRoute", () => {
     const created = cachedRoute({ id: 301, stops: [] });
     jest.mocked(createRoute).mockResolvedValue(axiosResponse(created));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useCreateRoute(CHAT_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useCreateRoute(CHAT_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync({ name: "Evening walk" }));
 
@@ -129,11 +134,16 @@ describe("useCreateRoute", () => {
   });
 
   it.each([
-    { error: axiosError(400, { message: "Name is too long" }), toastText: "Name is too long" },
+    {
+      error: axiosError(400, { message: "Name is too long" }),
+      toastText: "Name is too long",
+    },
     { error: new Error(""), toastText: "Couldn't create the route" },
   ])("shows $toastText when creating fails", async ({ error, toastText }) => {
     jest.mocked(createRoute).mockRejectedValue(error);
-    const { result } = await renderHookWithProviders(() => useCreateRoute(CHAT_ID));
+    const { result } = await renderHookWithProviders(() =>
+      useCreateRoute(CHAT_ID),
+    );
 
     await run(() => result.current.mutateAsync({ name: "x" }).catch(() => {}));
 
@@ -148,13 +158,20 @@ describe("useCreateRouteWithPlace", () => {
     jest.mocked(createRoute).mockResolvedValue(axiosResponse(created));
     jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(withPlace));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useCreateRouteWithPlace(CHAT_ID), {
-      queryClient,
-    });
+    const { result } = await renderHookWithProviders(
+      () => useCreateRouteWithPlace(CHAT_ID),
+      {
+        queryClient,
+      },
+    );
 
-    let outcome: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
+    let outcome:
+      Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
     await run(async () => {
-      outcome = await result.current.mutateAsync({ route: { name: "Trip" }, place: PLACE });
+      outcome = await result.current.mutateAsync({
+        route: { name: "Trip" },
+        place: PLACE,
+      });
     });
 
     expect(addRouteStop).toHaveBeenCalledWith(301, PLACE);
@@ -180,33 +197,47 @@ describe("useCreateRouteWithPlace", () => {
       error: new Error("boom"),
       expected: () => ({ status: "unknown" }),
     },
-  ])("keeps the created route and reloads it when $name", async ({ error, expected }) => {
-    const created = cachedRoute({ id: 301, stops: [] });
-    jest.mocked(createRoute).mockResolvedValue(axiosResponse(created));
-    jest.mocked(addRouteStop).mockRejectedValue(error);
-    const queryClient = seededClient();
-    queryClient.setQueryData(["routes", 301], created);
-    const { result } = await renderHookWithProviders(() => useCreateRouteWithPlace(CHAT_ID), {
-      queryClient,
-    });
+  ])(
+    "keeps the created route and reloads it when $name",
+    async ({ error, expected }) => {
+      const created = cachedRoute({ id: 301, stops: [] });
+      jest.mocked(createRoute).mockResolvedValue(axiosResponse(created));
+      jest.mocked(addRouteStop).mockRejectedValue(error);
+      const queryClient = seededClient();
+      queryClient.setQueryData(["routes", 301], created);
+      const { result } = await renderHookWithProviders(
+        () => useCreateRouteWithPlace(CHAT_ID),
+        {
+          queryClient,
+        },
+      );
 
-    let outcome: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
-    await run(async () => {
-      outcome = await result.current.mutateAsync({ route: { name: "Trip" }, place: PLACE });
-    });
+      let outcome:
+        Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
+      await run(async () => {
+        outcome = await result.current.mutateAsync({
+          route: { name: "Trip" },
+          place: PLACE,
+        });
+      });
 
-    expect(outcome).toEqual({ route: created, outcome: expected(error) });
-    expect(isInvalidated(queryClient, ["routes", 301])).toBe(true);
-    expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
-    expect(toast.error).not.toHaveBeenCalled();
-  });
+      expect(outcome).toEqual({ route: created, outcome: expected(error) });
+      expect(isInvalidated(queryClient, ["routes", 301])).toBe(true);
+      expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
+      expect(toast.error).not.toHaveBeenCalled();
+    },
+  );
 
   it("shows an error when the route itself cannot be created", async () => {
     jest.mocked(createRoute).mockRejectedValue(new Error(""));
-    const { result } = await renderHookWithProviders(() => useCreateRouteWithPlace(CHAT_ID));
+    const { result } = await renderHookWithProviders(() =>
+      useCreateRouteWithPlace(CHAT_ID),
+    );
 
     await run(() =>
-      result.current.mutateAsync({ route: { name: "Trip" }, place: PLACE }).catch(() => {}),
+      result.current
+        .mutateAsync({ route: { name: "Trip" }, place: PLACE })
+        .catch(() => {}),
     );
 
     expect(addRouteStop).not.toHaveBeenCalled();
@@ -224,7 +255,10 @@ describe("optimistic route edits", () => {
       apiArgs: [ROUTE_ID, { travelMode: "DRIVING" }],
       optimistic: (route: RouteResponse) =>
         expect(route).toEqual(
-          expect.objectContaining({ travelMode: "DRIVING", path: makeEmptyPath("PENDING") }),
+          expect.objectContaining({
+            travelMode: "DRIVING",
+            path: makeEmptyPath("PENDING"),
+          }),
         ),
       fallback: "Couldn't change the travel mode",
     },
@@ -235,7 +269,12 @@ describe("optimistic route edits", () => {
       api: retryRoutePath,
       apiArgs: [ROUTE_ID],
       optimistic: (route: RouteResponse) =>
-        expect(route).toEqual(expect.objectContaining({ path: makeEmptyPath("PENDING"), stops: STOPS })),
+        expect(route).toEqual(
+          expect.objectContaining({
+            path: makeEmptyPath("PENDING"),
+            stops: STOPS,
+          }),
+        ),
       fallback: "Couldn't load the path",
     },
     {
@@ -264,63 +303,88 @@ describe("optimistic route edits", () => {
     },
   ] as const;
 
-  describe.each(cases)("$name", ({ useEdit, variables, api, apiArgs, optimistic, fallback }) => {
-    type Mutate = (variables: unknown) => void;
-    type MutateAsync = (variables: unknown) => Promise<unknown>;
+  describe.each(cases)(
+    "$name",
+    ({ useEdit, variables, api, apiArgs, optimistic, fallback }) => {
+      type Mutate = (variables: unknown) => void;
+      type MutateAsync = (variables: unknown) => Promise<unknown>;
 
-    it("shows the edit at once, then the server's route, and refreshes the route and chat list", async () => {
-      const request = deferred<RouteReply>();
-      const fromServer = cachedRoute({ name: "From server", path: makeReadyPath({ distanceMeters: 9 }) });
-      jest.mocked(api).mockReturnValue(request.promise);
-      const queryClient = seededClient();
-      const { result } = await renderHookWithProviders(() => useEdit(), { queryClient });
+      it("shows the edit at once, then the server's route, and refreshes the route and chat list", async () => {
+        const request = deferred<RouteReply>();
+        const fromServer = cachedRoute({
+          name: "From server",
+          path: makeReadyPath({ distanceMeters: 9 }),
+        });
+        jest.mocked(api).mockReturnValue(request.promise);
+        const queryClient = seededClient();
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient,
+        });
 
-      await act(() => {
-        (result.current.mutate as Mutate)(variables);
+        await act(() => {
+          (result.current.mutate as Mutate)(variables);
+        });
+
+        await waitFor(() => optimistic(routeIn(queryClient)!));
+        expect(api).toHaveBeenCalledWith(...apiArgs);
+
+        await act(async () => {
+          request.resolve(axiosResponse(fromServer));
+        });
+
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(routeIn(queryClient)).toEqual(fromServer);
+        expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(true);
+        expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
       });
 
-      await waitFor(() => optimistic(routeIn(queryClient)!));
-      expect(api).toHaveBeenCalledWith(...apiArgs);
+      it("rolls back and shows an error when the edit fails", async () => {
+        const before = cachedRoute();
+        jest
+          .mocked(api)
+          .mockRejectedValue(axiosError(500, { message: "Server says no" }));
+        const queryClient = seededClient(before);
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient,
+        });
 
-      await act(async () => {
-        request.resolve(axiosResponse(fromServer));
+        await run(() =>
+          (result.current.mutateAsync as MutateAsync)(variables).catch(
+            () => {},
+          ),
+        );
+
+        expect(routeIn(queryClient)).toEqual(before);
+        expect(toast.error).toHaveBeenCalledWith("Server says no");
+        expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(true);
+        expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(false);
       });
 
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-      expect(routeIn(queryClient)).toEqual(fromServer);
-      expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(true);
-      expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
-    });
+      it(`falls back to "${fallback}"`, async () => {
+        jest.mocked(api).mockRejectedValue(new Error(""));
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient: seededClient(),
+        });
 
-    it("rolls back and shows an error when the edit fails", async () => {
-      const before = cachedRoute();
-      jest.mocked(api).mockRejectedValue(axiosError(500, { message: "Server says no" }));
-      const queryClient = seededClient(before);
-      const { result } = await renderHookWithProviders(() => useEdit(), { queryClient });
+        await run(() =>
+          (result.current.mutateAsync as MutateAsync)(variables).catch(
+            () => {},
+          ),
+        );
 
-      await run(() => (result.current.mutateAsync as MutateAsync)(variables).catch(() => {}));
-
-      expect(routeIn(queryClient)).toEqual(before);
-      expect(toast.error).toHaveBeenCalledWith("Server says no");
-      expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(true);
-      expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(false);
-    });
-
-    it(`falls back to "${fallback}"`, async () => {
-      jest.mocked(api).mockRejectedValue(new Error(""));
-      const { result } = await renderHookWithProviders(() => useEdit(), { queryClient: seededClient() });
-
-      await run(() => (result.current.mutateAsync as MutateAsync)(variables).catch(() => {}));
-
-      expect(toast.error).toHaveBeenCalledWith(fallback);
-    });
-  });
+        expect(toast.error).toHaveBeenCalledWith(fallback);
+      });
+    },
+  );
 
   it("sends the edit without an optimistic update when the route is not cached", async () => {
     const fromServer = cachedRoute({ travelMode: "DRIVING" });
     jest.mocked(updateRoute).mockResolvedValue(axiosResponse(fromServer));
     const queryClient = seededClient(null);
-    const { result } = await renderHookWithProviders(() => useSetTravelMode(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSetTravelMode(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync("DRIVING"));
 
@@ -330,7 +394,10 @@ describe("optimistic route edits", () => {
   it("does not roll back to nothing when an uncached route fails to update", async () => {
     jest.mocked(updateRoute).mockRejectedValue(new Error(""));
     const queryClient = seededClient(null);
-    const { result } = await renderHookWithProviders(() => useSetTravelMode(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSetTravelMode(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync("DRIVING").catch(() => {}));
 
@@ -341,32 +408,49 @@ describe("optimistic route edits", () => {
   it("switches the path off when fewer than two stops remain", async () => {
     jest.mocked(removeRouteStop).mockReturnValue(new Promise(() => {}));
     const queryClient = seededClient(cachedRoute({ stops: STOPS.slice(0, 2) }));
-    const { result } = await renderHookWithProviders(() => useRemoveStop(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useRemoveStop(ROUTE_ID),
+      { queryClient },
+    );
 
     await act(() => {
       result.current.mutate(1);
     });
 
-    await waitFor(() => expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([2]));
+    await waitFor(() =>
+      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([2]),
+    );
     expect(routeIn(queryClient)?.path).toEqual(makeEmptyPath("NONE"));
   });
 
   it("drops stop ids it does not know while reordering", async () => {
     jest.mocked(reorderRouteStops).mockReturnValue(new Promise(() => {}));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useReorderStops(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useReorderStops(ROUTE_ID),
+      { queryClient },
+    );
 
     await act(() => {
       result.current.mutate([2, 99, 1]);
     });
 
-    await waitFor(() => expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([2, 1]));
+    await waitFor(() =>
+      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([
+        2, 1,
+      ]),
+    );
   });
 
   it("does not refresh a chat list for a route outside any chat", async () => {
-    jest.mocked(updateRoute).mockResolvedValue(axiosResponse(cachedRoute({ chatId: null })));
+    jest
+      .mocked(updateRoute)
+      .mockResolvedValue(axiosResponse(cachedRoute({ chatId: null })));
     const queryClient = seededClient(cachedRoute({ chatId: null }));
-    const { result } = await renderHookWithProviders(() => useSetTravelMode(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSetTravelMode(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync("DRIVING"));
 
@@ -381,7 +465,10 @@ describe("optimistic route edits", () => {
       jest.mocked(removeRouteStop).mockReturnValueOnce(second.promise);
       const queryClient = seededClient();
       const { result } = await renderHookWithProviders(
-        () => ({ mode: useSetTravelMode(ROUTE_ID), remove: useRemoveStop(ROUTE_ID) }),
+        () => ({
+          mode: useSetTravelMode(ROUTE_ID),
+          remove: useRemoveStop(ROUTE_ID),
+        }),
         { queryClient },
       );
 
@@ -397,11 +484,19 @@ describe("optimistic route edits", () => {
       await act(async () => {
         first.resolve(axiosResponse(cachedRoute({ travelMode: "DRIVING" })));
       });
-      await waitFor(() => expect(removeRouteStop).toHaveBeenCalledWith(ROUTE_ID, 3));
-      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([1, 2]);
+      await waitFor(() =>
+        expect(removeRouteStop).toHaveBeenCalledWith(ROUTE_ID, 3),
+      );
+      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([
+        1, 2,
+      ]);
       expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(false);
 
-      const final = cachedRoute({ travelMode: "DRIVING", stops: STOPS.slice(0, 2), name: "Final" });
+      const final = cachedRoute({
+        travelMode: "DRIVING",
+        stops: STOPS.slice(0, 2),
+        name: "Final",
+      });
       await act(async () => {
         second.resolve(axiosResponse(final));
       });
@@ -416,7 +511,10 @@ describe("optimistic route edits", () => {
       jest.mocked(removeRouteStop).mockReturnValueOnce(new Promise(() => {}));
       const queryClient = seededClient();
       const { result } = await renderHookWithProviders(
-        () => ({ mode: useSetTravelMode(ROUTE_ID), remove: useRemoveStop(ROUTE_ID) }),
+        () => ({
+          mode: useSetTravelMode(ROUTE_ID),
+          remove: useRemoveStop(ROUTE_ID),
+        }),
         { queryClient },
       );
       await act(() => {
@@ -429,8 +527,14 @@ describe("optimistic route edits", () => {
         first.reject(new Error(""));
       });
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't change the travel mode"));
-      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([1, 2]);
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(
+          "Couldn't change the travel mode",
+        ),
+      );
+      expect(routeIn(queryClient)?.stops.map((stop) => stop.id)).toEqual([
+        1, 2,
+      ]);
       expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(false);
     });
   });
@@ -451,9 +555,20 @@ describe("server-confirmed route edits", () => {
     {
       name: "useCompleteRoute",
       useEdit: () => useCompleteRoute(ROUTE_ID),
-      variables: { finishedOn: "2026-01-14", participantIds: [1, 2], visibility: "FRIENDS" },
+      variables: {
+        finishedOn: "2026-01-14",
+        participantIds: [1, 2],
+        visibility: "FRIENDS",
+      },
       api: completeRoute,
-      apiArgs: [ROUTE_ID, { finishedOn: "2026-01-14", participantIds: [1, 2], visibility: "FRIENDS" }],
+      apiArgs: [
+        ROUTE_ID,
+        {
+          finishedOn: "2026-01-14",
+          participantIds: [1, 2],
+          visibility: "FRIENDS",
+        },
+      ],
       marksViewsStale: true,
       reloadsOnError: true,
       fallback: "Couldn't save the finished route",
@@ -482,14 +597,24 @@ describe("server-confirmed route edits", () => {
 
   describe.each(cases)(
     "$name",
-    ({ useEdit, variables, api, apiArgs, marksViewsStale, reloadsOnError, fallback }) => {
+    ({
+      useEdit,
+      variables,
+      api,
+      apiArgs,
+      marksViewsStale,
+      reloadsOnError,
+      fallback,
+    }) => {
       type MutateAsync = (variables: unknown) => Promise<unknown>;
 
       it("caches the server's route and refreshes the chat list", async () => {
         const fromServer = cachedRoute({ name: "From server" });
         jest.mocked(api).mockResolvedValue(axiosResponse(fromServer));
         const queryClient = seededClient();
-        const { result } = await renderHookWithProviders(() => useEdit(), { queryClient });
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient,
+        });
 
         await run(() => (result.current.mutateAsync as MutateAsync)(variables));
 
@@ -497,14 +622,20 @@ describe("server-confirmed route edits", () => {
         expect(routeIn(queryClient)).toEqual(fromServer);
         expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
         expect(isInvalidated(queryClient, ["feed"])).toBe(marksViewsStale);
-        expect(isInvalidated(queryClient, ["profiles", "anna", "routes"])).toBe(marksViewsStale);
+        expect(isInvalidated(queryClient, ["profiles", "anna", "routes"])).toBe(
+          marksViewsStale,
+        );
         expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(false);
       });
 
       it("does not refresh a chat list for a route outside any chat", async () => {
-        jest.mocked(api).mockResolvedValue(axiosResponse(cachedRoute({ chatId: null })));
+        jest
+          .mocked(api)
+          .mockResolvedValue(axiosResponse(cachedRoute({ chatId: null })));
         const queryClient = seededClient();
-        const { result } = await renderHookWithProviders(() => useEdit(), { queryClient });
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient,
+        });
 
         await run(() => (result.current.mutateAsync as MutateAsync)(variables));
 
@@ -512,12 +643,22 @@ describe("server-confirmed route edits", () => {
       });
 
       it("shows the server's error", async () => {
-        jest.mocked(api).mockRejectedValue(axiosError(409, { message: "Someone else changed it" }));
+        jest
+          .mocked(api)
+          .mockRejectedValue(
+            axiosError(409, { message: "Someone else changed it" }),
+          );
         const before = cachedRoute();
         const queryClient = seededClient(before);
-        const { result } = await renderHookWithProviders(() => useEdit(), { queryClient });
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient,
+        });
 
-        await run(() => (result.current.mutateAsync as MutateAsync)(variables).catch(() => {}));
+        await run(() =>
+          (result.current.mutateAsync as MutateAsync)(variables).catch(
+            () => {},
+          ),
+        );
 
         expect(toast.error).toHaveBeenCalledWith("Someone else changed it");
         expect(routeIn(queryClient)).toEqual(before);
@@ -526,9 +667,15 @@ describe("server-confirmed route edits", () => {
 
       it(`falls back to "${fallback}"`, async () => {
         jest.mocked(api).mockRejectedValue(new Error(""));
-        const { result } = await renderHookWithProviders(() => useEdit(), { queryClient: seededClient() });
+        const { result } = await renderHookWithProviders(() => useEdit(), {
+          queryClient: seededClient(),
+        });
 
-        await run(() => (result.current.mutateAsync as MutateAsync)(variables).catch(() => {}));
+        await run(() =>
+          (result.current.mutateAsync as MutateAsync)(variables).catch(
+            () => {},
+          ),
+        );
 
         expect(toast.error).toHaveBeenCalledWith(fallback);
       });
@@ -554,7 +701,9 @@ describe("server-confirmed route edits", () => {
       first.resolve(axiosResponse(cachedRoute({ name: "New name" })));
     });
 
-    await waitFor(() => expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE));
+    await waitFor(() =>
+      expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE),
+    );
   });
 });
 
@@ -562,26 +711,39 @@ describe("useDeleteRoute", () => {
   it("marks everything about the route stale and refreshes the chat list", async () => {
     jest.mocked(deleteRoute).mockResolvedValue(axiosResponse(undefined));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useDeleteRoute(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useDeleteRoute(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync(CHAT_ID));
 
     expect(deleteRoute).toHaveBeenCalledWith(ROUTE_ID);
     expect(isInvalidated(queryClient, ROUTE_KEY)).toBe(true);
-    expect(isInvalidated(queryClient, ["routes", ROUTE_ID, "suggestions"])).toBe(true);
+    expect(
+      isInvalidated(queryClient, ["routes", ROUTE_ID, "suggestions"]),
+    ).toBe(true);
     expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
     expect(isInvalidated(queryClient, ["feed"])).toBe(true);
-    expect(isInvalidated(queryClient, ["profiles", "anna", "routes"])).toBe(true);
+    expect(isInvalidated(queryClient, ["profiles", "anna", "routes"])).toBe(
+      true,
+    );
     expect(routeIn(queryClient)).toBeDefined();
   });
 
   it.each([
-    { error: axiosError(403, { message: "Only the creator can delete" }), toastText: "Only the creator can delete" },
+    {
+      error: axiosError(403, { message: "Only the creator can delete" }),
+      toastText: "Only the creator can delete",
+    },
     { error: new Error(""), toastText: "Couldn't delete the route" },
   ])("shows $toastText when deleting fails", async ({ error, toastText }) => {
     jest.mocked(deleteRoute).mockRejectedValue(error);
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useDeleteRoute(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useDeleteRoute(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync(CHAT_ID).catch(() => {}));
 
@@ -595,11 +757,17 @@ describe("useSetInterests", () => {
     const fromServer = cachedRoute({ name: "With interests" });
     jest.mocked(setRouteInterests).mockResolvedValue(axiosResponse(fromServer));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useSetInterests(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSetInterests(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync(["MUSEUMS", "VIEWPOINTS"]));
 
-    expect(setRouteInterests).toHaveBeenCalledWith(ROUTE_ID, ["MUSEUMS", "VIEWPOINTS"]);
+    expect(setRouteInterests).toHaveBeenCalledWith(ROUTE_ID, [
+      "MUSEUMS",
+      "VIEWPOINTS",
+    ]);
     expect(routeIn(queryClient)).toEqual(fromServer);
   });
 
@@ -607,7 +775,10 @@ describe("useSetInterests", () => {
     const error = axiosError(500);
     jest.mocked(setRouteInterests).mockRejectedValue(error);
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useSetInterests(ROUTE_ID), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useSetInterests(ROUTE_ID),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync(["MUSEUMS"]).catch(() => {}));
 

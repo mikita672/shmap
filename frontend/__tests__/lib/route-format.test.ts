@@ -19,18 +19,48 @@ import {
   joinMeta,
 } from "@/lib/route-format";
 import type { RouteCompletionResponse, RouteVisibility } from "@/lib/types/api";
-import { FIXED_DATE, makePlace, makeRouteStop, makeUser } from "@/test/fixtures";
+import {
+  FIXED_DATE,
+  makePlace,
+  makeRouteStop,
+  makeUser,
+} from "@/test/fixtures";
 
 import { localIso, localMs } from "./local-time.helpers";
 
 // Thursday 15 January 2026, 12:00 local time.
 const NOW = localMs(2026, 1, 15, 12, 0);
 
-const me = makeUser({ id: 1, firstName: "Jan", lastName: "Kowalski", username: "jan" });
-const anna = makeUser({ id: 2, firstName: "Anna", lastName: "Nowak", username: "anna" });
-const piotr = makeUser({ id: 3, firstName: "Piotr", lastName: "Zieliński", username: "piotr" });
-const ola = makeUser({ id: 4, firstName: "Ola", lastName: "Wiśniewska", username: "ola" });
-const ewa = makeUser({ id: 5, firstName: "Ewa", lastName: "Lis", username: "ewa" });
+const me = makeUser({
+  id: 1,
+  firstName: "Jan",
+  lastName: "Kowalski",
+  username: "jan",
+});
+const anna = makeUser({
+  id: 2,
+  firstName: "Anna",
+  lastName: "Nowak",
+  username: "anna",
+});
+const piotr = makeUser({
+  id: 3,
+  firstName: "Piotr",
+  lastName: "Zieliński",
+  username: "piotr",
+});
+const ola = makeUser({
+  id: 4,
+  firstName: "Ola",
+  lastName: "Wiśniewska",
+  username: "ola",
+});
+const ewa = makeUser({
+  id: 5,
+  firstName: "Ewa",
+  lastName: "Lis",
+  username: "ewa",
+});
 
 describe("constants", () => {
   it("limits a route to 10 stops and needs 2 to finish it", () => {
@@ -39,7 +69,10 @@ describe("constants", () => {
   });
 
   it("labels both travel modes", () => {
-    expect(TRAVEL_MODE_LABELS).toEqual({ WALKING: "Walking", DRIVING: "Driving" });
+    expect(TRAVEL_MODE_LABELS).toEqual({
+      WALKING: "Walking",
+      DRIVING: "Driving",
+    });
   });
 
   it("offers the three visibilities from narrowest to widest", () => {
@@ -124,7 +157,9 @@ describe("formatDuration", () => {
 
 describe("joinMeta", () => {
   it("joins the non-empty parts with a middle dot", () => {
-    expect(joinMeta("2 stops", false, null, undefined, "", "1.2 km")).toBe("2 stops · 1.2 km");
+    expect(joinMeta("2 stops", false, null, undefined, "", "1.2 km")).toBe(
+      "2 stops · 1.2 km",
+    );
   });
 
   it("returns an empty string without parts", () => {
@@ -148,46 +183,59 @@ describe("formatStopSubtitle", () => {
   const attraction = makePlace({ osmKey: "tourism", osmValue: "attraction" });
 
   it("says I added the stop", () => {
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: me, place: attraction }), me.id)).toBe(
-      "Added by you · Attraction",
-    );
+    expect(
+      formatStopSubtitle(
+        makeRouteStop({ addedBy: me, place: attraction }),
+        me.id,
+      ),
+    ).toBe("Added by you · Attraction");
   });
 
   it("names the friend who added the stop", () => {
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: anna, place: attraction }), me.id)).toBe(
-      "Added by Anna · Attraction",
-    );
+    expect(
+      formatStopSubtitle(
+        makeRouteStop({ addedBy: anna, place: attraction }),
+        me.id,
+      ),
+    ).toBe("Added by Anna · Attraction");
   });
 
   it("names the person when my id is unknown", () => {
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: me, place: attraction }))).toBe(
-      "Added by Jan · Attraction",
-    );
+    expect(
+      formatStopSubtitle(makeRouteStop({ addedBy: me, place: attraction })),
+    ).toBe("Added by Jan · Attraction");
   });
 
   it("shows only the category when the person who added it is gone", () => {
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: null, place: attraction }), me.id)).toBe(
-      "Attraction",
-    );
+    expect(
+      formatStopSubtitle(
+        makeRouteStop({ addedBy: null, place: attraction }),
+        me.id,
+      ),
+    ).toBe("Attraction");
   });
 
   it.each([
     ["no OSM key", makePlace({ osmKey: null, osmValue: "attraction" })],
     ["no OSM value", makePlace({ osmKey: "tourism", osmValue: null })],
   ])("leaves out the category with %s", (_, place) => {
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: anna, place }), me.id)).toBe(
-      "Added by Anna",
-    );
+    expect(
+      formatStopSubtitle(makeRouteStop({ addedBy: anna, place }), me.id),
+    ).toBe("Added by Anna");
   });
 
   it("is empty with neither a person nor a category", () => {
     const place = makePlace({ osmKey: null, osmValue: null });
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: null, place }), me.id)).toBe("");
+    expect(
+      formatStopSubtitle(makeRouteStop({ addedBy: null, place }), me.id),
+    ).toBe("");
   });
 
   it("uses the general category name for an unknown OSM value", () => {
     const place = makePlace({ osmKey: "amenity", osmValue: "something_new" });
-    expect(formatStopSubtitle(makeRouteStop({ addedBy: null, place }))).toBe("Amenity");
+    expect(formatStopSubtitle(makeRouteStop({ addedBy: null, place }))).toBe(
+      "Amenity",
+    );
   });
 });
 
@@ -229,9 +277,17 @@ describe("formatParticipants", () => {
     ["two friends", [anna, piotr], "Anna and Piotr"],
     ["two friends and me", [anna, me, piotr], "Anna, Piotr and you"],
     ["three friends", [anna, piotr, ola], "Anna, Piotr and Ola"],
-    ["three friends and me", [anna, piotr, me, ola], "Anna, Piotr and 2 others"],
+    [
+      "three friends and me",
+      [anna, piotr, me, ola],
+      "Anna, Piotr and 2 others",
+    ],
     ["four friends", [anna, piotr, ola, ewa], "Anna, Piotr and 2 others"],
-    ["four friends and me", [anna, piotr, ola, ewa, me], "Anna, Piotr and 3 others"],
+    [
+      "four friends and me",
+      [anna, piotr, ola, ewa, me],
+      "Anna, Piotr and 3 others",
+    ],
   ])("lists %s", (_, participants, expected) => {
     expect(formatParticipants(participants, me.id)).toBe(expected);
   });
@@ -268,9 +324,15 @@ describe("formatVisibility", () => {
     ["EVERYONE", "EVERYONE", "Visible to everyone"],
     // Only the Everyone → Friends limit gets the explanation.
     ["EVERYONE", "PARTICIPANTS", "Visible to participants only"],
-  ] as const)("describes %s limited to %s as %j", (visibility, effective, line) => {
-    expect(formatVisibility(completion(visibility, effective))).toEqual({ line, note: null });
-  });
+  ] as const)(
+    "describes %s limited to %s as %j",
+    (visibility, effective, line) => {
+      expect(formatVisibility(completion(visibility, effective))).toEqual({
+        line,
+        note: null,
+      });
+    },
+  );
 });
 
 describe("formatRoutesSummary", () => {
@@ -290,11 +352,18 @@ describe("formatFeedPeople", () => {
   });
 
   it("names the first participant as the author", () => {
-    expect(formatFeedPeople([anna], me.id)).toEqual({ author: "Anna Nowak", withLine: null });
+    expect(formatFeedPeople([anna], me.id)).toEqual({
+      author: "Anna Nowak",
+      withLine: null,
+    });
   });
 
   it("uses the author's username when they have no name", () => {
-    const nameless = makeUser({ username: "ghost", firstName: "", lastName: " " });
+    const nameless = makeUser({
+      username: "ghost",
+      firstName: "",
+      lastName: " ",
+    });
     expect(formatFeedPeople([nameless]).author).toBe("@ghost");
   });
 

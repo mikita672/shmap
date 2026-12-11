@@ -44,7 +44,9 @@ describe("MapRouteCard", () => {
       />,
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open route Old Town walk" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open route Old Town walk" }),
+    );
 
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onAuthorPress).not.toHaveBeenCalled();
@@ -62,7 +64,9 @@ describe("MapRouteCard", () => {
       />,
     );
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open Anna Nowak's profile" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open Anna Nowak's profile" }),
+    );
 
     expect(onAuthorPress).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();

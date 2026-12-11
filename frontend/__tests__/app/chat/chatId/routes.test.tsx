@@ -26,17 +26,25 @@ jest.mock("@/lib/api/chats");
 jest.mock("@/lib/api/routes");
 
 const planned = makeRouteSummary({ id: 300, name: "Old Town walk" });
-const done = makeRouteSummary({ id: 301, name: "Park loop", finishedOn: "2026-01-10" });
+const done = makeRouteSummary({
+  id: 301,
+  name: "Park loop",
+  finishedOn: "2026-01-10",
+});
 
 function renderScreen() {
-  return renderWithProviders(<ChatRoutesScreen />, { queryClient: createChatsQueryClient() });
+  return renderWithProviders(<ChatRoutesScreen />, {
+    queryClient: createChatsQueryClient(),
+  });
 }
 
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ chatId: "51" });
   jest
     .mocked(getChat)
-    .mockResolvedValue(axiosResponse(makeChat({ id: 51, type: "GROUP", name: "Weekend crew" })));
+    .mockResolvedValue(
+      axiosResponse(makeChat({ id: 51, type: "GROUP", name: "Weekend crew" })),
+    );
   jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([planned, done]));
 });
 
@@ -47,7 +55,9 @@ describe("ChatRoutesScreen", () => {
 
     expect(screen.getByRole("heading", { name: "Routes" })).toBeOnTheScreen();
     expect(isSpinnerShown()).toBe(true);
-    await waitFor(() => expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"),
+    );
     await settleAsyncWork();
     expect(isSpinnerShown()).toBe(true);
   });
@@ -55,7 +65,9 @@ describe("ChatRoutesScreen", () => {
   it("shows the load error and retries", async () => {
     jest
       .mocked(getChatRoutes)
-      .mockRejectedValueOnce(axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }));
+      .mockRejectedValueOnce(
+        axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }),
+      );
     await renderScreen();
 
     expect(await screen.findByText("Chat not found")).toBeOnTheScreen();
@@ -70,7 +82,9 @@ describe("ChatRoutesScreen", () => {
     expect(await screen.findByText("Planned · 1")).toBeOnTheScreen();
     expect(screen.getByText("Done · 1")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open route Park loop" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open route Park loop" }),
+    );
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/route/[routeId]",
       params: { routeId: "301" },
@@ -85,18 +99,26 @@ describe("ChatRoutesScreen", () => {
     const { finished } = await pullToRefresh();
     await finished;
 
-    await waitFor(() => expect(screen.queryByText("Park loop")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByText("Park loop")).not.toBeOnTheScreen(),
+    );
     expect(getChatRoutes).toHaveBeenCalledTimes(2);
   });
 
   it("creates a new route and opens it", async () => {
-    jest.mocked(createRoute).mockResolvedValue(axiosResponse(makeRoute({ id: 900, chatId: 51 })));
+    jest
+      .mocked(createRoute)
+      .mockResolvedValue(axiosResponse(makeRoute({ id: 900, chatId: 51 })));
     await renderScreen();
 
-    await fireEvent.press(await screen.findByRole("button", { name: "New route" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "New route" }),
+    );
     expect(screen.getByText("New shared route")).toBeOnTheScreen();
     expect(
-      screen.getByText("Everyone in Weekend crew can add places and change the route."),
+      screen.getByText(
+        "Everyone in Weekend crew can add places and change the route.",
+      ),
     ).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("Name"), "Night walk");
@@ -119,7 +141,9 @@ describe("ChatRoutesScreen", () => {
   it("closes the new-route popup on cancel", async () => {
     await renderScreen();
 
-    await fireEvent.press(await screen.findByRole("button", { name: "New route" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "New route" }),
+    );
     await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByText("New shared route")).not.toBeOnTheScreen();
@@ -130,21 +154,33 @@ describe("ChatRoutesScreen", () => {
     jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([]));
     await renderScreen();
 
-    await fireEvent.press(await screen.findByRole("button", { name: /Start shared route/ }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Start shared route/ }),
+    );
 
     expect(screen.getByText("New shared route")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "New route" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "New route" }),
+    ).not.toBeOnTheScreen();
   });
 
   it("does not offer new routes in a read-only chat", async () => {
-    jest.mocked(getChat).mockResolvedValue(axiosResponse(makeChat({ id: 51, canSend: false })));
+    jest
+      .mocked(getChat)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 51, canSend: false })));
     jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([]));
     const { queryClient } = await renderScreen();
 
-    expect(await screen.findByRole("button", { name: /Start shared route/ })).toBeDisabled();
-    await waitFor(() => expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"));
+    expect(
+      await screen.findByRole("button", { name: /Start shared route/ }),
+    ).toBeDisabled();
+    await waitFor(() =>
+      expect(queryClient.getQueryState(["chats", 51])?.status).toBe("success"),
+    );
     await settleAsyncWork();
-    expect(screen.getByRole("button", { name: /Start shared route/ })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Start shared route/ }),
+    ).toBeDisabled();
   });
 
   it("waits for the chat before offering new routes", async () => {
@@ -152,6 +188,8 @@ describe("ChatRoutesScreen", () => {
     await renderScreen();
 
     expect(await screen.findByText("Old Town walk")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "New route" })).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "New route" }),
+    ).not.toBeOnTheScreen();
   });
 });

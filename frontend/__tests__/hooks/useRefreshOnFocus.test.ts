@@ -3,8 +3,11 @@ import { renderHookWithProviders } from "@/test/utils";
 
 import { refocus } from "./focus.helpers";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-jest.mock("expo-router", () => require("./focus.helpers").expoRouterWithRefocus);
+jest.mock(
+  "expo-router",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("./focus.helpers").expoRouterWithRefocus,
+);
 
 describe("useRefreshOnFocus", () => {
   it("does not refetch on the first focus, when the query has just loaded", async () => {
@@ -46,7 +49,9 @@ describe("useRefreshOnFocus", () => {
 
   it("skips the first focus again after the screen remounts", async () => {
     const refetch = jest.fn();
-    const first = await renderHookWithProviders(() => useRefreshOnFocus(refetch));
+    const first = await renderHookWithProviders(() =>
+      useRefreshOnFocus(refetch),
+    );
     await refocus();
     await first.unmount();
     refetch.mockClear();

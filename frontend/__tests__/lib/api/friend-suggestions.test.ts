@@ -1,7 +1,14 @@
-import { dismissFriendSuggestion, getFriendSuggestions } from "@/lib/api/friend-suggestions";
+import {
+  dismissFriendSuggestion,
+  getFriendSuggestions,
+} from "@/lib/api/friend-suggestions";
 import { makeFriendSuggestion } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -32,6 +39,8 @@ describe("friend suggestions API", () => {
   it("rejects with the server error", async () => {
     respondOnce(server, {}, 404);
 
-    await expect(dismissFriendSuggestion(8)).rejects.toMatchObject({ response: { status: 404 } });
+    await expect(dismissFriendSuggestion(8)).rejects.toMatchObject({
+      response: { status: 404 },
+    });
   });
 });

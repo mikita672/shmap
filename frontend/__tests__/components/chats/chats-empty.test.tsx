@@ -34,7 +34,9 @@ describe("ChatsEmpty", () => {
     );
 
     expect(screen.getByText("No one to send to yet")).toBeOnTheScreen();
-    expect(screen.getByText("Add friends to share places with them")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Add friends to share places with them"),
+    ).toBeOnTheScreen();
     expect(screen.getByText(materialGlyph("person-add"))).toBeOnTheScreen();
     expect(hostsWithClass("opacity-50")).toHaveLength(0);
 

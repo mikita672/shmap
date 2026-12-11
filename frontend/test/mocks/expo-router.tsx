@@ -51,8 +51,12 @@ export const navigation = {
 
 export const useRouter = jest.fn(() => router);
 export const useNavigation = jest.fn(() => navigation);
-export const useLocalSearchParams = jest.fn((): Record<string, string | string[]> => ({}));
-export const useGlobalSearchParams = jest.fn((): Record<string, string | string[]> => ({}));
+export const useLocalSearchParams = jest.fn(
+  (): Record<string, string | string[]> => ({}),
+);
+export const useGlobalSearchParams = jest.fn(
+  (): Record<string, string | string[]> => ({}),
+);
 export const useSegments = jest.fn((): string[] => []);
 export const usePathname = jest.fn(() => "/");
 export const useIsFocused = jest.fn(() => true);
@@ -71,12 +75,22 @@ type LinkProps = {
   [key: string]: unknown;
 };
 
-export function Link({ href, replace, push: _push, asChild, children, ...rest }: LinkProps) {
+export function Link({
+  href,
+  replace,
+  push: _push,
+  asChild,
+  children,
+  ...rest
+}: LinkProps) {
   const onPress = () => (replace ? router.replace(href) : router.push(href));
   if (asChild && React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
-      onPress,
-    });
+    return React.cloneElement(
+      children as React.ReactElement<Record<string, unknown>>,
+      {
+        onPress,
+      },
+    );
   }
   return (
     <Pressable accessibilityRole="link" onPress={onPress} {...rest}>

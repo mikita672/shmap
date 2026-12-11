@@ -15,7 +15,10 @@ describe("pickedFriends", () => {
   });
 
   it("skips picked ids that are no longer friends", () => {
-    expect(pickedFriends([anna, piotr], new Set([2, 99, 3]))).toEqual([anna, piotr]);
+    expect(pickedFriends([anna, piotr], new Set([2, 99, 3]))).toEqual([
+      anna,
+      piotr,
+    ]);
   });
 
   it("returns an empty list when nothing is picked", () => {

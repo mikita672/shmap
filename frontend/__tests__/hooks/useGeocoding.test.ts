@@ -29,7 +29,10 @@ function feature(osmId: number, name: string): PhotonFeature {
 
 type Props = { query: string; active?: boolean; lat?: number; lon?: number };
 
-async function renderGeocoding(initialProps: Props, queryClient = createTestQueryClient()) {
+async function renderGeocoding(
+  initialProps: Props,
+  queryClient = createTestQueryClient(),
+) {
   return renderHookWithProviders(
     ({ query, active, lat, lon }: Props) =>
       useGeocoding(query, lat === undefined ? undefined : { lat, lon }, active),
@@ -58,14 +61,26 @@ describe("useGeocoding", () => {
   });
 
   it("searches the initial query at once and maps the results to places", async () => {
-    const { result } = await renderGeocoding({ query: "cafe", lat: 52.2, lon: 21.0 });
+    const { result } = await renderGeocoding({
+      query: "cafe",
+      lat: 52.2,
+      lon: 21.0,
+    });
 
     expect(result.current.isSearching).toBe(true);
     expect(result.current.results).toEqual([]);
     await waitFor(() => expect(result.current.results).toHaveLength(1));
-    expect(searchPlaces).toHaveBeenCalledWith({ query: "cafe", lat: 52.2, lon: 21.0 });
+    expect(searchPlaces).toHaveBeenCalledWith({
+      query: "cafe",
+      lat: 52.2,
+      lon: 21.0,
+    });
     expect(result.current.results[0]).toEqual(
-      expect.objectContaining({ id: "N1", name: "Cafe Nowy Swiat", displayName: "Warszawa, Poland" }),
+      expect.objectContaining({
+        id: "N1",
+        name: "Cafe Nowy Swiat",
+        displayName: "Warszawa, Poland",
+      }),
     );
     expect(result.current.isSearching).toBe(false);
   });
@@ -81,12 +96,19 @@ describe("useGeocoding", () => {
 
     await act(() => jest.advanceTimersByTime(1));
     await waitFor(() => expect(searchPlaces).toHaveBeenCalledTimes(1));
-    expect(searchPlaces).toHaveBeenCalledWith({ query: "caf", lat: undefined, lon: undefined });
+    expect(searchPlaces).toHaveBeenCalledWith({
+      query: "caf",
+      lat: undefined,
+      lon: undefined,
+    });
   });
 
   it("returns no results while inactive, even when they are cached", async () => {
     const queryClient = createTestQueryClient();
-    const { result, rerender } = await renderGeocoding({ query: "cafe" }, queryClient);
+    const { result, rerender } = await renderGeocoding(
+      { query: "cafe" },
+      queryClient,
+    );
     await waitFor(() => expect(result.current.results).toHaveLength(1));
 
     await rerender({ query: "cafe", active: false });
@@ -116,7 +138,11 @@ describe("useGeocoding", () => {
       });
 
       expect(places).toEqual([expect.objectContaining({ id: "N1" })]);
-      expect(searchPlaces).toHaveBeenCalledWith({ query: "cafe", lat: 52.2, lon: 21.0 });
+      expect(searchPlaces).toHaveBeenCalledWith({
+        query: "cafe",
+        lat: 52.2,
+        lon: 21.0,
+      });
       await waitFor(() => expect(result.current.results).toEqual(places));
       expect(searchPlaces).toHaveBeenCalledTimes(1);
     });
@@ -137,7 +163,8 @@ describe("useGeocoding", () => {
     it("resolves with nothing for a too-short query", async () => {
       const { result } = await renderGeocoding({ query: "c" });
 
-      let places: Awaited<ReturnType<typeof result.current.searchNow>> | undefined;
+      let places:
+        Awaited<ReturnType<typeof result.current.searchNow>> | undefined;
       await act(async () => {
         places = await result.current.searchNow();
       });

@@ -31,6 +31,8 @@ describe("foldForSearch", () => {
   });
 
   it("makes a folded query match the folded name", () => {
-    expect(foldForSearch("Łukasz Ślęzak").includes(foldForSearch("lukasz sle"))).toBe(true);
+    expect(
+      foldForSearch("Łukasz Ślęzak").includes(foldForSearch("lukasz sle")),
+    ).toBe(true);
   });
 });

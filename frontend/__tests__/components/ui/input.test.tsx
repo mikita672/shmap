@@ -6,7 +6,9 @@ import { renderWithProviders } from "@/test/utils";
 describe("Input", () => {
   it("is an editable text input that reports typed text", async () => {
     const onChangeText = jest.fn();
-    await renderWithProviders(<Input placeholder="Email" onChangeText={onChangeText} />);
+    await renderWithProviders(
+      <Input placeholder="Email" onChangeText={onChangeText} />,
+    );
 
     const input = screen.getByPlaceholderText("Email");
     expect(input).toBeEnabled();
@@ -16,9 +18,13 @@ describe("Input", () => {
   });
 
   it("shows the value it is given", async () => {
-    await renderWithProviders(<Input placeholder="Email" value="jan@example.com" />);
+    await renderWithProviders(
+      <Input placeholder="Email" value="jan@example.com" />,
+    );
 
-    expect(screen.getByPlaceholderText("Email")).toHaveDisplayValue("jan@example.com");
+    expect(screen.getByPlaceholderText("Email")).toHaveDisplayValue(
+      "jan@example.com",
+    );
   });
 
   it("is dimmed and disabled when not editable", async () => {
@@ -32,7 +38,8 @@ describe("Input", () => {
   it("is not dimmed when editable", async () => {
     await renderWithProviders(<Input placeholder="Email" className="mt-2" />);
 
-    const className: string = screen.getByPlaceholderText("Email").props.className;
+    const className: string =
+      screen.getByPlaceholderText("Email").props.className;
     expect(className).not.toContain("opacity-50");
     expect(className).toContain("mt-2");
   });

@@ -5,7 +5,12 @@ import { PlaceMessageCard } from "@/components/chats/place-message-card";
 import { makePlace } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
-import { createChatsQueryClient, hostsWithClass, imageUris, ioniconGlyph } from "./chats.helpers";
+import {
+  createChatsQueryClient,
+  hostsWithClass,
+  imageUris,
+  ioniconGlyph,
+} from "./chats.helpers";
 
 describe("PlaceMessageCard", () => {
   it("shows an incoming place with a static map, address and time", async () => {
@@ -16,7 +21,11 @@ describe("PlaceMessageCard", () => {
     await screen.findByText(/OpenStreetMap/);
     expect(imageUris()).toEqual(["file:///static-map.png"]);
     expect(StaticMapImageManager.createImage).toHaveBeenCalledWith(
-      expect.objectContaining({ center: [21.0067, 52.2319], width: 256, height: 128 }),
+      expect.objectContaining({
+        center: [21.0067, 52.2319],
+        width: 256,
+        height: 128,
+      }),
     );
     expect(screen.getByText("Palace of Culture")).toHaveProp(
       "className",
@@ -34,7 +43,11 @@ describe("PlaceMessageCard", () => {
 
   it("shows my place without an address in the outgoing style", async () => {
     await renderWithProviders(
-      <PlaceMessageCard place={makePlace({ address: null })} time="10:05" isMine />,
+      <PlaceMessageCard
+        place={makePlace({ address: null })}
+        time="10:05"
+        isMine
+      />,
     );
 
     await screen.findByText(/OpenStreetMap/);
@@ -42,7 +55,9 @@ describe("PlaceMessageCard", () => {
       "className",
       expect.stringContaining("text-bubble-out-foreground"),
     );
-    expect(screen.queryByText("plac Defilad 1, Warszawa")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("plac Defilad 1, Warszawa"),
+    ).not.toBeOnTheScreen();
     expect(screen.getByText("10:05")).toHaveProp(
       "className",
       expect.stringContaining("text-bubble-out-muted"),
@@ -51,7 +66,9 @@ describe("PlaceMessageCard", () => {
   });
 
   it("shows a clock while the place is being sent", async () => {
-    await renderWithProviders(<PlaceMessageCard place={makePlace()} isMine isPending />);
+    await renderWithProviders(
+      <PlaceMessageCard place={makePlace()} isMine isPending />,
+    );
 
     await screen.findByText(/OpenStreetMap/);
     expect(screen.getByLabelText("Sending")).toBeOnTheScreen();
@@ -73,13 +90,17 @@ describe("PlaceMessageCard", () => {
   });
 
   it("shows a map icon when the static map cannot be created", async () => {
-    jest.mocked(StaticMapImageManager.createImage).mockRejectedValue(new Error("no style"));
+    jest
+      .mocked(StaticMapImageManager.createImage)
+      .mockRejectedValue(new Error("no style"));
     await renderWithProviders(
       <PlaceMessageCard place={makePlace()} time="10:00" isMine={false} />,
       { queryClient: createChatsQueryClient() },
     );
 
-    expect(await screen.findByText(ioniconGlyph("map-outline"))).toBeOnTheScreen();
+    expect(
+      await screen.findByText(ioniconGlyph("map-outline")),
+    ).toBeOnTheScreen();
     expect(imageUris()).toEqual([]);
   });
 
@@ -103,7 +124,11 @@ describe("PlaceMessageCard", () => {
 
   it("shows the sender name as plain text without a handler", async () => {
     await renderWithProviders(
-      <PlaceMessageCard place={makePlace()} isMine={false} senderName="Anna Nowak" />,
+      <PlaceMessageCard
+        place={makePlace()}
+        isMine={false}
+        senderName="Anna Nowak"
+      />,
     );
 
     await screen.findByText(/OpenStreetMap/);

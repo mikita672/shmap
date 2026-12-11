@@ -1,5 +1,8 @@
 import { act, screen, userEvent } from "@testing-library/react-native";
-import { openBrowserAsync, WebBrowserPresentationStyle } from "expo-web-browser";
+import {
+  openBrowserAsync,
+  WebBrowserPresentationStyle,
+} from "expo-web-browser";
 
 import { CreditRow } from "@/components/settings/credit-row";
 import type { MapCredit } from "@/lib/map-credits";
@@ -28,14 +31,19 @@ describe("CreditRow", () => {
   });
 
   it("opens the license page in the in-app browser", async () => {
-    jest.mocked(openBrowserAsync).mockResolvedValue({ type: "opened" } as never);
+    jest
+      .mocked(openBrowserAsync)
+      .mockResolvedValue({ type: "opened" } as never);
     await renderWithProviders(<CreditRow credit={credit} />);
 
     await userEvent.setup().press(screen.getByRole("link"));
 
-    expect(openBrowserAsync).toHaveBeenCalledWith("https://www.openstreetmap.org/copyright", {
-      presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
-    });
+    expect(openBrowserAsync).toHaveBeenCalledWith(
+      "https://www.openstreetmap.org/copyright",
+      {
+        presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
+      },
+    );
   });
 
   it("ignores a browser that fails to open", async () => {

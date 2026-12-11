@@ -117,12 +117,11 @@ function testIdFor(name: string, props: HostProps): string {
 }
 
 function hostComponent(name: string) {
-  const Component = forwardRef<View, HostProps>(function MockMapLibreComponent(
-    props,
-    ref,
-  ) {
-    return <View {...props} ref={ref} testID={testIdFor(name, props)} />;
-  });
+  const Component = forwardRef<View, HostProps>(
+    function MockMapLibreComponent(props, ref) {
+      return <View {...props} ref={ref} testID={testIdFor(name, props)} />;
+    },
+  );
   Component.displayName = name;
   return Component;
 }

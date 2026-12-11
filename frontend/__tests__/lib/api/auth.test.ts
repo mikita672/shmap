@@ -9,7 +9,11 @@ import {
 } from "@/lib/api/auth";
 import { makeAuthResponse } from "@/test/fixtures";
 
-import { lastRequest, respondOnce, installFakeApiServer } from "./api-server.helpers";
+import {
+  lastRequest,
+  respondOnce,
+  installFakeApiServer,
+} from "./api-server.helpers";
 
 const API = "https://api.shmap.test";
 const server = installFakeApiServer();
@@ -26,7 +30,8 @@ describe("auth API", () => {
   it.each([
     {
       name: "loginUser",
-      call: () => loginUser({ email: "jan@example.com", password: "secret123" }),
+      call: () =>
+        loginUser({ email: "jan@example.com", password: "secret123" }),
       path: "/api/v1/auth/authenticate",
       body: { email: "jan@example.com", password: "secret123" },
     },
@@ -57,19 +62,34 @@ describe("auth API", () => {
     {
       name: "resetPassword",
       call: () =>
-        resetPassword({ email: "jan@example.com", otp: "123456", newPassword: "newSecret1" }),
+        resetPassword({
+          email: "jan@example.com",
+          otp: "123456",
+          newPassword: "newSecret1",
+        }),
       path: "/api/v1/auth/reset-password",
-      body: { email: "jan@example.com", otp: "123456", newPassword: "newSecret1" },
+      body: {
+        email: "jan@example.com",
+        otp: "123456",
+        newPassword: "newSecret1",
+      },
     },
-  ])("$name posts the request body to $path and returns the reply", async ({ call, path, body }) => {
-    const data = makeAuthResponse();
-    respondOnce(server, data);
+  ])(
+    "$name posts the request body to $path and returns the reply",
+    async ({ call, path, body }) => {
+      const data = makeAuthResponse();
+      respondOnce(server, data);
 
-    const response = await call();
+      const response = await call();
 
-    expect(response.data).toEqual(data);
-    expect(lastRequest(server)).toMatchObject({ method: "POST", uri: `${API}${path}`, body });
-  });
+      expect(response.data).toEqual(data);
+      expect(lastRequest(server)).toMatchObject({
+        method: "POST",
+        uri: `${API}${path}`,
+        body,
+      });
+    },
+  );
 
   it("logoutUser posts to the logout endpoint without a body", async () => {
     await logoutUser();
@@ -86,7 +106,9 @@ describe("auth API", () => {
 
     await expect(
       loginUser({ email: "jan@example.com", password: "wrong" }),
-    ).rejects.toMatchObject({ response: { status: 401, data: { message: "Bad credentials" } } });
+    ).rejects.toMatchObject({
+      response: { status: 401, data: { message: "Bad credentials" } },
+    });
     // Auth endpoints never trigger a token refresh: only the login request was sent.
     expect(server).toHaveBeenCalledTimes(1);
   });

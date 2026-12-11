@@ -31,7 +31,9 @@ describe("ScreenHeader", () => {
   it("goes back from its back button", async () => {
     await renderWithProviders(<ScreenHeader title="Settings" />);
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Go back" }));
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Go back" }));
 
     expect(router.back).toHaveBeenCalledTimes(1);
   });
@@ -41,9 +43,16 @@ describe("ScreenHeader", () => {
     [24, 48],
     [40, 48],
     [52, 60],
-  ])("with a %i px top inset sits %i px from the top", async (top, marginTop) => {
-    await renderWithProviders(withTopInset(top, <ScreenHeader title="Settings" />));
+  ])(
+    "with a %i px top inset sits %i px from the top",
+    async (top, marginTop) => {
+      await renderWithProviders(
+        withTopInset(top, <ScreenHeader title="Settings" />),
+      );
 
-    expect(screen.getByRole("heading", { name: "Settings" }).parent).toHaveStyle({ marginTop });
-  });
+      expect(
+        screen.getByRole("heading", { name: "Settings" }).parent,
+      ).toHaveStyle({ marginTop });
+    },
+  );
 });

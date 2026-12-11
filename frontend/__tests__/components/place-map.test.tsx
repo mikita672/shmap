@@ -64,7 +64,13 @@ function feature(name: string, coordinates: [number, number]): PhotonFeature {
   return {
     type: "Feature",
     geometry: { type: "Point", coordinates },
-    properties: { osm_id: 5, osm_type: "N", osm_key: "tourism", osm_value: "museum", name },
+    properties: {
+      osm_id: 5,
+      osm_type: "N",
+      osm_key: "tourism",
+      osm_value: "museum",
+      name,
+    },
   };
 }
 
@@ -85,12 +91,17 @@ const map = () => screen.getByTestId("maplibre.Map");
 const camera = () => screen.queryByTestId("maplibre.Camera");
 /** How the camera follows the user: "default", "heading" or undefined (not following). */
 const tracking = () => camera()!.props.trackUserLocation;
-const pin = () => screen.queryByTestId("maplibre.ViewAnnotation.selected-place");
-const myLocation = () => screen.getByRole("button", { name: "Go to my location" });
-const compass = () => screen.getByRole("button", { name: "Reset compass to north" });
-const closeSheet = () => screen.getByRole("button", { name: "Dismiss place details" });
+const pin = () =>
+  screen.queryByTestId("maplibre.ViewAnnotation.selected-place");
+const myLocation = () =>
+  screen.getByRole("button", { name: "Go to my location" });
+const compass = () =>
+  screen.getByRole("button", { name: "Reset compass to north" });
+const closeSheet = () =>
+  screen.getByRole("button", { name: "Dismiss place details" });
 const creditFrame = () =>
-  screen.getByRole("link", { name: `Map data ${MAP_DATA_CREDIT}` }).parent!.parent!;
+  screen.getByRole("link", { name: `Map data ${MAP_DATA_CREDIT}` }).parent!
+    .parent!;
 const searchInput = () => screen.getByPlaceholderText("Search places...");
 
 async function pressMap(lon: number, lat: number) {
@@ -113,7 +124,11 @@ async function regionWillChange(userInteraction: boolean) {
 async function tapMyLocation() {
   const button: TestInstance = myLocation();
   await act(async () => {
-    button.props.onClick({ currentTarget: button, target: button, nativeEvent: {} });
+    button.props.onClick({
+      currentTarget: button,
+      target: button,
+      nativeEvent: {},
+    });
   });
 }
 
@@ -129,11 +144,15 @@ describe("PlaceMap", () => {
   describe("location permission", () => {
     it("shows a spinner until the permission is answered", async () => {
       const permission = deferred<boolean>();
-      LocationManager.requestPermissions.mockReturnValueOnce(permission.promise);
+      LocationManager.requestPermissions.mockReturnValueOnce(
+        permission.promise,
+      );
       await renderWithProviders(<PlaceMap />);
 
       expect(screen.queryByTestId("maplibre.Map")).toBeNull();
-      expect(screen.container.queryAll((node) => node.type === "ActivityIndicator")).toHaveLength(1);
+      expect(
+        screen.container.queryAll((node) => node.type === "ActivityIndicator"),
+      ).toHaveLength(1);
 
       await act(async () => permission.resolve(true));
       await flush();
@@ -163,11 +182,15 @@ describe("PlaceMap", () => {
       expect(map()).toHaveProp("compass", true);
       expect(camera()).toBeNull();
       expect(screen.queryByTestId("maplibre.UserLocation")).toBeNull();
-      expect(screen.queryByRole("button", { name: "Go to my location" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Go to my location" }),
+      ).toBeNull();
     });
 
     it("treats a failed permission request as denied", async () => {
-      LocationManager.requestPermissions.mockRejectedValueOnce(new Error("no activity"));
+      LocationManager.requestPermissions.mockRejectedValueOnce(
+        new Error("no activity"),
+      );
       await renderMap();
 
       expect(map()).toHaveProp("compass", true);
@@ -179,25 +202,36 @@ describe("PlaceMap", () => {
       await renderMap({ topControl: <Text>Layers</Text> });
 
       expect(screen.getByText("Layers")).toBeOnTheScreen();
-      expect(screen.queryByRole("button", { name: "Go to my location" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Go to my location" }),
+      ).toBeNull();
     });
 
     it.each([
       ["granted", (p: ReturnType<typeof deferred<boolean>>) => p.resolve(true)],
-      ["fails", (p: ReturnType<typeof deferred<boolean>>) => p.reject(new Error("gone"))],
-    ])("ignores a permission answer that %s after unmount", async (_, answer) => {
-      const error = jest.spyOn(console, "error");
-      const permission = deferred<boolean>();
-      LocationManager.requestPermissions.mockReturnValueOnce(permission.promise);
-      const view = await renderWithProviders(<PlaceMap />);
+      [
+        "fails",
+        (p: ReturnType<typeof deferred<boolean>>) =>
+          p.reject(new Error("gone")),
+      ],
+    ])(
+      "ignores a permission answer that %s after unmount",
+      async (_, answer) => {
+        const error = jest.spyOn(console, "error");
+        const permission = deferred<boolean>();
+        LocationManager.requestPermissions.mockReturnValueOnce(
+          permission.promise,
+        );
+        const view = await renderWithProviders(<PlaceMap />);
 
-      await view.unmount();
-      await act(async () => answer(permission));
-      await flush();
+        await view.unmount();
+        await act(async () => answer(permission));
+        await flush();
 
-      expect(LocationManager.start).not.toHaveBeenCalled();
-      expect(error).not.toHaveBeenCalled();
-    });
+        expect(LocationManager.start).not.toHaveBeenCalled();
+        expect(error).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("initial place", () => {
@@ -210,7 +244,10 @@ describe("PlaceMap", () => {
       expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
       expect(screen.getByText("Send Cafe Nowy Swiat")).toBeOnTheScreen();
       expect(pin()).toHaveProp("lngLat", [21.02, 52.23]);
-      expect(camera()).toHaveProp("initialViewState", { center: [21.02, 52.23], zoom: 15 });
+      expect(camera()).toHaveProp("initialViewState", {
+        center: [21.02, 52.23],
+        zoom: 15,
+      });
       expect(tracking()).toBeUndefined();
       expect(reverseGeocode).not.toHaveBeenCalled();
     });
@@ -219,7 +256,10 @@ describe("PlaceMap", () => {
       LocationManager.requestPermissions.mockResolvedValueOnce(false);
       await renderMap({ initialPlace: cafe });
 
-      expect(camera()).toHaveProp("initialViewState", { center: [21.02, 52.23], zoom: 15 });
+      expect(camera()).toHaveProp("initialViewState", {
+        center: [21.02, 52.23],
+        zoom: 15,
+      });
       expect(screen.queryByTestId("maplibre.UserLocation")).toBeNull();
     });
   });
@@ -232,7 +272,11 @@ describe("PlaceMap", () => {
 
       await pressMap(21.0123456, 52.2345678);
 
-      expect(reverseGeocode).toHaveBeenCalledWith({ lat: 52.23457, lon: 21.01235, lang: "en" });
+      expect(reverseGeocode).toHaveBeenCalledWith({
+        lat: 52.23457,
+        lon: 21.01235,
+        lang: "en",
+      });
       expect(await screen.findByText("Cafe Nowy Swiat")).toBeOnTheScreen();
       expect(pin()).toHaveProp("lngLat", [21.0123456, 52.2345678]);
       expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
@@ -253,7 +297,9 @@ describe("PlaceMap", () => {
       await pressMap(21.01, 52.23);
 
       expect(pin()).toBeOnTheScreen();
-      expect(screen.queryByRole("button", { name: "Dismiss place details" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Dismiss place details" }),
+      ).toBeNull();
       await act(async () => lookup.resolve(cafe));
       await flush();
       expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
@@ -277,7 +323,9 @@ describe("PlaceMap", () => {
       await flush(1100);
       await flush(100);
 
-      expect(screen.getByText(/Could not load place details\./)).toBeOnTheScreen();
+      expect(
+        screen.getByText(/Could not load place details\./),
+      ).toBeOnTheScreen();
       expect(reverseGeocode).toHaveBeenCalledTimes(2);
 
       jest.mocked(reverseGeocode).mockResolvedValue(cafe);
@@ -344,7 +392,9 @@ describe("PlaceMap", () => {
       await fireEvent.changeText(searchInput(), "cafe");
       await pressMap(21.01, 52.23);
 
-      await fireEvent.press(screen.getByRole("button", { name: "Clear search" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Clear search" }),
+      );
 
       expect(pin()).toBeNull();
       expect(screen.queryByText("Cafe Nowy Swiat")).toBeNull();
@@ -371,7 +421,9 @@ describe("PlaceMap", () => {
       await renderMap({ onPlaceOpen });
 
       await act(async () => {
-        map().props.onRegionDidChange({ nativeEvent: { bearing: 0, center: [21.1, 52.3] } });
+        map().props.onRegionDidChange({
+          nativeEvent: { bearing: 0, center: [21.1, 52.3] },
+        });
       });
       await fireEvent(searchInput(), "focus");
       await fireEvent.changeText(searchInput(), "museum");
@@ -380,7 +432,11 @@ describe("PlaceMap", () => {
       await fireEvent.press(screen.getByText("National Museum"));
       await flush();
 
-      expect(searchPlaces).toHaveBeenCalledWith({ query: "museum", lat: 52.3, lon: 21.1 });
+      expect(searchPlaces).toHaveBeenCalledWith({
+        query: "museum",
+        lat: 52.3,
+        lon: 21.1,
+      });
       expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
         center: [21.025, 52.2316],
         zoom: 15,
@@ -395,7 +451,9 @@ describe("PlaceMap", () => {
 
     it("keeps a closer zoom when flying to a result", async () => {
       mapRefMethods.getZoom.mockResolvedValue(17);
-      jest.mocked(searchPlaces).mockResolvedValue([feature("National Museum", [21.025, 52.2316])]);
+      jest
+        .mocked(searchPlaces)
+        .mockResolvedValue([feature("National Museum", [21.025, 52.2316])]);
       await renderMap();
 
       await fireEvent(searchInput(), "focus");
@@ -403,14 +461,22 @@ describe("PlaceMap", () => {
       await fireEvent(searchInput(), "submitEditing");
       await flush();
 
-      expect(cameraRefMethods.flyTo).toHaveBeenCalledWith(expect.objectContaining({ zoom: 17 }));
+      expect(cameraRefMethods.flyTo).toHaveBeenCalledWith(
+        expect.objectContaining({ zoom: 17 }),
+      );
     });
 
     it("opens a recent place saved without details as a generic place", async () => {
       await AsyncStorage.setItem(
         "@search-history/places",
         JSON.stringify([
-          { id: "N9", name: "Old Town", displayName: "Warszawa", latitude: 52.25, longitude: 21.01 },
+          {
+            id: "N9",
+            name: "Old Town",
+            displayName: "Warszawa",
+            latitude: 52.25,
+            longitude: 21.01,
+          },
         ]),
       );
       await renderMap();
@@ -421,13 +487,17 @@ describe("PlaceMap", () => {
       await flush();
 
       expect(screen.getByText("Place")).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: "Dismiss place details" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Dismiss place details" }),
+      ).toBeOnTheScreen();
       expect(pin()).toHaveProp("lngLat", [21.01, 52.25]);
     });
 
     it("does not move the camera to a result when there is no camera", async () => {
       LocationManager.requestPermissions.mockResolvedValueOnce(false);
-      jest.mocked(searchPlaces).mockResolvedValue([feature("National Museum", [21.025, 52.2316])]);
+      jest
+        .mocked(searchPlaces)
+        .mockResolvedValue([feature("National Museum", [21.025, 52.2316])]);
       await renderMap();
 
       await fireEvent(searchInput(), "focus");
@@ -622,12 +692,16 @@ describe("PlaceMap", () => {
       await renderMap();
 
       await act(async () => {
-        camera()!.props.onTrackUserLocationChange({ nativeEvent: { trackUserLocation: "heading" } });
+        camera()!.props.onTrackUserLocationChange({
+          nativeEvent: { trackUserLocation: "heading" },
+        });
       });
       expect(tracking()).toBe("heading");
 
       await act(async () => {
-        camera()!.props.onTrackUserLocationChange({ nativeEvent: { trackUserLocation: null } });
+        camera()!.props.onTrackUserLocationChange({
+          nativeEvent: { trackUserLocation: null },
+        });
       });
       expect(tracking()).toBeUndefined();
     });
@@ -637,12 +711,16 @@ describe("PlaceMap", () => {
       const icon = () => compass().children[0] as TestInstance;
 
       await act(async () => {
-        map().props.onRegionIsChanging({ nativeEvent: { bearing: 90, center: DEFAULT_CENTER } });
+        map().props.onRegionIsChanging({
+          nativeEvent: { bearing: 90, center: DEFAULT_CENTER },
+        });
       });
       expect(icon()).toHaveStyle({ transform: [{ rotate: "-135deg" }] });
 
       await act(async () => {
-        map().props.onRegionDidChange({ nativeEvent: { bearing: 180, center: DEFAULT_CENTER } });
+        map().props.onRegionDidChange({
+          nativeEvent: { bearing: 180, center: DEFAULT_CENTER },
+        });
       });
       expect(icon()).toHaveStyle({ transform: [{ rotate: "-225deg" }] });
     });
@@ -668,22 +746,29 @@ describe("PlaceMap", () => {
     it("lifts the map controls above an overlay of the screen", async () => {
       const view = await renderMap();
       const controls = () => compass().parent!;
-      expect(getAnimatedStyle(controls())).toMatchObject({ transform: [{ translateY: -0 }] });
+      expect(getAnimatedStyle(controls())).toMatchObject({
+        transform: [{ translateY: -0 }],
+      });
 
       await view.rerender(<PlaceMap overlayHeight={120} />);
       await flush(300);
 
-      expect(getAnimatedStyle(controls())).toMatchObject({ transform: [{ translateY: -120 }] });
+      expect(getAnimatedStyle(controls())).toMatchObject({
+        transform: [{ translateY: -120 }],
+      });
     });
   });
 
   it.each([
     [false, "light"],
     [true, "dark"],
-  ] as const)("picks the map style from the theme (dark: %s)", async (isDark, scheme) => {
-    await renderWithProviders(<PlaceMap />, { isDark });
-    await flush();
+  ] as const)(
+    "picks the map style from the theme (dark: %s)",
+    async (isDark, scheme) => {
+      await renderWithProviders(<PlaceMap />, { isDark });
+      await flush();
 
-    expect(map()).toHaveProp("mapStyle", MAP_STYLE_JSON[scheme]);
-  });
+      expect(map()).toHaveProp("mapStyle", MAP_STYLE_JSON[scheme]);
+    },
+  );
 });

@@ -36,28 +36,41 @@ jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/chats");
 
 // The shared expo-router mock returns one navigation object from every useNavigation call.
-const navigation = jest.requireMock<{ navigation: { getState: jest.Mock } }>("expo-router").navigation;
+const navigation = jest.requireMock<{ navigation: { getState: jest.Mock } }>(
+  "expo-router",
+).navigation;
 const GROUP_REQUEST = { name: "Trip", memberIds: [2, 3] };
 
 function notFriends() {
-  return axiosError(403, { code: "NOT_FRIENDS", message: "You are not friends" });
+  return axiosError(403, {
+    code: "NOT_FRIENDS",
+    message: "You are not friends",
+  });
 }
 
 function seededClient() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(["friends"], [makeFriend()]);
-  queryClient.setQueryData(["profiles", "anna"], { user: { username: "anna" } });
+  queryClient.setQueryData(["profiles", "anna"], {
+    user: { username: "anna" },
+  });
   queryClient.setQueryData(["chats"], [makeDirectChatSummary()]);
   return queryClient;
 }
 
 /** Loads the chat list through its real query options, as the Chats tab does. */
-async function loadChatList(queryClient: QueryClient, chats: ChatSummaryResponse[]) {
+async function loadChatList(
+  queryClient: QueryClient,
+  chats: ChatSummaryResponse[],
+) {
   jest.mocked(getChats).mockResolvedValueOnce(axiosResponse(chats));
   await queryClient.fetchQuery(chatsQueryOptions);
 }
 
-function isInvalidated(queryClient: ReturnType<typeof createTestQueryClient>, key: unknown[]) {
+function isInvalidated(
+  queryClient: ReturnType<typeof createTestQueryClient>,
+  key: unknown[],
+) {
   return queryClient.getQueryState(key)?.isInvalidated ?? false;
 }
 
@@ -71,7 +84,9 @@ describe("useOpenDirectChat", () => {
   it("caches the chat and opens it", async () => {
     const chat = makeChat({ id: 50 });
     jest.mocked(openDirectChat).mockResolvedValue(axiosResponse(chat));
-    const { result, queryClient } = await renderHookWithProviders(() => useOpenDirectChat());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useOpenDirectChat(),
+    );
 
     await run(() => result.current.mutateAsync(2));
 
@@ -85,7 +100,9 @@ describe("useOpenDirectChat", () => {
   });
 
   it("goes back instead when the screen below is already that chat", async () => {
-    jest.mocked(openDirectChat).mockResolvedValue(axiosResponse(makeChat({ id: 50 })));
+    jest
+      .mocked(openDirectChat)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 50 })));
     jest.mocked(navigation.getState).mockReturnValueOnce({
       index: 1,
       routes: [
@@ -134,7 +151,9 @@ describe("useOpenDirectChat", () => {
     },
     { name: "there is no navigation state", state: undefined },
   ])("pushes the chat when $name", async ({ state }) => {
-    jest.mocked(openDirectChat).mockResolvedValue(axiosResponse(makeChat({ id: 50 })));
+    jest
+      .mocked(openDirectChat)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 50 })));
     jest.mocked(navigation.getState).mockReturnValueOnce(state as never);
     const { result } = await renderHookWithProviders(() => useOpenDirectChat());
 
@@ -147,23 +166,34 @@ describe("useOpenDirectChat", () => {
   it.each([
     { code: "NOT_FRIENDS", message: "You are not friends" },
     { code: "USER_NOT_FOUND", message: "User not found" },
-  ])("refreshes friends and profiles when the other user is $code", async ({ code, message }) => {
-    jest.mocked(openDirectChat).mockRejectedValue(axiosError(404, { code, message }));
-    const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useOpenDirectChat(), { queryClient });
+  ])(
+    "refreshes friends and profiles when the other user is $code",
+    async ({ code, message }) => {
+      jest
+        .mocked(openDirectChat)
+        .mockRejectedValue(axiosError(404, { code, message }));
+      const queryClient = seededClient();
+      const { result } = await renderHookWithProviders(
+        () => useOpenDirectChat(),
+        { queryClient },
+      );
 
-    await run(() => result.current.mutateAsync(2).catch(() => {}));
+      await run(() => result.current.mutateAsync(2).catch(() => {}));
 
-    expect(toast.error).toHaveBeenCalledWith(message);
-    expect(isInvalidated(queryClient, ["friends"])).toBe(true);
-    expect(isInvalidated(queryClient, ["profiles", "anna"])).toBe(true);
-    expect(router.push).not.toHaveBeenCalled();
-  });
+      expect(toast.error).toHaveBeenCalledWith(message);
+      expect(isInvalidated(queryClient, ["friends"])).toBe(true);
+      expect(isInvalidated(queryClient, ["profiles", "anna"])).toBe(true);
+      expect(router.push).not.toHaveBeenCalled();
+    },
+  );
 
   it("only shows the error for other failures", async () => {
     jest.mocked(openDirectChat).mockRejectedValue(new Error(""));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useOpenDirectChat(), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useOpenDirectChat(),
+      { queryClient },
+    );
 
     await run(() => result.current.mutateAsync(2).catch(() => {}));
 
@@ -181,7 +211,9 @@ describe("useCreateGroup", () => {
     const queryClient = seededClient();
     await loadChatList(queryClient, [makeDirectChatSummary()]);
     jest.mocked(getChats).mockResolvedValue(axiosResponse(chats));
-    const { result } = await renderHookWithProviders(() => useCreateGroup(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useCreateGroup(), {
+      queryClient,
+    });
 
     await run(() => result.current.mutateAsync(GROUP_REQUEST));
 
@@ -193,26 +225,32 @@ describe("useCreateGroup", () => {
       pathname: "/chat/[chatId]",
       params: { chatId: "77" },
     });
-    expect(jest.mocked(router.dismissAll).mock.invocationCallOrder[0]).toBeLessThan(
-      jest.mocked(router.push).mock.invocationCallOrder[0],
-    );
+    expect(
+      jest.mocked(router.dismissAll).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(router.push).mock.invocationCallOrder[0]);
   });
 
   it("uses a mutation key other screens can watch", async () => {
     jest.mocked(createGroupChat).mockReturnValue(new Promise(() => {}));
-    const { result, queryClient } = await renderHookWithProviders(() => useCreateGroup());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useCreateGroup(),
+    );
 
     await act(() => {
       result.current.mutate(GROUP_REQUEST);
     });
 
-    expect(queryClient.isMutating({ mutationKey: createGroupMutationKey })).toBe(1);
+    expect(
+      queryClient.isMutating({ mutationKey: createGroupMutationKey }),
+    ).toBe(1);
   });
 
   it("refreshes the friend list when someone picked is no longer a friend", async () => {
     jest.mocked(createGroupChat).mockRejectedValue(notFriends());
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useCreateGroup(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useCreateGroup(), {
+      queryClient,
+    });
 
     await run(() => result.current.mutateAsync(GROUP_REQUEST).catch(() => {}));
 
@@ -224,7 +262,9 @@ describe("useCreateGroup", () => {
   it("shows the generic error for other failures", async () => {
     jest.mocked(createGroupChat).mockRejectedValue(new Error(""));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useCreateGroup(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useCreateGroup(), {
+      queryClient,
+    });
 
     await run(() => result.current.mutateAsync(GROUP_REQUEST).catch(() => {}));
 
@@ -237,10 +277,15 @@ describe("useLeaveChat", () => {
   it("forgets the chat, refreshes the list and the unread total, and closes the chat screens", async () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(["chats", 51], makeChat({ id: 51 }));
-    queryClient.setQueryData(["chats", 51, "messages"], { pages: [[]], pageParams: [null] });
+    queryClient.setQueryData(["chats", 51, "messages"], {
+      pages: [[]],
+      pageParams: [null],
+    });
     queryClient.setQueryData(["chats", "unread", "count"], 3);
     jest.mocked(leaveChat).mockResolvedValue(axiosResponse(undefined));
-    jest.mocked(getUnreadChatCount).mockResolvedValue(axiosResponse({ count: 1 }));
+    jest
+      .mocked(getUnreadChatCount)
+      .mockResolvedValue(axiosResponse({ count: 1 }));
     const unread = await renderHookWithProviders(
       () => {
         // An observer keeps the unread total active, so invalidating it refetches.
@@ -249,10 +294,14 @@ describe("useLeaveChat", () => {
       { queryClient },
     );
     await waitFor(() => expect(unread.result.current.data).toBe(1));
-    jest.mocked(getUnreadChatCount).mockResolvedValue(axiosResponse({ count: 0 }));
+    jest
+      .mocked(getUnreadChatCount)
+      .mockResolvedValue(axiosResponse({ count: 0 }));
     await loadChatList(queryClient, [makeGroupChatSummary({ id: 51 })]);
     jest.mocked(getChats).mockResolvedValue(axiosResponse([]));
-    const { result } = await renderHookWithProviders(() => useLeaveChat(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useLeaveChat(), {
+      queryClient,
+    });
 
     await run(() => result.current.mutateAsync(51));
 
@@ -260,7 +309,9 @@ describe("useLeaveChat", () => {
     expect(queryClient.getQueryData(["chats", 51])).toBeUndefined();
     expect(queryClient.getQueryData(["chats", 51, "messages"])).toBeUndefined();
     expect(queryClient.getQueryData(["chats"])).toEqual([]);
-    await waitFor(() => expect(queryClient.getQueryData(["chats", "unread", "count"])).toBe(0));
+    await waitFor(() =>
+      expect(queryClient.getQueryData(["chats", "unread", "count"])).toBe(0),
+    );
     expect(router.dismissAll).toHaveBeenCalledTimes(1);
   });
 
@@ -268,7 +319,9 @@ describe("useLeaveChat", () => {
     jest.mocked(leaveChat).mockRejectedValue(new Error(""));
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(["chats", 51], makeChat({ id: 51 }));
-    const { result } = await renderHookWithProviders(() => useLeaveChat(), { queryClient });
+    const { result } = await renderHookWithProviders(() => useLeaveChat(), {
+      queryClient,
+    });
 
     await run(() => result.current.mutateAsync(51).catch(() => {}));
 
@@ -287,11 +340,16 @@ describe("useAddChatMembers", () => {
     await loadChatList(queryClient, [makeDirectChatSummary()]);
     jest.mocked(getChats).mockResolvedValue(axiosResponse(chats));
     const onAdded = jest.fn();
-    const { result } = await renderHookWithProviders(() => useAddChatMembers({ onAdded }), {
-      queryClient,
-    });
+    const { result } = await renderHookWithProviders(
+      () => useAddChatMembers({ onAdded }),
+      {
+        queryClient,
+      },
+    );
 
-    await run(() => result.current.mutateAsync({ chatId: 51, userIds: [4, 5] }));
+    await run(() =>
+      result.current.mutateAsync({ chatId: 51, userIds: [4, 5] }),
+    );
 
     expect(addChatMembers).toHaveBeenCalledWith(51, [4, 5]);
     expect(queryClient.getQueryData(["chats", 51])).toEqual(chat);
@@ -301,7 +359,9 @@ describe("useAddChatMembers", () => {
   });
 
   it("works without an onAdded callback", async () => {
-    jest.mocked(addChatMembers).mockResolvedValue(axiosResponse(makeChat({ id: 51 })));
+    jest
+      .mocked(addChatMembers)
+      .mockResolvedValue(axiosResponse(makeChat({ id: 51 })));
     const { result } = await renderHookWithProviders(() => useAddChatMembers());
 
     await run(() => result.current.mutateAsync({ chatId: 51, userIds: [4] }));
@@ -312,11 +372,18 @@ describe("useAddChatMembers", () => {
   it("refreshes the chat list when the group no longer exists", async () => {
     jest
       .mocked(addChatMembers)
-      .mockRejectedValue(axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }));
+      .mockRejectedValue(
+        axiosError(404, { code: "CHAT_NOT_FOUND", message: "Chat not found" }),
+      );
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useAddChatMembers(), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useAddChatMembers(),
+      { queryClient },
+    );
 
-    await run(() => result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}));
+    await run(() =>
+      result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}),
+    );
 
     expect(toast.error).toHaveBeenCalledWith("Chat not found");
     expect(isInvalidated(queryClient, ["chats"])).toBe(true);
@@ -328,10 +395,18 @@ describe("useAddChatMembers", () => {
     jest.mocked(addChatMembers).mockRejectedValue(notFriends());
     const queryClient = seededClient();
     queryClient.setQueryData(["chats", 51], makeChat({ id: 51 }));
-    queryClient.setQueryData(["chats", 51, "messages"], { pages: [[]], pageParams: [null] });
-    const { result } = await renderHookWithProviders(() => useAddChatMembers(), { queryClient });
+    queryClient.setQueryData(["chats", 51, "messages"], {
+      pages: [[]],
+      pageParams: [null],
+    });
+    const { result } = await renderHookWithProviders(
+      () => useAddChatMembers(),
+      { queryClient },
+    );
 
-    await run(() => result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}));
+    await run(() =>
+      result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}),
+    );
 
     expect(toast.error).toHaveBeenCalledWith("You are not friends");
     expect(isInvalidated(queryClient, ["friends"])).toBe(true);
@@ -343,9 +418,14 @@ describe("useAddChatMembers", () => {
   it("shows the generic error for other failures", async () => {
     jest.mocked(addChatMembers).mockRejectedValue(new Error(""));
     const queryClient = seededClient();
-    const { result } = await renderHookWithProviders(() => useAddChatMembers(), { queryClient });
+    const { result } = await renderHookWithProviders(
+      () => useAddChatMembers(),
+      { queryClient },
+    );
 
-    await run(() => result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}));
+    await run(() =>
+      result.current.mutateAsync({ chatId: 51, userIds: [4] }).catch(() => {}),
+    );
 
     expect(toast.error).toHaveBeenCalledWith("Couldn't add members");
     expect(isInvalidated(queryClient, ["friends"])).toBe(false);

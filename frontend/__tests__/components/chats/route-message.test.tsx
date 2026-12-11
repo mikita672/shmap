@@ -29,7 +29,10 @@ describe("RouteMessage", () => {
     let resolveRoute: () => void = () => {};
     jest.mocked(getRoute).mockReturnValue(
       new Promise((resolve) => {
-        resolveRoute = () => resolve(axiosResponse(makeRoute({ name: "Old Town walk (renamed)" })));
+        resolveRoute = () =>
+          resolve(
+            axiosResponse(makeRoute({ name: "Old Town walk (renamed)" })),
+          );
       }) as ReturnType<typeof getRoute>,
     );
     await renderWithProviders(
@@ -37,9 +40,13 @@ describe("RouteMessage", () => {
     );
 
     expect(screen.getByText("Old Town walk")).toBeOnTheScreen();
-    expect(screen.queryByText(ioniconGlyph("map-outline"))).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText(ioniconGlyph("map-outline")),
+    ).not.toBeOnTheScreen();
     await act(async () => resolveRoute());
-    expect(await screen.findByText("Old Town walk (renamed)")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Old Town walk (renamed)"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("No stops yet · Walking")).toBeOnTheScreen();
     expect(screen.getByText("Join us")).toBeOnTheScreen();
     expect(getRoute).toHaveBeenCalledWith(300);
@@ -52,9 +59,12 @@ describe("RouteMessage", () => {
   });
 
   it("shows the deleted card when the route no longer exists", async () => {
-    jest
-      .mocked(getRoute)
-      .mockRejectedValue(axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Route not found" }));
+    jest.mocked(getRoute).mockRejectedValue(
+      axiosError(404, {
+        code: "ROUTE_NOT_FOUND",
+        message: "Route not found",
+      }),
+    );
     await renderWithProviders(
       <RouteMessage {...props} route={{ id: 300, name: "Old Town walk" }} />,
     );
@@ -65,13 +75,21 @@ describe("RouteMessage", () => {
   });
 
   it("shows the error card after other failures, still opening the route", async () => {
-    jest.mocked(getRoute).mockRejectedValue(axiosError(500, { message: "Boom" }));
+    jest
+      .mocked(getRoute)
+      .mockRejectedValue(axiosError(500, { message: "Boom" }));
     await renderWithProviders(
-      <RouteMessage {...props} isMine route={{ id: 300, name: "Old Town walk" }} />,
+      <RouteMessage
+        {...props}
+        isMine
+        route={{ id: 300, name: "Old Town walk" }}
+      />,
       { queryClient: createChatsQueryClient() },
     );
 
-    expect(await screen.findByText(ioniconGlyph("map-outline"))).toBeOnTheScreen();
+    expect(
+      await screen.findByText(ioniconGlyph("map-outline")),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Old Town walk")).toBeOnTheScreen();
     expect(getRoute).toHaveBeenCalledTimes(3);
     expect(screen.getByHintText("Opens the route")).toBeOnTheScreen();

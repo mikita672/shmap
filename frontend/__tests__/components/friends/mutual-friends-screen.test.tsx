@@ -5,7 +5,13 @@ import { useLocalSearchParams } from "expo-router";
 import { MutualFriendsScreen } from "@/components/friends/mutual-friends-screen";
 import { getMutualFriends, getPublicProfile } from "@/lib/api/profiles";
 import { getMe } from "@/lib/api/users";
-import { axiosError, axiosResponse, makeProfile, makePublicProfile, makeUser } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeProfile,
+  makePublicProfile,
+  makeUser,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 
 import { createNoDelayQueryClient, isSpinnerShown } from "./friends.helpers";
@@ -18,13 +24,21 @@ jest.mock("@/lib/api/users");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const notFound = () => axiosError(404, { code: "USER_NOT_FOUND", message: "User not found" });
-const ewa = makeUser({ id: 5, username: "ewa", firstName: "Ewa", lastName: "Mazur" });
+const notFound = () =>
+  axiosError(404, { code: "USER_NOT_FOUND", message: "User not found" });
+const ewa = makeUser({
+  id: 5,
+  username: "ewa",
+  firstName: "Ewa",
+  lastName: "Mazur",
+});
 
 beforeEach(() => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ username: "anna" });
   jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile()));
-  jest.mocked(getPublicProfile).mockResolvedValue(axiosResponse(makePublicProfile()));
+  jest
+    .mocked(getPublicProfile)
+    .mockResolvedValue(axiosResponse(makePublicProfile()));
 });
 
 function renderScreen() {
@@ -38,7 +52,9 @@ describe("MutualFriendsScreen", () => {
     jest.mocked(getMutualFriends).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(screen.getByRole("heading", { name: "Mutual friends" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Mutual friends" }),
+    ).toBeOnTheScreen();
     expect(isSpinnerShown()).toBe(true);
   });
 
@@ -55,7 +71,9 @@ describe("MutualFriendsScreen", () => {
     await renderScreen();
 
     expect(await screen.findByText("No mutual friends")).toBeOnTheScreen();
-    expect(screen.getByText("You don't share any friends yet")).toBeOnTheScreen();
+    expect(
+      screen.getByText("You don't share any friends yet"),
+    ).toBeOnTheScreen();
   });
 
   it("shows the unavailable card when the profile is gone", async () => {
@@ -63,7 +81,9 @@ describe("MutualFriendsScreen", () => {
     jest.mocked(getMutualFriends).mockReturnValue(new Promise(() => {}));
     await renderScreen();
 
-    expect(await screen.findByText("This profile isn't available")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This profile isn't available"),
+    ).toBeOnTheScreen();
   });
 
   it("shows the unavailable card when the list says the user is gone", async () => {
@@ -74,11 +94,15 @@ describe("MutualFriendsScreen", () => {
     jest.mocked(getMutualFriends).mockRejectedValue(notFound());
     await renderScreen();
 
-    expect(await screen.findByText("This profile isn't available")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("This profile isn't available"),
+    ).toBeOnTheScreen();
   });
 
   it("shows other errors and retries", async () => {
-    jest.mocked(getMutualFriends).mockRejectedValue(axiosError(500, { message: "Boom" }));
+    jest
+      .mocked(getMutualFriends)
+      .mockRejectedValue(axiosError(500, { message: "Boom" }));
     await renderScreen();
 
     expect(await screen.findByText("Boom")).toBeOnTheScreen();

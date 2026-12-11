@@ -7,7 +7,9 @@ import { hostsWithClass } from "./chats.helpers";
 
 describe("MessageBubble", () => {
   it("shows an incoming message with its time", async () => {
-    await renderWithProviders(<MessageBubble text="Hello" time="10:00" isMine={false} />);
+    await renderWithProviders(
+      <MessageBubble text="Hello" time="10:00" isMine={false} />,
+    );
 
     expect(screen.getByText("Hello")).toHaveProp(
       "className",
@@ -37,7 +39,9 @@ describe("MessageBubble", () => {
   });
 
   it("shows a clock instead of the time while sending", async () => {
-    await renderWithProviders(<MessageBubble text="On my way" isMine isPending />);
+    await renderWithProviders(
+      <MessageBubble text="On my way" isMine isPending />,
+    );
 
     expect(screen.getByLabelText("Sending")).toBeOnTheScreen();
     expect(hostsWithClass("opacity-60")).toHaveLength(1);

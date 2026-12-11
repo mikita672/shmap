@@ -16,7 +16,9 @@ describe("useChats", () => {
     const chats = [makeDirectChatSummary(), makeGroupChatSummary()];
     jest.mocked(getChats).mockResolvedValue(axiosResponse(chats));
 
-    const { result, queryClient } = await renderHookWithProviders(() => useChats());
+    const { result, queryClient } = await renderHookWithProviders(() =>
+      useChats(),
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getChats).toHaveBeenCalledTimes(1);

@@ -32,7 +32,9 @@ afterEach(() => {
 
 describe("useReverseGeocoding", () => {
   it("does nothing without coordinates", async () => {
-    const { result } = await renderHookWithProviders(() => useReverseGeocoding(null));
+    const { result } = await renderHookWithProviders(() =>
+      useReverseGeocoding(null),
+    );
 
     expect(result.current).toEqual({
       place: null,
@@ -53,7 +55,11 @@ describe("useReverseGeocoding", () => {
 
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => expect(result.current.place).toEqual(PLACE));
-    expect(reverseGeocode).toHaveBeenCalledWith({ lat: 52.23191, lon: 21.00675, lang: "en" });
+    expect(reverseGeocode).toHaveBeenCalledWith({
+      lat: 52.23191,
+      lon: 21.00675,
+      lang: "en",
+    });
     expect(result.current.isLoading).toBe(false);
     expect(result.current.isEmpty).toBe(false);
   });
@@ -66,7 +72,11 @@ describe("useReverseGeocoding", () => {
     );
 
     await waitFor(() => expect(result.current.place).toEqual(PLACE));
-    expect(reverseGeocode).toHaveBeenCalledWith({ lat: 52.1, lon: 21.1, lang: "pl" });
+    expect(reverseGeocode).toHaveBeenCalledWith({
+      lat: 52.1,
+      lon: 21.1,
+      lang: "pl",
+    });
   });
 
   it("falls back to a dropped pin when nothing is found", async () => {
@@ -78,7 +88,11 @@ describe("useReverseGeocoding", () => {
 
     await waitFor(() => expect(result.current.place).not.toBeNull());
     expect(result.current.place).toEqual(
-      expect.objectContaining({ name: "Dropped Pin", latitude: 52.1, longitude: 21.1 }),
+      expect.objectContaining({
+        name: "Dropped Pin",
+        latitude: 52.1,
+        longitude: 21.1,
+      }),
     );
     expect(result.current.isEmpty).toBe(false);
   });
@@ -109,7 +123,11 @@ describe("useReverseGeocoding", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(reverseGeocode).toHaveBeenCalledTimes(2);
     expect(result.current).toEqual(
-      expect.objectContaining({ place: null, isLoading: false, isEmpty: false }),
+      expect.objectContaining({
+        place: null,
+        isLoading: false,
+        isEmpty: false,
+      }),
     );
 
     jest.mocked(reverseGeocode).mockResolvedValue(PLACE);

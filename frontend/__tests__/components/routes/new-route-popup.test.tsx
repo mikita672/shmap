@@ -20,7 +20,12 @@ import { requestPopupClose } from "./routes.helpers";
 jest.mock("@/lib/api/routes");
 
 const anna = makeUser({ id: 2, firstName: "Anna" });
-const directChat = makeChat({ id: 50, type: "DIRECT", name: null, members: [anna] });
+const directChat = makeChat({
+  id: 50,
+  type: "DIRECT",
+  name: null,
+  members: [anna],
+});
 const groupChat = makeChat({
   id: 51,
   type: "GROUP",
@@ -30,7 +35,10 @@ const groupChat = makeChat({
 
 describe("getNewRouteDescription", () => {
   it.each([
-    [groupChat, "Everyone in Weekend crew can add places and change the route."],
+    [
+      groupChat,
+      "Everyone in Weekend crew can add places and change the route.",
+    ],
     [directChat, "You and Anna can add places and change the route."],
     [
       makeChat({ type: "DIRECT", name: null, members: [] }),

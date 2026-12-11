@@ -1,10 +1,21 @@
 import React from "react";
 import { Platform } from "react-native";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
 
-import { axiosError, axiosResponse, makeAuthResponse, networkError } from "@/test/fixtures";
+import {
+  axiosError,
+  axiosResponse,
+  makeAuthResponse,
+  networkError,
+} from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import LoginScreen from "@/app/(auth)/login";
 import { loginUser, verifyGoogleToken } from "@/lib/api/auth";
@@ -16,7 +27,11 @@ jest.mock("@/lib/api/auth");
 // The real module picks a stub or the native library depending on Expo Go; mock it at the
 // boundary so each test controls availability and sign-in results.
 jest.mock("@/lib/google-signin", () => ({
-  GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(), signIn: jest.fn() },
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(),
+    signIn: jest.fn(),
+  },
   statusCodes: {
     SIGN_IN_CANCELLED: "SIGN_IN_CANCELLED",
     IN_PROGRESS: "IN_PROGRESS",
@@ -25,16 +40,18 @@ jest.mock("@/lib/google-signin", () => ({
   isGoogleSigninUnavailable: false,
 }));
 
-const googleSigninModule = jest.requireMock<{ isGoogleSigninUnavailable: boolean }>(
-  "@/lib/google-signin",
-);
+const googleSigninModule = jest.requireMock<{
+  isGoogleSigninUnavailable: boolean;
+}>("@/lib/google-signin");
 
 // expo/virtual/env keeps a reference to process.env, so change its keys in place.
 const GOOGLE_ENV_KEYS = [
   "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
   "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID",
 ] as const;
-const ORIGINAL_GOOGLE_ENV = GOOGLE_ENV_KEYS.map((key) => [key, process.env[key]] as const);
+const ORIGINAL_GOOGLE_ENV = GOOGLE_ENV_KEYS.map(
+  (key) => [key, process.env[key]] as const,
+);
 
 function restoreGoogleEnv() {
   for (const [key, value] of ORIGINAL_GOOGLE_ENV) {
@@ -76,7 +93,9 @@ async function fillForm(email = "  Jan@Example.COM ", password = "secret123") {
   await fireEvent.changeText(passwordInput(), password);
 }
 
-function googleSuccess(idToken: string | null = "google-id-token"): SignInResponse {
+function googleSuccess(
+  idToken: string | null = "google-id-token",
+): SignInResponse {
   return { type: "success", data: { idToken } };
 }
 
@@ -137,14 +156,18 @@ describe("LoginScreen form", () => {
 
   it("shows a spinner and locks the form while logging in", async () => {
     const request = deferred<ReturnType<typeof axiosResponse>>();
-    jest.mocked(loginUser).mockReturnValue(request.promise as ReturnType<typeof loginUser>);
+    jest
+      .mocked(loginUser)
+      .mockReturnValue(request.promise as ReturnType<typeof loginUser>);
     await renderWithProviders(<LoginScreen />);
 
     await fillForm();
     await fireEvent.press(logInButton());
 
     const [submit, google] = screen.getAllByRole("button");
-    await waitFor(() => expect(within(submit).queryByText("Log In")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(within(submit).queryByText("Log In")).not.toBeOnTheScreen(),
+    );
     expect(submit).toBeDisabled();
     expect(google).toBeDisabled();
     expect(emailInput()).not.toBeEnabled();
@@ -152,20 +175,29 @@ describe("LoginScreen form", () => {
 
     await act(async () => request.resolve(axiosResponse(makeAuthResponse())));
 
-    await waitFor(() => expect(within(screen.getAllByRole("button")[0]).getByText("Log In")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(
+        within(screen.getAllByRole("button")[0]).getByText("Log In"),
+      ).toBeOnTheScreen(),
+    );
     expect(emailInput()).toBeEnabled();
   });
 
   it("shows invalid credentials as a single toast", async () => {
     jest.mocked(loginUser).mockRejectedValue(
-      axiosError(401, { code: "INVALID_CREDENTIALS", message: "Invalid email or password" }),
+      axiosError(401, {
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
+      }),
     );
     const { auth } = await renderWithProviders(<LoginScreen />);
 
     await fillForm();
     await fireEvent.press(logInButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid email or password"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Invalid email or password"),
+    );
     // Later renders with the same error do not repeat the toast.
     await fireEvent.press(screen.getByText("SHMAP"));
     expect(toast.error).toHaveBeenCalledTimes(1);
@@ -174,7 +206,10 @@ describe("LoginScreen form", () => {
 
   it("shows the same error again when a retry fails the same way", async () => {
     const invalid = () =>
-      axiosError(401, { code: "INVALID_CREDENTIALS", message: "Invalid email or password" });
+      axiosError(401, {
+        code: "INVALID_CREDENTIALS",
+        message: "Invalid email or password",
+      });
     jest.mocked(loginUser).mockRejectedValueOnce(invalid());
     await renderWithProviders(<LoginScreen />);
 
@@ -187,7 +222,9 @@ describe("LoginScreen form", () => {
     await fireEvent.press(logInButton());
     // The request is in flight: the spinner replaces the label.
     await waitFor(() =>
-      expect(within(screen.getAllByRole("button")[0]).queryByText("Log In")).not.toBeOnTheScreen(),
+      expect(
+        within(screen.getAllByRole("button")[0]).queryByText("Log In"),
+      ).not.toBeOnTheScreen(),
     );
     await act(async () => retry.reject(invalid()));
 
@@ -200,7 +237,10 @@ describe("LoginScreen form", () => {
       axiosError(400, {
         code: "VALIDATION_FAILED",
         message: "Validation failed",
-        fieldErrors: { email: "Email is invalid", password: "Password is required" },
+        fieldErrors: {
+          email: "Email is invalid",
+          password: "Password is required",
+        },
       }),
     );
     await renderWithProviders(<LoginScreen />);
@@ -257,21 +297,26 @@ describe("LoginScreen form", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Register" }));
     expect(router.push).toHaveBeenCalledWith("/register");
 
-    await fireEvent.press(screen.getByRole("button", { name: "Reset password" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Reset password" }),
+    );
     expect(router.push).toHaveBeenCalledWith("/passwordReset");
   });
 
   it.each([
     { os: "ios", behavior: "padding" },
     { os: "android", behavior: "height" },
-  ] as const)("avoids the keyboard with $behavior on $os", async ({ os, behavior }) => {
-    jest.replaceProperty(Platform, "OS", os);
+  ] as const)(
+    "avoids the keyboard with $behavior on $os",
+    async ({ os, behavior }) => {
+      jest.replaceProperty(Platform, "OS", os);
 
-    const view = await renderWithProviders(<LoginScreen />);
+      const view = await renderWithProviders(<LoginScreen />);
 
-    // The screen's top element is the KeyboardAvoidingView.
-    expect(view.root).toHaveProp("behavior", behavior);
-  });
+      // The screen's top element is the KeyboardAvoidingView.
+      expect(view.root).toHaveProp("behavior", behavior);
+    },
+  );
 });
 
 describe("LoginScreen Google sign-in", () => {
@@ -320,7 +365,9 @@ describe("LoginScreen Google sign-in", () => {
 
     await waitFor(() => expect(auth.signIn).toHaveBeenCalledWith(response));
     expect(GoogleSignin.hasPlayServices).toHaveBeenCalled();
-    expect(jest.mocked(verifyGoogleToken).mock.calls[0][0]).toBe("google-id-token");
+    expect(jest.mocked(verifyGoogleToken).mock.calls[0][0]).toBe(
+      "google-id-token",
+    );
   });
 
   it("shows a spinner on the Google button and locks the form while Google is open", async () => {
@@ -363,7 +410,9 @@ describe("LoginScreen Google sign-in", () => {
   });
 
   it("does nothing when the user closes the Google dialog", async () => {
-    jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "cancelled", data: null });
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockResolvedValue({ type: "cancelled", data: null });
     await renderWithProviders(<LoginScreen />);
 
     await fireEvent.press(googleButton());
@@ -380,7 +429,9 @@ describe("LoginScreen Google sign-in", () => {
     await fireEvent.press(googleButton());
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Failed to obtain ID token from Google."),
+      expect(toast.error).toHaveBeenCalledWith(
+        "Failed to obtain ID token from Google.",
+      ),
     );
     expect(verifyGoogleToken).not.toHaveBeenCalled();
   });
@@ -389,12 +440,16 @@ describe("LoginScreen Google sign-in", () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {});
     jest
       .mocked(GoogleSignin.signIn)
-      .mockRejectedValue(Object.assign(new Error("cancelled"), { code: "SIGN_IN_CANCELLED" }));
+      .mockRejectedValue(
+        Object.assign(new Error("cancelled"), { code: "SIGN_IN_CANCELLED" }),
+      );
     await renderWithProviders(<LoginScreen />);
 
     await fireEvent.press(googleButton());
 
-    await waitFor(() => expect(log).toHaveBeenCalledWith("User cancelled Google Sign-In"));
+    await waitFor(() =>
+      expect(log).toHaveBeenCalledWith("User cancelled Google Sign-In"),
+    );
     expect(toast.error).not.toHaveBeenCalled();
     expect(googleButton()).toBeEnabled();
   });
@@ -406,7 +461,9 @@ describe("LoginScreen Google sign-in", () => {
       message: "Google Play Services is not available on this device.",
     },
   ])("explains the $code error", async ({ code, message }) => {
-    jest.mocked(GoogleSignin.signIn).mockRejectedValue(Object.assign(new Error(code), { code }));
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockRejectedValue(Object.assign(new Error(code), { code }));
     await renderWithProviders(<LoginScreen />);
 
     await fireEvent.press(googleButton());
@@ -415,9 +472,11 @@ describe("LoginScreen Google sign-in", () => {
   });
 
   it("reports Play Services problems found before the dialog opens", async () => {
-    jest
-      .mocked(GoogleSignin.hasPlayServices)
-      .mockRejectedValue(Object.assign(new Error("no services"), { code: "PLAY_SERVICES_NOT_AVAILABLE" }));
+    jest.mocked(GoogleSignin.hasPlayServices).mockRejectedValue(
+      Object.assign(new Error("no services"), {
+        code: "PLAY_SERVICES_NOT_AVAILABLE",
+      }),
+    );
     await renderWithProviders(<LoginScreen />);
 
     await fireEvent.press(googleButton());
@@ -431,28 +490,41 @@ describe("LoginScreen Google sign-in", () => {
   });
 
   it.each([
-    { error: Object.assign(new Error("DEVELOPER_ERROR"), { code: "10" }), message: "DEVELOPER_ERROR" },
+    {
+      error: Object.assign(new Error("DEVELOPER_ERROR"), { code: "10" }),
+      message: "DEVELOPER_ERROR",
+    },
     { error: { code: "UNKNOWN" }, message: "Google Sign-In failed." },
-  ])("logs other Google errors and shows $message", async ({ error, message }) => {
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-    jest.mocked(GoogleSignin.signIn).mockRejectedValue(error);
-    await renderWithProviders(<LoginScreen />);
+  ])(
+    "logs other Google errors and shows $message",
+    async ({ error, message }) => {
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      jest.mocked(GoogleSignin.signIn).mockRejectedValue(error);
+      await renderWithProviders(<LoginScreen />);
 
-    await fireEvent.press(googleButton());
+      await fireEvent.press(googleButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
-    expect(consoleError).toHaveBeenCalledWith("Google Sign-In Error:", error);
-  });
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+      expect(consoleError).toHaveBeenCalledWith("Google Sign-In Error:", error);
+    },
+  );
 
   it("shows the server error when the Google token is rejected", async () => {
     jest.mocked(verifyGoogleToken).mockRejectedValue(
-      axiosError(401, { code: "INVALID_GOOGLE_TOKEN", message: "Invalid Google token" }),
+      axiosError(401, {
+        code: "INVALID_GOOGLE_TOKEN",
+        message: "Invalid Google token",
+      }),
     );
     const { auth } = await renderWithProviders(<LoginScreen />);
 
     await fireEvent.press(googleButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid Google token"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Invalid Google token"),
+    );
     expect(auth.signIn).not.toHaveBeenCalled();
   });
 
@@ -464,7 +536,9 @@ describe("LoginScreen Google sign-in", () => {
         fieldErrors: { email: "Email is invalid" },
       }),
     );
-    jest.mocked(GoogleSignin.signIn).mockResolvedValue({ type: "cancelled", data: null });
+    jest
+      .mocked(GoogleSignin.signIn)
+      .mockResolvedValue({ type: "cancelled", data: null });
     await renderWithProviders(<LoginScreen />);
     await fillForm();
     await fireEvent.press(logInButton());
@@ -472,6 +546,8 @@ describe("LoginScreen Google sign-in", () => {
 
     await fireEvent.press(googleButton());
 
-    await waitFor(() => expect(screen.queryByText("Email is invalid")).not.toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByText("Email is invalid")).not.toBeOnTheScreen(),
+    );
   });
 });

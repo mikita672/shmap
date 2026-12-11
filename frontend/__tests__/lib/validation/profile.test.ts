@@ -55,7 +55,11 @@ describe("validateProfileField", () => {
     ["lastName", "a".repeat(50), undefined],
     ["username", "", "Username is required"],
     ["username", "ab", "Username must be between 3 and 30 characters"],
-    ["username", "a".repeat(31), "Username must be between 3 and 30 characters"],
+    [
+      "username",
+      "a".repeat(31),
+      "Username must be between 3 and 30 characters",
+    ],
     [
       "username",
       "anna nowak",
@@ -63,7 +67,11 @@ describe("validateProfileField", () => {
     ],
     ["username", "  anna  ", undefined],
     ["email", "", "Email is required"],
-    ["email", `${"a".repeat(243)}@example.com`, "Email must be at most 254 characters"],
+    [
+      "email",
+      `${"a".repeat(243)}@example.com`,
+      "Email must be at most 254 characters",
+    ],
     ["email", `${"a".repeat(242)}@example.com`, undefined],
     ["email", "anna", "Please provide a valid email address"],
     ["email", "anna@example", "Please provide a valid email address"],
@@ -95,7 +103,8 @@ describe("validateProfile", () => {
     ).toEqual({
       firstName: "First name is required",
       lastName: "Last name must be at most 50 characters",
-      username: "Username can only contain letters, numbers, underscores, dots, or hyphens",
+      username:
+        "Username can only contain letters, numbers, underscores, dots, or hyphens",
       email: "Please provide a valid email address",
       bio: "Bio must be at most 160 characters",
     });
@@ -134,7 +143,11 @@ describe("mapServerProfileErrors", () => {
 
   it("drops fields the form does not have", () => {
     expect(
-      mapServerProfileErrors({ password: "Too short", avatar: "Too big", bio: "Too long" }),
+      mapServerProfileErrors({
+        password: "Too short",
+        avatar: "Too big",
+        bio: "Too long",
+      }),
     ).toEqual({ bio: "Too long" });
   });
 });

@@ -20,7 +20,9 @@ describe("RouteBar", () => {
       screen.queryByRole("button", { name: "All routes in this chat" }),
     ).not.toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Open route Old Town walk" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open route Old Town walk" }),
+    );
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
@@ -54,7 +56,9 @@ describe("RouteBar", () => {
     );
 
     expect(screen.getByText("1 stop · 640 m · +2 more")).toBeOnTheScreen();
-    const list = screen.getByRole("button", { name: "All routes in this chat" });
+    const list = screen.getByRole("button", {
+      name: "All routes in this chat",
+    });
     expect(list).toBeEnabled();
     expect(hostsWithClass("opacity-50")).toHaveLength(0);
 
@@ -68,7 +72,9 @@ describe("RouteBar", () => {
       <RouteBar route={makeRouteSummary()} moreCount={1} onPress={jest.fn()} />,
     );
 
-    expect(screen.getByRole("button", { name: "All routes in this chat" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "All routes in this chat" }),
+    ).toBeDisabled();
     expect(hostsWithClass("opacity-50")).toHaveLength(1);
   });
 });

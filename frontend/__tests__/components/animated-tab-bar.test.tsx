@@ -7,7 +7,9 @@ import { AnimatedTabBar } from "@/components/animated-tab-bar";
 import { renderWithProviders } from "@/test/utils";
 
 type TabBarProps = React.ComponentProps<typeof AnimatedTabBar>;
-type Options = TabBarProps["descriptors"][string]["options"] & { tabBarTestID?: string };
+type Options = TabBarProps["descriptors"][string]["options"] & {
+  tabBarTestID?: string;
+};
 
 interface Tab {
   name: string;
@@ -26,12 +28,17 @@ function iconFor(name: string) {
     size: number;
   }) {
     return (
-      <Text testID={`icon-${name}`}>{`${name} ${focused ? "on" : "off"} ${String(color)} ${size}`}</Text>
+      <Text
+        testID={`icon-${name}`}
+      >{`${name} ${focused ? "on" : "off"} ${String(color)} ${size}`}</Text>
     );
   };
 }
 
-const MAP: Tab = { name: "map", options: { title: "Map", tabBarIcon: iconFor("map") } };
+const MAP: Tab = {
+  name: "map",
+  options: { title: "Map", tabBarIcon: iconFor("map") },
+};
 const CHATS: Tab = {
   name: "chats",
   params: { filter: "all" },
@@ -57,7 +64,12 @@ function buildProps(tabs: Tab[], index: number, defaultPrevented = false) {
     navigate: jest.fn(),
   };
   const props = {
-    state: { index, routes, key: "tabs", routeNames: tabs.map((tab) => tab.name) },
+    state: {
+      index,
+      routes,
+      key: "tabs",
+      routeNames: tabs.map((tab) => tab.name),
+    },
     descriptors,
     navigation,
     insets: { top: 0, bottom: 0, left: 0, right: 0 },
@@ -79,9 +91,18 @@ describe("AnimatedTabBar", () => {
   it("renders one button per tab with icons and labels, marking the focused one", async () => {
     const { props } = buildProps(
       [
-        { ...MAP, options: { ...MAP.options, tabBarAccessibilityLabel: "Map" } },
-        { ...CHATS, options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" } },
-        { ...FRIENDS, options: { ...FRIENDS.options, tabBarAccessibilityLabel: "Friends" } },
+        {
+          ...MAP,
+          options: { ...MAP.options, tabBarAccessibilityLabel: "Map" },
+        },
+        {
+          ...CHATS,
+          options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" },
+        },
+        {
+          ...FRIENDS,
+          options: { ...FRIENDS.options, tabBarAccessibilityLabel: "Friends" },
+        },
       ],
       0,
     );
@@ -92,13 +113,19 @@ describe("AnimatedTabBar", () => {
     expect(tab("Friends")).not.toBeSelected();
     expect(screen.getByText("Map")).toHaveStyle({ color: RUSSET });
     expect(screen.getByText("Chats")).toHaveStyle({ color: LEMON });
-    expect(screen.getByTestId("icon-map")).toHaveTextContent(`map on ${RUSSET} 24`);
-    expect(screen.getByTestId("icon-chats")).toHaveTextContent(`chats off ${LEMON} 24`);
+    expect(screen.getByTestId("icon-map")).toHaveTextContent(
+      `map on ${RUSSET} 24`,
+    );
+    expect(screen.getByTestId("icon-chats")).toHaveTextContent(
+      `chats off ${LEMON} 24`,
+    );
   });
 
   it("uses the default colors on the map tab and the contrast bar on friends and chats", async () => {
     const tabs = [MAP, CHATS, FRIENDS];
-    const view = await renderWithProviders(<AnimatedTabBar {...buildProps(tabs, 0).props} />);
+    const view = await renderWithProviders(
+      <AnimatedTabBar {...buildProps(tabs, 0).props} />,
+    );
     expect(bar()).toHaveStyle({ backgroundColor: LAUREL, paddingBottom: 8 });
 
     await view.rerender(<AnimatedTabBar {...buildProps(tabs, 1).props} />);
@@ -136,30 +163,48 @@ describe("AnimatedTabBar", () => {
     await renderWithProviders(<AnimatedTabBar {...props} />);
 
     // Chats is focused, so the contrast bar's active label color is used.
-    expect(screen.getByText(`chats:true:${LEMON}:below-icon`)).toBeOnTheScreen();
+    expect(
+      screen.getByText(`chats:true:${LEMON}:below-icon`),
+    ).toBeOnTheScreen();
   });
 
   it("navigates to an unfocused tab with a light haptic", async () => {
     const { props, navigation } = buildProps(
-      [MAP, { ...CHATS, options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" } }],
+      [
+        MAP,
+        {
+          ...CHATS,
+          options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" },
+        },
+      ],
       0,
     );
     await renderWithProviders(<AnimatedTabBar {...props} />);
 
     await fireEvent.press(tab("Chats"));
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(
+      Haptics.ImpactFeedbackStyle.Light,
+    );
     expect(navigation.emit).toHaveBeenCalledWith({
       type: "tabPress",
       target: "chats-key",
       canPreventDefault: true,
     });
-    expect(navigation.navigate).toHaveBeenCalledWith("chats", { filter: "all" });
+    expect(navigation.navigate).toHaveBeenCalledWith("chats", {
+      filter: "all",
+    });
   });
 
   it("does not navigate when the focused tab is pressed again", async () => {
     const { props, navigation } = buildProps(
-      [{ ...MAP, options: { ...MAP.options, tabBarAccessibilityLabel: "Map" } }, CHATS],
+      [
+        {
+          ...MAP,
+          options: { ...MAP.options, tabBarAccessibilityLabel: "Map" },
+        },
+        CHATS,
+      ],
       0,
     );
     await renderWithProviders(<AnimatedTabBar {...props} />);
@@ -174,7 +219,13 @@ describe("AnimatedTabBar", () => {
 
   it("does not navigate when a listener prevents the tab press", async () => {
     const { props, navigation } = buildProps(
-      [MAP, { ...CHATS, options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" } }],
+      [
+        MAP,
+        {
+          ...CHATS,
+          options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" },
+        },
+      ],
       0,
       true,
     );
@@ -188,14 +239,23 @@ describe("AnimatedTabBar", () => {
 
   it("emits tabLongPress on a long press", async () => {
     const { props, navigation } = buildProps(
-      [MAP, { ...CHATS, options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" } }],
+      [
+        MAP,
+        {
+          ...CHATS,
+          options: { ...CHATS.options, tabBarAccessibilityLabel: "Chats" },
+        },
+      ],
       0,
     );
     await renderWithProviders(<AnimatedTabBar {...props} />);
 
     await fireEvent(tab("Chats"), "longPress");
 
-    expect(navigation.emit).toHaveBeenCalledWith({ type: "tabLongPress", target: "chats-key" });
+    expect(navigation.emit).toHaveBeenCalledWith({
+      type: "tabLongPress",
+      target: "chats-key",
+    });
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
@@ -208,7 +268,10 @@ describe("AnimatedTabBar", () => {
 
     const badge = screen.getByText("3");
     expect(badge).toBeOnTheScreen();
-    expect(badge.parent!.parent!).toHaveStyle({ borderColor: LAUREL, borderWidth: 2 });
+    expect(badge.parent!.parent!).toHaveStyle({
+      borderColor: LAUREL,
+      borderWidth: 2,
+    });
   });
 
   it("caps large badge counts", async () => {
@@ -232,7 +295,10 @@ describe("AnimatedTabBar", () => {
   });
 
   it("renders tabs without an icon", async () => {
-    const { props } = buildProps([{ name: "map", options: { title: "Map" } }, CHATS], 0);
+    const { props } = buildProps(
+      [{ name: "map", options: { title: "Map" } }, CHATS],
+      0,
+    );
     await renderWithProviders(<AnimatedTabBar {...props} />);
 
     expect(screen.getByText("Map")).toBeOnTheScreen();
@@ -253,15 +319,24 @@ describe("AnimatedTabBar", () => {
   // Actual: React Navigation 7 names this option `tabBarButtonTestID`, but the bar reads
   // `(options as any).tabBarTestID` (the v6 name), so the v7 option is ignored.
   // Expected: the tab button gets the testID from `tabBarButtonTestID`.
-  it.failing("[BUG SCRUM-185] passes the tabBarButtonTestID option to the tab button", async () => {
-    const { props } = buildProps(
-      [{ ...MAP, options: { ...MAP.options, tabBarButtonTestID: "map-tab" } }, CHATS],
-      0,
-    );
-    await renderWithProviders(<AnimatedTabBar {...props} />);
+  it.failing(
+    "[BUG SCRUM-185] passes the tabBarButtonTestID option to the tab button",
+    async () => {
+      const { props } = buildProps(
+        [
+          {
+            ...MAP,
+            options: { ...MAP.options, tabBarButtonTestID: "map-tab" },
+          },
+          CHATS,
+        ],
+        0,
+      );
+      await renderWithProviders(<AnimatedTabBar {...props} />);
 
-    expect(screen.getByTestId("map-tab")).toBeOnTheScreen();
-  });
+      expect(screen.getByTestId("map-tab")).toBeOnTheScreen();
+    },
+  );
 
   it("draws the sliding bubble once the bar has been measured", async () => {
     const { props } = buildProps([MAP, CHATS, FRIENDS], 1);
@@ -273,7 +348,11 @@ describe("AnimatedTabBar", () => {
 
     await fireEvent.layout(bar(), { width: 360, height: 62 });
     expect(bar().children).toHaveLength(2);
-    expect(bar().children[0]).toHaveStyle({ backgroundColor: LEMON, width: 56, height: 32 });
+    expect(bar().children[0]).toHaveStyle({
+      backgroundColor: LEMON,
+      width: 56,
+      height: 32,
+    });
 
     await fireEvent.layout(bar(), { width: 360, height: 62 });
     expect(bar().children).toHaveLength(2);

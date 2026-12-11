@@ -28,17 +28,31 @@ jest.mock("@/lib/api/friend-suggestions");
 // Deliver React Query notifications as microtasks, so they flush inside act().
 notifyManager.setScheduler(queueMicrotask);
 
-const kasia = makeUser({ id: 8, username: "kasia", firstName: "Kasia", lastName: "Lewandowska" });
-const ola = makeUser({ id: 7, username: "ola", firstName: "Ola", lastName: "Kowalczyk" });
+const kasia = makeUser({
+  id: 8,
+  username: "kasia",
+  firstName: "Kasia",
+  lastName: "Lewandowska",
+});
+const ola = makeUser({
+  id: 7,
+  username: "ola",
+  firstName: "Ola",
+  lastName: "Kowalczyk",
+});
 
 beforeEach(() => {
   jest.useFakeTimers();
-  jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile({ username: "jan" })));
+  jest
+    .mocked(getMe)
+    .mockResolvedValue(axiosResponse(makeProfile({ username: "jan" })));
   jest.mocked(getSentRequests).mockResolvedValue(axiosResponse([]));
   jest
     .mocked(getFriendSuggestions)
     .mockResolvedValue(axiosResponse([makeFriendSuggestion({ user: kasia })]));
-  jest.mocked(searchUsers).mockResolvedValue(axiosResponse([makeSearchResult({ user: ola })]));
+  jest
+    .mocked(searchUsers)
+    .mockResolvedValue(axiosResponse([makeSearchResult({ user: ola })]));
 });
 
 afterEach(() => {
@@ -57,7 +71,9 @@ describe("app/(tabs)/friends/add", () => {
   it("shows suggestions until something is typed", async () => {
     await renderWithProviders(<AddFriendsScreen />);
 
-    expect(screen.getByRole("heading", { name: "Add friends" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "Add friends" }),
+    ).toBeOnTheScreen();
     expect(await screen.findByText("Kasia Lewandowska")).toBeOnTheScreen();
     expect(searchUsers).not.toHaveBeenCalled();
   });
@@ -95,18 +111,25 @@ describe("app/(tabs)/friends/add", () => {
     const me = deferred<AxiosResponse<ProfileResponse>>();
     jest.mocked(getMe).mockReturnValue(me.promise);
     await renderWithProviders(<AddFriendsScreen />);
-    const button = () => screen.getByRole("button", { name: "Show my QR code" });
+    const button = () =>
+      screen.getByRole("button", { name: "Show my QR code" });
     expect(button()).toBeDisabled();
 
-    await act(async () => me.resolve(axiosResponse(makeProfile({ username: "jan" }))));
+    await act(async () =>
+      me.resolve(axiosResponse(makeProfile({ username: "jan" }))),
+    );
     await waitFor(() => expect(button()).toBeEnabled());
 
     await fireEvent.press(button());
 
-    expect(screen.getByText("Scan to open my profile on Shmap")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Scan to open my profile on Shmap"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("@jan")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByText("Scan to open my profile on Shmap")).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText("Scan to open my profile on Shmap"),
+    ).not.toBeOnTheScreen();
   });
 });

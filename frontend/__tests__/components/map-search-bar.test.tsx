@@ -6,7 +6,11 @@ import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 
 import { MapSearchBar } from "@/components/map-search-bar";
-import { searchPlaces, type PhotonFeature, type SearchPlace } from "@/lib/api/geocoding";
+import {
+  searchPlaces,
+  type PhotonFeature,
+  type SearchPlace,
+} from "@/lib/api/geocoding";
 import { getMe } from "@/lib/api/users";
 import { axiosResponse, makeProfile } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
@@ -29,7 +33,14 @@ function feature(
   return {
     type: "Feature",
     geometry: { type: "Point", coordinates },
-    properties: { osm_id: 1, osm_type: "N", osm_key: "amenity", osm_value: "cafe", name, ...properties },
+    properties: {
+      osm_id: 1,
+      osm_type: "N",
+      osm_key: "amenity",
+      osm_value: "cafe",
+      name,
+      ...properties,
+    },
   };
 }
 
@@ -41,7 +52,9 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-type Props = Partial<React.ComponentProps<typeof MapSearchBar>> & { initialQuery?: string };
+type Props = Partial<React.ComponentProps<typeof MapSearchBar>> & {
+  initialQuery?: string;
+};
 
 /** Keeps the query in state like PlaceMap does, and records what the bar reports. */
 function Harness({ initialQuery = "", onQueryChange, ...props }: Props) {
@@ -108,7 +121,11 @@ async function storedHistory() {
   return raw === null ? null : JSON.parse(raw);
 }
 
-const historyPlace = (id: string, name: string, displayName = `${name}, Warszawa`): SearchPlace => ({
+const historyPlace = (
+  id: string,
+  name: string,
+  displayName = `${name}, Warszawa`,
+): SearchPlace => ({
   id,
   name,
   displayName,
@@ -120,7 +137,9 @@ describe("MapSearchBar", () => {
   beforeEach(async () => {
     jest.useFakeTimers();
     await AsyncStorage.clear();
-    jest.mocked(getMe).mockResolvedValue(axiosResponse(makeProfile({ avatarUrl: null })));
+    jest
+      .mocked(getMe)
+      .mockResolvedValue(axiosResponse(makeProfile({ avatarUrl: null })));
     jest.mocked(searchPlaces).mockResolvedValue([]);
   });
 
@@ -128,9 +147,13 @@ describe("MapSearchBar", () => {
     it("opens the profile from the avatar with a haptic tap", async () => {
       await renderWithProviders(<Harness />);
 
-      await fireEvent.press(screen.getByRole("button", { name: "Open profile and settings" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Open profile and settings" }),
+      );
 
-      expect(Haptics.impactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(Haptics.impactAsync).toHaveBeenCalledWith(
+        Haptics.ImpactFeedbackStyle.Light,
+      );
       expect(router.push).toHaveBeenCalledWith("/profile");
     });
 
@@ -138,7 +161,9 @@ describe("MapSearchBar", () => {
       const onAvatarPress = jest.fn();
       await renderWithProviders(<Harness onAvatarPress={onAvatarPress} />);
 
-      await fireEvent.press(screen.getByRole("button", { name: "Open profile and settings" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Open profile and settings" }),
+      );
 
       expect(onAvatarPress).toHaveBeenCalledTimes(1);
       expect(router.push).not.toHaveBeenCalled();
@@ -147,13 +172,19 @@ describe("MapSearchBar", () => {
     it("shows the user's avatar photo once the profile loads", async () => {
       jest
         .mocked(getMe)
-        .mockResolvedValue(axiosResponse(makeProfile({ avatarUrl: "https://cdn.test/a.jpg" })));
+        .mockResolvedValue(
+          axiosResponse(makeProfile({ avatarUrl: "https://cdn.test/a.jpg" })),
+        );
       await renderWithProviders(<Harness />);
 
-      const avatar = screen.getByRole("button", { name: "Open profile and settings" });
+      const avatar = screen.getByRole("button", {
+        name: "Open profile and settings",
+      });
       await waitFor(() =>
         expect(
-          avatar.queryAll((node) => node.type === "ViewManagerAdapter_ExpoImage"),
+          avatar.queryAll(
+            (node) => node.type === "ViewManagerAdapter_ExpoImage",
+          ),
         ).toHaveLength(1),
       );
     });
@@ -161,7 +192,9 @@ describe("MapSearchBar", () => {
     it("goes back from the back button", async () => {
       await renderWithProviders(<Harness leading="back" />);
 
-      expect(screen.queryByRole("button", { name: "Open profile and settings" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Open profile and settings" }),
+      ).toBeNull();
       await fireEvent.press(screen.getByRole("button", { name: "Go back" }));
 
       expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
@@ -178,10 +211,16 @@ describe("MapSearchBar", () => {
       expect(button).toHaveStyle({ width: 48, height: 48 });
 
       await fireEvent.layout(field, { width: 280, height: 55.6 });
-      expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ width: 56, height: 56 });
+      expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({
+        width: 56,
+        height: 56,
+      });
 
       await fireEvent.layout(field, { width: 280, height: 56 });
-      expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ width: 56, height: 56 });
+      expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({
+        width: 56,
+        height: 56,
+      });
     });
   });
 
@@ -189,11 +228,22 @@ describe("MapSearchBar", () => {
     it("searches near the map center after the user stops typing", async () => {
       const onQueryChange = jest.fn();
       jest.mocked(searchPlaces).mockResolvedValue([
-        feature("Cafe Nowy Swiat", { street: "Nowy Świat", housenumber: "1", city: "Warszawa" }),
-        feature("Warszawa", { osm_id: 2, osm_key: "place", osm_value: "city" }),
+        feature("Cafe Nowy Swiat", {
+          street: "Nowy Świat",
+          housenumber: "1",
+          city: "Warszawa",
+        }),
+        feature("Warszawa", {
+          osm_id: 2,
+          osm_key: "place",
+          osm_value: "city",
+        }),
       ]);
       await renderWithProviders(
-        <Harness onQueryChange={onQueryChange} mapCenter={{ lat: 52.2, lon: 21.0 }} />,
+        <Harness
+          onQueryChange={onQueryChange}
+          mapCenter={{ lat: 52.2, lon: 21.0 }}
+        />,
       );
 
       await focus();
@@ -202,7 +252,11 @@ describe("MapSearchBar", () => {
       expect(searchPlaces).not.toHaveBeenCalled();
       await debounce();
 
-      expect(searchPlaces).toHaveBeenCalledWith({ query: "cafe", lat: 52.2, lon: 21.0 });
+      expect(searchPlaces).toHaveBeenCalledWith({
+        query: "cafe",
+        lat: 52.2,
+        lon: 21.0,
+      });
       expect(await screen.findByText("Cafe Nowy Swiat")).toBeOnTheScreen();
       expect(screen.getByText("Nowy Świat 1, Warszawa")).toBeOnTheScreen();
       // A place whose address is only its own name gets no second line.
@@ -212,7 +266,9 @@ describe("MapSearchBar", () => {
     it("selects a result: fills the query, closes the list and remembers the place", async () => {
       const onPlaceSelect = jest.fn();
       const dismiss = jest.spyOn(Keyboard, "dismiss");
-      jest.mocked(searchPlaces).mockResolvedValue([feature("Cafe Nowy Swiat", { city: "Warszawa" })]);
+      jest
+        .mocked(searchPlaces)
+        .mockResolvedValue([feature("Cafe Nowy Swiat", { city: "Warszawa" })]);
       await renderWithProviders(<Harness onPlaceSelect={onPlaceSelect} />);
 
       await focus();
@@ -221,7 +277,11 @@ describe("MapSearchBar", () => {
       await fireEvent.press(await screen.findByText("Cafe Nowy Swiat"));
 
       expect(onPlaceSelect).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "N1", name: "Cafe Nowy Swiat", displayName: "Warszawa" }),
+        expect.objectContaining({
+          id: "N1",
+          name: "Cafe Nowy Swiat",
+          displayName: "Warszawa",
+        }),
       );
       expect(dismiss).toHaveBeenCalled();
       expect(input()).toHaveDisplayValue("Cafe Nowy Swiat");
@@ -254,16 +314,22 @@ describe("MapSearchBar", () => {
 
       await focus();
       await type("cafe");
-      expect(screen.getByRole("button", { name: "Clear search" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Clear search" }),
+      ).toBeOnTheScreen();
       await debounce();
 
       expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
-      expect(screen.container.queryAll((node) => node.type === "ActivityIndicator")).toHaveLength(1);
+      expect(
+        screen.container.queryAll((node) => node.type === "ActivityIndicator"),
+      ).toHaveLength(1);
       expect(screen.queryByText("No results found")).toBeNull();
 
       await act(async () => request.resolve([]));
       await flush();
-      expect(screen.getByRole("button", { name: "Clear search" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Clear search" }),
+      ).toBeOnTheScreen();
     });
 
     it("does not search for a single character", async () => {
@@ -285,10 +351,16 @@ describe("MapSearchBar", () => {
       const onQueryChange = jest.fn();
       const onClear = jest.fn();
       await renderWithProviders(
-        <Harness initialQuery="cafe" onQueryChange={onQueryChange} onClear={onClear} />,
+        <Harness
+          initialQuery="cafe"
+          onQueryChange={onQueryChange}
+          onClear={onClear}
+        />,
       );
 
-      await fireEvent.press(screen.getByRole("button", { name: "Clear search" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Clear search" }),
+      );
 
       expect(onQueryChange).toHaveBeenCalledWith("");
       expect(onClear).toHaveBeenCalledTimes(1);
@@ -299,7 +371,9 @@ describe("MapSearchBar", () => {
     it("clears without an onClear handler", async () => {
       await renderWithProviders(<Harness initialQuery="cafe" />);
 
-      await fireEvent.press(screen.getByRole("button", { name: "Clear search" }));
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Clear search" }),
+      );
 
       expect(input()).toHaveDisplayValue("");
     });
@@ -318,7 +392,9 @@ describe("MapSearchBar", () => {
       expect(dismiss).toHaveBeenCalled();
       expect(screen.queryByLabelText("Dismiss search")).toBeNull();
       // Only the one-line overlay of the query is left.
-      expect(screen.getByText("cafe", { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(
+        screen.getByText("cafe", { includeHiddenElements: true }),
+      ).toBeOnTheScreen();
       expect(screen.queryByText("Cafe Nowy Swiat")).toBeNull();
     });
   });
@@ -329,7 +405,10 @@ describe("MapSearchBar", () => {
       const dismiss = jest.spyOn(Keyboard, "dismiss");
       jest
         .mocked(searchPlaces)
-        .mockResolvedValue([feature("Kraków", { osm_id: 7 }), feature("Krakowskie Przedmieście", { osm_id: 8 })]);
+        .mockResolvedValue([
+          feature("Kraków", { osm_id: 7 }),
+          feature("Krakowskie Przedmieście", { osm_id: 8 }),
+        ]);
       await renderWithProviders(<Harness onPlaceSelect={onPlaceSelect} />);
 
       await focus();
@@ -337,7 +416,9 @@ describe("MapSearchBar", () => {
       await fireEvent(input(), "submitEditing");
       await waitFor(() => expect(onPlaceSelect).toHaveBeenCalledTimes(1));
 
-      expect(onPlaceSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "N7", name: "Kraków" }));
+      expect(onPlaceSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "N7", name: "Kraków" }),
+      );
       expect(input()).toHaveDisplayValue("Kraków");
       expect(dismiss).not.toHaveBeenCalled();
       await act(async () => {
@@ -448,17 +529,24 @@ describe("MapSearchBar", () => {
 
       await fireEvent.press(await screen.findByText("Cafe Nowy Swiat"));
 
-      expect(onPlaceSelect).toHaveBeenCalledWith(historyPlace("N1", "Cafe Nowy Swiat"));
+      expect(onPlaceSelect).toHaveBeenCalledWith(
+        historyPlace("N1", "Cafe Nowy Swiat"),
+      );
       expect(input()).toHaveDisplayValue("Cafe Nowy Swiat");
     });
 
     it("removes one place from the history", async () => {
-      await seedHistory([historyPlace("N1", "Cafe Nowy Swiat"), historyPlace("N2", "Łazienki")]);
+      await seedHistory([
+        historyPlace("N1", "Cafe Nowy Swiat"),
+        historyPlace("N2", "Łazienki"),
+      ]);
       await renderWithProviders(<Harness />);
       await focus();
 
       await fireEvent.press(
-        await screen.findByRole("button", { name: "Remove Cafe Nowy Swiat from history" }),
+        await screen.findByRole("button", {
+          name: "Remove Cafe Nowy Swiat from history",
+        }),
       );
 
       expect(screen.queryByText("Cafe Nowy Swiat")).toBeNull();
@@ -467,7 +555,10 @@ describe("MapSearchBar", () => {
     });
 
     it("clears the whole history", async () => {
-      await seedHistory([historyPlace("N1", "Cafe Nowy Swiat"), historyPlace("N2", "Łazienki")]);
+      await seedHistory([
+        historyPlace("N1", "Cafe Nowy Swiat"),
+        historyPlace("N2", "Łazienki"),
+      ]);
       await renderWithProviders(<Harness />);
       await focus();
 
