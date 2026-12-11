@@ -20,7 +20,7 @@ describe("MAP_CREDIT_GROUPS", () => {
       "OpenFreeMap",
       "Natural Earth",
       "OSM Liberty",
-      "Photon by komoot",
+      "ChibiGeo",
       "openrouteservice",
       "MapLibre Native",
       "MapLibre React Native",

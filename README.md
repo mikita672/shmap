@@ -38,7 +38,7 @@ The project is in early development. Accounts, profiles, friends, chats and the 
 
 The backend is a Spring Boot 4 application on Java 25. It uses Spring Security with JWT, Spring Data JPA on PostgreSQL, Redis pub/sub for live updates, and springdoc-openapi for the API docs. Emails go out through [Resend](https://resend.com), and avatars are stored in an S3-compatible bucket (Cloudflare R2 in production). Production runs on Google Cloud Run with a [Neon](https://neon.tech) Postgres database and an [Upstash](https://upstash.com) Redis database.
 
-The mobile app is built with Expo and React Native in TypeScript, with Expo Router for navigation, TanStack Query for server state, NativeWind for styling, and `react-native-keyboard-controller` for smooth keyboard handling. Live updates stream using `eventsource-parser` over `expo/fetch`. The map uses MapLibre with [OpenFreeMap](https://openfreemap.org) tiles, place search uses the [Photon](https://photon.komoot.io) geocoder, and the QR scanner uses `expo-camera`. The backend builds route paths with [openrouteservice](https://openrouteservice.org), and its key never leaves the server.
+The mobile app is built with Expo and React Native in TypeScript, with Expo Router for navigation, TanStack Query for server state, NativeWind for styling, and `react-native-keyboard-controller` for smooth keyboard handling. Live updates stream using `eventsource-parser` over `expo/fetch`. The map uses MapLibre with [OpenFreeMap](https://openfreemap.org) tiles, place search uses the [Photon](https://github.com/komoot/photon) geocoder hosted by [ChibiGeo](https://chibigeo.com), and the QR scanner uses `expo-camera`. The app searches through the backend, which also builds route paths with [openrouteservice](https://openrouteservice.org), so neither service's key leaves the server.
 
 The website at [shmap.dev](https://shmap.dev) is a Cloudflare Worker with static assets. Plain HTML and CSS pages are served as files, and a small TypeScript Worker renders profile pages at `/u/<username>`.
 
@@ -113,6 +113,8 @@ The backend reads these environment variables:
 | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_BASE_URL` | S3-compatible bucket for avatars                                                                                                                 |
 | `STORAGE_REGION`                                                                                                      | Optional, defaults to `auto`                                                                                                                     |
 | `ORS_API_KEY`                                                                                                         | openrouteservice key for route paths. The backend won't start without it. A free key comes from [account.heigit.org](https://account.heigit.org) |
+| `CHIBIGEO_API_KEY`                                                                                                    | Place search and AI route suggestions. The backend won't start without it. A free key comes from [app.chibigeo.com](https://app.chibigeo.com)    |
+| `PHOTON_BASE_URL`                                                                                                     | Optional, defaults to ChibiGeo's Photon API. The backend sends `CHIBIGEO_API_KEY` to this server too, so point it only at one you trust          |
 
 ### Mobile app
 
@@ -184,6 +186,7 @@ All endpoints live under `/api/v1`:
 | `/chats`                      | 1:1 and group chats, members, text and place messages, unread counts                                           |
 | `/chats/{chatId}/routes`      | A chat's shared routes: list and create                                                                        |
 | `/routes`                     | Open, rename and delete a route, change its travel mode, add, remove and reorder its stops, and retry its path |
+| `/places`                     | Place search by text and the place at a point, through ChibiGeo                                                |
 | `/events`                     | The live event stream. See Live updates                                                                        |
 
 Sending a message (`POST /chats/{chatId}/messages`) takes an optional `clientId`, a UUID the app makes for each new message. If the same sender sends the same `clientId` to the same chat again, for example after a lost response, the server returns the message it already saved instead of a new one. Messages carry their `clientId` (or `null`), so the app can match a pending bubble to the saved message.

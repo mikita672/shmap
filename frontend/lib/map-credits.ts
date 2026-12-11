@@ -50,10 +50,10 @@ export const MAP_CREDIT_GROUPS: MapCreditGroup[] = [
     title: "Search and directions",
     credits: [
       {
-        name: "Photon by komoot",
-        usage: "Place search",
+        name: "ChibiGeo",
+        usage: "Place search (Photon)",
         license: "Data © OpenStreetMap",
-        url: "https://photon.komoot.io/",
+        url: "https://chibigeo.com/",
       },
       {
         name: "openrouteservice",
