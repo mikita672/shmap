@@ -151,7 +151,7 @@ describe("removeFromSearchHistory", () => {
   // that serializes addToSearchHistory, so an add that is in flight writes back the list it
   // read before the removal and the removed place comes back: [c, a, b].
   // Expected: both changes are kept: [c, a].
-  it.failing("[BUG] keeps a removal made while another place is being added", async () => {
+  it.failing("[BUG SCRUM-182] keeps a removal made while another place is being added", async () => {
     await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
 
     await Promise.all([addToSearchHistory(place("c")), removeFromSearchHistory("b")]);

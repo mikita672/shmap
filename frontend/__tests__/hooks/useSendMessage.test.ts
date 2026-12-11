@@ -150,7 +150,7 @@ describe("useSendMessage", () => {
   // by the NOT_FRIENDS filter in useOutgoingMessages).
   // Expected: the failed NOT_FRIENDS send is removed from the mutation cache, as the
   // mutationCache.remove(failed) call intends.
-  it.failing("[BUG] removes a send rejected with NOT_FRIENDS from the mutation cache", async () => {
+  it.failing("[BUG SCRUM-184] removes a send rejected with NOT_FRIENDS from the mutation cache", async () => {
     jest.mocked(sendChatMessage).mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS" }));
     const queryClient = seededClient();
     const { result } = await renderHookWithProviders(() => useSendMessage(CHAT_ID), { queryClient });
