@@ -52,6 +52,14 @@ await act(() => button.props.onPress());
 
 `view.root` is the top host element; `queryAll` searches only below it.
 
+**Dynamic `import()`.** Jest runs files as CommonJS and rejects `import()` unless Node runs
+with `--experimental-vm-modules`. Each project's transform adds a Jest-only Babel plugin
+(`test/babel-dynamic-import.js`) that turns `import("x")` in app files into
+`Promise.resolve().then(() => require("x"))`, as Metro does, so `jest.mock("x")` applies
+(e.g. `components/place-actions.tsx` loads expo-clipboard this way). The app's
+`babel.config.js` is unchanged. In test files themselves, use `require` inside
+`jest.isolateModules` instead of `await import(...)`.
+
 ## Global mocks (test/setup.ts)
 
 Only native libraries are mocked globally. App modules never are.
@@ -85,6 +93,11 @@ Each mock with state has a reset function that `test/setup.ts` calls before ever
 at the top of `app/_layout.tsx`) are cleared before the first test runs: import such modules
 inside the test with `jest.isolateModules`, or record the call in `beforeAll`.
 
+React Query's own timers (garbage collection, retries, refetch intervals) go through a
+tracking provider in `test/setup.ts`, and the ones still pending are cleared when each test
+file ends. Hooks that set their own `gcTime` (static maps 30 min, sends 24 h) would
+otherwise keep the Jest worker alive.
+
 **No network.** Every axios instance inherits an adapter that rejects with
 "Unmocked network request in a test", and `fetch` / `expo/fetch` reject the same way.
 Mock the API module (`jest.mock("@/lib/api/chats")`) or give the client an adapter
@@ -117,3 +130,34 @@ set `axios.defaults.adapter` before that module is first required.
 `await` them. Prefer `screen.getByRole` / `getByText` / `getByLabelText` and
 `userEvent.setup()` (with `jest.useFakeTimers()`) for presses and typing. Assert with the
 built-in matchers (`toBeOnTheScreen`, `toHaveTextContent`, `toBeDisabled`, ...).
+
+`fireEvent.press` awaits the promise the handler returns. To act while a handler is still
+running, don't await that press until the test has released it (e.g. with a deferred
+promise the mocked API resolves later).
+
+## Gotchas
+
+- React Query re-renders a hook only for result fields that were read. Read
+  `result.current.data` (etc.) before triggering the change you `waitFor`.
+- `createTestQueryClient()` turns retries off, but a hook with its own `retry` function
+  still retries with the default delay (1 s, 2 s). Use fake timers or set
+  `retryDelay: 0` with `queryClient.setDefaultOptions` / `setQueryDefaults`.
+- React Query delivers observer updates in a zero-delay `setTimeout`. If a test ends right
+  after a mutation, that update can land outside `act` ("not wrapped in act"): let it run
+  with `await act(() => new Promise((r) => setTimeout(r, 0)))`, or call
+  `notifyManager.setScheduler(queueMicrotask)` in the file.
+- Jest's fake timers also fake `queueMicrotask`; pass `doNotFake: ["queueMicrotask"]` when
+  the code under test relies on real microtask ordering.
+- The AsyncStorage mock keeps its data between tests: call `AsyncStorage.clear()` in
+  `beforeEach` where a test depends on an empty store.
+- `process.env` is captured by `expo/virtual/env`: change keys in place
+  (`process.env.X = "..."`, restore in `afterEach`), never reassign `process.env`.
+- nativewind's `setColorScheme` throws in Jest; use `colorScheme.set("dark")` from
+  `nativewind` instead.
+- `AppState.currentState` is a `jest.fn` in the React Native preset (replace it with
+  `Object.defineProperty`); `Constants.expoConfig` is a getter (mock `expo-constants` in the
+  file).
+- `jest.replaceProperty(globalThis, "__DEV__", false)` reaches production-only branches.
+- Node types are not part of the typecheck: no `node:fs` or `__dirname` in tests.
+- A branch that no input allowed by the types and real callers can reach is left
+  uncovered and documented. Don't cast impossible values just to reach it.

@@ -12,11 +12,14 @@ import {
   SharePlaceButton,
   SendPlaceButton,
 } from "@/components/place-actions";
+import * as Clipboard from "expo-clipboard";
 import type { PlaceDetails } from "@/lib/api/geocoding";
+import { getPlaceCopyText } from "@/lib/place-format";
 import { renderWithProviders } from "@/test/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 
 const place: PlaceDetails = {
   id: "N123",
@@ -56,32 +59,41 @@ describe("openSendPlace", () => {
   });
 });
 
-// copyText loads expo-clipboard with a dynamic import(). Jest runs without
-// --experimental-vm-modules, so that import always rejects here: only the fallback for a
-// missing native module can be tested (see the report: lines 21-22 stay uncovered).
+// copyText loads expo-clipboard lazily with import(); test/babel-dynamic-import.js lets
+// Jest resolve it through the module registry, so this file's mock applies.
 describe("copyText / copyPlace", () => {
-  let warn: jest.SpyInstance;
-
   beforeEach(() => {
-    warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
   });
 
-  it("shows an error toast and warns when expo-clipboard cannot be loaded", async () => {
+  it("copies the text and confirms with a toast", async () => {
+    await copyText("hello");
+
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith("hello");
+    expect(toast.success).toHaveBeenCalledWith("Copied to clipboard");
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("shows an error toast and warns when the clipboard module fails", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const failure = new Error("Cannot find native module 'ExpoClipboard'");
+    jest.mocked(Clipboard.setStringAsync).mockRejectedValue(failure);
+
     await copyText("hello");
 
     expect(toast.error).toHaveBeenCalledWith("Clipboard requires app rebuild");
     expect(toast.success).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
       "expo-clipboard native module missing. Rebuild your app.",
-      expect.objectContaining({ message: expect.stringContaining("dynamic import") }),
+      failure,
     );
   });
 
-  it("copyPlace goes through the same clipboard path", async () => {
+  it("copyPlace copies the place's copy text", async () => {
     await copyPlace(place);
 
-    expect(toast.error).toHaveBeenCalledWith("Clipboard requires app rebuild");
-    expect(warn).toHaveBeenCalledTimes(1);
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(getPlaceCopyText(place));
+    expect(toast.success).toHaveBeenCalledWith("Copied to clipboard");
   });
 });
 
@@ -127,16 +139,14 @@ describe("sharePlace", () => {
 
 describe("place action buttons", () => {
   it("copies the place from the Copy button", async () => {
-    jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
     await renderWithProviders(<CopyPlaceButton place={place} />);
 
     expect(screen.getByText("Copy")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Copy place info" }));
 
-    // expo-clipboard cannot be imported under Jest (see above), so the fallback toast shows.
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Clipboard requires app rebuild"),
-    );
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(getPlaceCopyText(place));
   });
 
   it("shares the place from the Share button", async () => {

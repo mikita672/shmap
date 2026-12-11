@@ -8,9 +8,12 @@ import {
   PlaceCategoryIcon,
   PlaceHeader,
 } from "@/components/place-info";
+import * as Clipboard from "expo-clipboard";
 import type { PlaceDetails } from "@/lib/api/geocoding";
 import { Ionicons } from "@/lib/icons";
 import { renderWithProviders } from "@/test/utils";
+
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 
 const glyph = (name: keyof typeof Ionicons.glyphMap) =>
   String.fromCodePoint(Ionicons.glyphMap[name] as number);
@@ -127,14 +130,12 @@ describe("PlaceAddress", () => {
   });
 
   it("copies the coordinates when tapped", async () => {
-    // expo-clipboard is loaded with a dynamic import() that Jest cannot run, so the copy
-    // ends in the "missing native module" fallback; the press itself is what is tested.
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
     await renderWithProviders(<PlaceAddress place={makeDetails()} />);
 
     await fireEvent.press(screen.getByLabelText("Copy coordinates"));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Clipboard requires app rebuild"));
-    expect(warn).toHaveBeenCalled();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Copied to clipboard"));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith("52.23190, 21.00670");
   });
 });

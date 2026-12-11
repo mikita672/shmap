@@ -33,6 +33,23 @@ const transformIgnorePatterns = [
   "/node_modules/@react-native/babel-preset/",
 ];
 
+/**
+ * jest-expo's babel-jest transform for one platform (same caller options as its preset),
+ * plus a Jest-only plugin that lets app code use dynamic import() (see
+ * test/babel-dynamic-import.js). The app's babel.config.js is not changed.
+ */
+function transformFor(platform) {
+  return {
+    "\\.[jt]sx?$": [
+      "babel-jest",
+      {
+        caller: { name: "metro", bundler: "jest", platform },
+        plugins: [require.resolve("./test/babel-dynamic-import")],
+      },
+    ],
+  };
+}
+
 /** Options shared by every platform project. */
 const shared = {
   setupFiles: ["<rootDir>/test/setup-env.ts"],
@@ -61,6 +78,7 @@ module.exports = {
       ...shared,
       displayName: "android",
       preset: "jest-expo/android",
+      transform: transformFor("android"),
       testMatch: ["<rootDir>/__tests__/**/*.test.[jt]s?(x)"],
       testPathIgnorePatterns: ["/node_modules/", "\\.(ios|web)\\.test\\.[jt]sx?$"],
     },
@@ -68,12 +86,14 @@ module.exports = {
       ...shared,
       displayName: "ios",
       preset: "jest-expo/ios",
+      transform: transformFor("ios"),
       testMatch: ["<rootDir>/__tests__/**/*.ios.test.[jt]s?(x)"],
     },
     {
       ...shared,
       displayName: "web",
       preset: "jest-expo/web",
+      transform: transformFor("web"),
       setupFiles: [...shared.setupFiles, "<rootDir>/test/setup-web.ts"],
       testMatch: ["<rootDir>/__tests__/**/*.web.test.[jt]s?(x)"],
     },
