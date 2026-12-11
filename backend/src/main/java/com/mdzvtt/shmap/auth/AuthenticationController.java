@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -45,15 +43,10 @@ public class AuthenticationController {
     }
 
     @PostMapping("/verify-google")
-    public ResponseEntity<AuthenticationResponse> googleAuthenticate(@RequestBody Map<String, String> request) {
-        String idToken = request.get("idToken");
-
-        if (idToken == null || idToken.trim().isEmpty()) {
-            throw GoogleAuthException.invalidToken("Google ID token is required");
-        }
-
+    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
+            @Valid @RequestBody GoogleAuthRequest request) {
         try {
-            AuthenticationResponse response = googleAuthService.verifyAndLogin(idToken);
+            AuthenticationResponse response = googleAuthService.verifyAndLogin(request.idToken());
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
             log.warn("Google authentication failed: {}", e.getMessage());
@@ -64,4 +57,3 @@ public class AuthenticationController {
         }
     }
 }
-

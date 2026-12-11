@@ -307,7 +307,8 @@ class AuthenticationIT extends IntegrationTest {
         void ignoresAuthorizationHeadersWithoutTheBearerScheme() throws Exception {
             TestUser user = register();
 
-            mvc.perform(MockMvcRequestBuilders.get("/api/v1/users/me").header("Authorization", "Basic " + user.accessToken()))
+            mvc.perform(MockMvcRequestBuilders.get("/api/v1/users/me").header("Authorization",
+                    "Basic " + user.accessToken()))
                     .andExpect(status().isUnauthorized());
         }
     }
@@ -492,15 +493,19 @@ class AuthenticationIT extends IntegrationTest {
         @Test
         void requiresAnIdToken() throws Exception {
             post(null, "/api/v1/auth/verify-google", json("idToken", "  "))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Google ID token is required"));
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.fieldErrors.idToken").value("Google ID token is required"));
             post(null, "/api/v1/auth/verify-google", json())
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors.idToken").value("Google ID token is required"));
         }
 
         /**
-         * Google's backend guide says to trust the email claim only when email_verified is true. A Google account
-         * whose email address is not verified must not get into the Shmap account that owns that address. Fails today: SCRUM-150.
+         * Google's backend guide says to trust the email claim only when email_verified
+         * is true. A Google account
+         * whose email address is not verified must not get into the Shmap account that
+         * owns that address. Fails today: SCRUM-150.
          */
         @Test
         void doesNotLogIntoAnExistingAccountWithAnUnverifiedGoogleEmail() throws Exception {
