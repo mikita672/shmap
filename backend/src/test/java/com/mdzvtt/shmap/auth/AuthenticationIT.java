@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.Map;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -307,7 +308,8 @@ class AuthenticationIT extends IntegrationTest {
         void ignoresAuthorizationHeadersWithoutTheBearerScheme() throws Exception {
             TestUser user = register();
 
-            mvc.perform(MockMvcRequestBuilders.get("/api/v1/users/me").header("Authorization", "Basic " + user.accessToken()))
+            mvc.perform(MockMvcRequestBuilders.get("/api/v1/users/me").header("Authorization",
+                    "Basic " + user.accessToken()))
                     .andExpect(status().isUnauthorized());
         }
     }
@@ -403,13 +405,19 @@ class AuthenticationIT extends IntegrationTest {
     class GoogleSignIn {
         private static final String AUDIENCE = "test-client-id.apps.googleusercontent.com";
 
-        private String payload(String email, String givenName, String familyName, String audience,
+        private String idToken(String email, String givenName, String familyName, String audience,
                 boolean emailVerified) {
-            return """
-                    {"iss":"https://accounts.google.com","aud":"%s","sub":"%s","email":"%s",
-                     "email_verified":"%s","given_name":"%s","family_name":"%s","exp":"%d"}
-                    """.formatted(audience, unique("sub"), email, emailVerified, givenName, familyName,
-                    Instant.now().plusSeconds(3600).getEpochSecond());
+            Instant now = Instant.now();
+            return googleIdTokens.sign(Map.of(
+                    "iss", "https://accounts.google.com",
+                    "aud", audience,
+                    "sub", unique("sub"),
+                    "email", email,
+                    "email_verified", emailVerified,
+                    "given_name", givenName,
+                    "family_name", familyName,
+                    "iat", now,
+                    "exp", now.plusSeconds(3600)));
         }
 
         private ResultActions verify(String idToken) throws Exception {
@@ -420,8 +428,7 @@ class AuthenticationIT extends IntegrationTest {
         void createsAnAccountForANewEmailWithAGeneratedUsername() throws Exception {
             String local = unique("G.Mail+Tag");
             String email = local + "@gmail.com";
-            String idToken = unique("idt");
-            googleTokenInfo.validToken(idToken, payload(email, "Grace", "Hopper", AUDIENCE, true));
+            String idToken = idToken(email, "Grace", "Hopper", AUDIENCE, true);
 
             ResultActions result = verify(idToken).andExpect(status().isOk());
             String token = read(result, "$.access_token");
@@ -436,8 +443,7 @@ class AuthenticationIT extends IntegrationTest {
         @Test
         void logsIntoTheExistingAccountWithTheSameEmail() throws Exception {
             TestUser user = register();
-            String idToken = unique("idt");
-            googleTokenInfo.validToken(idToken, payload(user.email().toUpperCase(), "X", "Y", AUDIENCE, true));
+            String idToken = idToken(user.email().toUpperCase(), "X", "Y", AUDIENCE, true);
 
             String token = read(verify(idToken).andExpect(status().isOk()), "$.access_token");
 
@@ -448,9 +454,7 @@ class AuthenticationIT extends IntegrationTest {
         @Test
         void addsANumberWhenTheUsernameIsTaken() throws Exception {
             TestUser existing = register();
-            String idToken = unique("idt");
-            googleTokenInfo.validToken(idToken,
-                    payload(existing.username() + "@googlemail.test", "A", "B", AUDIENCE, true));
+            String idToken = idToken(existing.username() + "@googlemail.test", "A", "B", AUDIENCE, true);
 
             String token = read(verify(idToken).andExpect(status().isOk()), "$.access_token");
 
@@ -460,9 +464,8 @@ class AuthenticationIT extends IntegrationTest {
 
         @Test
         void padsShortLocalParts() throws Exception {
-            String idToken = unique("idt");
             String domain = unique("d") + ".test";
-            googleTokenInfo.validToken(idToken, payload("x@" + domain, "A", "B", AUDIENCE, true));
+            String idToken = idToken("x@" + domain, "A", "B", AUDIENCE, true);
 
             String token = read(verify(idToken).andExpect(status().isOk()), "$.access_token");
 
@@ -479,9 +482,7 @@ class AuthenticationIT extends IntegrationTest {
 
         @Test
         void rejectsATokenForAnotherApp() throws Exception {
-            String idToken = unique("idt");
-            googleTokenInfo.validToken(idToken,
-                    payload(unique("aud") + "@gmail.com", "A", "B", "someone-elses-app", true));
+            String idToken = idToken(unique("aud") + "@gmail.com", "A", "B", "someone-elses-app", true);
 
             verify(idToken)
                     .andExpect(status().isUnauthorized())
@@ -492,21 +493,23 @@ class AuthenticationIT extends IntegrationTest {
         @Test
         void requiresAnIdToken() throws Exception {
             post(null, "/api/v1/auth/verify-google", json("idToken", "  "))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Google ID token is required"));
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.fieldErrors.idToken").value("Google ID token is required"));
             post(null, "/api/v1/auth/verify-google", json())
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors.idToken").value("Google ID token is required"));
         }
 
         /**
-         * Google's backend guide says to trust the email claim only when email_verified is true. A Google account
-         * whose email address is not verified must not get into the Shmap account that owns that address. Fails today: SCRUM-150.
+         * Google's backend guide says to trust the email claim only when email_verified
+         * is true. A Google account whose email address is not verified must not get
+         * into the Shmap account that owns that address.
          */
         @Test
         void doesNotLogIntoAnExistingAccountWithAnUnverifiedGoogleEmail() throws Exception {
             TestUser victim = register();
-            String idToken = unique("idt");
-            googleTokenInfo.validToken(idToken, payload(victim.email(), "Mallory", "M", AUDIENCE, false));
+            String idToken = idToken(victim.email(), "Mallory", "M", AUDIENCE, false);
 
             verify(idToken).andExpect(status().isUnauthorized());
         }

@@ -1,9 +1,7 @@
 package com.mdzvtt.shmap.auth;
 
-import com.mdzvtt.shmap.exception.GoogleAuthException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
@@ -16,14 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Slf4j
 public class AuthenticationController {
     private final AuthenticationService service;
+    private final GoogleIdTokens googleIdTokens;
     private final GoogleAuthService googleAuthService;
 
     @PostMapping("/register")
@@ -45,23 +41,9 @@ public class AuthenticationController {
     }
 
     @PostMapping("/verify-google")
-    public ResponseEntity<AuthenticationResponse> googleAuthenticate(@RequestBody Map<String, String> request) {
-        String idToken = request.get("idToken");
-
-        if (idToken == null || idToken.trim().isEmpty()) {
-            throw GoogleAuthException.invalidToken("Google ID token is required");
-        }
-
-        try {
-            AuthenticationResponse response = googleAuthService.verifyAndLogin(idToken);
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            log.warn("Google authentication failed: {}", e.getMessage());
-            throw GoogleAuthException.invalidToken("Invalid Google authentication token");
-        } catch (Exception e) {
-            log.error("Google authentication error", e);
-            throw GoogleAuthException.failed("Google authentication failed");
-        }
+    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
+            @Valid @RequestBody GoogleAuthRequest request) {
+        GoogleIdentity identity = googleIdTokens.verify(request.idToken());
+        return ResponseEntity.ok(googleAuthService.login(identity));
     }
 }
-
