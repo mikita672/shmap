@@ -1,4 +1,3 @@
-import axios from "axios";
 import { apiClient } from "@/lib/api/client";
 
 export interface PhotonProperties {
@@ -71,15 +70,8 @@ export interface PlaceDetails {
 export interface ReverseGeocodingOptions {
   lat: number;
   lon: number;
-  lang?: string;
+  lang?: PlaceLanguage;
 }
-
-const PHOTON_BASE_URL = "https://photon.komoot.io";
-
-const photonClient = axios.create({
-  baseURL: PHOTON_BASE_URL,
-  timeout: 5000,
-});
 
 export async function searchPlaces(
   options: GeocodingSearchOptions,
@@ -399,9 +391,10 @@ export async function reverseGeocode(
 ): Promise<PlaceDetails | null> {
   const { lat, lon, lang = "en" } = options;
 
-  const { data } = await photonClient.get<PhotonResponse>("/reverse", {
-    params: { lat, lon, lang, limit: 1 },
-  });
+  const { data } = await apiClient.get<PhotonResponse>(
+    "/api/v1/places/reverse",
+    { params: { lat, lon, lang } },
+  );
 
   const feature = data.features?.[0];
   if (!feature) return null;

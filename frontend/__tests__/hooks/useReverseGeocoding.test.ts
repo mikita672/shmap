@@ -68,14 +68,14 @@ describe("useReverseGeocoding", () => {
     jest.mocked(reverseGeocode).mockResolvedValue(PLACE);
 
     const { result } = await renderHookWithProviders(() =>
-      useReverseGeocoding({ lat: 52.1, lon: 21.1 }, { lang: "pl" }),
+      useReverseGeocoding({ lat: 52.1, lon: 21.1 }, { lang: "de" }),
     );
 
     await waitFor(() => expect(result.current.place).toEqual(PLACE));
     expect(reverseGeocode).toHaveBeenCalledWith({
       lat: 52.1,
       lon: 21.1,
-      lang: "pl",
+      lang: "de",
     });
   });
 

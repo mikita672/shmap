@@ -1,32 +1,26 @@
-import axios, {
+import {
   AxiosError,
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
 
 import { apiClient } from "@/lib/api/client";
-import type * as GeocodingModule from "@/lib/api/geocoding";
+import * as geocoding from "@/lib/api/geocoding";
 import { API_BASE_URL } from "@/lib/config";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
 type Server = jest.Mock<Promise<AxiosResponse>, [InternalAxiosRequestConfig]>;
 
-/**
- * One fake server answers both clients. Search goes through the shared apiClient, which
- * takes an adapter directly. photonClient (reverse) is not exported and copies
- * `axios.defaults.adapter` when it is created, so the module is required after pointing
- * the default adapter at the fake server.
- */
 const server: Server = jest.fn();
-let geocoding: typeof GeocodingModule;
+let originalAdapter: typeof apiClient.defaults.adapter;
 
 beforeAll(() => {
+  originalAdapter = apiClient.defaults.adapter;
   apiClient.defaults.adapter = (config) => server(config);
-  const previous = axios.defaults.adapter;
-  axios.defaults.adapter = (config) => server(config);
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded after the fake adapter is set
-  geocoding = require("@/lib/api/geocoding");
-  axios.defaults.adapter = previous;
+});
+
+afterAll(() => {
+  apiClient.defaults.adapter = originalAdapter;
 });
 
 function reply(
@@ -54,9 +48,9 @@ function reply(
 }
 
 function feature(
-  properties: Partial<GeocodingModule.PhotonProperties> = {},
+  properties: Partial<geocoding.PhotonProperties> = {},
   coordinates: [number, number] = [21.0122, 52.2297],
-): GeocodingModule.PhotonFeature {
+): geocoding.PhotonFeature {
   return {
     geometry: { coordinates },
     properties: {
@@ -170,28 +164,28 @@ describe("searchPlaces", () => {
 });
 
 describe("reverseGeocode", () => {
-  it("asks Photon for one English result at the point", async () => {
+  it("asks the backend for the English place at the point", async () => {
     await geocoding.reverseGeocode({ lat: 52.2297, lon: 21.0122 });
 
     const config = lastRequest();
-    expect(config.url).toBe("/reverse");
-    expect(config.params).toEqual({
-      lat: 52.2297,
-      lon: 21.0122,
-      lang: "en",
-      limit: 1,
-    });
+    expect(config.baseURL).toBe(API_BASE_URL);
+    expect(config.url).toBe("/api/v1/places/reverse");
+    expect(config.method).toBe("get");
+    expect(config.params).toEqual({ lat: 52.2297, lon: 21.0122, lang: "en" });
+  });
+
+  it("sends the app's access token to the backend", async () => {
+    secureStoreValues.set("access_token", "secret-access");
+
+    await geocoding.reverseGeocode({ lat: 1, lon: 2 });
+
+    expect(lastRequest().headers.Authorization).toBe("Bearer secret-access");
   });
 
   it("sends the requested language", async () => {
-    await geocoding.reverseGeocode({ lat: 1, lon: 2, lang: "pl" });
+    await geocoding.reverseGeocode({ lat: 1, lon: 2, lang: "de" });
 
-    expect(lastRequest().params).toEqual({
-      lat: 1,
-      lon: 2,
-      lang: "pl",
-      limit: 1,
-    });
+    expect(lastRequest().params).toEqual({ lat: 1, lon: 2, lang: "de" });
   });
 
   it("returns the details of the first feature at the requested point", async () => {
@@ -234,13 +228,13 @@ describe("reverseGeocode", () => {
     ).resolves.toBeNull();
   });
 
-  it("rejects when Photon fails", async () => {
-    server.mockImplementationOnce(async (config) => reply(config, {}, 500));
+  it("rejects when the backend fails", async () => {
+    server.mockImplementationOnce(async (config) => reply(config, {}, 503));
 
     await expect(
       geocoding.reverseGeocode({ lat: 1, lon: 2 }),
     ).rejects.toMatchObject({
-      response: { status: 500 },
+      response: { status: 503 },
     });
   });
 });

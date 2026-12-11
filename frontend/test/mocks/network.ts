@@ -4,9 +4,9 @@
  * API call a test forgot to mock fails at once with a clear message instead of hanging.
  *
  * To answer requests in a test, mock the API module (e.g. jest.mock("@/lib/api/chats"))
- * or give the instance an adapter: `apiClient.defaults.adapter = jest.fn(...)`. For
- * instances that are not exported (refreshClient in lib/api/client.ts, photonClient in
- * lib/api/geocoding.ts), set `axios.defaults.adapter` before the module is first required.
+ * or give the instance an adapter: `apiClient.defaults.adapter = jest.fn(...)`. For an
+ * instance that is not exported (refreshClient in lib/api/client.ts), set
+ * `axios.defaults.adapter` before the module is first required.
  */
 import type { InternalAxiosRequestConfig } from "axios";
 
