@@ -1,0 +1,78 @@
+package com.mdzvtt.shmap.auth;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtAudienceValidator;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.stereotype.Component;
+
+import com.mdzvtt.shmap.exception.GoogleAuthException;
+import com.mdzvtt.shmap.user.UserIdentifiers;
+import com.mdzvtt.shmap.user.UserNames;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Component
+@Slf4j
+public class GoogleIdTokens {
+    private static final Set<String> GOOGLE_ISSUERS = Set.of("accounts.google.com", "https://accounts.google.com");
+    private static final String INVALID_TOKEN_MESSAGE = "Invalid Google authentication token";
+
+    private final NimbusJwtDecoder decoder;
+
+    public GoogleIdTokens(JWKSource<SecurityContext> googleJwkSource, GoogleProperties googleProperties) {
+        this.decoder = NimbusJwtDecoder.withJwkSource(googleJwkSource)
+                .jwsAlgorithm(SignatureAlgorithm.RS256)
+                .build();
+        this.decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(
+                new JwtClaimValidator<String>(JwtClaimNames.ISS, GOOGLE_ISSUERS::contains),
+                new JwtAudienceValidator(googleProperties.clientId()))));
+    }
+
+    public GoogleIdentity verify(String idToken) {
+        return toIdentity(decode(idToken));
+    }
+
+    private Jwt decode(String idToken) {
+        try {
+            return decoder.decode(idToken);
+        } catch (BadJwtException e) {
+            log.warn("Google ID token rejected: {}", e.getMessage());
+            throw GoogleAuthException.invalidToken(INVALID_TOKEN_MESSAGE);
+        } catch (JwtException e) {
+            log.warn("Google signing keys are unavailable", e);
+            throw GoogleAuthException.unavailable();
+        }
+    }
+
+    private GoogleIdentity toIdentity(Jwt jwt) {
+        String email = UserIdentifiers.normalizeEmail(jwt.getClaimAsString("email"));
+        String firstName = jwt.getClaimAsString("given_name");
+        String lastName = Objects.requireNonNullElse(jwt.getClaimAsString("family_name"), "");
+
+        if (firstName == null) {
+            String name = jwt.getClaimAsString("name");
+            if (name != null) {
+                String[] parts = name.split(" ", 2);
+                firstName = parts[0];
+                lastName = parts.length > 1 ? parts[1] : "";
+            } else {
+                firstName = "";
+                lastName = "";
+            }
+        }
+
+        return new GoogleIdentity(email, UserNames.stripAndCap(firstName), UserNames.stripAndCap(lastName));
+    }
+}

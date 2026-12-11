@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequiredArgsConstructor
 public class AuthenticationController {
     private final AuthenticationService service;
+    private final GoogleIdTokens googleIdTokens;
     private final GoogleAuthService googleAuthService;
 
     @PostMapping("/register")
@@ -42,6 +43,7 @@ public class AuthenticationController {
     @PostMapping("/verify-google")
     public ResponseEntity<AuthenticationResponse> googleAuthenticate(
             @Valid @RequestBody GoogleAuthRequest request) {
-        return ResponseEntity.ok(googleAuthService.verifyAndLogin(request.idToken()));
+        GoogleIdentity identity = googleIdTokens.verify(request.idToken());
+        return ResponseEntity.ok(googleAuthService.login(identity));
     }
 }
