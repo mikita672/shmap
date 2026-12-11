@@ -210,7 +210,7 @@ class ExternalClientsWireIT {
     }
 
     @Test
-    void photonGetsTheFiltersAsQueryParametersAndAUserAgent() {
+    void photonGetsTheFiltersAsQueryParametersTheKeyAndAUserAgent() {
         stub("/photon/api", 200, """
                 {"type":"FeatureCollection","features":[{"type":"Feature",
                   "geometry":{"type":"Point","coordinates":[19.9366,50.0614]},
@@ -229,6 +229,7 @@ class ExternalClientsWireIT {
         Recorded request = only();
         assertThat(request.method()).isEqualTo("GET");
         assertThat(request.header("User-Agent")).isEqualTo("shmap-backend");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
         assertThat(request.header("Accept")).contains("application/json");
         assertThat(java.net.URLDecoder.decode(request.query(), StandardCharsets.UTF_8))
                 .contains("include=osm.leisure.park,osm.leisure.garden")
