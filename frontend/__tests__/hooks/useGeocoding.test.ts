@@ -102,6 +102,17 @@ describe("useGeocoding", () => {
     });
   });
 
+  it("says when the query is ahead of the last search", async () => {
+    const { result, rerender } = await renderGeocoding({ query: "cafe" });
+    expect(result.current.isDebouncing).toBe(false);
+
+    await rerender({ query: "cafes" });
+    expect(result.current.isDebouncing).toBe(true);
+
+    await act(() => jest.advanceTimersByTime(350));
+    expect(result.current.isDebouncing).toBe(false);
+  });
+
   it("returns no results while inactive, even when they are cached", async () => {
     const queryClient = createTestQueryClient();
     const { result, rerender } = await renderGeocoding(

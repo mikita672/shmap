@@ -67,7 +67,7 @@ export function MapSearchBar({
     router.back();
   }, [router]);
 
-  const { results, isSearching, error, searchNow } = useGeocoding(
+  const { results, isSearching, isDebouncing, error, searchNow } = useGeocoding(
     query,
     mapCenter,
     isFocused,
@@ -315,20 +315,23 @@ export function MapSearchBar({
               />
             )}
 
-            {showResults && !isSearching && results.length === 0 && (
-              <View className="px-4 py-6 items-center">
-                <Ionicons
-                  name={error ? "alert-circle-outline" : "search-outline"}
-                  size={24}
-                  className="text-on-surface-muted mb-2"
-                />
-                <Text className="text-on-surface-muted text-sm text-center">
-                  {error
-                    ? getErrorMessage(error, SEARCH_FAILED_MESSAGE)
-                    : "No results found"}
-                </Text>
-              </View>
-            )}
+            {showResults &&
+              !isSearching &&
+              !isDebouncing &&
+              results.length === 0 && (
+                <View className="px-4 py-6 items-center">
+                  <Ionicons
+                    name={error ? "alert-circle-outline" : "search-outline"}
+                    size={24}
+                    className="text-on-surface-muted mb-2"
+                  />
+                  <Text className="text-on-surface-muted text-sm text-center">
+                    {error
+                      ? getErrorMessage(error, SEARCH_FAILED_MESSAGE)
+                      : "No results found"}
+                  </Text>
+                </View>
+              )}
           </View>
         )}
       </View>

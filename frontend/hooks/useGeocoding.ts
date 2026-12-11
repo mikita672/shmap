@@ -52,6 +52,7 @@ export function useGeocoding(
   return {
     results: enabled ? (data ?? []) : ([] as SearchPlace[]),
     isSearching: enabled && isFetching,
+    isDebouncing: query !== debouncedQuery,
     error,
     searchNow,
   };

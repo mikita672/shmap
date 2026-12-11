@@ -344,6 +344,26 @@ describe("MapSearchBar", () => {
       expect(screen.queryByText("No results found")).toBeNull();
     });
 
+    it("hides the last answer while the user types another query", async () => {
+      jest.mocked(searchPlaces).mockRejectedValueOnce(networkError());
+      await renderWithProviders(<Harness />);
+
+      await focus();
+      await type("cafe");
+      await debounce();
+      expect(screen.getByText(/Unable to connect/)).toBeOnTheScreen();
+
+      await type("museum");
+      expect(screen.queryByText(/Unable to connect/)).toBeNull();
+      expect(screen.queryByText("No results found")).toBeNull();
+
+      await debounce();
+      expect(searchPlaces).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: "museum" }),
+      );
+      expect(screen.getByText("No results found")).toBeOnTheScreen();
+    });
+
     it("keeps the spinner while retrying and shows the error after the last try", async () => {
       const queryClient = createTestQueryClient();
       queryClient.setQueryDefaults(["geocoding"], { retry: 2 });
