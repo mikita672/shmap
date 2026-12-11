@@ -42,12 +42,17 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 /**
- * Base class of the integration tests: the whole application on a random port with real PostgreSQL and Redis
- * (Testcontainers). Every outside service (AI, Photon, openrouteservice, Expo, S3, Resend, Google) is replaced, so
- * the tests never reach the internet. All subclasses share one cached context, so no subclass may add its own
+ * Base class of the integration tests: the whole application on a random port
+ * with real PostgreSQL and Redis
+ * (Testcontainers). Every outside service (AI, Photon, openrouteservice, Expo,
+ * S3, Resend, Google) is replaced, so
+ * the tests never reach the internet. All subclasses share one cached context,
+ * so no subclass may add its own
  * bean overrides or properties.
  *
- * <p>Tests don't clean the database. Each test creates its own users with unique names and only looks at data
+ * <p>
+ * Tests don't clean the database. Each test creates its own users with unique
+ * names and only looks at data
  * those users can reach, so tests stay independent and can run in any order.
  */
 @ActiveProfiles("test")
@@ -82,16 +87,21 @@ public abstract class IntegrationTest {
     @Autowired
     protected StringRedisTemplate redis;
     @Autowired
-    protected FakeGoogleTokenInfo googleTokenInfo;
+    protected FakeGoogleIdTokens googleIdTokens;
     @LocalServerPort
     protected int port;
 
-    /** A name no other test uses, such as {@code u4k2j17}: lowercase letters and digits only. */
+    /**
+     * A name no other test uses, such as {@code u4k2j17}: lowercase letters and
+     * digits only.
+     */
     protected static String unique(String prefix) {
         return prefix + RUN + SEQUENCE.incrementAndGet();
     }
 
-    /** A made-up client IP, so per-IP rate limits of one test don't affect another. */
+    /**
+     * A made-up client IP, so per-IP rate limits of one test don't affect another.
+     */
     protected static String uniqueIp() {
         int n = SEQUENCE.incrementAndGet();
         return "10." + ((n >> 16) & 0xff) + "." + ((n >> 8) & 0xff) + "." + (n & 0xff);
@@ -119,7 +129,10 @@ public abstract class IntegrationTest {
         return perform(MockMvcRequestBuilders.delete(uri, vars), as, null);
     }
 
-    /** Sends the request with the user's access token (none when {@code as} is null) and a JSON body. */
+    /**
+     * Sends the request with the user's access token (none when {@code as} is null)
+     * and a JSON body.
+     */
     protected ResultActions perform(MockHttpServletRequestBuilder request, TestUser as, Object body)
             throws Exception {
         if (as != null) {
@@ -153,7 +166,10 @@ public abstract class IntegrationTest {
         return result.andReturn().getResponse().getContentAsString();
     }
 
-    /** Builds a JSON object from alternating keys and values; unlike Map.of it keeps nulls. */
+    /**
+     * Builds a JSON object from alternating keys and values; unlike Map.of it keeps
+     * nulls.
+     */
     protected static Map<String, Object> json(Object... keysAndValues) {
         Map<String, Object> map = new LinkedHashMap<>();
         for (int i = 0; i < keysAndValues.length; i += 2) {
@@ -204,7 +220,8 @@ public abstract class IntegrationTest {
         patch(user, "/api/v1/users/me", json("friendsListHidden", true)).andExpect(status().isOk());
     }
 
-    // ---------------------------------------------------------------- friends and blocks
+    // ---------------------------------------------------------------- friends and
+    // blocks
 
     protected long sendFriendRequest(TestUser from, TestUser to) throws Exception {
         return readLong(post(from, "/api/v1/friend-requests", json("receiverId", to.id()))
@@ -274,7 +291,8 @@ public abstract class IntegrationTest {
     }
 
     /**
-     * A finished route in a new group of {@code owner} and {@code members} (all must be friends of the owner), with
+     * A finished route in a new group of {@code owner} and {@code members} (all
+     * must be friends of the owner), with
      * two stops; every member took part.
      */
     protected long finishedRoute(TestUser owner, String visibility, TestUser... members) throws Exception {
