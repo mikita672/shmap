@@ -31,8 +31,7 @@ function feature(
   coordinates: [number, number] = [21.0067, 52.2319],
 ): PhotonFeature {
   return {
-    type: "Feature",
-    geometry: { type: "Point", coordinates },
+    geometry: { coordinates },
     properties: {
       osm_id: 1,
       osm_type: "N",

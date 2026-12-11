@@ -13,8 +13,7 @@ jest.mock("@/lib/api/geocoding", () => ({
 
 function feature(osmId: number, name: string): PhotonFeature {
   return {
-    type: "Feature",
-    geometry: { type: "Point", coordinates: [21.01, 52.23] },
+    geometry: { coordinates: [21.01, 52.23] },
     properties: {
       osm_id: osmId,
       osm_type: "N",
