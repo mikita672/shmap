@@ -3,6 +3,7 @@ import { useSegments } from "expo-router";
 import { useProfileScope } from "@/hooks/useProfileScope";
 import { renderHookWithProviders } from "@/test/utils";
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
 describe("useProfileScope", () => {

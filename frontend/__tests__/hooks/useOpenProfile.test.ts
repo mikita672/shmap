@@ -6,6 +6,7 @@ import { getMe } from "@/lib/api/users";
 import { makeProfile, makeUser } from "@/test/fixtures";
 import { createTestQueryClient, renderHookWithProviders } from "@/test/utils";
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/users");
 

@@ -28,6 +28,7 @@ import { createTestQueryClient, flushPromises, renderHookWithProviders } from "@
 import { refocus } from "./focus.helpers";
 
 jest.mock("@/lib/api/profiles");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("./focus.helpers").expoRouterWithRefocus);
 
 const anna = makePublicProfile({ user: makeUser({ username: "anna" }) });

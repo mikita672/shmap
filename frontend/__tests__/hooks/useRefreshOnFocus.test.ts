@@ -3,6 +3,7 @@ import { renderHookWithProviders } from "@/test/utils";
 
 import { refocus } from "./focus.helpers";
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("./focus.helpers").expoRouterWithRefocus);
 
 describe("useRefreshOnFocus", () => {

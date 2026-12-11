@@ -3,6 +3,7 @@
  * Only native libraries are mocked here, with the mocks their authors publish where one
  * exists. App modules are never mocked globally.
  */
+/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories are hoisted above the imports, so they load their mocks with require. */
 import { timeoutManager } from "@tanstack/react-query";
 import { configure } from "@testing-library/react-native";
 import axios from "axios";

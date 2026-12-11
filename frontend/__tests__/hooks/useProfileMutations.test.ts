@@ -39,7 +39,9 @@ import {
 
 jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/upload");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-image-manipulator", () => require("./avatar.helpers").imageManipulatorMock);
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-file-system", () => require("./avatar.helpers").fileSystemMock);
 
 const before = makeProfile();
