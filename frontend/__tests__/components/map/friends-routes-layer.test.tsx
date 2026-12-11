@@ -19,7 +19,7 @@ const newest = makeFeedRoute({ id: 1, name: "Newest" });
 const dashed = makeFeedRoute({
   id: 2,
   name: "Planned only",
-  path: makeEmptyPath("FAILED"),
+  path: makeEmptyPath("UNAVAILABLE"),
 });
 const oldest = makeFeedRoute({ id: 3, name: "Oldest" });
 

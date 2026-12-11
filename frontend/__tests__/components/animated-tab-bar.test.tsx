@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text, type ColorValue } from "react-native";
 import { fireEvent, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 
@@ -16,8 +16,18 @@ interface Tab {
 }
 
 function iconFor(name: string) {
-  return function TabIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
-    return <Text testID={`icon-${name}`}>{`${name} ${focused ? "on" : "off"} ${color} ${size}`}</Text>;
+  return function TabIcon({
+    focused,
+    color,
+    size,
+  }: {
+    focused: boolean;
+    color: ColorValue;
+    size: number;
+  }) {
+    return (
+      <Text testID={`icon-${name}`}>{`${name} ${focused ? "on" : "off"} ${String(color)} ${size}`}</Text>
+    );
   };
 }
 

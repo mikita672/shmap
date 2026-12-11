@@ -1,7 +1,8 @@
 import React, { createRef } from "react";
 import { Keyboard, Text } from "react-native";
-import { act, fireEvent, screen, type TestInstance } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import { getAnimatedStyle } from "react-native-reanimated";
+import type { TestInstance } from "test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { PlaceMap, type PlaceMapHandle } from "@/components/place-map";
