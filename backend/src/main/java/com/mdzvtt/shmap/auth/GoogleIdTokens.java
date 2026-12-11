@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import com.mdzvtt.shmap.exception.GoogleAuthException;
 import com.mdzvtt.shmap.user.UserIdentifiers;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 public class GoogleIdTokens {
     private static final Set<String> GOOGLE_ISSUERS = Set.of("accounts.google.com", "https://accounts.google.com");
     private static final String INVALID_TOKEN_MESSAGE = "Invalid Google authentication token";
+    private static final String UNVERIFIED_EMAIL_MESSAGE = "Google hasn't verified this email address";
 
     private final NimbusJwtDecoder decoder;
 
@@ -41,7 +43,9 @@ public class GoogleIdTokens {
     }
 
     public GoogleIdentity verify(String idToken) {
-        return toIdentity(decode(idToken));
+        Jwt jwt = decode(idToken);
+        requireVerifiedEmail(jwt);
+        return toIdentity(jwt);
     }
 
     private Jwt decode(String idToken) {
@@ -53,6 +57,17 @@ public class GoogleIdTokens {
         } catch (JwtException e) {
             log.warn("Google signing keys are unavailable", e);
             throw GoogleAuthException.unavailable();
+        }
+    }
+
+    private void requireVerifiedEmail(Jwt jwt) {
+        if (!StringUtils.hasText(jwt.getClaimAsString("email"))) {
+            log.warn("Google ID token has no email");
+            throw GoogleAuthException.invalidToken(INVALID_TOKEN_MESSAGE);
+        }
+        if (!Boolean.TRUE.equals(jwt.getClaim("email_verified"))) {
+            log.warn("Google ID token has an unverified email");
+            throw GoogleAuthException.invalidToken(UNVERIFIED_EMAIL_MESSAGE);
         }
     }
 

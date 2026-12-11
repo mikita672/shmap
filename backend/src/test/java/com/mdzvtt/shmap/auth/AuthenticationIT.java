@@ -503,9 +503,8 @@ class AuthenticationIT extends IntegrationTest {
 
         /**
          * Google's backend guide says to trust the email claim only when email_verified
-         * is true. A Google account
-         * whose email address is not verified must not get into the Shmap account that
-         * owns that address. Fails today: SCRUM-150.
+         * is true. A Google account whose email address is not verified must not get
+         * into the Shmap account that owns that address.
          */
         @Test
         void doesNotLogIntoAnExistingAccountWithAnUnverifiedGoogleEmail() throws Exception {
