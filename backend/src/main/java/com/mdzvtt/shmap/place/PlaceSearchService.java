@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class PlaceSearchService {
     static final int MIN_QUERY_LENGTH = 2;
+    private static final int REVERSE_LIMIT = 1;
 
     private final PhotonApi photon;
 
@@ -31,6 +32,10 @@ public class PlaceSearchService {
             throw new InvalidPlaceSearchException("Give both lat and lon, or neither", lat == null ? "lat" : "lon");
         }
         return call("search", () -> photon.searchText(text, lat, lon, limit, lang));
+    }
+
+    public PhotonResponse reverse(double lat, double lon, String lang) {
+        return call("reverse", () -> photon.reverse(lat, lon, REVERSE_LIMIT, lang));
     }
 
     private PhotonResponse call(String action, Supplier<PhotonResponse> request) {

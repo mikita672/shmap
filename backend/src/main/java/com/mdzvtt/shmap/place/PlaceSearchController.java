@@ -22,6 +22,7 @@ public class PlaceSearchController {
     private static final String LONGITUDE_RANGE = "Longitude must be between -180 and 180";
     private static final String LIMIT_RANGE = "Limit must be between 1 and 10";
     private static final String LANGUAGES = "default|de|en|fr";
+    private static final String LANGUAGE_LIST = "Language must be one of default, de, en, fr";
 
     private final PlaceSearchService placeSearchService;
 
@@ -31,7 +32,15 @@ public class PlaceSearchController {
             @RequestParam(required = false) @DecimalMin(value = "-90", message = LATITUDE_RANGE) @DecimalMax(value = "90", message = LATITUDE_RANGE) Double lat,
             @RequestParam(required = false) @DecimalMin(value = "-180", message = LONGITUDE_RANGE) @DecimalMax(value = "180", message = LONGITUDE_RANGE) Double lon,
             @RequestParam(defaultValue = "5") @Min(value = 1, message = LIMIT_RANGE) @Max(value = 10, message = LIMIT_RANGE) int limit,
-            @RequestParam(defaultValue = "en") @Pattern(regexp = LANGUAGES, message = "Language must be one of default, de, en, fr") String lang) {
+            @RequestParam(defaultValue = "en") @Pattern(regexp = LANGUAGES, message = LANGUAGE_LIST) String lang) {
         return placeSearchService.search(q, lat, lon, limit, lang);
+    }
+
+    @GetMapping("/reverse")
+    public PhotonResponse reverse(
+            @RequestParam @DecimalMin(value = "-90", message = LATITUDE_RANGE) @DecimalMax(value = "90", message = LATITUDE_RANGE) double lat,
+            @RequestParam @DecimalMin(value = "-180", message = LONGITUDE_RANGE) @DecimalMax(value = "180", message = LONGITUDE_RANGE) double lon,
+            @RequestParam(defaultValue = "en") @Pattern(regexp = LANGUAGES, message = LANGUAGE_LIST) String lang) {
+        return placeSearchService.reverse(lat, lon, lang);
     }
 }
