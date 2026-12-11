@@ -1,0 +1,358 @@
+import React from "react";
+import { Text } from "react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { Gesture, State } from "react-native-gesture-handler";
+import { fireGestureHandler } from "react-native-gesture-handler/jest-utils";
+import {
+  getAnimatedStyle,
+  makeMutable,
+  type SharedValue,
+} from "react-native-reanimated";
+
+import { PlaceDetailsSheet } from "@/components/place-details-sheet";
+import type { PlaceDetails } from "@/lib/api/geocoding";
+import { renderWithProviders } from "@/test/utils";
+
+type Props = React.ComponentProps<typeof PlaceDetailsSheet>;
+
+const place: PlaceDetails = {
+  id: "N1",
+  name: "Cafe Nowy Swiat",
+  displayName: "Nowy Swiat 1, Warszawa",
+  category: "Café",
+  osmKey: "amenity",
+  osmValue: "cafe",
+  street: "Nowy Świat",
+  housenumber: "1",
+  latitude: 52.2319,
+  longitude: 21.0067,
+};
+
+function makeProps(overrides: Partial<Props> = {}): Props {
+  return {
+    visible: true,
+    place,
+    isLoading: false,
+    isError: false,
+    onClose: jest.fn(),
+    onRetry: jest.fn(),
+    ...overrides,
+  };
+}
+
+/** The animated sheet: it measures its own height and slides by translateY. */
+const sheet = () => screen.root!;
+const translateY = () =>
+  (getAnimatedStyle(sheet()).transform as { translateY: number }[])[0]
+    .translateY;
+
+async function settle(ms = 2000) {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
+async function measure(height: number) {
+  await fireEvent.layout(sheet(), { width: 320, height });
+}
+
+describe("PlaceDetailsSheet content", () => {
+  it("shows the place with the default Copy and Share actions", async () => {
+    const props = makeProps({ renderPrimaryAction: () => <Text>Send</Text> });
+    await renderWithProviders(<PlaceDetailsSheet {...props} />);
+
+    expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
+    expect(screen.getByText("Café")).toBeOnTheScreen();
+    expect(screen.getByText("Nowy Świat 1")).toBeOnTheScreen();
+    expect(screen.getByText("Send")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Copy place info" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Share place" }),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dismiss place details" }),
+    );
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders custom actions instead of the defaults", async () => {
+    const renderActions = jest.fn((p: PlaceDetails) => (
+      <Text>{`Add ${p.name}`}</Text>
+    ));
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps({ renderActions })} />,
+    );
+
+    expect(screen.getByText("Add Cafe Nowy Swiat")).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: "Copy place info" }),
+    ).toBeNull();
+  });
+
+  it("shows a skeleton without text while the first place loads", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps({ place: null, isLoading: true })} />,
+    );
+
+    expect(screen.queryByText(/.+/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("keeps showing the place while it refreshes", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps({ isLoading: true })} />,
+    );
+
+    expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
+  });
+
+  it("shows an error with a Retry button", async () => {
+    const props = makeProps({ place: null, isError: true });
+    await renderWithProviders(<PlaceDetailsSheet {...props} />);
+
+    expect(
+      screen.getByText(/Could not load place details\./),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+
+    expect(props.onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("is empty when there is nothing to show", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps({ place: null })} />,
+    );
+
+    expect(screen.queryByText(/.+/)).toBeNull();
+  });
+});
+
+describe("PlaceDetailsSheet position", () => {
+  let offset: SharedValue<number>;
+  let panSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    offset = makeMutable(0);
+    panSpy = jest.spyOn(Gesture, "Pan");
+  });
+
+  /** The pan gesture from the latest render. */
+  const pan = () => panSpy.mock.results[panSpy.mock.results.length - 1].value;
+
+  function drag(translationY: number, velocityY: number) {
+    fireGestureHandler(pan(), [
+      { state: State.BEGAN, translationY: 0 },
+      // The first ACTIVE event starts the gesture, the next ones are updates.
+      { state: State.ACTIVE, translationY: 0 },
+      { state: State.ACTIVE, translationY },
+      { state: State.END, translationY, velocityY },
+    ]);
+  }
+
+  it("starts off screen before it is measured", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+
+    expect(translateY()).toBe(1000);
+  });
+
+  it("opens minimized, showing its top 140 px", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(260, 0);
+    expect(offset.value).toBeCloseTo(140, 0);
+  });
+
+  it("opens fully when asked to", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet
+        {...makeProps({ opensExpanded: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(400);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(0, 0);
+    expect(offset.value).toBeCloseTo(400, 0);
+  });
+
+  it("stays hidden when measured while closed, then slides in when shown", async () => {
+    const view = await renderWithProviders(
+      <PlaceDetailsSheet
+        {...makeProps({ visible: false })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(400);
+    await settle();
+    expect(translateY()).toBe(400);
+    expect(offset.value).toBe(0);
+
+    await view.rerender(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await settle();
+    expect(offset.value).toBeCloseTo(140, 0);
+
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ opensExpanded: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await settle();
+    expect(offset.value).toBeCloseTo(400, 0);
+  });
+
+  it("slides out by its height when closed", async () => {
+    const view = await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ visible: false })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await settle();
+
+    expect(translateY()).toBe(400);
+    expect(offset.value).toBe(0);
+  });
+
+  it("slides out of the default distance when closed before it was measured", async () => {
+    const view = await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} />,
+    );
+
+    await view.rerender(
+      <PlaceDetailsSheet {...makeProps({ visible: false })} />,
+    );
+    await settle();
+
+    expect(translateY()).toBe(1000);
+  });
+
+  it("stays minimized when its content grows", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    await measure(500);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(360, 0);
+    expect(offset.value).toBeCloseTo(140, 0);
+  });
+
+  it("stays expanded when its content grows after the user expanded it", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+    drag(-300, -500);
+    await settle();
+    expect(translateY()).toBeCloseTo(0, 0);
+
+    await measure(500);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(0, 0);
+    expect(offset.value).toBeCloseTo(500, 0);
+  });
+
+  it("does not re-snap on resize when it opens expanded", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet
+        {...makeProps({ opensExpanded: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(400);
+    await settle();
+    await measure(500);
+    await settle();
+
+    expect(offset.value).toBeCloseTo(500, 0);
+  });
+
+  it("expands when dragged up past half way", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    drag(-200, 0);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(0, 0);
+  });
+
+  it("falls back to minimized after a short drag up", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    drag(-50, 0);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(260, 0);
+  });
+
+  it("resists being dragged below the minimized position and springs back", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    fireGestureHandler(pan(), [
+      { state: State.BEGAN, translationY: 0 },
+      { state: State.ACTIVE, translationY: 0 },
+      { state: State.ACTIVE, translationY: 100 },
+    ]);
+    // Only a fifth of the overscroll is applied.
+    expect(translateY()).toBeCloseTo(280, 0);
+
+    fireGestureHandler(pan(), [
+      { state: State.END, translationY: 100, velocityY: 0 },
+    ]);
+    await settle();
+    expect(translateY()).toBeCloseTo(260, 0);
+  });
+
+  it("never drags above the top", async () => {
+    await renderWithProviders(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    fireGestureHandler(pan(), [
+      { state: State.BEGAN, translationY: 0 },
+      { state: State.ACTIVE, translationY: 0 },
+      { state: State.ACTIVE, translationY: -900 },
+    ]);
+
+    expect(translateY()).toBe(0);
+  });
+});
