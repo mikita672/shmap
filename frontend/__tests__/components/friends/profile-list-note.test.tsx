@@ -1,10 +1,14 @@
 import { act, screen, userEvent } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { Text } from "react-native";
 
 import { ProfileListNote } from "@/components/friends/profile-list-note";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
 import { getScrollView } from "./friends.helpers";
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 describe("ProfileListNote", () => {
   it("shows its children", async () => {

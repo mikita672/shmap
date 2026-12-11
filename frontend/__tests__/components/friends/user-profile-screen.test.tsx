@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { router, useLocalSearchParams, useSegments } from "expo-router";
 
 import { UserProfileScreen } from "@/components/friends/user-profile-screen";
@@ -31,6 +32,9 @@ jest.mock("@/lib/api/friends");
 jest.mock("@/lib/api/friend-requests");
 jest.mock("@/lib/api/blocks");
 jest.mock("@/lib/api/chats");
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 const anna = makeUser({
   id: 2,

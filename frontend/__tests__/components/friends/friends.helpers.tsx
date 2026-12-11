@@ -81,11 +81,14 @@ export function createNoDelayQueryClient() {
 }
 
 /**
- * Waits until no mutation runs and React Query has delivered the last observer
- * notification (it batches them with a zero-delay timeout), so a test does not end
- * with a pending state update.
+ * Ends a test cleanly: waits for running mutations, cancels queries still fetching and
+ * lets React Query deliver its last observer notification (it batches them with a
+ * zero-delay timeout) inside act, so no state update lands after the test.
  */
-export async function settleMutations(queryClient: QueryClient) {
+export async function settleQueryClient(queryClient: QueryClient) {
   await waitFor(() => expect(queryClient.isMutating()).toBe(0));
-  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  await act(async () => {
+    await queryClient.cancelQueries();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
 }

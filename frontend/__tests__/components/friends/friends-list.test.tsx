@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { router } from "expo-router";
 import type { AxiosResponse } from "axios";
 
@@ -7,14 +8,17 @@ import { openDirectChat } from "@/lib/api/chats";
 import { getFriends } from "@/lib/api/friends";
 import type { ChatResponse, FriendResponse } from "@/lib/types/api";
 import { axiosError, axiosResponse, makeChat, makeFriend, makeUser } from "@/test/fixtures";
-import { renderWithProviders } from "@/test/utils";
+import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
-import { deferred, getScrollView, isSpinnerShown } from "./friends.helpers";
+import { deferred, getScrollView, isSpinnerShown, settleQueryClient } from "./friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/friends");
 jest.mock("@/lib/api/chats");
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 const anna = makeFriend({
   user: makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" }),
@@ -38,9 +42,15 @@ function props(overrides: Partial<FriendsListProps> = {}): FriendsListProps {
   };
 }
 
+let queryClient = createTestQueryClient();
+
+// Chat mutations and refetches can settle after the last assertion: finish them in act.
+afterEach(() => settleQueryClient(queryClient));
+
 async function renderLoaded(friends: FriendResponse[], listProps = props()) {
   jest.mocked(getFriends).mockResolvedValue(axiosResponse(friends));
-  const view = await renderWithProviders(<FriendsList {...listProps} />);
+  queryClient = createTestQueryClient();
+  const view = await renderWithProviders(<FriendsList {...listProps} />, { queryClient });
   await screen.findByPlaceholderText("Search friends");
   return { ...view, listProps };
 }

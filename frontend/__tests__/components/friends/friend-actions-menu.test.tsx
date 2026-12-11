@@ -4,6 +4,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import type { AxiosResponse } from "axios";
 import { toast } from "sonner-native";
+import { notifyManager } from "@tanstack/react-query";
 
 import {
   FriendActionsMenu,
@@ -20,7 +21,7 @@ import {
 import { axiosError, axiosResponse, makeUser } from "@/test/fixtures";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
-import { deferred, getModal, settleMutations } from "./friends.helpers";
+import { deferred, getModal, settleQueryClient } from "./friends.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -33,10 +34,13 @@ function friend(overrides: Partial<FriendActionsPerson> = {}): FriendActionsPers
   return { user: anna, isFriend: true, favorite: false, muted: false, ...overrides };
 }
 
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
+
 let queryClient = createTestQueryClient();
 
 // Mutations started from the menu settle after it closes: let them finish inside act.
-afterEach(() => settleMutations(queryClient));
+afterEach(() => settleQueryClient(queryClient));
 
 async function renderMenu(person = friend(), onBlocked?: () => void) {
   const onClose = jest.fn();

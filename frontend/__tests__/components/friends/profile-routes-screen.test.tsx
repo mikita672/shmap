@@ -1,4 +1,5 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 
 import { ProfileRoutesScreen } from "@/components/friends/profile-routes-screen";
@@ -21,6 +22,9 @@ import { createNoDelayQueryClient, getScrollView, isSpinnerShown } from "./frien
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/profiles");
 jest.mock("@/lib/api/users");
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 const anna = makeUser({ id: 2, username: "anna", firstName: "Anna", lastName: "Nowak" });
 

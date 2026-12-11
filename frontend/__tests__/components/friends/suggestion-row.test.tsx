@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { Keyboard } from "react-native";
 import { router } from "expo-router";
 import type { AxiosResponse } from "axios";
@@ -23,6 +24,9 @@ import { deferred } from "./friends.helpers";
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/friend-requests");
 jest.mock("@/lib/api/friend-suggestions");
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 const user = makeUser({ id: 8, username: "kasia", firstName: "Kasia", lastName: "Lewandowska" });
 const suggestion = makeFriendSuggestion({ user, mutualFriendsCount: 3 });

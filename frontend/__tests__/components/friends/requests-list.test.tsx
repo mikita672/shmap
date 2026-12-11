@@ -1,4 +1,5 @@
 import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { notifyManager } from "@tanstack/react-query";
 import { router } from "expo-router";
 
 import { RequestsList } from "@/components/friends/requests-list";
@@ -20,6 +21,9 @@ import { getScrollView, isSpinnerShown } from "./friends.helpers";
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 jest.mock("@/lib/api/friend-requests");
 jest.mock("@/lib/api/friend-activity");
+
+// Deliver React Query notifications as microtasks, so they flush inside act().
+notifyManager.setScheduler(queueMicrotask);
 
 const DAY = 24 * 60 * 60 * 1000;
 
