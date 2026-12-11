@@ -1,9 +1,7 @@
 package com.mdzvtt.shmap.auth;
 
-import com.mdzvtt.shmap.exception.GoogleAuthException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
@@ -19,7 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Slf4j
 public class AuthenticationController {
     private final AuthenticationService service;
     private final GoogleAuthService googleAuthService;
@@ -45,15 +42,6 @@ public class AuthenticationController {
     @PostMapping("/verify-google")
     public ResponseEntity<AuthenticationResponse> googleAuthenticate(
             @Valid @RequestBody GoogleAuthRequest request) {
-        try {
-            AuthenticationResponse response = googleAuthService.verifyAndLogin(request.idToken());
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            log.warn("Google authentication failed: {}", e.getMessage());
-            throw GoogleAuthException.invalidToken("Invalid Google authentication token");
-        } catch (Exception e) {
-            log.error("Google authentication error", e);
-            throw GoogleAuthException.failed("Google authentication failed");
-        }
+        return ResponseEntity.ok(googleAuthService.verifyAndLogin(request.idToken()));
     }
 }
