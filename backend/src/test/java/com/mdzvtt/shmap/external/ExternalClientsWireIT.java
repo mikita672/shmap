@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -210,12 +212,14 @@ class ExternalClientsWireIT {
     }
 
     @Test
-    void photonGetsTheFiltersAsQueryParametersAndAUserAgent() {
+    void photonGetsTheFiltersAsQueryParametersTheKeyAndAUserAgent() {
         stub("/photon/api", 200, """
                 {"type":"FeatureCollection","features":[{"type":"Feature",
                   "geometry":{"type":"Point","coordinates":[19.9366,50.0614]},
-                  "properties":{"osm_type":"N","osm_id":123,"osm_key":"amenity","osm_value":"cafe",
-                    "name":"Café","street":"Rynek","housenumber":"1","city":"Kraków","country":"Poland"}}]}""");
+                  "properties":{"osm_type":"N","osm_id":123,"osm_key":"amenity","osm_value":"cafe","type":"house",
+                    "name":"Café","street":"Rynek","housenumber":"1","postcode":"31-042","locality":"Stare Miasto",
+                    "district":"Old Town","city":"Kraków","county":"Kraków","state":"Lesser Poland Voivodeship",
+                    "country":"Poland","countrycode":"PL","extent":[19.93,50.07,19.94,50.06]}}]}""");
 
         PhotonResponse response = photon.search("osm.leisure.park,osm.leisure.garden", "19.9,50.0,20.0,50.1", 20,
                 "en");
@@ -225,16 +229,78 @@ class ExternalClientsWireIT {
         assertThat(properties.osmId()).isEqualTo(123L);
         assertThat(properties.osmKey()).isEqualTo("amenity");
         assertThat(properties.housenumber()).isEqualTo("1");
+        assertThat(properties.type()).isEqualTo("house");
+        assertThat(properties.postcode()).isEqualTo("31-042");
+        assertThat(properties.locality()).isEqualTo("Stare Miasto");
+        assertThat(properties.district()).isEqualTo("Old Town");
+        assertThat(properties.state()).isEqualTo("Lesser Poland Voivodeship");
+        assertThat(properties.country()).isEqualTo("Poland");
         assertThat(response.features().getFirst().geometry().coordinates()).containsExactly(19.9366, 50.0614);
         Recorded request = only();
         assertThat(request.method()).isEqualTo("GET");
         assertThat(request.header("User-Agent")).isEqualTo("shmap-backend");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
         assertThat(request.header("Accept")).contains("application/json");
         assertThat(java.net.URLDecoder.decode(request.query(), StandardCharsets.UTF_8))
                 .contains("include=osm.leisure.park,osm.leisure.garden")
                 .contains("bbox=19.9,50.0,20.0,50.1")
                 .contains("limit=20")
                 .contains("lang=en");
+    }
+
+    @Test
+    void photonSearchesAnEncodedTextNearAPoint() {
+        stub("/photon/api", 200,
+                """
+                        {"features":[{"geometry":{"coordinates":[19.4559,51.7592]},
+                          "properties":{"osm_type":"N","osm_id":5,"osm_key":"amenity","osm_value":"cafe","name":"Café & Bar+"}}]}""");
+
+        PhotonResponse response = photon.searchText("Café & Bar+", 51.76, 19.46, 5, "en");
+
+        assertThat(response.features().getFirst().properties().name()).isEqualTo("Café & Bar+");
+        Recorded request = only();
+        assertThat(request.method()).isEqualTo("GET");
+        assertThat(request.path()).isEqualTo("/photon/api");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
+        assertThat(queryParams(request)).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "q", "Café & Bar+", "lat", "51.76", "lon", "19.46", "limit", "5", "lang", "en"));
+    }
+
+    @Test
+    void photonTextSearchWithoutAPointSendsNoCoordinates() {
+        stub("/photon/api", 200, "{\"features\":[]}");
+
+        photon.searchText("Rynek", null, null, 5, "en");
+
+        assertThat(queryParams(only())).containsOnlyKeys("q", "limit", "lang");
+    }
+
+    @Test
+    void photonReverseGeocodesAPoint() {
+        stub("/photon/reverse", 200, """
+                {"features":[{"geometry":{"coordinates":[19.4559,51.7592]},
+                  "properties":{"osm_type":"N","osm_id":5,"osm_key":"place","osm_value":"house","type":"house",
+                    "street":"Piotrkowska","housenumber":"1","city":"Łódź"}}]}""");
+
+        PhotonResponse response = photon.reverse(51.7592, 19.4559, 1, "en");
+
+        assertThat(response.features().getFirst().properties().street()).isEqualTo("Piotrkowska");
+        Recorded request = only();
+        assertThat(request.method()).isEqualTo("GET");
+        assertThat(request.path()).isEqualTo("/photon/reverse");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
+        assertThat(queryParams(request)).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "lat", "51.7592", "lon", "19.4559", "limit", "1", "lang", "en"));
+    }
+
+    private static Map<String, String> queryParams(Recorded request) {
+        Map<String, String> params = new LinkedHashMap<>();
+        for (String pair : request.query().split("&")) {
+            int equals = pair.indexOf('=');
+            params.put(URLDecoder.decode(pair.substring(0, equals), StandardCharsets.UTF_8),
+                    URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8));
+        }
+        return params;
     }
 
     @Test

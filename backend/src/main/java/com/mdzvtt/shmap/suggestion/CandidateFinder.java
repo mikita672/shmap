@@ -4,12 +4,19 @@ import com.mdzvtt.shmap.exception.SuggestionsUnavailableException;
 import com.mdzvtt.shmap.place.PlaceCategory;
 import com.mdzvtt.shmap.place.PlaceSnapshot;
 import com.mdzvtt.shmap.place.photon.PhotonApi;
+import com.mdzvtt.shmap.place.photon.PhotonLimits;
 import com.mdzvtt.shmap.place.photon.PhotonResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.retry.RetryListener;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryState;
+import org.springframework.core.retry.RetryTemplate;
+import org.springframework.core.retry.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -26,8 +33,27 @@ import java.util.stream.Stream;
 public class CandidateFinder {
     public static final int MAX_CANDIDATES = 40;
     private static final String LANGUAGE = "en";
+    private static final Duration RATE_LIMIT_DELAY = Duration.ofSeconds(1);
+    private static final int RATE_LIMIT_RETRIES = 3;
+    private static final RetryTemplate RATE_LIMIT_RETRY = rateLimitRetry();
 
     private final PhotonApi photon;
+
+    private static RetryTemplate rateLimitRetry() {
+        RetryTemplate retry = new RetryTemplate(RetryPolicy.builder()
+                .predicate(PhotonLimits::isPerSecondLimit)
+                .delay(RATE_LIMIT_DELAY)
+                .maxRetries(RATE_LIMIT_RETRIES)
+                .build());
+        retry.setRetryListener(new RetryListener() {
+            @Override
+            public void beforeRetry(RetryPolicy policy, Retryable<?> retryable, RetryState state) {
+                log.info("photon per-second limit reached, retry {} of {} after {} ms", state.getRetryCount(),
+                        RATE_LIMIT_RETRIES, RATE_LIMIT_DELAY.toMillis());
+            }
+        });
+        return retry;
+    }
 
     public List<Candidate> find(SearchArea area, Set<PlaceCategory> categories, Set<String> osmIdsOnRoute) {
         if (categories.isEmpty()) {
@@ -52,12 +78,13 @@ public class CandidateFinder {
     }
 
     private List<Found> search(String bbox, PlaceCategory category, int limit) {
+        String include = String.join(",", category.photonIncludes());
         PhotonResponse response;
         try {
-            response = photon.search(String.join(",", category.photonIncludes()), bbox, limit, LANGUAGE);
+            response = RATE_LIMIT_RETRY.invoke(() -> photon.search(include, bbox, limit, LANGUAGE));
         } catch (RestClientException e) {
             log.warn("photon search for {} failed: {}", category, e.getMessage());
-            throw new SuggestionsUnavailableException();
+            throw new SuggestionsUnavailableException(PhotonLimits.retryAfterSeconds(e));
         }
         if (response == null || response.features() == null) {
             return List.of();

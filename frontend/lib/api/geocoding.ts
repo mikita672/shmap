@@ -1,4 +1,4 @@
-import axios from "axios";
+import { apiClient } from "@/lib/api/client";
 
 export interface PhotonProperties {
   osm_id: number;
@@ -13,35 +13,29 @@ export interface PhotonProperties {
   locality?: string;
   district?: string;
   city?: string;
-  county?: string;
   state?: string;
   country?: string;
-  countrycode?: string;
-  extent?: [number, number, number, number];
 }
 
 export interface PhotonFeature {
-  type: "Feature";
   geometry: {
-    type: "Point";
     coordinates: [longitude: number, latitude: number];
   };
   properties: PhotonProperties;
 }
 
 export interface PhotonResponse {
-  type: "FeatureCollection";
   features: PhotonFeature[];
 }
+
+export type PlaceLanguage = "default" | "de" | "en" | "fr";
 
 export interface GeocodingSearchOptions {
   query: string;
   lon?: number;
   lat?: number;
-  zoom?: number;
-  locationBiasScale?: number;
   limit?: number;
-  lang?: string;
+  lang?: PlaceLanguage;
 }
 
 export interface SearchPlace {
@@ -76,28 +70,13 @@ export interface PlaceDetails {
 export interface ReverseGeocodingOptions {
   lat: number;
   lon: number;
-  lang?: string;
+  lang?: PlaceLanguage;
 }
-
-const PHOTON_BASE_URL = "https://photon.komoot.io";
-
-const photonClient = axios.create({
-  baseURL: PHOTON_BASE_URL,
-  timeout: 5000,
-});
 
 export async function searchPlaces(
   options: GeocodingSearchOptions,
 ): Promise<PhotonFeature[]> {
-  const {
-    query,
-    lat,
-    lon,
-    zoom,
-    locationBiasScale,
-    limit = 5,
-    lang = "en",
-  } = options;
+  const { query, lat, lon, limit = 5, lang = "en" } = options;
 
   if (!query || query.trim().length < 2) {
     return [];
@@ -114,15 +93,10 @@ export async function searchPlaces(
     params.lon = lon;
   }
 
-  if (zoom !== undefined) {
-    params.zoom = zoom;
-  }
-
-  if (locationBiasScale !== undefined) {
-    params.location_bias_scale = locationBiasScale;
-  }
-
-  const { data } = await photonClient.get<PhotonResponse>("/api", { params });
+  const { data } = await apiClient.get<PhotonResponse>(
+    "/api/v1/places/search",
+    { params },
+  );
 
   return data.features;
 }
@@ -417,9 +391,10 @@ export async function reverseGeocode(
 ): Promise<PlaceDetails | null> {
   const { lat, lon, lang = "en" } = options;
 
-  const { data } = await photonClient.get<PhotonResponse>("/reverse", {
-    params: { lat, lon, lang, limit: 1 },
-  });
+  const { data } = await apiClient.get<PhotonResponse>(
+    "/api/v1/places/reverse",
+    { params: { lat, lon, lang } },
+  );
 
   const feature = data.features?.[0];
   if (!feature) return null;

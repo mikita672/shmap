@@ -20,10 +20,12 @@ import { useProfile } from "@/hooks/useProfile";
 import { useGeocoding } from "@/hooks/useGeocoding";
 import { useSearchHistory } from "@/hooks/useSearchHistory";
 import { cn } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/utils/error";
 import type { SearchPlace } from "@/lib/api/geocoding";
 
 const AVATAR_RING_WIDTH = 3;
 const ENTER_KEY_BLUR_DELAY_MS = 300;
+const SEARCH_FAILED_MESSAGE = "Couldn't search places. Try again later";
 
 export interface MapSearchBarProps {
   mapCenter?: { lat: number; lon: number };
@@ -65,7 +67,7 @@ export function MapSearchBar({
     router.back();
   }, [router]);
 
-  const { results, isSearching, searchNow } = useGeocoding(
+  const { results, isSearching, isDebouncing, error, searchNow } = useGeocoding(
     query,
     mapCenter,
     isFocused,
@@ -313,18 +315,23 @@ export function MapSearchBar({
               />
             )}
 
-            {showResults && !isSearching && results.length === 0 && (
-              <View className="px-4 py-6 items-center">
-                <Ionicons
-                  name="search-outline"
-                  size={24}
-                  className="text-on-surface-muted mb-2"
-                />
-                <Text className="text-on-surface-muted text-sm">
-                  No results found
-                </Text>
-              </View>
-            )}
+            {showResults &&
+              !isSearching &&
+              !isDebouncing &&
+              results.length === 0 && (
+                <View className="px-4 py-6 items-center">
+                  <Ionicons
+                    name={error ? "alert-circle-outline" : "search-outline"}
+                    size={24}
+                    className="text-on-surface-muted mb-2"
+                  />
+                  <Text className="text-on-surface-muted text-sm text-center">
+                    {error
+                      ? getErrorMessage(error, SEARCH_FAILED_MESSAGE)
+                      : "No results found"}
+                  </Text>
+                </View>
+              )}
           </View>
         )}
       </View>

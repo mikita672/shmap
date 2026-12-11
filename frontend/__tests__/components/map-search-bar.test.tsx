@@ -12,8 +12,13 @@ import {
   type SearchPlace,
 } from "@/lib/api/geocoding";
 import { getMe } from "@/lib/api/users";
-import { axiosResponse, makeProfile } from "@/test/fixtures";
-import { renderWithProviders } from "@/test/utils";
+import {
+  axiosError,
+  axiosResponse,
+  makeProfile,
+  networkError,
+} from "@/test/fixtures";
+import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -31,8 +36,7 @@ function feature(
   coordinates: [number, number] = [21.0067, 52.2319],
 ): PhotonFeature {
   return {
-    type: "Feature",
-    geometry: { type: "Point", coordinates },
+    geometry: { coordinates },
     properties: {
       osm_id: 1,
       osm_type: "N",
@@ -305,6 +309,91 @@ describe("MapSearchBar", () => {
       await debounce();
 
       expect(await screen.findByText("No results found")).toBeOnTheScreen();
+    });
+
+    it.each([
+      {
+        failure: "the backend is unavailable",
+        error: axiosError(503, {
+          status: 503,
+          code: "PLACE_SEARCH_UNAVAILABLE",
+          message: "Place search is unavailable right now. Try again later",
+        }),
+        message: "Place search is unavailable right now. Try again later",
+      },
+      {
+        failure: "the request never reaches the backend",
+        error: networkError(),
+        message:
+          "Unable to connect to the server. Please check your internet connection.",
+      },
+      {
+        failure: "the search fails without a message",
+        error: new Error(),
+        message: "Couldn't search places. Try again later",
+      },
+    ])("says so when $failure", async ({ error, message }) => {
+      jest.mocked(searchPlaces).mockRejectedValue(error);
+      await renderWithProviders(<Harness />);
+
+      await focus();
+      await type("cafe");
+      await debounce();
+
+      expect(await screen.findByText(message)).toBeOnTheScreen();
+      expect(screen.queryByText("No results found")).toBeNull();
+    });
+
+    it("hides the last answer while the user types another query", async () => {
+      jest.mocked(searchPlaces).mockRejectedValueOnce(networkError());
+      await renderWithProviders(<Harness />);
+
+      await focus();
+      await type("cafe");
+      await debounce();
+      expect(screen.getByText(/Unable to connect/)).toBeOnTheScreen();
+
+      await type("museum");
+      expect(screen.queryByText(/Unable to connect/)).toBeNull();
+      expect(screen.queryByText("No results found")).toBeNull();
+
+      await debounce();
+      expect(searchPlaces).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: "museum" }),
+      );
+      expect(screen.getByText("No results found")).toBeOnTheScreen();
+    });
+
+    it("keeps the spinner while retrying and shows the error after the last try", async () => {
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryDefaults(["geocoding"], { retry: 2 });
+      jest.mocked(searchPlaces).mockRejectedValue(networkError());
+      await renderWithProviders(<Harness />, { queryClient });
+      const spinners = () =>
+        screen.container.queryAll((node) => node.type === "ActivityIndicator");
+
+      await focus();
+      await type("cafe");
+      await debounce();
+      expect(searchPlaces).toHaveBeenCalledTimes(1);
+
+      // React Query waits 1 s, then 2 s, between tries.
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      await flush();
+      expect(searchPlaces).toHaveBeenCalledTimes(2);
+      expect(spinners()).toHaveLength(1);
+      expect(screen.queryByText(/Unable to connect/)).toBeNull();
+      expect(screen.queryByText("No results found")).toBeNull();
+
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      await flush();
+      expect(searchPlaces).toHaveBeenCalledTimes(3);
+      expect(spinners()).toHaveLength(0);
+      expect(screen.getByText(/Unable to connect/)).toBeOnTheScreen();
     });
 
     it("shows a spinner instead of the clear button while searching", async () => {

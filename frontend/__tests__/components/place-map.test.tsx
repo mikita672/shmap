@@ -62,8 +62,7 @@ function deferred<T>() {
 
 function feature(name: string, coordinates: [number, number]): PhotonFeature {
   return {
-    type: "Feature",
-    geometry: { type: "Point", coordinates },
+    geometry: { coordinates },
     properties: {
       osm_id: 5,
       osm_type: "N",

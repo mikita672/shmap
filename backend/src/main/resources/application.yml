@@ -51,7 +51,7 @@ spring:
         connect-timeout: 2s
         read-timeout: 5s
       photon:
-        base-url: https://photon.komoot.io
+        base-url: ${PHOTON_BASE_URL:https://app.chibigeo.com/v1/photon}
         connect-timeout: 2s
         read-timeout: 5s
         default-header:
@@ -75,6 +75,9 @@ resend:
 directions:
   openrouteservice:
     api-key: ${ORS_API_KEY:}
+place:
+  photon:
+    api-key: ${CHIBIGEO_API_KEY:}
 push:
   expo:
     access-token: ${EXPO_ACCESS_TOKEN:}
