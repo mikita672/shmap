@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -244,6 +246,61 @@ class ExternalClientsWireIT {
                 .contains("bbox=19.9,50.0,20.0,50.1")
                 .contains("limit=20")
                 .contains("lang=en");
+    }
+
+    @Test
+    void photonSearchesAnEncodedTextNearAPoint() {
+        stub("/photon/api", 200,
+                """
+                        {"features":[{"geometry":{"coordinates":[19.4559,51.7592]},
+                          "properties":{"osm_type":"N","osm_id":5,"osm_key":"amenity","osm_value":"cafe","name":"Café & Bar+"}}]}""");
+
+        PhotonResponse response = photon.searchText("Café & Bar+", 51.76, 19.46, 5, "en");
+
+        assertThat(response.features().getFirst().properties().name()).isEqualTo("Café & Bar+");
+        Recorded request = only();
+        assertThat(request.method()).isEqualTo("GET");
+        assertThat(request.path()).isEqualTo("/photon/api");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
+        assertThat(queryParams(request)).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "q", "Café & Bar+", "lat", "51.76", "lon", "19.46", "limit", "5", "lang", "en"));
+    }
+
+    @Test
+    void photonTextSearchWithoutAPointSendsNoCoordinates() {
+        stub("/photon/api", 200, "{\"features\":[]}");
+
+        photon.searchText("Rynek", null, null, 5, "en");
+
+        assertThat(queryParams(only())).containsOnlyKeys("q", "limit", "lang");
+    }
+
+    @Test
+    void photonReverseGeocodesAPoint() {
+        stub("/photon/reverse", 200, """
+                {"features":[{"geometry":{"coordinates":[19.4559,51.7592]},
+                  "properties":{"osm_type":"N","osm_id":5,"osm_key":"place","osm_value":"house","type":"house",
+                    "street":"Piotrkowska","housenumber":"1","city":"Łódź"}}]}""");
+
+        PhotonResponse response = photon.reverse(51.7592, 19.4559, 1, "en");
+
+        assertThat(response.features().getFirst().properties().street()).isEqualTo("Piotrkowska");
+        Recorded request = only();
+        assertThat(request.method()).isEqualTo("GET");
+        assertThat(request.path()).isEqualTo("/photon/reverse");
+        assertThat(request.header("X-Api-Key")).isEqualTo("test-chibigeo-key");
+        assertThat(queryParams(request)).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "lat", "51.7592", "lon", "19.4559", "limit", "1", "lang", "en"));
+    }
+
+    private static Map<String, String> queryParams(Recorded request) {
+        Map<String, String> params = new LinkedHashMap<>();
+        for (String pair : request.query().split("&")) {
+            int equals = pair.indexOf('=');
+            params.put(URLDecoder.decode(pair.substring(0, equals), StandardCharsets.UTF_8),
+                    URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8));
+        }
+        return params;
     }
 
     @Test
