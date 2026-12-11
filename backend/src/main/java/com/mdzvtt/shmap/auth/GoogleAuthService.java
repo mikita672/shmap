@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,19 +38,18 @@ public class GoogleAuthService {
     private final AuthenticationService authenticationService;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
-
-    @Value("${app.google.client-id:}")
-    private String googleClientId;
+    private final GoogleProperties googleProperties;
 
     public GoogleAuthService(OkHttpClient httpClient, ObjectMapper objectMapper, UserRepository userRepository,
             AuthenticationService authenticationService, PasswordEncoder passwordEncoder,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher, GoogleProperties googleProperties) {
         this.httpClient = httpClient;
         this.objectMapper = objectMapper;
         this.userRepository = userRepository;
         this.authenticationService = authenticationService;
         this.passwordEncoder = passwordEncoder;
         this.eventPublisher = eventPublisher;
+        this.googleProperties = googleProperties;
     }
 
     @Transactional
@@ -73,7 +71,7 @@ public class GoogleAuthService {
             JsonNode payload = objectMapper.readTree(response.body().string());
 
             String audience = payload.path("aud").asText();
-            if (googleClientId != null && !googleClientId.isEmpty() && !googleClientId.equals(audience)) {
+            if (!googleProperties.clientId().equals(audience)) {
                 log.warn("Google ID token has a foreign audience {}", audience);
                 throw GoogleAuthException.invalidToken(INVALID_TOKEN_MESSAGE);
             }
