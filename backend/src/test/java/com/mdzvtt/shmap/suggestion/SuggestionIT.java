@@ -47,7 +47,10 @@ class SuggestionIT extends IntegrationTest {
     private record Crew(TestUser owner, TestUser friend, long chatId, long routeId) {
     }
 
-    /** A route with one stop in Kraków; the owner likes food, the friend likes parks. */
+    /**
+     * A route with one stop in Kraków; the owner likes food, the friend likes
+     * parks.
+     */
     private Crew crew() throws Exception {
         TestUser owner = register("Olga", "Owner");
         TestUser friend = register();
@@ -67,10 +70,13 @@ class SuggestionIT extends IntegrationTest {
 
     private static PhotonResponse.Feature feature(String osmType, long osmId, String name, double lat, double lon) {
         return new PhotonResponse.Feature(new PhotonResponse.Geometry(List.of(lon, lat)),
-                new PhotonResponse.Properties(osmType, osmId, "amenity", "x", name, "Floriańska", "5", "Kraków"));
+                new PhotonResponse.Properties(osmType, osmId, "amenity", "x", null, name, "Floriańska", "5", null,
+                        null, null, "Kraków", null, null));
     }
 
-    /** Photon answers per include list: restaurants and parks get two places each. */
+    /**
+     * Photon answers per include list: restaurants and parks get two places each.
+     */
     private void photonFindsPlaces() {
         when(photonApi.search(anyString(), anyString(), anyInt(), anyString())).thenAnswer(invocation -> {
             String include = invocation.getArgument(0);
@@ -124,8 +130,10 @@ class SuggestionIT extends IntegrationTest {
     }
 
     /**
-     * The limiter keeps its counters per UTC day. If a test fails and UTC midnight passed while it ran, its requests
-     * may have been split across two days' counters, so it runs once more from the start with new users.
+     * The limiter keeps its counters per UTC day. If a test fails and UTC midnight
+     * passed while it ran, its requests
+     * may have been split across two days' counters, so it runs once more from the
+     * start with new users.
      */
     private static void withinOneUtcDay(Steps steps) throws Exception {
         LocalDate day = LocalDate.now(ZoneOffset.UTC);
@@ -433,7 +441,8 @@ class SuggestionIT extends IntegrationTest {
                 String retryAfter = post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
                         .andExpect(status().isTooManyRequests())
                         .andExpect(jsonPath("$.code").value("SUGGESTION_LIMIT_REACHED"))
-                        .andExpect(jsonPath("$.message").value("You can ask for suggestions 3 times a day. Try again tomorrow"))
+                        .andExpect(jsonPath("$.message")
+                                .value("You can ask for suggestions 3 times a day. Try again tomorrow"))
                         .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
 
                 assertThat(Long.parseLong(retryAfter)).isBetween(1L, 86_400L);
@@ -456,7 +465,8 @@ class SuggestionIT extends IntegrationTest {
                 try {
                     post(crew.owner(), "/api/v1/routes/{id}/suggestions", json(), crew.routeId())
                             .andExpect(status().isTooManyRequests())
-                            .andExpect(jsonPath("$.message").value("Suggestions are used up for today. Try again tomorrow"))
+                            .andExpect(jsonPath("$.message")
+                                    .value("Suggestions are used up for today. Try again tomorrow"))
                             .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
                     assertThat(usedToday(crew.owner())).isEqualTo("0");
                     verify(chatCompletionsApi, never()).complete(any());
@@ -550,8 +560,10 @@ class SuggestionIT extends IntegrationTest {
     }
 
     /**
-     * Long Photon names (over 200 characters) and long model reasons (over 200) are cut by UTF-16 units. A cut that
-     * falls inside an emoji keeps only half of it, which reaches the client as a lone surrogate and PostgreSQL as "?". Fails today: SCRUM-177.
+     * Long Photon names (over 200 characters) and long model reasons (over 200) are
+     * cut by UTF-16 units. A cut that
+     * falls inside an emoji keeps only half of it, which reaches the client as a
+     * lone surrogate and PostgreSQL as "?". Fails today: SCRUM-177.
      */
     @Nested
     class Truncation {

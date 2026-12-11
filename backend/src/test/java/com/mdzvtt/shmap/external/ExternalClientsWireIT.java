@@ -214,8 +214,10 @@ class ExternalClientsWireIT {
         stub("/photon/api", 200, """
                 {"type":"FeatureCollection","features":[{"type":"Feature",
                   "geometry":{"type":"Point","coordinates":[19.9366,50.0614]},
-                  "properties":{"osm_type":"N","osm_id":123,"osm_key":"amenity","osm_value":"cafe",
-                    "name":"Café","street":"Rynek","housenumber":"1","city":"Kraków","country":"Poland"}}]}""");
+                  "properties":{"osm_type":"N","osm_id":123,"osm_key":"amenity","osm_value":"cafe","type":"house",
+                    "name":"Café","street":"Rynek","housenumber":"1","postcode":"31-042","locality":"Stare Miasto",
+                    "district":"Old Town","city":"Kraków","county":"Kraków","state":"Lesser Poland Voivodeship",
+                    "country":"Poland","countrycode":"PL","extent":[19.93,50.07,19.94,50.06]}}]}""");
 
         PhotonResponse response = photon.search("osm.leisure.park,osm.leisure.garden", "19.9,50.0,20.0,50.1", 20,
                 "en");
@@ -225,6 +227,12 @@ class ExternalClientsWireIT {
         assertThat(properties.osmId()).isEqualTo(123L);
         assertThat(properties.osmKey()).isEqualTo("amenity");
         assertThat(properties.housenumber()).isEqualTo("1");
+        assertThat(properties.type()).isEqualTo("house");
+        assertThat(properties.postcode()).isEqualTo("31-042");
+        assertThat(properties.locality()).isEqualTo("Stare Miasto");
+        assertThat(properties.district()).isEqualTo("Old Town");
+        assertThat(properties.state()).isEqualTo("Lesser Poland Voivodeship");
+        assertThat(properties.country()).isEqualTo("Poland");
         assertThat(response.features().getFirst().geometry().coordinates()).containsExactly(19.9366, 50.0614);
         Recorded request = only();
         assertThat(request.method()).isEqualTo("GET");
