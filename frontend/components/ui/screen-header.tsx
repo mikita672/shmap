@@ -17,7 +17,6 @@ export function ScreenHeader({ title }: ScreenHeaderProps) {
     >
       <Text
         role="heading"
-        numberOfLines={2}
         className="text-center text-heading text-2xl leading-8 tracking-[0.5px]"
       >
         {title}
