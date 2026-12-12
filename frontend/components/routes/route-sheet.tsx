@@ -152,20 +152,20 @@ export function RouteSheet({
             )}
 
             {(onAddPlace || onOpenSuggestions) && (
-              <View className="flex-row gap-3">
+              <View className="flex-row flex-wrap gap-3">
                 {onAddPlace && (
                   <AddPlaceButton
                     label="Add place"
                     isFull={isFull}
                     onPress={onAddPlace}
-                    className="flex-1"
+                    className="min-w-[45%] shrink grow"
                   />
                 )}
                 {onOpenSuggestions && (
                   <SuggestionsButton
                     onPress={onOpenSuggestions}
                     count={suggestionCount}
-                    className="flex-1"
+                    className="min-w-[45%] shrink grow"
                   />
                 )}
               </View>
