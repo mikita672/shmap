@@ -22,7 +22,7 @@ jest.mock("@/lib/api/auth");
 const OK = axiosResponse({ success: true, message: "OK" });
 const EMAIL_PROMPT = "Enter your e-mail to receive a one-time code";
 const OTP_PROMPT = "Enter the 6-digit code sent to jan@example.com";
-const PASSWORD_PROMPT = "Choose a strong new password";
+const PASSWORD_PROMPT = "New password must be at least 8 characters";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -66,7 +66,7 @@ async function goToPasswordStep(otp = "123456") {
 
 async function fillPasswords(password: string, confirm = password) {
   await fireEvent.changeText(
-    screen.getByPlaceholderText("New password (min. 8 characters)"),
+    screen.getByPlaceholderText("New password"),
     password,
   );
   await fireEvent.changeText(
@@ -496,7 +496,7 @@ describe("PasswordResetScreen new password step", () => {
     expect(resetPassword).not.toHaveBeenCalled();
 
     await fireEvent.changeText(
-      screen.getByPlaceholderText("New password (min. 8 characters)"),
+      screen.getByPlaceholderText("New password"),
       "shorter",
     );
     expect(
@@ -542,7 +542,7 @@ describe("PasswordResetScreen new password step", () => {
     expect(toast.error).toHaveBeenCalledWith("Validation failed");
 
     await fireEvent.changeText(
-      screen.getByPlaceholderText("New password (min. 8 characters)"),
+      screen.getByPlaceholderText("New password"),
       "new-secret-3",
     );
     expect(screen.queryByText("Password is too weak")).not.toBeOnTheScreen();

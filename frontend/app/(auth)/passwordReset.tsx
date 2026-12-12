@@ -179,7 +179,8 @@ export default function PasswordResetScreen() {
                 "Enter your e-mail to receive a one-time code"}
               {step === "otp" &&
                 `Enter the 6-digit code sent to ${normalizedEmail}`}
-              {step === "newPassword" && "Choose a strong new password"}
+              {step === "newPassword" &&
+                "New password must be at least 8 characters"}
             </Text>
 
             {/* OTP Max Attempts Alert & Recovery */}
@@ -333,7 +334,7 @@ export default function PasswordResetScreen() {
                 <Input
                   textContentType="newPassword"
                   secureTextEntry
-                  placeholder="New password (min. 8 characters)"
+                  placeholder="New password"
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
