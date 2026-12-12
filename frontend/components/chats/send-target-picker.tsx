@@ -108,7 +108,7 @@ export function SendTargetPicker({
     <View className="flex-1">
       <SearchField
         className="mx-6 mt-4"
-        placeholder="Search friends and groups"
+        placeholder="Friends and groups"
         value={query}
         onChangeText={setQuery}
       />

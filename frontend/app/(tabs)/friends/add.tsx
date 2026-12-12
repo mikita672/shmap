@@ -23,7 +23,7 @@ export default function AddFriendsScreen() {
 
       <SearchField
         className="mx-6 mt-3"
-        placeholder="Search by name or @username"
+        placeholder="Name or username"
         maxLength={100}
         value={query}
         onChangeText={setQuery}
