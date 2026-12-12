@@ -53,3 +53,4 @@ app-example
 
 # local Expo modules: Gradle output
 modules/*/android/build/
+
