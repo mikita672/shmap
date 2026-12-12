@@ -61,7 +61,7 @@ afterEach(() => {
 
 async function typeQuery(text: string) {
   await fireEvent.changeText(
-    screen.getByPlaceholderText("Search by name or @username"),
+    screen.getByPlaceholderText("Name or username"),
     text,
   );
   await act(() => jest.advanceTimersByTimeAsync(300));

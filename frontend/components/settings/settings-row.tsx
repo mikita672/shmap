@@ -6,7 +6,7 @@ import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 const ROW_CLASS =
-  "h-16 flex-row items-center gap-3 rounded-full bg-action pl-2 pr-4 active:bg-action/80";
+  "min-h-16 flex-row items-center gap-3 rounded-[32px] bg-action py-2 pl-2 pr-4 active:bg-action/80";
 
 type SettingsRowTrailingProps =
   | { variant?: "link"; onPress?: () => void }
@@ -102,10 +102,7 @@ function SettingsRowContent({
       <View className="flex-1">
         <Text className="text-lg text-action-foreground">{label}</Text>
         {subtitle ? (
-          <Text
-            numberOfLines={1}
-            className="text-sm leading-5 tracking-[0.5px] text-secondary"
-          >
+          <Text className="text-sm leading-5 tracking-[0.5px] text-secondary">
             {subtitle}
           </Text>
         ) : null}

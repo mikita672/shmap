@@ -27,7 +27,7 @@ export function AddPlaceButton({
       disabled={isDisabled}
       accessibilityRole="button"
       className={cn(
-        "h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 active:opacity-80",
+        "min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 active:opacity-80",
         isDisabled && "opacity-50",
         className,
       )}
@@ -40,8 +40,8 @@ export function AddPlaceButton({
         />
       )}
       <Text
-        numberOfLines={1}
-        className="shrink text-sm font-medium leading-4 text-primary-foreground"
+        numberOfLines={2}
+        className="shrink text-center text-sm font-medium leading-4 text-primary-foreground"
       >
         {isFull ? `Route is full · ${MAX_ROUTE_STOPS} stops` : label}
       </Text>

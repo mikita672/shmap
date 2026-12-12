@@ -146,7 +146,7 @@ describe("SendTargetPicker", () => {
     await renderPicker();
 
     await fireEvent.changeText(
-      await screen.findByPlaceholderText("Search friends and groups"),
+      await screen.findByPlaceholderText("Friends and groups"),
       "weekend",
     );
     expect(screen.getByText("Weekend crew")).toBeOnTheScreen();
@@ -154,7 +154,7 @@ describe("SendTargetPicker", () => {
     expect(screen.queryByText("Friends")).not.toBeOnTheScreen();
 
     await fireEvent.changeText(
-      screen.getByPlaceholderText("Search friends and groups"),
+      screen.getByPlaceholderText("Friends and groups"),
       "zzz",
     );
     expect(screen.getByText("No friends or groups found")).toBeOnTheScreen();
