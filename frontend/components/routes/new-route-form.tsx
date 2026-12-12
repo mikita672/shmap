@@ -66,7 +66,7 @@ export function NewRouteForm({
           value={name}
           onChangeText={setName}
           maxLength={MAX_NAME_LENGTH}
-          placeholder="e.g. Old Town food walk"
+          placeholder="e.g. Sunday walk"
           returnKeyType="done"
           onSubmitEditing={handleSubmit}
           editable={!isPending}
