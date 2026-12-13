@@ -1,0 +1,90 @@
+appId: com.mdzvtt.shmap
+name: After too many wrong codes or an expired code, a new code gets the user through
+tags:
+  - auth
+  - reset
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("newcode")}
+- runFlow: ../../subflows/open-reset.yaml
+- runFlow:
+    file: ../../subflows/request-reset-code.yaml
+    env:
+      EMAIL: ${output.user.email}
+- evalScript: ${output.first = output.api.otp(output.user.email)}
+- evalScript: '${output.wrong = output.first === "111111" ? "222222" : "111111"}'
+- repeat:
+    times: 5
+    commands:
+      - runFlow:
+          file: ../../subflows/enter-reset-code.yaml
+          env:
+            CODE: ${output.wrong}
+      - extendedWaitUntil:
+          visible: "Invalid verification code"
+          timeout: 20000
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.wrong}
+- extendedWaitUntil:
+    visible: "Too many failed attempts. Please request a new verification code."
+    timeout: 20000
+- assertVisible:
+    id: reset-verify
+    enabled: false
+- assertNotVisible:
+    id: reset-resend
+- tapOn:
+    id: reset-request-new-code
+- extendedWaitUntil:
+    visible:
+      id: reset-resend
+      enabled: true
+    timeout: 20000
+- evalScript: ${output.second = output.api.otp(output.user.email)}
+- assertTrue: ${output.second !== output.first}
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.second}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000
+- evalScript: ${output.api.expireOtp(output.user.email)}
+- tapOn:
+    id: reset-new-password
+- inputText: "N3w-passw0rd"
+- hideKeyboard
+- tapOn:
+    id: reset-confirm-password
+- inputText: "N3w-passw0rd"
+- hideKeyboard
+- tapOn:
+    id: reset-submit
+- extendedWaitUntil:
+    visible: "Verification code has expired. Please request a new one."
+    timeout: 20000
+- tapOn:
+    id: reset-resend-expired
+- extendedWaitUntil:
+    visible:
+      id: reset-resend
+      enabled: true
+    timeout: 20000
+- evalScript: ${output.third = output.api.otp(output.user.email)}
+- assertTrue: ${output.third !== output.second}
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.third}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000
+- tapOn:
+    id: reset-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 20000

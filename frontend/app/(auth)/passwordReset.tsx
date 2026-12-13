@@ -155,6 +155,7 @@ export default function PasswordResetScreen() {
 
   return (
     <KeyboardAvoidingView
+      testID="screen-password-reset"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
     >
@@ -162,9 +163,12 @@ export default function PasswordResetScreen() {
         contentContainerClassName="flex-grow"
         keyboardShouldPersistTaps="handled"
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableWithoutFeedback
+          testID="reset-dismiss-keyboard"
+          onPress={Keyboard.dismiss}
+        >
           <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton onPress={handleBack} />
+            <BackButton testID="reset-back" onPress={handleBack} />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
@@ -190,6 +194,7 @@ export default function PasswordResetScreen() {
                   {apiError.message}
                 </Text>
                 <Button
+                  testID="reset-request-new-code"
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
                   onPress={handleRequestNewCode}
@@ -208,6 +213,7 @@ export default function PasswordResetScreen() {
                   {apiError.message}
                 </Text>
                 <Button
+                  testID="reset-resend-expired"
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
                   onPress={handleRequestNewCode}
@@ -226,6 +232,7 @@ export default function PasswordResetScreen() {
                   textContentType="emailAddress"
                   autoComplete="email"
                   autoCapitalize="none"
+                  testID="reset-email"
                   placeholder="Email"
                   value={email}
                   onChangeText={(text) => {
@@ -245,6 +252,7 @@ export default function PasswordResetScreen() {
                   </Text>
                 )}
                 <Button
+                  testID="reset-send-code"
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={!normalizedEmail || isPending}
                   onPress={() =>
@@ -269,6 +277,7 @@ export default function PasswordResetScreen() {
               <View className="w-full">
                 <Input
                   keyboardType="numeric"
+                  testID="reset-code"
                   placeholder="6-digit code"
                   maxLength={6}
                   value={otp}
@@ -291,6 +300,7 @@ export default function PasswordResetScreen() {
                   </Text>
                 )}
                 <Button
+                  testID="reset-verify"
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
                   onPress={() =>
@@ -315,6 +325,7 @@ export default function PasswordResetScreen() {
                       {"Didn't receive a code? "}
                     </Text>
                     <Button
+                      testID="reset-resend"
                       variant="ghost"
                       className="px-1 h-auto active:bg-transparent"
                       disabled={forgotMutation.isPending}
@@ -334,6 +345,7 @@ export default function PasswordResetScreen() {
                 <Input
                   textContentType="newPassword"
                   secureTextEntry
+                  testID="reset-new-password"
                   placeholder="New password"
                   value={newPassword}
                   onChangeText={(text) => {
@@ -355,6 +367,7 @@ export default function PasswordResetScreen() {
                 <Input
                   textContentType="newPassword"
                   secureTextEntry
+                  testID="reset-confirm-password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChangeText={(text) => {
@@ -373,6 +386,7 @@ export default function PasswordResetScreen() {
                   </Text>
                 )}
                 <Button
+                  testID="reset-submit"
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={
                     !normalizedEmail ||

@@ -1,0 +1,103 @@
+appId: com.mdzvtt.shmap
+name: Reset checks the email, the code length and the new password, and never reveals unknown emails
+tags:
+  - auth
+  - reset
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("resetval")}
+- runFlow: ../../subflows/open-reset.yaml
+- assertVisible:
+    id: reset-send-code
+    enabled: false
+- tapOn:
+    id: reset-email
+- assertVisible:
+    id: reset-email
+    focused: true
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
+- assertVisible:
+    id: reset-email
+    focused: false
+- tapOn:
+    id: reset-email
+- inputText: "not-an-email"
+- hideKeyboard
+- tapOn:
+    id: reset-send-code
+- extendedWaitUntil:
+    visible: "Please provide a valid email address"
+    timeout: 20000
+- evalScript: ${output.unknown = "nobody" + output.api.uid() + "@example.com"}
+- tapOn:
+    id: reset-email
+    point: "95%,50%"
+- eraseText: 30
+- inputText: ${output.unknown}
+- hideKeyboard
+- tapOn:
+    id: reset-send-code
+- extendedWaitUntil:
+    visible: ${"Enter the 6-digit code sent to " + output.unknown}
+    timeout: 20000
+- tapOn:
+    id: reset-code
+- inputText: "12345"
+- hideKeyboard
+- assertVisible:
+    id: reset-verify
+    enabled: false
+- tapOn:
+    id: reset-back
+- extendedWaitUntil:
+    visible:
+      id: reset-email
+    timeout: 10000
+- tapOn:
+    id: reset-email
+    point: "95%,50%"
+- eraseText: 40
+- inputText: ${output.user.email}
+- hideKeyboard
+- tapOn:
+    id: reset-send-code
+- extendedWaitUntil:
+    visible:
+      id: reset-code
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.api.otp(output.user.email)}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000
+- assertVisible:
+    id: reset-submit
+    enabled: false
+- tapOn:
+    id: reset-new-password
+- inputText: "short"
+- hideKeyboard
+- tapOn:
+    id: reset-confirm-password
+- inputText: "shorte"
+- hideKeyboard
+- assertVisible: "Passwords do not match"
+- assertVisible:
+    id: reset-submit
+    enabled: false
+- tapOn:
+    id: reset-confirm-password
+    point: "95%,50%"
+- eraseText: 1
+- hideKeyboard
+- assertNotVisible: "Passwords do not match"
+- tapOn:
+    id: reset-submit
+    enabled: true
+- assertVisible: "Password must be between 8 and 72 characters"
+- assertVisible: "New password must be at least 8 characters"

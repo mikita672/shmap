@@ -11,7 +11,7 @@ function uid() {
   return Date.now().toString(36) + random;
 }
 
-function call(method, url, token, body) {
+function send(method, url, token, body) {
   const headers = { "Content-Type": "application/json" };
   if (token) {
     headers.Authorization = "Bearer " + token;
@@ -22,13 +22,21 @@ function call(method, url, token, body) {
   } else if (method !== "GET" && method !== "DELETE") {
     config.body = "";
   }
-  const response = http.request(url, config);
+  return http.request(url, config);
+}
+
+function call(method, url, token, body) {
+  const response = send(method, url, token, body);
   if (!response.ok) {
     throw new Error(
       method + " " + url + " -> " + response.status + " " + response.body,
     );
   }
   return response.body ? json(response.body) : null;
+}
+
+function status(method, url, token, body) {
+  return send(method, url, token, body).status;
 }
 
 function register(prefix) {
@@ -59,6 +67,13 @@ function otp(email) {
   ).otp;
 }
 
+function expireOtp(email) {
+  call(
+    "PUT",
+    E2E + "/password-reset-otp/expired?email=" + encodeURIComponent(email),
+  );
+}
+
 function verify(username) {
   call("PUT", E2E + "/users/" + encodeURIComponent(username) + "/verified");
 }
@@ -71,8 +86,10 @@ function resetFaults() {
 output.api = {
   uid: uid,
   call: call,
+  status: status,
   register: register,
   otp: otp,
+  expireOtp: expireOtp,
   verify: verify,
   resetFaults: resetFaults,
   BACKEND: BACKEND,

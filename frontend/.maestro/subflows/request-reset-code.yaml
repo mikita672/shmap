@@ -1,0 +1,12 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: reset-email
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn:
+    id: reset-send-code
+- extendedWaitUntil:
+    visible:
+      id: reset-code
+    timeout: 20000

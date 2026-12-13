@@ -21,7 +21,8 @@ onFlowStart:
 - tapOn:
     id: login-reset-link
 - extendedWaitUntil:
-    visible: "Enter your e-mail to receive a one-time code"
+    visible:
+      id: screen-password-reset
     timeout: 10000
 - back
 - extendedWaitUntil:

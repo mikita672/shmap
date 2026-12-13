@@ -1,6 +1,7 @@
 package com.mdzvtt.shmap.e2e;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mdzvtt.shmap.auth.passwordreset.PasswordResetTokenRepository;
 import com.mdzvtt.shmap.user.UserIdentifiers;
 import com.mdzvtt.shmap.user.UserRepository;
 
@@ -24,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class E2eController {
     private final RecordingOtpEmailSender otpEmailSender;
     private final UserRepository userRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Transactional
     @PutMapping("/users/{username}/verified")
@@ -42,6 +45,18 @@ public class E2eController {
     public ResponseEntity<PasswordResetOtpResponse> passwordResetOtp(@RequestParam String email) {
         return otpEmailSender.lastCode(email)
                 .map(otp -> ResponseEntity.ok(new PasswordResetOtpResponse(otp)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @Transactional
+    @PutMapping("/password-reset-otp/expired")
+    public ResponseEntity<Void> expirePasswordResetOtp(@RequestParam String email) {
+        return userRepository.findByEmail(UserIdentifiers.normalizeEmail(email))
+                .flatMap(passwordResetTokenRepository::findByUser)
+                .map(token -> {
+                    token.setExpiryDate(LocalDateTime.now().minusMinutes(1));
+                    return ResponseEntity.noContent().<Void>build();
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
