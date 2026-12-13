@@ -1,0 +1,21 @@
+{
+  "redirects": {},
+  "noId": [],
+  "exclusions": [
+    {
+      "what": "Google sign-in success",
+      "reason": "The Google account picker is a Play Services screen and a real sign-in needs a real Google account, so the flow taps the button and cancels.",
+      "flow": "flows/auth/login-google-cancel.yaml"
+    },
+    {
+      "what": "Decoding a real QR code with the camera",
+      "reason": "The emulator camera can't be pointed at a code, so the scanner's result path is covered by opening https://shmap.dev/u/<username> with openLink.",
+      "flow": "flows/links/link-signed-in.yaml"
+    },
+    {
+      "what": "Tapping a delivered push notification",
+      "reason": "Expo's push service isn't reachable from the e2e stack, so the flow checks in WireMock's journal that the backend sent the push to the device's token.",
+      "flow": "flows/push/push-registered.yaml"
+    }
+  ]
+}

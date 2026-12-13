@@ -12,6 +12,7 @@
     "test": "jest",
     "test:coverage": "jest --coverage",
     "e2e:flow": "maestro test",
+    "e2e:coverage": "node scripts/e2e-coverage.mjs",
     "e2e:stack": "docker compose -f .maestro/stack/compose.yaml up -d --build --wait",
     "e2e:stack:down": "docker compose -f .maestro/stack/compose.yaml down -v",
     "e2e:start": "adb reverse tcp:8091 tcp:8091 && adb reverse tcp:9010 tcp:9010 && EXPO_PUBLIC_API_URL=http://localhost:8091 EXPO_PUBLIC_E2E=1 expo start --clear",
