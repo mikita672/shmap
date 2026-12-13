@@ -1,0 +1,7 @@
+flows:
+  - "flows/**"
+excludeTags:
+  - known-bug
+platform:
+  android:
+    disableAnimations: true

@@ -1,0 +1,11 @@
+appId: com.mdzvtt.shmap
+name: Launch shows the login screen
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 60000

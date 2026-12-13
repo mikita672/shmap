@@ -143,6 +143,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
+      testID="screen-login"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
     >
