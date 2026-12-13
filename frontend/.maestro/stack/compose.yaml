@@ -39,6 +39,18 @@ services:
     volumes:
       - ./wiremock:/home/wiremock:ro
 
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    network_mode: host
+    command: ["-host=127.0.0.1", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./toxiproxy.json:/config/toxiproxy.json:ro
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "list"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
   backend:
     build: ../../../backend
     network_mode: host
