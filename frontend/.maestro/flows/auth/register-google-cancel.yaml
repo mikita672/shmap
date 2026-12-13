@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: Cancelling Google sign-up returns to the register screen
+tags:
+  - auth
+  - register
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/open-register.yaml
+- tapOn:
+    id: register-google
+- extendedWaitUntil:
+    notVisible:
+      id: screen-register
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: register-google
+      enabled: true
+    timeout: 15000
+- assertVisible:
+    id: screen-register

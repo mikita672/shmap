@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: A taken email or username shows under its field, and a free one registers
+tags:
+  - auth
+  - register
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.taken = output.api.register("taken")}
+- evalScript: ${output.username = "fresh" + output.api.uid()}
+- runFlow: ../../subflows/open-register.yaml
+- runFlow:
+    file: ../../subflows/fill-register.yaml
+    env:
+      FIRST: "Grace"
+      LAST: "Hopper"
+      USERNAME: ${output.username}
+      EMAIL: ${output.taken.email.toUpperCase()}
+      PASSWORD: "Passw0rd!e2e"
+      CONFIRM: "Passw0rd!e2e"
+- tapOn:
+    id: register-submit
+- extendedWaitUntil:
+    visible: "An account with this email already exists"
+    timeout: 20000
+- tapOn:
+    id: register-email
+    point: "95%,50%"
+- eraseText: 60
+- inputText: ${output.username + "@example.com"}
+- hideKeyboard
+- assertNotVisible: "An account with this email already exists"
+- tapOn:
+    id: register-username
+    point: "95%,50%"
+- eraseText: 40
+- inputText: ${output.taken.username.toUpperCase()}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+- extendedWaitUntil:
+    visible: "This username is already taken"
+    timeout: 20000
+- tapOn:
+    id: register-username
+    point: "95%,50%"
+- eraseText: 40
+- inputText: ${output.username}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000

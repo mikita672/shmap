@@ -1,0 +1,31 @@
+appId: com.mdzvtt.shmap
+name: Registering trims the names, lowercases the username and lands on the map
+tags:
+  - auth
+  - register
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.viewer = output.api.register("viewer")}
+- evalScript: ${output.username = "newuser" + output.api.uid()}
+- runFlow: ../../subflows/open-register.yaml
+- runFlow:
+    file: ../../subflows/fill-register.yaml
+    env:
+      FIRST: "  Ada "
+      LAST: " Lovelace  "
+      USERNAME: ${output.username.toUpperCase()}
+      EMAIL: ${output.username + "@example.com"}
+      PASSWORD: "Passw0rd!e2e"
+      CONFIRM: "Passw0rd!e2e"
+- assertVisible:
+    id: register-username
+    text: ${output.username}
+- tapOn:
+    id: register-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000
+- evalScript: ${output.created = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.username, output.viewer.token).user}
+- assertTrue: ${output.created.firstName === "Ada" && output.created.lastName === "Lovelace" && output.created.username === output.username}

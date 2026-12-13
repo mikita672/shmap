@@ -10,7 +10,8 @@ onFlowStart:
 - tapOn:
     id: login-register-link
 - extendedWaitUntil:
-    visible: "Already have an account?"
+    visible:
+      id: screen-register
     timeout: 10000
 - back
 - extendedWaitUntil:

@@ -1,0 +1,27 @@
+appId: com.mdzvtt.shmap
+name: Register goes back to login by the back arrow and by the Log In link
+tags:
+  - auth
+  - register
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/open-register.yaml
+- tapOn:
+    id: register-back
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000
+- tapOn:
+    id: login-register-link
+- extendedWaitUntil:
+    visible:
+      id: screen-register
+    timeout: 10000
+- tapOn:
+    id: register-login-link
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000
