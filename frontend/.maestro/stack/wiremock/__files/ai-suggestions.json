@@ -1,0 +1,16 @@
+{
+  "model": "e2e-model",
+  "choices": [
+    {
+      "message": {
+        "content": "{\"suggestions\":[{\"candidateId\":\"c1\",\"reason\":\"A landmark the whole group will enjoy.\"},{\"candidateId\":\"c2\",\"reason\":\"A lively square to meet and look around.\"},{\"candidateId\":\"c3\",\"reason\":\"A quiet stop that fits the group's interests.\"}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 60,
+    "total_tokens": 180
+  }
+}

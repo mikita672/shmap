@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9394, 50.0632]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 900100,
+        "osm_key": "place",
+        "osm_value": "house",
+        "type": "house",
+        "name": "Floriańska 24",
+        "street": "Floriańska",
+        "housenumber": "24",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    }
+  ]
+}

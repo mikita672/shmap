@@ -32,6 +32,13 @@ services:
     ports:
       - "127.0.0.1:9010:9090"
 
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    ports:
+      - "127.0.0.1:8095:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+
   backend:
     build: ../../../backend
     network_mode: host
@@ -41,6 +48,8 @@ services:
       redis:
         condition: service_healthy
       s3mock:
+        condition: service_started
+      wiremock:
         condition: service_started
     environment:
       SERVER_PORT: "8090"
@@ -56,6 +65,9 @@ services:
       AI_API_KEY: e2e-dummy
       ORS_API_KEY: e2e-dummy
       CHIBIGEO_API_KEY: e2e-dummy
+      PHOTON_BASE_URL: http://localhost:8095/photon
+      SPRING_HTTP_SERVICECLIENT_OPENROUTESERVICE_BASEURL: http://localhost:8095/ors
+      SPRING_HTTP_SERVICECLIENT_EXPO_BASEURL: http://localhost:8095/expo
       GOOGLE_CLIENT_ID: e2e-dummy.apps.googleusercontent.com
       STORAGE_ENDPOINT: http://localhost:9010
       STORAGE_BUCKET: shmap-e2e
