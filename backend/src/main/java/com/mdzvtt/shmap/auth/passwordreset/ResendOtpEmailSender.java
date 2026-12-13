@@ -6,13 +6,14 @@ import com.resend.Resend;
 import com.resend.services.emails.model.CreateEmailOptions;
 
 @Service
-public class EmailService {
+public class ResendOtpEmailSender implements OtpEmailSender {
     private final Resend resend;
 
-    public EmailService(Resend resend) {
+    public ResendOtpEmailSender(Resend resend) {
         this.resend = resend;
     }
 
+    @Override
     public void sendOtpEmail(String recipientEmail, String otp) throws Exception {
         CreateEmailOptions options = CreateEmailOptions.builder()
                 .from("No Reply <no-reply@shmap.dev>")

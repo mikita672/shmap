@@ -40,7 +40,7 @@ public class PasswordResetController {
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
-    private final EmailService emailService;
+    private final OtpEmailSender otpEmailSender;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final PushTokenService pushTokenService;
@@ -70,7 +70,7 @@ public class PasswordResetController {
         tokenRepository.save(token);
 
         try {
-            emailService.sendOtpEmail(user.getEmail(), otp);
+            otpEmailSender.sendOtpEmail(user.getEmail(), otp);
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
         } catch (Exception e) {
             String redacted = request.email().replaceAll("(^[^@]{0,2})[^@]*", "$1***");
