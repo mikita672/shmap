@@ -156,6 +156,31 @@ describe("app/_layout module setup", () => {
   });
 
   it.each([
+    { flag: "1", calls: 1 },
+    { flag: undefined, calls: 0 },
+  ])(
+    "hides LogBox notifications only in e2e runs (EXPO_PUBLIC_E2E=$flag)",
+    ({ flag, calls }) => {
+      jest.replaceProperty(process, "env", {
+        ...process.env,
+        EXPO_PUBLIC_E2E: flag,
+      });
+      let ignoreAllLogs: jest.SpyInstance | undefined;
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { LogBox } = require("react-native");
+        ignoreAllLogs = jest
+          .spyOn(LogBox, "ignoreAllLogs")
+          .mockImplementation(() => {});
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        require("@/app/_layout");
+      });
+
+      expect(ignoreAllLogs).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  it.each([
     {
       tag: "Mbgl-LocationComponent",
       message: "Failed to obtain last location update: no provider",

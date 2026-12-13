@@ -13,7 +13,7 @@ import {
 } from "react-native-reanimated";
 import "../global.css";
 import { PortalHost } from "@rn-primitives/portal";
-import { View } from "react-native";
+import { LogBox, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Toaster } from "sonner-native";
@@ -41,6 +41,9 @@ LogManager.onLog((log) => {
 
 configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false });
 enableFreeze(true);
+if (process.env.EXPO_PUBLIC_E2E === "1") {
+  LogBox.ignoreAllLogs();
+}
 setUpNotificationHandler();
 
 function RootNavigator() {
