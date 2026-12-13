@@ -34,7 +34,7 @@ export default function MapScreen() {
     : undefined;
 
   return (
-    <View className="flex-1">
+    <View testID="screen-map" className="flex-1">
       <PlaceMap
         ref={placeMapRef}
         overlayHeight={selectedRoute ? cardHeight + CARD_MARGIN : 0}

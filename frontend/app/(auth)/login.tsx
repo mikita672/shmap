@@ -163,6 +163,7 @@ export default function LoginScreen() {
 
             <View className="w-full mb-4">
               <Input
+                testID="login-email"
                 keyboardType="email-address"
                 textContentType="emailAddress"
                 autoComplete="email"
@@ -186,6 +187,7 @@ export default function LoginScreen() {
 
             <View className="w-full mb-4">
               <Input
+                testID="login-password"
                 keyboardType="default"
                 textContentType="password"
                 secureTextEntry
@@ -209,6 +211,7 @@ export default function LoginScreen() {
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
+                testID="login-submit"
                 className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                 onPress={() => {
                   googleLoginMutation.reset();
