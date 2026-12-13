@@ -1,0 +1,42 @@
+appId: com.mdzvtt.shmap
+name: Login hides the keyboard on an outside tap, waits for both fields and flags an invalid email
+tags:
+  - auth
+  - login
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/launch-signed-out.yaml
+- assertVisible:
+    id: login-submit
+    enabled: false
+- tapOn:
+    id: login-email
+- assertVisible:
+    id: login-email
+    focused: true
+- tapOn:
+    id: login-dismiss-keyboard
+    point: "50%,5%"
+- assertVisible:
+    id: login-email
+    focused: false
+- tapOn:
+    id: login-email
+- inputText: "not-an-email"
+- hideKeyboard
+- assertVisible:
+    id: login-submit
+    enabled: false
+- tapOn:
+    id: login-password
+- inputText: "Passw0rd!e2e"
+- hideKeyboard
+- tapOn:
+    id: login-submit
+    enabled: true
+- extendedWaitUntil:
+    visible: "Please provide a valid email address"
+    timeout: 20000
+- assertVisible:
+    id: screen-login

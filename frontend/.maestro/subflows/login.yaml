@@ -1,11 +1,6 @@
 appId: com.mdzvtt.shmap
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible:
-      id: screen-login
-    timeout: 60000
+- runFlow: launch-signed-out.yaml
 - tapOn:
     id: login-email
 - inputText: ${EMAIL}

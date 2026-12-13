@@ -1,0 +1,29 @@
+appId: com.mdzvtt.shmap
+name: Login links open the register and password reset screens
+tags:
+  - auth
+  - login
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/launch-signed-out.yaml
+- tapOn:
+    id: login-register-link
+- extendedWaitUntil:
+    visible: "Already have an account?"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000
+- tapOn:
+    id: login-reset-link
+- extendedWaitUntil:
+    visible: "Enter your e-mail to receive a one-time code"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000

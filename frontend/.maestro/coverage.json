@@ -1,5 +1,7 @@
 {
-  "redirects": {},
+  "redirects": {
+    "app/index.tsx": "flows/auth/session-persists.yaml"
+  },
   "noId": [],
   "exclusions": [
     {

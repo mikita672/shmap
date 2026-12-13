@@ -1,0 +1,19 @@
+appId: com.mdzvtt.shmap
+name: A signed-in user who reopens the app lands on the map
+tags:
+  - auth
+  - login
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("session")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 60000
