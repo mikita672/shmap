@@ -100,7 +100,7 @@ function RootNavigator() {
         </Stack>
         <StatusBar style={isDark ? "light" : "dark"} />
         <PortalHost />
-        <Toaster position="bottom-center" />
+        <Toaster position="bottom-center" positionerStyle={{ top: 0 }} />
       </NavigationThemeProvider>
     </View>
   );
