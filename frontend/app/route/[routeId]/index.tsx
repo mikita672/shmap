@@ -106,7 +106,8 @@ export default function RouteScreen() {
               <ReadOnlyBar
                 firstName={chat.members[0].firstName}
                 username={chat.members[0].username}
-                description={`You can still see this route. Add ${chat.members[0].firstName} as a friend again to plan it together.`}
+                note="You can still see this route."
+                addFriendHint={`Add ${chat.members[0].firstName} as a friend again to plan it together.`}
                 className="bg-transparent px-0 pb-0 pt-2"
               />
             ) : undefined

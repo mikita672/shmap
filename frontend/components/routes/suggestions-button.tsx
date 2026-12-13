@@ -19,7 +19,7 @@ export function SuggestionsButton({
       onPress={onPress}
       accessibilityRole="button"
       className={cn(
-        "h-11 flex-row items-center justify-center gap-2 rounded-xl bg-action px-4 active:opacity-80 dark:bg-on-surface/15",
+        "min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-action px-4 py-2 active:opacity-80 dark:bg-on-surface/15",
         className,
       )}
     >
@@ -29,8 +29,8 @@ export function SuggestionsButton({
         className="text-action-foreground dark:text-on-surface"
       />
       <Text
-        numberOfLines={1}
-        className="shrink text-sm font-medium leading-4 text-action-foreground dark:text-on-surface"
+        numberOfLines={2}
+        className="shrink text-center text-sm font-medium leading-4 text-action-foreground dark:text-on-surface"
       >
         {count ? `Suggestions · ${count}` : "Suggestions"}
       </Text>

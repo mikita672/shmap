@@ -1,31 +1,47 @@
 package com.mdzvtt.shmap.exception;
 
+import com.mdzvtt.shmap.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
+import org.hibernate.exception.DataException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+        private static final Map<String, Supplier<AppException>> UNIQUE_CONSTRAINT_EXCEPTIONS = Map.of(
+                        User.EMAIL_UNIQUE_CONSTRAINT, DuplicateEmailException::new,
+                        User.USERNAME_UNIQUE_CONSTRAINT, DuplicateUsernameException::new);
 
         @ExceptionHandler(AppException.class)
         public ResponseEntity<ApiErrorResponse> handleAppException(AppException ex, HttpServletRequest request) {
@@ -134,34 +150,37 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(DataIntegrityViolationException.class)
         public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
                         HttpServletRequest request) {
-                log.warn("Data integrity violation at {}: {}", request.getRequestURI(), ex.getMessage());
+                ConstraintViolationException violation = findCause(ex, ConstraintViolationException.class);
+                if (violation != null) {
+                        String constraintName = violation.getConstraintName();
+                        log.warn("Constraint violation at {}: {} {}", request.getRequestURI(), violation.getKind(),
+                                        constraintName);
 
-                String msgLower = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
-                ErrorCode code = ErrorCode.VALIDATION_FAILED;
-                String message = "A database constraint violation occurred";
-                Map<String, String> fieldErrors = new HashMap<>();
+                        if (violation.getKind() == ConstraintKind.UNIQUE && constraintName != null) {
+                                Supplier<AppException> knownViolation = UNIQUE_CONSTRAINT_EXCEPTIONS
+                                                .get(constraintName);
+                                if (knownViolation != null) {
+                                        return handleAppException(knownViolation.get(), request);
+                                }
+                        }
 
-                if (msgLower.contains("email") || msgLower.contains("unique_email")) {
-                        code = ErrorCode.EMAIL_ALREADY_EXISTS;
-                        message = "An account with this email already exists";
-                        fieldErrors.put("email", message);
-                } else if (msgLower.contains("username") || msgLower.contains("unique_username")) {
-                        code = ErrorCode.USERNAME_ALREADY_EXISTS;
-                        message = "This username is already taken";
-                        fieldErrors.put("username", message);
+                        return errorResponse(HttpStatus.CONFLICT, ErrorCode.CONFLICT,
+                                        "This changed at the same time as another update. Refresh and try again.",
+                                        request);
                 }
 
-                ApiErrorResponse response = ApiErrorResponse.builder()
-                                .timestamp(Instant.now())
-                                .status(HttpStatus.CONFLICT.value())
-                                .code(code)
-                                .message(message)
-                                .error(message)
-                                .path(request.getRequestURI())
-                                .fieldErrors(fieldErrors.isEmpty() ? null : fieldErrors)
-                                .build();
+                DataException dataException = findCause(ex, DataException.class);
+                if (dataException != null) {
+                        log.warn("Data exception at {} [{}]: {}", request.getRequestURI(),
+                                        dataException.getSQLState(), dataException.getErrorMessage());
+                        return errorResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED,
+                                        "One of the values is too long or contains characters that aren't allowed.",
+                                        request);
+                }
 
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+                log.warn("Data integrity violation without a constraint at {}", request.getRequestURI());
+                return errorResponse(HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED,
+                                "A database constraint violation occurred", request);
         }
 
         @ExceptionHandler(IllegalStateException.class)
@@ -242,6 +261,46 @@ public class GlobalExceptionHandler {
                                 .body(response);
         }
 
+        @ExceptionHandler({
+                        NoResourceFoundException.class,
+                        HttpMediaTypeNotSupportedException.class,
+                        HttpMediaTypeNotAcceptableException.class,
+                        ServletRequestBindingException.class,
+                        ErrorResponseException.class
+        })
+        public ResponseEntity<ApiErrorResponse> handleErrorResponse(ErrorResponse ex, HttpServletRequest request) {
+                HttpStatusCode status = ex.getStatusCode();
+                String detail = ex.getBody().getDetail();
+                String message = detail != null ? detail : status.toString();
+                log.warn("Request failed with {} at {}: {}", status.value(), request.getRequestURI(), message);
+
+                ApiErrorResponse response = ApiErrorResponse.builder()
+                                .timestamp(Instant.now())
+                                .status(status.value())
+                                .code(mapStatusToErrorCode(status))
+                                .message(message)
+                                .error(message)
+                                .path(request.getRequestURI())
+                                .build();
+
+                return ResponseEntity.status(status)
+                                .headers(ex.getHeaders())
+                                .body(response);
+        }
+
+        private static ErrorCode mapStatusToErrorCode(HttpStatusCode status) {
+                return switch (status.value()) {
+                        case 400 -> ErrorCode.BAD_REQUEST;
+                        case 404 -> ErrorCode.NOT_FOUND;
+                        case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
+                        case 406 -> ErrorCode.NOT_ACCEPTABLE;
+                        case 415 -> ErrorCode.UNSUPPORTED_MEDIA_TYPE;
+                        default -> status.is5xxServerError()
+                                        ? ErrorCode.INTERNAL_SERVER_ERROR
+                                        : ErrorCode.BAD_REQUEST;
+                };
+        }
+
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ApiErrorResponse> handleGeneralException(Exception ex, HttpServletRequest request) {
                 log.error("Unhandled exception at {}: ", request.getRequestURI(), ex);
@@ -257,5 +316,28 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+
+        private static ResponseEntity<ApiErrorResponse> errorResponse(HttpStatus status, ErrorCode code,
+                        String message, HttpServletRequest request) {
+                ApiErrorResponse response = ApiErrorResponse.builder()
+                                .timestamp(Instant.now())
+                                .status(status.value())
+                                .code(code)
+                                .message(message)
+                                .error(message)
+                                .path(request.getRequestURI())
+                                .build();
+
+                return ResponseEntity.status(status).body(response);
+        }
+
+        private static <T extends Throwable> T findCause(Throwable ex, Class<T> type) {
+                for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+                        if (type.isInstance(cause)) {
+                                return type.cast(cause);
+                        }
+                }
+                return null;
         }
 }

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { SearchPlace } from "@/lib/api/geocoding";
+import { toSearchPlace, type SearchPlace } from "@/lib/api/geocoding";
 
 const HISTORY_KEY = "@search-history/places";
 const MAX_HISTORY_ITEMS = 5;
@@ -9,7 +9,10 @@ export async function getSearchHistory(): Promise<SearchPlace[]> {
   if (!raw) return [];
 
   try {
-    return JSON.parse(raw) as SearchPlace[];
+    const history = JSON.parse(raw) as SearchPlace[];
+    return history.map((item) =>
+      item.details ? toSearchPlace(item.details) : item,
+    );
   } catch {
     return [];
   }

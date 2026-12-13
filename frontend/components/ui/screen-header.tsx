@@ -12,12 +12,12 @@ export function ScreenHeader({ title }: ScreenHeaderProps) {
 
   return (
     <View
-      className="h-[52px] items-center justify-center"
+      className="min-h-[52px] items-center justify-center px-16"
       style={{ marginTop: Math.max(insets.top + 8, 48) }}
     >
       <Text
         role="heading"
-        className="text-heading text-2xl leading-8 tracking-[0.5px]"
+        className="text-center text-heading text-2xl leading-8 tracking-[0.5px]"
       >
         {title}
       </Text>

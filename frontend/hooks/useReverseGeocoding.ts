@@ -3,6 +3,7 @@ import {
   reverseGeocode,
   droppedPin,
   type PlaceDetails,
+  type PlaceLanguage,
 } from "@/lib/api/geocoding";
 
 export interface UseReverseGeocodingResult {
@@ -14,7 +15,7 @@ export interface UseReverseGeocodingResult {
 }
 
 export interface UseReverseGeocodingOptions {
-  lang?: string;
+  lang?: PlaceLanguage;
   useFallback?: boolean;
 }
 

@@ -21,6 +21,12 @@ spring:
         format_sql: true
     database: PostgreSQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:db/extensions.sql
+        - classpath:db/token-expires-at.sql
   data:
     redis:
       url: ${REDIS_URL}
@@ -31,6 +37,9 @@ spring:
       shutdown:
         await-termination: true
         await-termination-period: 10s
+  jackson:
+    deserialization:
+      accept-float-as-int: false
   http:
     serviceclient:
       openrouteservice:
@@ -42,7 +51,7 @@ spring:
         connect-timeout: 2s
         read-timeout: 5s
       photon:
-        base-url: https://photon.komoot.io
+        base-url: ${PHOTON_BASE_URL:https://app.chibigeo.com/v1/photon}
         connect-timeout: 2s
         read-timeout: 5s
         default-header:
@@ -66,6 +75,9 @@ resend:
 directions:
   openrouteservice:
     api-key: ${ORS_API_KEY:}
+place:
+  photon:
+    api-key: ${CHIBIGEO_API_KEY:}
 push:
   expo:
     access-token: ${EXPO_ACCESS_TOKEN:}
@@ -85,6 +97,15 @@ app:
     channel: shmap:events
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
+  password-reset:
+    limits:
+      codes-per-email-minute: 1
+      codes-per-email-hour: 5
+      codes-per-email-day: 10
+      codes-per-ip-hour: 20
+      wrong-codes-per-ip-hour: 50
+  tokens:
+    cleanup-cron: "0 0 3 * * *"
 storage:
   s3:
     endpoint: ${STORAGE_ENDPOINT}

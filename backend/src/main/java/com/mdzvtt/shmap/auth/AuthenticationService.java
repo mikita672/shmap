@@ -45,19 +45,19 @@ public class AuthenticationService {
 
     @Transactional
     public AuthenticationResponse register(RegisterRequest request) {
-        if (repository.findByEmail(request.getEmail()).isPresent()) {
+        if (repository.findByEmail(request.email()).isPresent()) {
             throw new DuplicateEmailException("An account with this email already exists");
         }
-        if (repository.findByUsername(request.getUsername()).isPresent()) {
+        if (repository.findByUsername(request.username()).isPresent()) {
             throw new DuplicateUsernameException("This username is already taken");
         }
 
         var user = User.builder()
-                .firstName(request.getFirstname())
-                .lastName(request.getLastname())
-                .email(request.getEmail())
-                .username(request.getUsername())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .firstName(request.firstname())
+                .lastName(request.lastname())
+                .email(request.email())
+                .username(request.username())
+                .password(passwordEncoder.encode(request.password()))
                 .role(Role.USER)
                 .build();
 
@@ -72,13 +72,15 @@ public class AuthenticationService {
         return AuthenticationResponse.builder().accessToken(jwtToken).refreshToken(refreshToken).build();
     }
 
+    @Transactional
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        repository.findByEmailForUpdate(request.email());
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()));
+                        request.email(),
+                        request.password()));
 
-        var user = repository.findByEmail(request.getEmail()).orElseThrow();
+        var user = repository.findByEmail(request.email()).orElseThrow();
 
         return issueTokens(user);
     }
@@ -101,11 +103,13 @@ public class AuthenticationService {
                 .tokenType(tokenType)
                 .expired(false)
                 .revoked(false)
+                .expiresAt(jwtService.extractClaim(jwtToken, claims -> claims.getExpiration()).toInstant())
                 .build();
 
         tokenRepository.save(token);
     }
 
+    @Transactional
     public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         final String refreshToken;
@@ -127,7 +131,7 @@ public class AuthenticationService {
         }
 
         if (userEmail != null) {
-            var user = this.repository.findByEmail(userEmail).orElse(null);
+            var user = this.repository.findByEmailForUpdate(userEmail).orElse(null);
             if (user == null) {
                 writeErrorResponse(response, request.getRequestURI(), HttpServletResponse.SC_UNAUTHORIZED,
                         ErrorCode.USER_NOT_FOUND, "User not found");

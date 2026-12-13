@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Text,
   View,
   TouchableWithoutFeedback,
@@ -9,7 +10,7 @@ import {
   ScrollView,
 } from "react-native";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,8 @@ import { forgotPassword, verifyOtp, resetPassword } from "@/lib/api/auth";
 import { extractApiError } from "@/lib/utils/error";
 import { AuthErrorCode } from "@/lib/types/api";
 import { cn } from "@/lib/utils";
+import { normalizeEmail } from "@/lib/user-identifiers";
+import { validateNewPassword } from "@/lib/validation/password";
 import { toast } from "sonner-native";
 
 type Step = "email" | "otp" | "newPassword";
@@ -30,19 +33,16 @@ export default function PasswordResetScreen() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+
+  const normalizedEmail = normalizeEmail(email);
 
   const forgotMutation = useMutation({
     mutationFn: forgotPassword,
-    onSuccess: () => {
-      setStep("otp");
-    },
   });
 
   const verifyMutation = useMutation({
     mutationFn: verifyOtp,
-    onSuccess: () => {
-      setStep("newPassword");
-    },
   });
 
   const resetMutation = useMutation({
@@ -93,26 +93,65 @@ export default function PasswordResetScreen() {
   const passwordsMismatch =
     confirmPassword.length > 0 && newPassword !== confirmPassword;
 
+  const shownPasswordError =
+    passwordError ?? apiError?.fieldErrors?.newPassword;
+
+  const handleResetPassword = () => {
+    const error = validateNewPassword(newPassword);
+    if (error) {
+      setPasswordError(error);
+      return;
+    }
+    resetMutation.mutate({
+      email: normalizedEmail,
+      otp,
+      newPassword,
+    });
+  };
+
   const handleRequestNewCode = () => {
     verifyMutation.reset();
     resetMutation.reset();
-    forgotMutation.reset();
-    setOtp("");
-    setStep("email");
-    forgotMutation.mutate({ email: email.trim() });
-  };
-
-  const handleResendCode = () => {
-    verifyMutation.reset();
+    setStep("otp");
     forgotMutation.mutate(
-      { email },
-      {
-        onSuccess: () => {
-          setOtp("");
-        },
-      },
+      { email: normalizedEmail },
+      { onSuccess: () => setOtp("") },
     );
   };
+
+  const clearForgot = forgotMutation.reset;
+  const clearVerify = verifyMutation.reset;
+  const clearReset = resetMutation.reset;
+
+  const handleBack = useCallback(() => {
+    if (step === "newPassword") {
+      clearReset();
+      setStep("otp");
+    } else if (step === "otp") {
+      clearVerify();
+      clearForgot();
+      setOtp("");
+      setStep("email");
+    } else {
+      router.back();
+    }
+  }, [step, clearForgot, clearVerify, clearReset]);
+
+  const isFirstStep = step === "email";
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstStep) return;
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          handleBack();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [isFirstStep, handleBack]),
+  );
 
   return (
     <KeyboardAvoidingView
@@ -125,17 +164,7 @@ export default function PasswordResetScreen() {
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton
-              onPress={() => {
-                if (step === "newPassword") {
-                  setStep("otp");
-                } else if (step === "otp") {
-                  handleRequestNewCode();
-                } else {
-                  router.back();
-                }
-              }}
-            />
+            <BackButton onPress={handleBack} />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
@@ -148,8 +177,10 @@ export default function PasswordResetScreen() {
             <Text className="mb-12 text-lg text-foreground text-center mt-2">
               {step === "email" &&
                 "Enter your e-mail to receive a one-time code"}
-              {step === "otp" && `Enter the 6-digit code sent to ${email}`}
-              {step === "newPassword" && "Choose a strong new password"}
+              {step === "otp" &&
+                `Enter the 6-digit code sent to ${normalizedEmail}`}
+              {step === "newPassword" &&
+                "New password must be at least 8 characters"}
             </Text>
 
             {/* OTP Max Attempts Alert & Recovery */}
@@ -179,16 +210,11 @@ export default function PasswordResetScreen() {
                 <Button
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
-                  onPress={handleResendCode}
-                  disabled={forgotMutation.isPending}
+                  onPress={handleRequestNewCode}
                 >
-                  {forgotMutation.isPending ? (
-                    <ActivityIndicator size="small" />
-                  ) : (
-                    <Text className="text-foreground text-sm font-semibold">
-                      Resend code
-                    </Text>
-                  )}
+                  <Text className="text-foreground text-sm font-semibold">
+                    Resend code
+                  </Text>
                 </Button>
               </View>
             )}
@@ -220,8 +246,13 @@ export default function PasswordResetScreen() {
                 )}
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
-                  disabled={!email.trim() || isPending}
-                  onPress={() => forgotMutation.mutate({ email: email.trim() })}
+                  disabled={!normalizedEmail || isPending}
+                  onPress={() =>
+                    forgotMutation.mutate(
+                      { email: normalizedEmail },
+                      { onSuccess: () => setStep("otp") },
+                    )
+                  }
                 >
                   {forgotMutation.isPending ? (
                     <ActivityIndicator color="#fff" />
@@ -262,7 +293,12 @@ export default function PasswordResetScreen() {
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
-                  onPress={() => verifyMutation.mutate({ email, otp })}
+                  onPress={() =>
+                    verifyMutation.mutate(
+                      { email: normalizedEmail, otp },
+                      { onSuccess: () => setStep("newPassword") },
+                    )
+                  }
                 >
                   {verifyMutation.isPending ? (
                     <ActivityIndicator color="#fff" />
@@ -282,7 +318,7 @@ export default function PasswordResetScreen() {
                       variant="ghost"
                       className="px-1 h-auto active:bg-transparent"
                       disabled={forgotMutation.isPending}
-                      onPress={handleResendCode}
+                      onPress={handleRequestNewCode}
                     >
                       <Text className="text-secondary text-sm underline">
                         {forgotMutation.isPending ? "Sending..." : "Resend"}
@@ -298,22 +334,22 @@ export default function PasswordResetScreen() {
                 <Input
                   textContentType="newPassword"
                   secureTextEntry
-                  placeholder="New password (min. 8 characters)"
+                  placeholder="New password"
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
+                    setPasswordError(undefined);
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
                   className={cn(
                     "mb-4 rounded-full h-[60px]",
-                    apiError?.fieldErrors?.newPassword &&
-                      "border-destructive border-2",
+                    shownPasswordError && "border-destructive border-2",
                   )}
                 />
-                {apiError?.fieldErrors?.newPassword && (
+                {shownPasswordError && (
                   <Text className="text-destructive text-xs -mt-3 mb-3 ml-4">
-                    {apiError.fieldErrors.newPassword}
+                    {shownPasswordError}
                   </Text>
                 )}
                 <Input
@@ -339,16 +375,13 @@ export default function PasswordResetScreen() {
                 <Button
                   className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                   disabled={
-                    !email ||
+                    !normalizedEmail ||
                     !newPassword ||
-                    newPassword.length < 8 ||
                     !confirmPassword ||
                     passwordsMismatch ||
                     isPending
                   }
-                  onPress={() =>
-                    resetMutation.mutate({ email, otp, newPassword })
-                  }
+                  onPress={handleResetPassword}
                 >
                   {resetMutation.isPending ? (
                     <ActivityIndicator color="#fff" />

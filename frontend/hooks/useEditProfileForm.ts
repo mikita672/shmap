@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { normalizeEmail } from "@/lib/user-identifiers";
 import {
   mapServerProfileErrors,
   validateProfile,
@@ -16,7 +17,7 @@ function getChanges(
   const changes: ProfileChanges = {};
   for (const key of Object.keys(values) as (keyof EditableProfile)[]) {
     const next = values[key];
-    const normalized = typeof next === "string" ? next.trim() : next;
+    const normalized = key === "email" ? normalizeEmail(next) : next.trim();
     if (normalized !== initial[key]) {
       Object.assign(changes, { [key]: normalized });
     }

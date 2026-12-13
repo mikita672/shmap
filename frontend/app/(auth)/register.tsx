@@ -25,6 +25,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
 import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
+import { normalizeEmail } from "@/lib/user-identifiers";
+import { validateNewPassword } from "@/lib/validation/password";
+import { PROFILE_LIMITS } from "@/lib/validation/profile";
 import { toast } from "sonner-native";
 
 export default function RegisterScreen() {
@@ -36,6 +39,11 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+
+  const trimmedFirstname = firstname.trim();
+  const trimmedLastname = lastname.trim();
+  const normalizedEmail = normalizeEmail(email);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
@@ -118,7 +126,12 @@ export default function RegisterScreen() {
   const passwordsMatch = password === confirmPassword;
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
-    firstname && lastname && username && email && password && passwordsMatch;
+    trimmedFirstname &&
+    trimmedLastname &&
+    username &&
+    normalizedEmail &&
+    password &&
+    passwordsMatch;
 
   const activeError = googleLoginMutation.error || registerMutation.error;
   const apiError = activeError ? extractApiError(activeError) : null;
@@ -141,6 +154,23 @@ export default function RegisterScreen() {
       lastToastedError.current = null;
     }
   }, [apiError, fieldErrors]);
+
+  const shownPasswordError = passwordError ?? fieldErrors.password;
+
+  const handleRegister = () => {
+    const error = validateNewPassword(password);
+    if (error) {
+      setPasswordError(error);
+      return;
+    }
+    registerMutation.mutate({
+      firstname: trimmedFirstname,
+      lastname: trimmedLastname,
+      username,
+      email: normalizedEmail,
+      password,
+    });
+  };
 
   const isGooglePending =
     isNativeGooglePending || googleLoginMutation.isPending;
@@ -173,6 +203,7 @@ export default function RegisterScreen() {
                   textContentType="givenName"
                   autoComplete="given-name"
                   placeholder="First name"
+                  maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={firstname}
                   onChangeText={(t) => {
                     setFirstname(t);
@@ -196,6 +227,7 @@ export default function RegisterScreen() {
                   textContentType="familyName"
                   autoComplete="family-name"
                   placeholder="Last name"
+                  maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={lastname}
                   onChangeText={(t) => {
                     setLastname(t);
@@ -220,10 +252,11 @@ export default function RegisterScreen() {
                 textContentType="username"
                 autoComplete="username"
                 autoCapitalize="none"
+                autoCorrect={false}
                 placeholder="Username"
                 value={username}
                 onChangeText={(t) => {
-                  setUsername(t);
+                  setUsername(t.toLowerCase());
                   clearErrors();
                 }}
                 editable={!isDisabled}
@@ -246,6 +279,7 @@ export default function RegisterScreen() {
                 autoComplete="email"
                 autoCapitalize="none"
                 placeholder="Email"
+                maxLength={PROFILE_LIMITS.emailMaxLength}
                 value={email}
                 onChangeText={(t) => {
                   setEmail(t);
@@ -274,17 +308,18 @@ export default function RegisterScreen() {
                 value={password}
                 onChangeText={(t) => {
                   setPassword(t);
+                  setPasswordError(undefined);
                   clearErrors();
                 }}
                 editable={!isDisabled}
                 className={cn(
                   "rounded-full h-[60px]",
-                  fieldErrors.password && "border-destructive border-2",
+                  shownPasswordError && "border-destructive border-2",
                 )}
               />
-              {fieldErrors.password && (
+              {shownPasswordError && (
                 <Text className="text-destructive text-xs mt-1 ml-4">
-                  {fieldErrors.password}
+                  {shownPasswordError}
                 </Text>
               )}
             </View>
@@ -317,15 +352,7 @@ export default function RegisterScreen() {
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
                 className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
-                onPress={() =>
-                  registerMutation.mutate({
-                    firstname,
-                    lastname,
-                    username,
-                    email,
-                    password,
-                  })
-                }
+                onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
               >
                 {registerMutation.isPending ? (

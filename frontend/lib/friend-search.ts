@@ -1,17 +1,18 @@
+import { foldForSearch } from "@/lib/search-text";
 import type { FriendResponse } from "@/lib/types/api";
 
 export function matchesFriendSearch(
   { user }: Pick<FriendResponse, "user">,
   query: string,
 ): boolean {
-  const text = query.trim().toLocaleLowerCase();
-  const username = user.username.toLocaleLowerCase();
+  const text = foldForSearch(query.trim());
+  const username = foldForSearch(user.username);
 
   if (text.startsWith("@")) {
     return username.startsWith(text.slice(1).trim());
   }
 
-  const fullName = `${user.firstName} ${user.lastName}`.toLocaleLowerCase();
+  const fullName = foldForSearch(`${user.firstName} ${user.lastName}`);
   return fullName.includes(text) || username.includes(text);
 }
 

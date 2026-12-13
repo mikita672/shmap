@@ -1,6 +1,7 @@
 import { Platform, Share, type ShareContent } from "react-native";
 import type { Href } from "expo-router";
 
+import { normalizeUsername } from "@/lib/user-identifiers";
 import { isValidUsername } from "@/lib/validation/profile";
 
 const SHARE_ORIGIN = "https://shmap.dev";
@@ -58,7 +59,7 @@ export function parseProfileLink(text: string): string | null {
     return null;
   }
 
-  const username = match[1];
+  const username = normalizeUsername(match[1]);
   return isValidUsername(username) ? username : null;
 }
 

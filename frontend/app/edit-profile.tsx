@@ -187,7 +187,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
                 ? "This username is already taken"
                 : undefined)
             }
-            onChangeText={(text) => setField("username", text)}
+            onChangeText={(text) => setField("username", text.toLowerCase())}
             onBlur={() => markTouched("username")}
             maxLength={PROFILE_LIMITS.usernameMaxLength}
             autoComplete="username"
@@ -205,6 +205,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
             error={errors.email}
             onChangeText={(text) => setField("email", text)}
             onBlur={() => markTouched("email")}
+            maxLength={PROFILE_LIMITS.emailMaxLength}
             keyboardType="email-address"
             autoComplete="email"
             autoCapitalize="none"

@@ -16,9 +16,13 @@ import com.mdzvtt.shmap.auth.passwordreset.PasswordResetDTOs.VerifyOtpRequest;
 import com.mdzvtt.shmap.exception.InvalidOtpException;
 import com.mdzvtt.shmap.exception.OtpExpiredException;
 import com.mdzvtt.shmap.exception.OtpMaxAttemptsException;
+import com.mdzvtt.shmap.push.PushTokenService;
+import com.mdzvtt.shmap.ratelimit.ClientIp;
+import com.mdzvtt.shmap.token.TokenService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,10 +42,16 @@ public class PasswordResetController {
     private final PasswordResetTokenRepository tokenRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+    private final PushTokenService pushTokenService;
+    private final PasswordResetLimiter resetLimiter;
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        resetLimiter.countCodeRequest(request.email(), ClientIp.of(httpRequest));
+
+        Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
@@ -63,16 +73,21 @@ public class PasswordResetController {
             emailService.sendOtpEmail(user.getEmail(), otp);
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
         } catch (Exception e) {
-            String redacted = request.getEmail().replaceAll("(^[^@]{0,2})[^@]*", "$1***");
+            String redacted = request.email().replaceAll("(^[^@]{0,2})[^@]*", "$1***");
             log.error("Email delivery failed for {}", redacted);
             return ResponseEntity.ok(MessageResponse.of("Verification code sent to your email"));
         }
     }
 
-    @Transactional(noRollbackFor = {InvalidOtpException.class, OtpMaxAttemptsException.class})
+    @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/verify-otp")
-    public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+    public ResponseEntity<MessageResponse> verifyOtp(@Valid @RequestBody VerifyOtpRequest request,
+            HttpServletRequest httpRequest) {
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> verify(request));
+    }
+
+    private ResponseEntity<MessageResponse> verify(VerifyOtpRequest request) {
+        Optional<User> userOptional = userRepository.findByEmail(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");
@@ -89,7 +104,7 @@ public class PasswordResetController {
             throw new OtpMaxAttemptsException("Too many failed attempts. Please request a new verification code.");
         }
 
-        if (!passwordEncoder.matches(request.getOtp(), token.getOtp())) {
+        if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
             throw new InvalidOtpException("Invalid verification code");
@@ -102,10 +117,15 @@ public class PasswordResetController {
         return ResponseEntity.ok(MessageResponse.of("Verification code verified successfully"));
     }
 
-    @Transactional(noRollbackFor = {InvalidOtpException.class, OtpMaxAttemptsException.class})
+    @Transactional(noRollbackFor = { InvalidOtpException.class, OtpMaxAttemptsException.class })
     @PostMapping("/reset-password")
-    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request,
+            HttpServletRequest httpRequest) {
+        return resetLimiter.limitWrongCodes(ClientIp.of(httpRequest), () -> reset(request));
+    }
+
+    private ResponseEntity<MessageResponse> reset(ResetPasswordRequest request) {
+        Optional<User> userOptional = userRepository.findByEmailForUpdate(request.email());
 
         if (userOptional.isEmpty()) {
             throw new InvalidOtpException("Invalid verification code");
@@ -124,7 +144,7 @@ public class PasswordResetController {
             throw new OtpMaxAttemptsException("Too many failed attempts. Please request a new verification code.");
         }
 
-        if (!passwordEncoder.matches(request.getOtp(), token.getOtp())) {
+        if (!passwordEncoder.matches(request.otp(), token.getOtp())) {
             token.setFailedAttempts(token.getFailedAttempts() + 1);
             tokenRepository.save(token);
             throw new InvalidOtpException("Invalid verification code");
@@ -134,12 +154,13 @@ public class PasswordResetController {
             throw new OtpExpiredException("Verification code has expired. Please request a new one.");
         }
 
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+        tokenService.revokeAllUserTokens(user.getId());
+        pushTokenService.removeAll(user.getId());
 
         tokenRepository.deleteByUser(user);
 
         return ResponseEntity.ok(MessageResponse.of("Password successfully reset"));
     }
 }
-

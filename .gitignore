@@ -3,3 +3,5 @@ backend/.commandcode/taste/taste.md
 .envrc
 .direnv/
 *.nix
+*.pptx
+*.docx

@@ -15,6 +15,7 @@ export function SearchField({ className, ...props }: SearchFieldProps) {
     >
       <TextInput
         role="searchbox"
+        numberOfLines={1}
         enterKeyHint="search"
         autoCapitalize="none"
         autoCorrect={false}

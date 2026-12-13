@@ -1,11 +1,10 @@
 package com.mdzvtt.shmap.user.dto;
 
-import com.mdzvtt.shmap.validation.MaxUtf8Bytes;
+import com.mdzvtt.shmap.validation.PasswordLength;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 public record ChangePasswordRequest(
-        @NotBlank(message = "Current password is required") String currentPassword,
+                @NotBlank(message = "Current password is required") String currentPassword,
 
-        @NotBlank(message = "New password is required") @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters") @MaxUtf8Bytes(value = 72, message = "Password is too long") String newPassword) {
+                @NotBlank(message = "New password is required") @PasswordLength String newPassword) {
 }

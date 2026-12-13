@@ -1,4 +1,5 @@
 import { infiniteQueryOptions, useInfiniteQuery } from "@tanstack/react-query";
+import { refreshProfileOnError } from "@/hooks/usePublicProfile";
 import { getProfileRoutes } from "@/lib/api/profiles";
 import { AuthErrorCode } from "@/lib/types/api";
 import { isErrorCode } from "@/lib/utils/error";
@@ -13,9 +14,14 @@ const FINAL_ERRORS = [
 export const profileRoutesQueryOptions = (username: string) =>
   infiniteQueryOptions({
     queryKey: ["profiles", username, "routes"],
-    queryFn: async ({ pageParam }) => {
-      const { data } = await getProfileRoutes(username, pageParam);
-      return data;
+    queryFn: async ({ pageParam, client }) => {
+      try {
+        const { data } = await getProfileRoutes(username, pageParam);
+        return data;
+      } catch (error) {
+        refreshProfileOnError(client, username, error);
+        throw error;
+      }
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,

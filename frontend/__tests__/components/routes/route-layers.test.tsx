@@ -1,0 +1,102 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+
+import { RouteLayers } from "@/components/routes/route-layers";
+import {
+  makeEmptyPath,
+  makePlace,
+  makeReadyPath,
+  makeRoute,
+  makeRouteStop,
+} from "@/test/fixtures";
+
+const stops = [
+  makeRouteStop({
+    id: 401,
+    place: makePlace({ latitude: 52.2297, longitude: 21.0122 }),
+  }),
+  makeRouteStop({
+    id: 402,
+    place: makePlace({ latitude: 52.2319, longitude: 21.0067 }),
+  }),
+];
+
+describe("RouteLayers", () => {
+  it("numbers the stops in order at their places", async () => {
+    await render(<RouteLayers route={makeRoute({ stops })} />);
+
+    const first = screen.getByTestId("maplibre.ViewAnnotation.stop-401");
+    const second = screen.getByTestId("maplibre.ViewAnnotation.stop-402");
+    expect(first.props.lngLat).toEqual([21.0122, 52.2297]);
+    expect(second.props.lngLat).toEqual([21.0067, 52.2319]);
+    expect(first.props.anchor).toBe("center");
+    expect(first).toHaveTextContent("1");
+    expect(second).toHaveTextContent("2");
+    expect(first.props.onPress).toBeUndefined();
+  });
+
+  it("enlarges the selected stop's pin", async () => {
+    await render(
+      <RouteLayers route={makeRoute({ stops })} selectedStopId={402} />,
+    );
+
+    expect(screen.getByText("2").props.className).toContain("text-base");
+    expect(screen.getByText("1").props.className).toContain("text-[13px]");
+  });
+
+  it("reports the pressed stop", async () => {
+    const onPressStop = jest.fn();
+    await render(
+      <RouteLayers route={makeRoute({ stops })} onPressStop={onPressStop} />,
+    );
+
+    await fireEvent.press(
+      screen.getByTestId("maplibre.ViewAnnotation.stop-402"),
+    );
+
+    expect(onPressStop).toHaveBeenCalledWith(402);
+  });
+
+  it("draws a ready path as a line with a casing below the pins", async () => {
+    await render(
+      <RouteLayers route={makeRoute({ stops, path: makeReadyPath() })} />,
+    );
+
+    expect(
+      screen.getByTestId("maplibre.GeoJSONSource.route-path").props.data,
+    ).toEqual({
+      type: "LineString",
+      coordinates: [
+        [21.0122, 52.2297],
+        [21.0067, 52.2319],
+      ],
+    });
+    const casing = screen.getByTestId("maplibre.Layer.route-path-casing");
+    const line = screen.getByTestId("maplibre.Layer.route-path-line");
+    expect(casing.props).toMatchObject({
+      type: "line",
+      beforeId: "org.maplibre.annotations.points",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#FEFAE0", "line-width": 9, "line-opacity": 0.55 },
+    });
+    expect(line.props).toMatchObject({
+      type: "line",
+      beforeId: "org.maplibre.annotations.points",
+      paint: { "line-color": "#C4661F", "line-width": 5 },
+    });
+  });
+
+  it.each(["NONE", "PENDING", "NO_ROUTE", "UNAVAILABLE"] as const)(
+    "draws no path while it is %s",
+    async (status) => {
+      await render(
+        <RouteLayers
+          route={makeRoute({ stops, path: makeEmptyPath(status) })}
+        />,
+      );
+
+      expect(
+        screen.queryByTestId("maplibre.GeoJSONSource.route-path"),
+      ).not.toBeOnTheScreen();
+    },
+  );
+});

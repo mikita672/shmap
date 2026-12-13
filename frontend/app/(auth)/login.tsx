@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/utils/error";
 import { AuthErrorCode } from "@/lib/types/api";
 import { cn } from "@/lib/utils";
+import { normalizeEmail } from "@/lib/user-identifiers";
 import { toast } from "sonner-native";
 
 export default function LoginScreen() {
@@ -32,6 +33,8 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const normalizedEmail = normalizeEmail(email);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
@@ -209,9 +212,12 @@ export default function LoginScreen() {
                 onPress={() => {
                   googleLoginMutation.reset();
                   loginMutation.reset();
-                  loginMutation.mutate({ email, password });
+                  loginMutation.mutate({
+                    email: normalizedEmail,
+                    password,
+                  });
                 }}
-                disabled={isPending || !email || !password}
+                disabled={isPending || !normalizedEmail || !password}
               >
                 {loginMutation.isPending ? (
                   <ActivityIndicator color="#fff" />

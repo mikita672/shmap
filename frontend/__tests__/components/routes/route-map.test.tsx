@@ -1,0 +1,236 @@
+import { fireEvent, screen } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
+
+import { RouteMap } from "@/components/routes/route-map";
+import { MAP_STYLE_JSON } from "@/lib/map-style";
+import { setRouteFocus, takeRouteFocus } from "@/lib/route-focus";
+import type { RouteResponse } from "@/lib/types/api";
+import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
+import { cameraRefMethods } from "@/test/mocks/maplibre";
+import { renderWithProviders } from "@/test/utils";
+import { makeSuggestion } from "./routes.helpers";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+
+const { height } = Dimensions.get("window");
+
+const stopA = makeRouteStop({
+  id: 401,
+  place: makePlace({ latitude: 52.2, longitude: 21.0 }),
+});
+const stopB = makeRouteStop({
+  id: 402,
+  place: makePlace({ latitude: 52.3, longitude: 21.1 }),
+});
+const suggestion = makeSuggestion({
+  id: 701,
+  place: makePlace({ latitude: 52.4, longitude: 20.9 }),
+});
+
+function camera() {
+  return screen.getByTestId("maplibre.Camera");
+}
+
+function renderMap(
+  props: Partial<React.ComponentProps<typeof RouteMap>> & {
+    route?: RouteResponse;
+  } = {},
+  isDark = false,
+) {
+  return renderWithProviders(
+    <RouteMap route={makeRoute({ stops: [stopA, stopB] })} {...props} />,
+    { isDark },
+  );
+}
+
+describe("RouteMap", () => {
+  afterEach(() => {
+    // Leave no pending focus behind for the next test.
+    takeRouteFocus(300);
+  });
+
+  it("shows the light map style without compass and attribution", async () => {
+    await renderMap();
+
+    const map = screen.getByTestId("maplibre.Map");
+    expect(map.props.mapStyle).toBe(MAP_STYLE_JSON.light);
+    expect(map.props.compass).toBe(false);
+    expect(map.props.attribution).toBe(false);
+  });
+
+  it("follows the dark theme", async () => {
+    await renderMap({}, true);
+
+    expect(screen.getByTestId("maplibre.Map").props.mapStyle).toBe(
+      MAP_STYLE_JSON.dark,
+    );
+  });
+
+  it("starts zoomed out to the world for a route without stops", async () => {
+    await renderMap({ route: makeRoute({ stops: [] }) });
+
+    expect(camera().props.initialViewState).toEqual({ zoom: 1 });
+  });
+
+  it("starts on the only stop", async () => {
+    await renderMap({ route: makeRoute({ stops: [stopB] }) });
+
+    expect(camera().props.initialViewState).toEqual({
+      center: [21.1, 52.3],
+      zoom: 14,
+    });
+  });
+
+  it("starts fitted to all stops, clear of the header and the sheet", async () => {
+    await renderMap();
+
+    expect(camera().props.initialViewState).toEqual({
+      bounds: [21.0, 52.2, 21.1, 52.3],
+      padding: { top: 88, bottom: height * 0.5 + 40, left: 40, right: 40 },
+    });
+  });
+
+  it("eases to the selected stop", async () => {
+    await renderMap({ selectedStopId: 402 });
+
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledTimes(1);
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
+      center: [21.1, 52.3],
+      padding: { bottom: height * 0.5 },
+      duration: 800,
+    });
+  });
+
+  it("does not move for an unknown or missing selection", async () => {
+    const view = await renderMap({ selectedStopId: 999 });
+    await view.rerender(
+      <RouteMap route={makeRoute({ stops: [stopA, stopB] })} />,
+    );
+
+    expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();
+    expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
+    expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+  });
+
+  it("eases to the selected suggestion and shows the suggestion pins", async () => {
+    const onSelectSuggestion = jest.fn();
+    await renderMap({
+      suggestions: [suggestion],
+      selectedSuggestionId: 701,
+      onSelectSuggestion,
+    });
+
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
+      center: [20.9, 52.4],
+      padding: { bottom: height * 0.5 },
+      duration: 800,
+    });
+    await fireEvent.press(
+      screen.getByTestId("maplibre.ViewAnnotation.suggestion-701"),
+    );
+    expect(onSelectSuggestion).toHaveBeenCalledWith(701);
+  });
+
+  it("does not move for a suggestion that is not in the list", async () => {
+    await renderMap({ suggestions: [suggestion], selectedSuggestionId: 1 });
+
+    expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("shows no suggestion pins without suggestions", async () => {
+    await renderMap();
+
+    expect(
+      screen.queryByTestId(/maplibre\.ViewAnnotation\.suggestion-/),
+    ).not.toBeOnTheScreen();
+  });
+
+  it("reports the pressed stop", async () => {
+    const onSelectStop = jest.fn();
+    await renderMap({ onSelectStop });
+
+    await fireEvent.press(
+      screen.getByTestId("maplibre.ViewAnnotation.stop-401"),
+    );
+
+    expect(onSelectStop).toHaveBeenCalledWith(401);
+  });
+
+  it("fits the stops and suggestions when the fit key changes", async () => {
+    const route = makeRoute({ stops: [stopA, stopB] });
+    const view = await renderMap({ route, suggestions: [suggestion] });
+    expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
+
+    await view.rerender(
+      <RouteMap route={route} suggestions={[suggestion]} fitKey={1} />,
+    );
+
+    expect(cameraRefMethods.fitBounds).toHaveBeenCalledWith(
+      [20.9, 52.2, 21.1, 52.4],
+      {
+        padding: { top: 88, bottom: height * 0.6 + 40, left: 40, right: 40 },
+        duration: 800,
+      },
+    );
+  });
+
+  it("fits only the stops when there are no suggestions", async () => {
+    await renderMap({ fitKey: 1 });
+
+    expect(cameraRefMethods.fitBounds).toHaveBeenCalledWith(
+      [21.0, 52.2, 21.1, 52.3],
+      expect.objectContaining({ duration: 800 }),
+    );
+  });
+
+  it("eases to a single point instead of fitting it", async () => {
+    await renderMap({
+      route: makeRoute({ stops: [] }),
+      suggestions: [suggestion],
+      fitKey: 1,
+    });
+
+    expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
+      center: [20.9, 52.4],
+      zoom: 14,
+      padding: { bottom: height * 0.6 },
+      duration: 800,
+    });
+  });
+
+  it("has nothing to fit on an empty route without suggestions", async () => {
+    await renderMap({
+      route: makeRoute({ stops: [] }),
+      suggestions: [],
+      fitKey: 1,
+    });
+
+    expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
+    expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("flies to a place that was just added to this route, once", async () => {
+    setRouteFocus(300, [21.05, 52.25]);
+
+    await renderMap();
+
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
+      center: [21.05, 52.25],
+      zoom: 14,
+      padding: { bottom: height * 0.5 },
+      duration: 800,
+    });
+    expect(takeRouteFocus(300)).toBeNull();
+  });
+
+  it("ignores a focus meant for another route", async () => {
+    setRouteFocus(999, [21.05, 52.25]);
+
+    await renderMap();
+
+    expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+    expect(takeRouteFocus(999)).toEqual([21.05, 52.25]);
+  });
+});

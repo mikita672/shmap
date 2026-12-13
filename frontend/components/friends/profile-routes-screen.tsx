@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
+import { ProfileListNote } from "@/components/friends/profile-list-note";
+import { ProfileUnavailableCard } from "@/components/friends/profile-unavailable-card";
 import { RouteCardList } from "@/components/routes/route-card-list";
 import { NoteCard } from "@/components/ui/note-card";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -10,15 +12,17 @@ import {
   useProfileRoutes,
 } from "@/hooks/useProfileRoutes";
 import {
+  pickNewestAnswers,
   publicProfileQueryOptions,
   usePublicProfile,
 } from "@/hooks/usePublicProfile";
-import { AuthErrorCode } from "@/lib/types/api";
+import { AuthErrorCode, type PublicProfileResponse } from "@/lib/types/api";
 import { isErrorCode } from "@/lib/utils/error";
 
 export function ProfileRoutesScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const { data: profile } = usePublicProfile(username);
+  const profileQuery = usePublicProfile(username);
+  const profile = profileQuery.data;
   const queryClient = useQueryClient();
   const query = useProfileRoutes(username);
   const queryKey = useMemo(
@@ -34,15 +38,15 @@ export function ProfileRoutesScreen() {
       ? `${firstName}'s routes`
       : "Routes";
 
-  const { data, error } = query;
-  const note = data ? null : getErrorNote(error);
+  const answers = pickNewestAnswers(profileQuery, query);
+  const note = getNote(answers.profile, answers.listError);
 
   return (
     <View className="flex-1 bg-background">
       <ScreenHeader title={title} />
 
       {note ? (
-        <View className="flex-1 justify-center px-6">{note}</View>
+        <ProfileListNote username={username}>{note}</ProfileListNote>
       ) : (
         <RouteCardList
           query={query}
@@ -72,22 +76,25 @@ export function ProfileRoutesScreen() {
   );
 }
 
-function getErrorNote(error: unknown) {
-  if (isErrorCode(error, AuthErrorCode.PRIVATE_ACCOUNT)) {
+function getNote(
+  profile: PublicProfileResponse | null | undefined,
+  listError: unknown,
+) {
+  if (
+    profile === null ||
+    isErrorCode(listError, AuthErrorCode.USER_NOT_FOUND)
+  ) {
+    return <ProfileUnavailableCard />;
+  }
+  if (
+    profile?.previewOnly ||
+    isErrorCode(listError, AuthErrorCode.PRIVATE_ACCOUNT)
+  ) {
     return (
       <NoteCard
         className="self-stretch"
         title="This account is private"
         description="Become friends to see their routes"
-      />
-    );
-  }
-  if (isErrorCode(error, AuthErrorCode.USER_NOT_FOUND)) {
-    return (
-      <NoteCard
-        className="self-stretch"
-        title="This profile isn't available"
-        description="The account may have been deleted, or the link is broken"
       />
     );
   }
