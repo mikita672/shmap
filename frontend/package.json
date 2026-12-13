@@ -12,6 +12,8 @@
     "test": "jest",
     "test:coverage": "jest --coverage",
     "e2e:flow": "maestro test",
+    "e2e:stack": "docker compose -f .maestro/stack/compose.yaml up -d --build --wait",
+    "e2e:stack:down": "docker compose -f .maestro/stack/compose.yaml down -v",
     "ai:schema": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-ai-schema.mts",
     "postinstall": "patch-package"
   },
