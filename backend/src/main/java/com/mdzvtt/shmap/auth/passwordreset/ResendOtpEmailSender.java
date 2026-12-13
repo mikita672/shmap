@@ -1,11 +1,13 @@
 package com.mdzvtt.shmap.auth.passwordreset;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import com.resend.Resend;
 import com.resend.services.emails.model.CreateEmailOptions;
 
 @Service
+@Profile("!e2e")
 public class ResendOtpEmailSender implements OtpEmailSender {
     private final Resend resend;
 
