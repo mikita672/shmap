@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: A failing place search shows an error instead of results
+tags:
+  - map
+  - search
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("searchfail")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- evalScript: ${output.api.fail("/photon/api", 500)}
+- tapOn:
+    id: search-input
+- inputText: Krakow
+- extendedWaitUntil:
+    visible: Place search is unavailable right now. Try again later
+    timeout: 20000
+- assertNotVisible:
+    id: search-result-0

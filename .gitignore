@@ -5,3 +5,5 @@ backend/.commandcode/taste/taste.md
 *.nix
 *.pptx
 *.docx
+*.pptx#
+*.docx#

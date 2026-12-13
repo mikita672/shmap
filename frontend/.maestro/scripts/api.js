@@ -78,6 +78,14 @@ function verify(username) {
   call("PUT", E2E + "/users/" + encodeURIComponent(username) + "/verified");
 }
 
+function fail(urlPath, status) {
+  call("POST", WIREMOCK + "/mappings", null, {
+    priority: 0,
+    request: { urlPath: urlPath },
+    response: { status: status },
+  });
+}
+
 function resetFaults() {
   call("POST", TOXIPROXY + "/reset");
   call("POST", WIREMOCK + "/mappings/reset");
@@ -91,6 +99,7 @@ output.api = {
   otp: otp,
   expireOtp: expireOtp,
   verify: verify,
+  fail: fail,
   resetFaults: resetFaults,
   BACKEND: BACKEND,
 };

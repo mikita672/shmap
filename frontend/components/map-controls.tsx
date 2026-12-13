@@ -113,6 +113,7 @@ export function MapControls({
       {locationEnabled && (
         <>
           <Pressable
+            testID="map-compass"
             onPress={handleCompass}
             className="bg-tab-bubble active:opacity-70 w-11 h-11 rounded-full items-center justify-center shadow-sm shadow-black/10 elevation-3"
             accessibilityLabel="Reset compass to north"
@@ -128,6 +129,7 @@ export function MapControls({
           </Pressable>
 
           <Pressable
+            testID="map-my-location"
             onPress={handleMyLocation}
             disabled={isLocating}
             className="bg-tab-bubble active:opacity-70 w-11 h-11 rounded-full items-center justify-center shadow-sm shadow-black/10 elevation-3"

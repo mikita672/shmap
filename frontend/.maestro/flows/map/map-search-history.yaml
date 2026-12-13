@@ -1,0 +1,74 @@
+appId: com.mdzvtt.shmap
+name: Recent searches can be reopened, removed one by one and cleared
+tags:
+  - map
+  - search
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("history")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- tapOn:
+    id: search-input
+- inputText: Krakow
+- extendedWaitUntil:
+    visible:
+      id: search-result-1
+    timeout: 15000
+- tapOn:
+    id: search-result-0
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 15000
+- tapOn:
+    id: search-clear
+- inputText: Krakow
+- extendedWaitUntil:
+    visible:
+      id: search-result-1
+    timeout: 15000
+- tapOn:
+    id: search-result-1
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 15000
+- tapOn:
+    id: search-clear
+- extendedWaitUntil:
+    visible:
+      id: search-history-1
+    timeout: 5000
+- assertVisible: Main Market Square
+- tapOn:
+    id: search-history-remove-0
+- assertNotVisible: Main Market Square
+- assertNotVisible:
+    id: search-history-1
+- tapOn:
+    id: search-history-0
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 15000
+- assertVisible: Wawel Royal Castle
+- tapOn:
+    id: place-close
+- assertNotVisible:
+    id: place-close
+- tapOn:
+    id: search-input
+- extendedWaitUntil:
+    visible:
+      id: search-history-clear
+    timeout: 5000
+- tapOn:
+    id: search-history-clear
+- assertNotVisible:
+    id: search-history-0
+- assertNotVisible: Recent

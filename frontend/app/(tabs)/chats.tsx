@@ -23,7 +23,7 @@ export default function ChatsScreen() {
   );
 
   return (
-    <View className="flex-1 bg-chat-list">
+    <View testID="screen-chats" className="flex-1 bg-chat-list">
       <ChatsTopBar
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}

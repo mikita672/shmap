@@ -23,7 +23,7 @@ export default function FriendsFeedScreen() {
   const headerTop = Math.max(insets.top + 8, 48);
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-friends" className="flex-1 bg-background">
       <View
         className="flex-row items-center justify-between px-6"
         style={{ marginTop: headerTop }}

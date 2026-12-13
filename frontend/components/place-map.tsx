@@ -274,6 +274,7 @@ export function PlaceMap({
     <View className="flex-1">
       <Map
         ref={mapRef}
+        testID="map-view"
         mapStyle={mapStyle}
         style={{ flex: 1 }}
         compass={!locationPermission}

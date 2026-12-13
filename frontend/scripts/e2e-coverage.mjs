@@ -78,6 +78,11 @@ function idValues(expression) {
       });
       return;
     }
+    if (ts.isConditionalExpression(node)) {
+      collect(node.whenTrue);
+      collect(node.whenFalse);
+      return;
+    }
     ts.forEachChild(node, collect);
   };
   collect(expression);

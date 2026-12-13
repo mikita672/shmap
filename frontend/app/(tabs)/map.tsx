@@ -46,6 +46,7 @@ export default function MapScreen() {
         onPlaceOpen={() => setSelection(null)}
         topControl={
           <LayersButton
+            testID="map-layers"
             on={friendsRoutes.on}
             loading={friendsRoutes.loading}
             onPress={() => {

@@ -129,8 +129,15 @@ export function MapSearchBar({
     Keyboard.dismiss();
   }, []);
 
-  const renderResultItem = ({ item }: { item: SearchPlace }) => (
+  const renderResultItem = ({
+    item,
+    index,
+  }: {
+    item: SearchPlace;
+    index: number;
+  }) => (
     <Pressable
+      testID={`search-result-${index}`}
       className="flex-row items-center px-4 py-3 active:bg-black/5"
       onPress={() => handleSelect(item)}
     >
@@ -152,8 +159,15 @@ export function MapSearchBar({
     </Pressable>
   );
 
-  const renderHistoryItem = ({ item }: { item: SearchPlace }) => (
+  const renderHistoryItem = ({
+    item,
+    index,
+  }: {
+    item: SearchPlace;
+    index: number;
+  }) => (
     <Pressable
+      testID={`search-history-${index}`}
       className="flex-row items-center px-4 py-3 active:bg-black/5"
       onPress={() => handleSelect(item)}
     >
@@ -176,6 +190,7 @@ export function MapSearchBar({
         variant="ghost"
         size="icon"
         className="h-8 w-8"
+        testID={`search-history-remove-${index}`}
         onPress={() => removePlace(item.id)}
         accessibilityLabel={`Remove ${item.name} from history`}
       >
@@ -192,6 +207,7 @@ export function MapSearchBar({
       >
         <View className="flex-row items-center gap-2.5">
           <Pressable
+            testID={leading === "back" ? "search-back" : "search-avatar"}
             onPress={leading === "back" ? handleBackPress : handleAvatarPress}
             style={{ height: searchBarHeight, width: searchBarHeight }}
             className="rounded-full overflow-hidden bg-searchbar shadow-sm shadow-black/10 elevation-3 items-center justify-center active:scale-95 transition-transform"
@@ -233,6 +249,7 @@ export function MapSearchBar({
             <View className="flex-1 h-full justify-center">
               <Input
                 ref={inputRef}
+                testID="search-input"
                 value={query}
                 onChangeText={handleChangeText}
                 onFocus={() => setIsFocused(true)}
@@ -264,6 +281,7 @@ export function MapSearchBar({
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
+                testID="search-clear"
                 onPress={handleClear}
                 accessibilityLabel="Clear search"
               >
@@ -289,6 +307,7 @@ export function MapSearchBar({
                     variant="ghost"
                     size="sm"
                     className="h-7 px-2"
+                    testID="search-history-clear"
                     onPress={clearAll}
                   >
                     <Text className="text-on-surface-muted text-xs">Clear</Text>
@@ -339,6 +358,7 @@ export function MapSearchBar({
       {showDropdown && (
         <Pressable
           className="absolute inset-0 z-[5]"
+          testID="search-dismiss"
           onPress={handleDismiss}
           accessibilityLabel="Dismiss search"
         />
