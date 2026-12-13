@@ -181,6 +181,36 @@ describe("SegmentedControl", () => {
     expect(onValueChange).toHaveBeenCalledWith("add");
   });
 
+  it("gives the tab list its testID and each tab a value-suffixed one", async () => {
+    await renderWithProviders(
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={jest.fn()}
+        testID="friends-hub-tabs"
+      />,
+    );
+
+    expect(screen.getByTestId("friends-hub-tabs")).toBe(tabList());
+    expect(screen.getByTestId("friends-hub-tabs-requests")).toBe(
+      screen.getByRole("tab", { name: /Requests/ }),
+    );
+  });
+
+  it("leaves the tabs without testIDs when it has none", async () => {
+    await renderWithProviders(
+      <SegmentedControl
+        segments={SEGMENTS}
+        value="friends"
+        onValueChange={jest.fn()}
+      />,
+    );
+
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab).not.toHaveProp("testID");
+    }
+  });
+
   describe("sliding pill", () => {
     it("is not drawn until the track has been measured", async () => {
       await renderWithProviders(

@@ -26,6 +26,7 @@ export interface SegmentedControlProps<T extends string> {
   value: T;
   onValueChange: (value: T) => void;
   className?: string;
+  testID?: string;
 }
 
 export function SegmentedControl<T extends string>({
@@ -33,6 +34,7 @@ export function SegmentedControl<T extends string>({
   value,
   onValueChange,
   className,
+  testID,
 }: SegmentedControlProps<T>) {
   const [trackWidth, setTrackWidth] = useState(0);
 
@@ -61,6 +63,7 @@ export function SegmentedControl<T extends string>({
 
   return (
     <View
+      testID={testID}
       onLayout={handleLayout}
       accessibilityRole="tablist"
       className={cn(
@@ -81,6 +84,7 @@ export function SegmentedControl<T extends string>({
         return (
           <Pressable
             key={segment.value}
+            testID={testID ? `${testID}-${segment.value}` : undefined}
             onPress={() => handlePress(segment.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
