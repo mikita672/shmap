@@ -19,8 +19,9 @@ export function LogoutDialog({
   };
 
   return (
-    <Popup visible={visible} onClose={handleCancel}>
+    <Popup testID="logout-dialog" visible={visible} onClose={handleCancel}>
       <ConfirmCard
+        testID="logout"
         icon="logout"
         title="Log out?"
         message="You will need to sign in again to see your routes and friends."

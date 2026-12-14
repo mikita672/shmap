@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: The privacy switches save on the server and stay on after a relaunch
+tags:
+  - settings
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.viewer = output.api.register("peeker")}
+- evalScript: ${output.me = output.api.register("private")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- assertVisible:
+    id: settings-private-account
+    checked: false
+- tapOn:
+    id: settings-private-account
+- extendedWaitUntil:
+    visible:
+      id: settings-private-account
+      checked: true
+    timeout: 10000
+- tapOn:
+    id: settings-hide-friends
+- extendedWaitUntil:
+    visible:
+      id: settings-hide-friends
+      checked: true
+    timeout: 10000
+- evalScript: ${output.seen = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.me.username, output.viewer.token)}
+- assertTrue: ${output.seen.previewOnly === true && output.seen.friendsListVisible === false}
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 60000
+- runFlow: ../../subflows/open-settings.yaml
+- extendedWaitUntil:
+    visible:
+      id: settings-private-account
+      checked: true
+    timeout: 10000
+- assertVisible:
+    id: settings-hide-friends
+    checked: true
+- tapOn:
+    id: settings-private-account
+- extendedWaitUntil:
+    visible:
+      id: settings-private-account
+      checked: false
+    timeout: 10000
