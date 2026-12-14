@@ -32,6 +32,7 @@ export function Composer({ onSend, onSendPlace, onStartRoute }: ComposerProps) {
           maxLength={MAX_LENGTH}
           placeholder="Message"
           accessibilityLabel="Message"
+          testID="composer-input"
           className="max-h-[134px] py-3 text-base text-on-surface placeholder:text-on-surface-muted"
         />
       </View>
@@ -40,6 +41,7 @@ export function Composer({ onSend, onSendPlace, onStartRoute }: ComposerProps) {
         variant="filled"
         size="md"
         accessibilityLabel="Send"
+        testID="composer-send"
         disabled={!onSend || !trimmed}
         onPress={handleSend}
       />

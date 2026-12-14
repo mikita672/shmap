@@ -1,0 +1,59 @@
+appId: com.mdzvtt.shmap
+name: Messages from others arrive live, and a group message's name and avatar open the sender's profile
+tags:
+  - chats
+  - messages
+  - realtime
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("listener")}
+- evalScript: ${output.pal = output.api.register("speaker")}
+- evalScript: ${output.api.rename(output.pal, "Olek", "Speaker")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Live group", [output.me])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- tapOn:
+    id: chat-row-${output.trip.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000
+- evalScript: ${output.first = output.api.message(output.pal, output.trip.id, "Live hello")}
+- extendedWaitUntil:
+    visible: Live hello
+    timeout: 15000
+- evalScript: ${output.second = output.api.message(output.pal, output.trip.id, "Still here")}
+- extendedWaitUntil:
+    visible: Still here
+    timeout: 15000
+- assertVisible:
+    id: message-sender-${output.first.id}
+- assertVisible:
+    id: message-avatar-${output.second.id}
+- assertNotVisible:
+    id: message-avatar-${output.first.id}
+- tapOn:
+    id: message-sender-${output.first.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-root
+    timeout: 10000
+- assertVisible: "@${output.pal.username}"
+- back
+- tapOn:
+    id: message-avatar-${output.second.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-root
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000
