@@ -17,6 +17,7 @@ export interface RouteCardHeaderProps {
   myId?: number;
   now: number;
   onAuthorPress?: () => void;
+  testID?: string;
 }
 
 export function RouteCardHeader({
@@ -24,6 +25,7 @@ export function RouteCardHeader({
   myId,
   now,
   onAuthorPress,
+  testID,
 }: RouteCardHeaderProps) {
   const { author, withLine } = formatFeedPeople(route.participants, myId);
 
@@ -56,6 +58,7 @@ export function RouteCardHeader({
       onPress={onAuthorPress}
       accessibilityRole="button"
       accessibilityLabel={`Open ${author}'s profile`}
+      testID={testID}
       className={`${HEADER_CLASS} active:opacity-80`}
     >
       {content}

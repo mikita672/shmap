@@ -1,0 +1,52 @@
+appId: com.mdzvtt.shmap
+name: A friend's finished route shows as a card that opens the route and the author's profile
+tags:
+  - friends
+  - feed
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("reader")}
+- evalScript: ${output.friend = output.api.register("hiker")}
+- evalScript: ${output.other = output.api.register("buddy")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.api.befriend(output.friend, output.other)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Trail Club", [output.other])}
+- evalScript: '${output.walk = output.api.finishedRoute(output.friend, output.chat.id, "Planty walk", [output.friend, output.other], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walk.id}
+    timeout: 15000
+- assertVisible: Planty walk
+- assertVisible: E2e Hiker
+- assertVisible: 2 stops.*
+- tapOn:
+    id: feed-route-${output.walk.id}
+- extendedWaitUntil:
+    notVisible:
+      id: screen-friends
+    timeout: 10000
+- assertVisible: Planty walk
+- back
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walk.id}
+    timeout: 10000
+- tapOn:
+    id: feed-route-${output.walk.id}-author
+- extendedWaitUntil:
+    visible: "@${output.friend.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-friends
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-friends
+    timeout: 10000

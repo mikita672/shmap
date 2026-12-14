@@ -39,6 +39,7 @@ export default function FriendsFeedScreen() {
           size="lg"
           badge={requestCount}
           accessibilityLabel={friendsButtonLabel(requestCount)}
+          testID="friends-hub"
           onPress={() => router.push("/friends/hub")}
         />
       </View>
@@ -62,6 +63,7 @@ function FeedBody() {
       empty={<FeedEmpty />}
       onAuthorPress={openProfile}
       listRef={listRef}
+      testID="feed"
     />
   );
 }

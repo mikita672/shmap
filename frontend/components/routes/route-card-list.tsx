@@ -46,6 +46,7 @@ export interface RouteCardListProps {
   onAuthorPress?: (user: UserSummaryResponse) => void;
   listRef?: RefObject<FlatList<FeedRouteResponse> | null>;
   onRefreshed?: () => void;
+  testID?: string;
 }
 
 export function RouteCardList({
@@ -56,6 +57,7 @@ export function RouteCardList({
   onAuthorPress,
   listRef,
   onRefreshed,
+  testID,
 }: RouteCardListProps) {
   const { width } = useWindowDimensions();
   const [now, setNow] = useState(() => Date.now());
@@ -121,6 +123,7 @@ export function RouteCardList({
   return (
     <FlatList
       ref={listRef}
+      testID={testID}
       data={routes}
       keyExtractor={(route) => String(route.id)}
       renderItem={({ item }) => (
@@ -138,6 +141,7 @@ export function RouteCardList({
           onAuthorPress={
             onAuthorPress && (() => onAuthorPress(item.participants[0]))
           }
+          testID={testID && `${testID}-route-${item.id}`}
         />
       )}
       ItemSeparatorComponent={CardGap}
@@ -155,6 +159,7 @@ export function RouteCardList({
           <LoadingMore />
         ) : isFetchNextPageError ? (
           <LoadMoreError
+            testID={testID && `${testID}-load-more-retry`}
             onRetry={() => {
               if (isErrorCode(error, AuthErrorCode.VALIDATION_FAILED)) {
                 queryClient.resetQueries({ queryKey, exact: true });
@@ -170,6 +175,7 @@ export function RouteCardList({
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID={testID && `${testID}-refresh`}
         />
       }
       ListEmptyComponent={
@@ -194,13 +200,19 @@ function LoadingMore() {
   );
 }
 
-function LoadMoreError({ onRetry }: { onRetry: () => void }) {
+function LoadMoreError({
+  onRetry,
+  testID,
+}: {
+  onRetry: () => void;
+  testID?: string;
+}) {
   return (
     <View className="items-center gap-2 pt-4">
       <Text className="text-sm leading-5 tracking-[0.25px]">
         {"Couldn't load more routes"}
       </Text>
-      <PillButton label="Retry" onPress={onRetry} />
+      <PillButton label="Retry" onPress={onRetry} testID={testID} />
     </View>
   );
 }

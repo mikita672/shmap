@@ -130,6 +130,14 @@ function finish(user, routeId, participants, visibility) {
   );
 }
 
+function finishedRoute(user, chatId, name, participants, visibility) {
+  const created = route(user, chatId, name);
+  stop(user, created.id, name + " start", 50.0617, 19.9373);
+  stop(user, created.id, name + " end", 50.0515, 19.9446);
+  finish(user, created.id, participants, visibility);
+  return created;
+}
+
 function offline() {
   call("POST", TOXIPROXY + "/proxies/backend", null, { enabled: false });
 }
@@ -161,6 +169,7 @@ output.api = {
   route: route,
   stop: stop,
   finish: finish,
+  finishedRoute: finishedRoute,
   offline: offline,
   fail: fail,
   resetFaults: resetFaults,

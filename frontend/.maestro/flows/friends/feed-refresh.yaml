@@ -1,0 +1,34 @@
+appId: com.mdzvtt.shmap
+name: Pulling the feed down shows a route a friend finished after it loaded
+tags:
+  - friends
+  - feed
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("puller")}
+- evalScript: ${output.friend = output.api.register("walker")}
+- evalScript: ${output.other = output.api.register("pal")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.api.befriend(output.friend, output.other)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Evening walks", [output.other])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible: No routes yet
+    timeout: 10000
+- evalScript: '${output.walk = output.api.finishedRoute(output.friend, output.chat.id, "Vistula loop", [output.friend], "FRIENDS")}'
+- swipe:
+    from:
+      id: feed-refresh
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walk.id}
+    timeout: 15000
+- assertVisible: Vistula loop
+- assertNotVisible: No routes yet
