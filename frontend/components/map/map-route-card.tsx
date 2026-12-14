@@ -11,6 +11,7 @@ export interface MapRouteCardProps {
   now: number;
   onPress: () => void;
   onAuthorPress: () => void;
+  testID?: string;
 }
 
 export function MapRouteCard({
@@ -19,9 +20,13 @@ export function MapRouteCard({
   now,
   onPress,
   onAuthorPress,
+  testID,
 }: MapRouteCardProps) {
   return (
-    <View className="rounded-[28px] bg-action shadow-md shadow-black/20 elevation-4">
+    <View
+      testID={testID}
+      className="rounded-[28px] bg-action shadow-md shadow-black/20 elevation-4"
+    >
       <View className="overflow-hidden rounded-[28px]">
         <RouteCardHeader
           route={route}
@@ -30,6 +35,7 @@ export function MapRouteCard({
           onAuthorPress={onAuthorPress}
         />
         <Pressable
+          testID={testID ? `${testID}-open` : undefined}
           onPress={onPress}
           accessibilityRole="button"
           accessibilityLabel={`Open route ${route.name}`}

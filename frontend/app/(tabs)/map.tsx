@@ -88,6 +88,7 @@ export default function MapScreen() {
           onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
         >
           <MapRouteCard
+            testID="map-route-card"
             route={selectedRoute}
             myId={me?.id}
             now={selection.at}

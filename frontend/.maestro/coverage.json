@@ -2,7 +2,14 @@
   "redirects": {
     "app/index.tsx": "flows/auth/session-persists.yaml"
   },
-  "noId": [],
+  "noId": [
+    {
+      "file": "components/map/friends-routes-layer.tsx",
+      "element": "GeoJSONSource",
+      "reason": "MapLibre draws the routes inside the map view, so they are not in the view hierarchy; the flow taps the line by its point on the map",
+      "flow": "flows/map/map-route-tap.yaml"
+    }
+  ],
   "exclusions": [
     {
       "what": "Google sign-in success",

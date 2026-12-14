@@ -104,6 +104,28 @@ function route(user, chatId, name) {
   });
 }
 
+function stop(user, routeId, name, latitude, longitude) {
+  return call("POST", BACKEND + "/routes/" + routeId + "/stops", user.token, {
+    place: { name: name, latitude: latitude, longitude: longitude },
+  });
+}
+
+function finish(user, routeId, participants, visibility) {
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  return call(
+    "PUT",
+    BACKEND + "/routes/" + routeId + "/completion",
+    user.token,
+    {
+      finishedOn: yesterday.toISOString().slice(0, 10),
+      participantIds: participants.map(function (participant) {
+        return participant.id;
+      }),
+      visibility: visibility,
+    },
+  );
+}
+
 function offline() {
   call("POST", TOXIPROXY + "/proxies/backend", null, { enabled: false });
 }
@@ -132,6 +154,8 @@ output.api = {
   befriend: befriend,
   group: group,
   route: route,
+  stop: stop,
+  finish: finish,
   offline: offline,
   fail: fail,
   resetFaults: resetFaults,
