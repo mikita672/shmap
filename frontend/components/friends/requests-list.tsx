@@ -77,7 +77,7 @@ export function RequestsList() {
             "Couldn't load your requests",
           )}
         </Text>
-        <Button onPress={() => refreshAll()}>
+        <Button onPress={() => refreshAll()} testID="requests-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -130,6 +130,7 @@ export function RequestsList() {
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="requests-refresh"
         />
       }
       ItemSeparatorComponent={RowGap}

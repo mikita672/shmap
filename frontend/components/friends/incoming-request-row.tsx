@@ -28,6 +28,7 @@ export function IncomingRequestRow({ request }: IncomingRequestRowProps) {
       onPress={() => router.push(getProfileHref(user.username))}
       onAccept={() => accept.mutate(request.id)}
       onDecline={() => decline.mutate(request.id)}
+      testID={`incoming-${user.username}`}
     />
   );
 }
