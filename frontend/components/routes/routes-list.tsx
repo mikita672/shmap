@@ -38,7 +38,12 @@ export function RoutesList({
       sections={sections}
       keyExtractor={(route) => String(route.id)}
       renderItem={({ item }) => (
-        <RouteRow route={item} now={now} onPress={() => onOpenRoute(item.id)} />
+        <RouteRow
+          route={item}
+          now={now}
+          onPress={() => onOpenRoute(item.id)}
+          testID={`route-row-${item.id}`}
+        />
       )}
       renderSectionHeader={({ section }) => (
         <SectionLabel
@@ -63,6 +68,7 @@ export function RoutesList({
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="routes-refresh"
         />
       }
       contentContainerClassName="grow px-[26px] pb-6 pt-2"

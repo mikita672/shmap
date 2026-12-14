@@ -95,6 +95,8 @@ export function MessageRow({
           isMine={isMine}
           senderName={senderName}
           onSenderPress={handleSenderPress}
+          testID={`message-route-${message.id}`}
+          senderTestID={`message-sender-${message.id}`}
         />
       ) : message.type === "PLACE" ? (
         <Pressable

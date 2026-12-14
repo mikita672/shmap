@@ -140,6 +140,16 @@ function placeMessage(user, chatId, name, latitude, longitude) {
   });
 }
 
+function routeMessage(user, chatId, routeId) {
+  return call(
+    "GET",
+    BACKEND + "/chats/" + chatId + "/messages",
+    user.token,
+  ).find(function (message) {
+    return message.type === "ROUTE" && message.route.id === routeId;
+  });
+}
+
 function block(user, target) {
   call("PUT", BACKEND + "/blocks/" + target.id, user.token);
 }
@@ -220,6 +230,7 @@ output.api = {
   direct: direct,
   message: message,
   placeMessage: placeMessage,
+  routeMessage: routeMessage,
   request: request,
   rename: rename,
   favorite: favorite,

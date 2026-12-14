@@ -23,7 +23,7 @@ export function NewRoutePopup({
   };
 
   return (
-    <Popup visible={visible} onClose={handleClose}>
+    <Popup visible={visible} onClose={handleClose} testID="new-route-popup">
       <NewRouteForm
         description={getNewRouteDescription(chat)}
         isPending={createRoute.isPending}

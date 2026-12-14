@@ -88,6 +88,7 @@ export function NewRouteForm({
             Travel mode
           </Text>
           <TravelModeSwitch
+            testID="new-route-mode"
             value={travelMode}
             onValueChange={isPending ? undefined : setTravelMode}
           />

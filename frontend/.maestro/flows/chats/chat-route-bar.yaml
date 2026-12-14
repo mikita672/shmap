@@ -1,0 +1,52 @@
+appId: com.mdzvtt.shmap
+name: The route bar shows the latest planned route and the list button opens all routes
+tags:
+  - chats
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("barviewer")}
+- evalScript: ${output.pal = output.api.register("barpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Bar group", [output.me])}
+- evalScript: ${output.older = output.api.route(output.pal, output.trip.id, "Older plan")}
+- evalScript: ${output.newer = output.api.route(output.pal, output.trip.id, "Newer plan")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible:
+      id: route-bar
+    timeout: 10000
+- assertVisible:
+    text: Newer plan
+    childOf:
+      id: route-bar
+- assertVisible: .*\+1 more.*
+- tapOn:
+    id: route-bar
+    point: 30%,50%
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chat
+    timeout: 10000
+- assertVisible: Newer plan
+- back
+- extendedWaitUntil:
+    visible:
+      id: route-bar
+    timeout: 10000
+- tapOn:
+    id: route-bar-list
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-routes
+    timeout: 10000
+- assertVisible: Planned · 2

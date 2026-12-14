@@ -36,6 +36,7 @@ export function RouteBar({
       accessibilityRole="button"
       accessibilityLabel={`Open route ${route.name}`}
       onPress={onPress}
+      testID="route-bar"
       className={cn(
         "flex-row items-center gap-3 bg-route py-2 pl-4 pr-3 shadow-sm shadow-black/10 elevation-2 active:opacity-90",
         className,
@@ -64,6 +65,7 @@ export function RouteBar({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="All routes in this chat"
+          testID="route-bar-list"
           hitSlop={4}
           disabled={!onOpenList}
           onPress={onOpenList}

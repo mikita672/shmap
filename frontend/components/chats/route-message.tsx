@@ -13,6 +13,8 @@ export interface RouteMessageProps {
   isMine: boolean;
   senderName?: string;
   onSenderPress?: () => void;
+  testID?: string;
+  senderTestID?: string;
 }
 
 export function RouteMessage({
@@ -22,6 +24,8 @@ export function RouteMessage({
   isMine,
   senderName,
   onSenderPress,
+  testID,
+  senderTestID,
 }: RouteMessageProps) {
   const routeId = messageRoute.id;
   const { data, error, isPending } = useQuery({
@@ -35,6 +39,7 @@ export function RouteMessage({
     isMine,
     senderName,
     onSenderPress,
+    senderTestID,
   };
 
   if (routeId === null || isErrorCode(error, AuthErrorCode.ROUTE_NOT_FOUND)) {
@@ -51,6 +56,7 @@ export function RouteMessage({
       }
       accessibilityRole="button"
       accessibilityHint="Opens the route"
+      testID={testID}
       className="active:opacity-80"
     >
       {data ? (
