@@ -1,6 +1,7 @@
 {
   "redirects": {
-    "app/index.tsx": "flows/auth/session-persists.yaml"
+    "app/index.tsx": "flows/auth/session-persists.yaml",
+    "app/u/[username].tsx": "flows/links/link-signed-in.yaml"
   },
   "noId": [
     {

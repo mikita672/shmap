@@ -1,0 +1,11 @@
+appId: com.mdzvtt.shmap
+---
+- extendedWaitUntil:
+    visible: "Don.t allow"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "Don.t allow"
+    commands:
+      - tapOn: "Don.t allow"

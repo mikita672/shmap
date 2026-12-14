@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: A profile link with an invalid username lands on the map
+tags:
+  - links
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("misclick")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- openLink:
+    link: https://shmap.dev/u/x
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 15000
+- assertNotVisible:
+    id: screen-settings

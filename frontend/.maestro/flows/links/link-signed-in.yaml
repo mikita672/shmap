@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: Opening a shmap.dev profile link while signed in opens that profile
+tags:
+  - links
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("clicker")}
+- evalScript: ${output.target = output.api.register("linked")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- openLink:
+    link: https://shmap.dev/u/${output.target.username}
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "@${output.target.username}"
+    timeout: 15000
+- assertVisible: E2e Linked
+- assertNotVisible:
+    id: screen-map
