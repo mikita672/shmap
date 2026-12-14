@@ -1,0 +1,13 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-hub.yaml
+- extendedWaitUntil:
+    visible:
+      id: friend-${USERNAME}-message
+    timeout: 10000
+- tapOn:
+    id: friend-${USERNAME}-message
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 15000

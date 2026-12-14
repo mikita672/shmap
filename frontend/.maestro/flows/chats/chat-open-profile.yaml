@@ -1,0 +1,74 @@
+appId: com.mdzvtt.shmap
+name: The direct chat header opens the profile in the chat stack, with its friends, mutual friends and routes screens
+tags:
+  - chats
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("chatter")}
+- evalScript: ${output.pal = output.api.register("chatpal")}
+- evalScript: ${output.common = output.api.register("common")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.me, output.common)}
+- evalScript: ${output.api.befriend(output.pal, output.common)}
+- evalScript: ${output.chat = output.api.group(output.pal, "Pal walks", [output.common])}
+- evalScript: '${output.walk = output.api.finishedRoute(output.pal, output.chat.id, "Kazimierz stroll", [output.pal, output.common], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- tapOn:
+    id: chat-header
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-root
+    timeout: 10000
+- assertVisible: "@${output.pal.username}"
+- tapOn:
+    id: user-profile-stats-friends
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-friends-root
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: profile-friends-${output.common.username}
+    timeout: 10000
+- back
+- tapOn:
+    id: user-profile-mutual
+- extendedWaitUntil:
+    visible:
+      id: screen-mutual-friends-root
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: mutual-friends-${output.common.username}
+    timeout: 10000
+- back
+- tapOn:
+    id: user-profile-stats-routes
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-routes-root
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: profile-routes-route-${output.walk.id}
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-root
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000

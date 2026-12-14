@@ -86,6 +86,7 @@ export default function ChatScreen() {
 
   return (
     <View
+      testID="screen-chat"
       className="flex-1 bg-background"
       style={{ paddingBottom: insets.bottom }}
     >
