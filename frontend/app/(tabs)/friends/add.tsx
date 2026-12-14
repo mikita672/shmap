@@ -18,7 +18,7 @@ export default function AddFriendsScreen() {
   const [qrModalVisible, setQrModalVisible] = useState(false);
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-add-friends" className="flex-1 bg-background">
       <ScreenHeader title="Add friends" />
 
       <SearchField
@@ -27,6 +27,7 @@ export default function AddFriendsScreen() {
         maxLength={100}
         value={query}
         onChangeText={setQuery}
+        testID="add-search"
       />
 
       {hasSearchText(query) ? (
@@ -41,6 +42,7 @@ export default function AddFriendsScreen() {
           size="xl"
           className="flex-1"
           onPress={() => router.push("/scan")}
+          testID="add-scan"
         >
           <Text>Scan QR code</Text>
         </Button>
@@ -48,6 +50,7 @@ export default function AddFriendsScreen() {
           accessibilityLabel="Show my QR code"
           disabled={!profile}
           onPress={() => setQrModalVisible(true)}
+          testID="add-my-qr"
         />
       </View>
 

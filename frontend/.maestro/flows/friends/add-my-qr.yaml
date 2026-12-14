@@ -1,0 +1,33 @@
+appId: com.mdzvtt.shmap
+name: Add friends shows my QR code and an empty suggestions note
+tags:
+  - friends
+  - add
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("qrowner")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-add-friends.yaml
+- extendedWaitUntil:
+    visible: No suggestions yet
+    timeout: 10000
+- tapOn:
+    id: add-my-qr
+- extendedWaitUntil:
+    visible:
+      id: profile-qr-modal
+    timeout: 10000
+- assertVisible: ".*${output.me.username}.*"
+- tapOn:
+    id: profile-qr-close
+- extendedWaitUntil:
+    notVisible:
+      id: profile-qr-modal
+    timeout: 5000
+- assertVisible:
+    id: screen-add-friends

@@ -36,7 +36,7 @@ export function SearchResultsList({ query }: SearchResultsListProps) {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't search for people")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="add-search-retry">
           <Text>Retry</Text>
         </Button>
       </View>
