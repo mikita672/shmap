@@ -1,0 +1,42 @@
+appId: com.mdzvtt.shmap
+name: Dragging a stop's handle reorders the route's stops
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("reorderer")}
+- evalScript: ${output.pal = output.api.register("orderpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Order group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Three stops")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "First stop", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Second stop", 50.0617, 19.9373)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Third stop", 50.0541, 19.9354)}
+- evalScript: ${output.stops = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible:
+      id: stop-${output.stops[0].id}-handle
+- extendedWaitUntil:
+    visible:
+      id: stop-${output.stops[0].id}-handle
+    timeout: 10000
+- swipe:
+    start: 90%, 62%
+    end: 90%, 78%
+    duration: 20000
+- assertVisible:
+    id: stop-${output.stops[0].id}
+    below:
+      id: stop-${output.stops[2].id}
+- evalScript: ${output.after = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops.map(function (s) { return s.id }).join(",")}
+- assertTrue: ${output.after == [output.stops[1].id, output.stops[2].id, output.stops[0].id].join(",")}

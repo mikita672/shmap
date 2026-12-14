@@ -55,6 +55,7 @@ export default function ChatRoutesScreen() {
       ) : (
         <>
           <RoutesList
+            testID="chat-routes-list"
             routes={routes}
             now={dataUpdatedAt}
             onOpenRoute={openRoute}

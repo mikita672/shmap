@@ -33,6 +33,8 @@ onFlowStart:
     visible:
       id: screen-chat-routes
     timeout: 10000
+- assertVisible:
+    id: chat-routes-list
 - extendedWaitUntil:
     visible:
       id: route-row-${output.plan.id}

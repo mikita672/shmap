@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: A path that failed to load shows an error, Retry builds it, and the credit and back button leave the route
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("pather")}
+- evalScript: ${output.pal = output.api.register("patherpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Path group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Two stops")}
+- evalScript: ${output.api.fail("/ors/v2/directions/foot-walking", 500)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Cloth Hall", 50.0617, 19.9373)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible: Couldn.t load the path
+    timeout: 15000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: path-retry
+- extendedWaitUntil:
+    notVisible: Couldn.t load the path
+    timeout: 15000
+- extendedWaitUntil:
+    visible: .* km · .*
+    timeout: 15000
+- tapOn:
+    id: route-credit
+- extendedWaitUntil:
+    visible:
+      id: screen-map-data
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 10000
+- tapOn:
+    id: route-back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000

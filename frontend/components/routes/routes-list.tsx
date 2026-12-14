@@ -13,6 +13,7 @@ export interface RoutesListProps {
   onOpenRoute: (routeId: number) => void;
   onRefresh: () => Promise<unknown>;
   onNewRoute?: () => void;
+  testID?: string;
 }
 
 export function RoutesList({
@@ -21,6 +22,7 @@ export function RoutesList({
   onOpenRoute,
   onRefresh,
   onNewRoute,
+  testID,
 }: RoutesListProps) {
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(onRefresh);
 
@@ -35,6 +37,7 @@ export function RoutesList({
 
   return (
     <SectionList
+      testID={testID}
       sections={sections}
       keyExtractor={(route) => String(route.id)}
       renderItem={({ item }) => (

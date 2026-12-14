@@ -9,6 +9,12 @@
       "element": "GeoJSONSource",
       "reason": "MapLibre draws the routes inside the map view, so they are not in the view hierarchy; the flow taps the line by its point on the map",
       "flow": "flows/map/map-route-tap.yaml"
+    },
+    {
+      "file": "components/routes/route-layers.tsx",
+      "element": "ViewAnnotation",
+      "reason": "MapLibre ViewAnnotation takes no testID and its pins are not in the Android view hierarchy (SCRUM-188), so the flow taps the single stop at the map centre",
+      "flow": "flows/routes/route-pin-tap.yaml"
     }
   ],
   "exclusions": [

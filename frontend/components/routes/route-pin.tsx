@@ -5,11 +5,13 @@ import { cn } from "@/lib/utils";
 export interface RoutePinProps {
   number: number;
   selected?: boolean;
+  testID?: string;
 }
 
-export function RoutePin({ number, selected = false }: RoutePinProps) {
+export function RoutePin({ number, selected = false, testID }: RoutePinProps) {
   return (
     <View
+      testID={testID}
       className={cn(
         "items-center justify-center rounded-full border-map-pin-foreground bg-map-pin shadow-sm shadow-black/35 elevation-2",
         selected ? "h-10 w-10 border-[3px]" : "h-7 w-7 border-2",
