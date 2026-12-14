@@ -1,0 +1,107 @@
+appId: com.mdzvtt.shmap
+name: A finished route's card and menu edit its details, and Mark as not done reopens the plan
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("unfinisher")}
+- evalScript: ${output.pal = output.api.register("unfinisherpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Unfinish group", [output.me])}
+- evalScript: ${output.walk = output.api.finishedRoute(output.pal, output.trip.id, "Done walk", [output.me, output.pal], "FRIENDS")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible:
+      id: route-done-card
+    timeout: 15000
+- assertNotVisible:
+    id: route-add-place
+- tapOn:
+    id: route-done-card
+- extendedWaitUntil:
+    visible:
+      id: screen-route-done
+    timeout: 10000
+- assertVisible: Edit details
+- assertVisible:
+    id: route-done-friends
+    checked: true
+- tapOn:
+    id: route-done-participants
+- tapOn:
+    id: route-done-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 15000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).completion.visibility == "PARTICIPANTS"}
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-edit
+    timeout: 10000
+- tapOn:
+    id: route-menu-edit
+- extendedWaitUntil:
+    visible:
+      id: screen-route-done
+    timeout: 10000
+- assertVisible:
+    id: route-done-participants
+    checked: true
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 10000
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-not-done
+    timeout: 10000
+- tapOn:
+    id: route-menu-not-done
+- extendedWaitUntil:
+    visible:
+      id: route-reopen
+    timeout: 10000
+- tapOn:
+    id: route-reopen-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: route-reopen-dialog
+    timeout: 10000
+- assertVisible:
+    id: route-done-card
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-not-done
+    timeout: 10000
+- tapOn:
+    id: route-menu-not-done
+- extendedWaitUntil:
+    visible:
+      id: route-reopen-confirm
+    timeout: 10000
+- tapOn:
+    id: route-reopen-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: route-done-card
+    timeout: 15000
+- assertVisible:
+    id: route-add-place
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).completion == null}

@@ -15,6 +15,12 @@
       "element": "ViewAnnotation",
       "reason": "MapLibre ViewAnnotation takes no testID and its pins are not in the Android view hierarchy (SCRUM-188), so the flow taps the single stop at the map centre",
       "flow": "flows/routes/route-pin-tap.yaml"
+    },
+    {
+      "file": "components/routes/date-row.tsx",
+      "element": "DateTimePicker",
+      "reason": "The inline picker only renders on iOS; on Android DateRow opens the system date dialog, which the flow drives through its day cells and OK button",
+      "flow": "flows/routes/route-finish.yaml"
     }
   ],
   "exclusions": [

@@ -119,6 +119,7 @@ export function RouteSheet({
           <>
             {route.completion && (
               <DoneCard
+                testID="route-done-card"
                 completion={route.completion}
                 myId={profile?.id}
                 onPress={route.canEdit ? onEditCompletion : undefined}

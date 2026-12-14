@@ -1,0 +1,96 @@
+appId: com.mdzvtt.shmap
+name: The route menu renames the route, needs two stops to finish it, and opens the chat's routes
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("renamer")}
+- evalScript: ${output.pal = output.api.register("renamerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Rename group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Morning walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu
+    timeout: 10000
+- assertVisible: Add at least 2 stops
+- assertVisible:
+    id: route-menu-done
+    enabled: false
+- tapOn:
+    id: route-menu-close
+- extendedWaitUntil:
+    notVisible:
+      id: route-menu
+    timeout: 10000
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-rename
+    timeout: 10000
+- tapOn:
+    id: route-menu-rename
+- extendedWaitUntil:
+    visible:
+      id: route-rename-name
+    timeout: 10000
+- tapOn:
+    id: route-rename-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: route-rename-dialog
+    timeout: 10000
+- assertVisible: Morning walk
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-rename
+    timeout: 10000
+- tapOn:
+    id: route-menu-rename
+- extendedWaitUntil:
+    visible:
+      id: route-rename-name
+    timeout: 10000
+- eraseText: 30
+- inputText: Evening walk
+- tapOn:
+    id: route-rename-save
+- extendedWaitUntil:
+    notVisible:
+      id: route-rename-dialog
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Evening walk
+    timeout: 10000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).name == "Evening walk"}
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-all-routes
+    timeout: 10000
+- tapOn:
+    id: route-menu-all-routes
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-routes
+    timeout: 10000
+- assertVisible:
+    id: route-row-${output.walk.id}
+- assertVisible: Evening walk

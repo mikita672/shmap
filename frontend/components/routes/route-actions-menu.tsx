@@ -96,9 +96,14 @@ export function RouteActionsMenu({
 
   if (step === "delete") {
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup
+        visible={visible}
+        onClose={handleClose}
+        testID="route-delete-dialog"
+      >
         <Animated.View entering={STEP_ENTERING}>
           <ConfirmCard
+            testID="route-delete"
             icon="delete"
             title={`Delete ${route.name}?`}
             message={getDeleteMessage(chat)}
@@ -123,9 +128,14 @@ export function RouteActionsMenu({
 
   if (step === "reopen") {
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup
+        visible={visible}
+        onClose={handleClose}
+        testID="route-reopen-dialog"
+      >
         <Animated.View entering={STEP_ENTERING}>
           <ConfirmCard
+            testID="route-reopen"
             icon="undo"
             title="Mark as not done?"
             message={`${route.name} goes back to planning. Its date, participants and visibility are cleared.`}
@@ -143,7 +153,11 @@ export function RouteActionsMenu({
 
   if (step === "rename") {
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup
+        visible={visible}
+        onClose={handleClose}
+        testID="route-rename-dialog"
+      >
         <Animated.View
           entering={STEP_ENTERING}
           className="items-center px-6 pb-6 pt-8"
@@ -160,6 +174,7 @@ export function RouteActionsMenu({
           </View>
 
           <TextField
+            testID="route-rename-name"
             label="Name"
             value={name}
             onChangeText={setName}
@@ -178,6 +193,7 @@ export function RouteActionsMenu({
               className="w-full"
               disabled={!trimmedName || rename.isPending}
               onPress={handleSave}
+              testID="route-rename-save"
             >
               <Text className="text-2xl">
                 {rename.isPending ? "Saving…" : "Save"}
@@ -189,6 +205,7 @@ export function RouteActionsMenu({
               className="w-full"
               disabled={rename.isPending}
               onPress={handleClose}
+              testID="route-rename-cancel"
             >
               <Text className="text-xl">Cancel</Text>
             </Button>
@@ -199,7 +216,12 @@ export function RouteActionsMenu({
   }
 
   return (
-    <Popup visible={visible} onClose={onClose} className="pb-3 pt-6">
+    <Popup
+      visible={visible}
+      onClose={onClose}
+      className="pb-3 pt-6"
+      testID="route-menu"
+    >
       <View className="items-center gap-1 px-6 pb-4">
         <RouteIcon className="mb-1" />
         <Text
@@ -220,10 +242,18 @@ export function RouteActionsMenu({
 
       <MenuDivider />
       {route.canEdit && route.completion && (
-        <SheetItem label="Edit details" onPress={handleOpenDone} />
+        <SheetItem
+          label="Edit details"
+          onPress={handleOpenDone}
+          testID="route-menu-edit"
+        />
       )}
       {route.canEdit && (
-        <SheetItem label="Rename" onPress={() => setStep("rename")} />
+        <SheetItem
+          label="Rename"
+          onPress={() => setStep("rename")}
+          testID="route-menu-rename"
+        />
       )}
       {route.canEdit && !route.completion && (
         <SheetItem
@@ -235,13 +265,22 @@ export function RouteActionsMenu({
           }
           disabled={route.stops.length < MIN_STOPS_TO_FINISH}
           onPress={handleOpenDone}
+          testID="route-menu-done"
         />
       )}
       {route.canEdit && route.completion && (
-        <SheetItem label="Mark as not done" onPress={() => setStep("reopen")} />
+        <SheetItem
+          label="Mark as not done"
+          onPress={() => setStep("reopen")}
+          testID="route-menu-not-done"
+        />
       )}
       {route.chatId !== null && (
-        <SheetItem label="All routes in this chat" onPress={handleAllRoutes} />
+        <SheetItem
+          label="All routes in this chat"
+          onPress={handleAllRoutes}
+          testID="route-menu-all-routes"
+        />
       )}
       {route.canEdit && (
         <>
@@ -250,6 +289,7 @@ export function RouteActionsMenu({
             label="Delete route"
             tone="danger"
             onPress={() => setStep("delete")}
+            testID="route-menu-delete"
           />
         </>
       )}
@@ -260,6 +300,7 @@ export function RouteActionsMenu({
         hitSlop={8}
         onPress={onClose}
         className="absolute right-4 top-4"
+        testID="route-menu-close"
       />
     </Popup>
   );
