@@ -1,0 +1,10 @@
+appId: com.mdzvtt.shmap
+---
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 20000
+- swipe:
+    from:
+      id: place-close
+    direction: UP

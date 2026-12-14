@@ -89,7 +89,7 @@ export default function SendPlaceScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-send-place" className="flex-1 bg-background">
       <TitleHeader title="Send place" />
 
       {!place ? (
@@ -115,6 +115,7 @@ export default function SendPlaceScreen() {
           >
             <Button
               size="xl"
+              testID="send-place-submit"
               disabled={selected.size === 0 || sendPlace.isPending}
               onPress={handleSend}
             >

@@ -55,6 +55,7 @@ export function SendTargetPicker({
           )}
         </Text>
         <Button
+          testID="send-target-retry"
           onPress={() => {
             chats.refetch();
             friends.refetch();
@@ -108,6 +109,7 @@ export function SendTargetPicker({
     <View className="flex-1">
       <SearchField
         className="mx-6 mt-4"
+        testID="send-target-search"
         placeholder="Friends and groups"
         value={query}
         onChangeText={setQuery}
@@ -133,6 +135,7 @@ export function SendTargetPicker({
         }
         renderItem={({ item: row }) => (
           <PickerRow
+            testID={`send-target-${sendTargetKey(row.target)}`}
             group={row.target.kind === "group"}
             name={row.name}
             subtitle={row.subtitle}

@@ -1,0 +1,53 @@
+appId: com.mdzvtt.shmap
+name: A place from a chat starts a new route from the add-to-route popup
+tags:
+  - places
+  - routes
+  - known-bug
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("starter")}
+- evalScript: ${output.friend = output.api.register("mate")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Sunday Crew", [output.me])}
+- evalScript: '${output.link = "shmap://chat/" + output.chat.id + "/place?place=" + encodeURIComponent(JSON.stringify({osmId: "N900100", name: "Floriańska 24", address: "Floriańska 24, Kraków", osmKey: "place", osmValue: "house", latitude: 50.0632, longitude: 19.9394}))}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- openLink: ${output.link}
+- runFlow: ../../subflows/expand-place-sheet.yaml
+- extendedWaitUntil:
+    visible:
+      id: place-add-to-route
+    timeout: 20000
+- tapOn:
+    id: place-add-to-route
+- extendedWaitUntil:
+    visible: This chat has no routes yet.
+    timeout: 15000
+- tapOn:
+    id: add-to-route-new
+- tapOn:
+    id: new-route-cancel
+- extendedWaitUntil:
+    visible: This chat has no routes yet.
+    timeout: 5000
+- tapOn:
+    id: add-to-route-new
+- tapOn:
+    id: new-route-name
+- inputText: Sunday walk
+- tapOn:
+    id: new-route-message
+- inputText: Starts at Florianska
+- hideKeyboard
+- tapOn:
+    id: new-route-submit
+- extendedWaitUntil:
+    visible: Added to Sunday walk
+    timeout: 20000
+- evalScript: ${output.routes = output.api.call("GET", output.api.BACKEND + "/chats/" + output.chat.id + "/routes", output.friend.token)}
+- assertTrue: ${output.routes.length === 1 && output.routes[0].name === "Sunday walk"}

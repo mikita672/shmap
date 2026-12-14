@@ -1,0 +1,77 @@
+appId: com.mdzvtt.shmap
+name: A place from a chat is added to an existing route and the route opens from the toast
+tags:
+  - places
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("router")}
+- evalScript: ${output.friend = output.api.register("planner")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Weekend Crew", [output.me])}
+- evalScript: ${output.loop = output.api.route(output.friend, output.chat.id, "Old Town loop")}
+- evalScript: '${output.link = "shmap://chat/" + output.chat.id + "/place?place=" + encodeURIComponent(JSON.stringify({osmId: "N900100", name: "Floriańska 24", address: "Floriańska 24, Kraków", osmKey: "place", osmValue: "house", latitude: 50.0632, longitude: 19.9394}))}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- openLink: ${output.link}
+- runFlow: ../../subflows/expand-place-sheet.yaml
+- extendedWaitUntil:
+    visible:
+      id: place-add-to-route
+    timeout: 20000
+- tapOn:
+    id: place-add-to-route
+- extendedWaitUntil:
+    visible:
+      id: ${"add-to-route-" + output.loop.id}
+    timeout: 15000
+- assertVisible: No stops
+- tapOn:
+    id: add-to-route-close
+- assertNotVisible:
+    id: add-to-route
+- tapOn:
+    id: place-add-to-route
+- tapOn:
+    id: add-to-route-new
+- extendedWaitUntil:
+    visible:
+      id: new-route-name
+    timeout: 5000
+- tapOn:
+    id: add-to-route-backdrop
+    point: "50%,5%"
+- assertNotVisible:
+    id: add-to-route
+- tapOn:
+    id: place-add-to-route
+- extendedWaitUntil:
+    visible:
+      id: ${"add-to-route-" + output.loop.id}
+    timeout: 5000
+- tapOn:
+    id: ${"add-to-route-" + output.loop.id}
+- extendedWaitUntil:
+    visible: Added to Old Town loop
+    timeout: 15000
+- evalScript: ${output.stops = output.api.call("GET", output.api.BACKEND + "/routes/" + output.loop.id, output.friend.token).stops}
+- assertTrue: ${output.stops.length === 1 && output.stops[0].place.name === "Floriańska 24"}
+- tapOn: Open
+- extendedWaitUntil:
+    visible: Old Town loop
+    timeout: 15000
+- assertNotVisible:
+    id: place-add-to-route
+- back
+- extendedWaitUntil:
+    visible:
+      id: search-back
+    timeout: 10000
+- tapOn:
+    id: search-back
+- assertNotVisible:
+    id: search-back

@@ -57,7 +57,10 @@ export default function MapScreen() {
         }
         renderActions={(place) => (
           <>
-            <SendPlaceButton onPress={() => openSendPlace(place)} />
+            <SendPlaceButton
+              testID="place-send"
+              onPress={() => openSendPlace(place)}
+            />
             <CopyPlaceButton place={place} />
             <SharePlaceButton place={place} />
           </>

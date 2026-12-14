@@ -1,0 +1,81 @@
+appId: com.mdzvtt.shmap
+name: A place from the map is copied, shared and sent to a group chat
+tags:
+  - places
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("sender")}
+- evalScript: ${output.friend = output.api.register("walker")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Old Town Crew", [output.me])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- tapOn:
+    id: map-view
+    point: "50%,60%"
+- extendedWaitUntil:
+    visible: Floriańska 24
+    timeout: 20000
+- runFlow: ../../subflows/expand-place-sheet.yaml
+- tapOn:
+    id: place-copy
+- extendedWaitUntil:
+    visible: Copied to clipboard
+    timeout: 5000
+- tapOn:
+    id: place-share
+- back
+- assertVisible:
+    id: place-send
+- tapOn:
+    id: place-send
+- extendedWaitUntil:
+    visible:
+      id: screen-send-place
+    timeout: 10000
+- assertVisible: Floriańska 24
+- extendedWaitUntil:
+    visible:
+      id: ${"send-target-group-" + output.chat.id}
+    timeout: 15000
+- assertVisible:
+    id: send-place-submit
+    enabled: false
+- tapOn:
+    id: send-target-search
+- inputText: walker
+- hideKeyboard
+- assertNotVisible: Groups
+- tapOn:
+    id: ${"send-target-friend-" + output.friend.id}
+- tapOn:
+    id: send-target-search
+- eraseText: 10
+- inputText: zzz
+- hideKeyboard
+- assertVisible: No friends or groups found
+- tapOn:
+    id: send-target-search
+- eraseText: 10
+- hideKeyboard
+- tapOn:
+    id: ${"send-target-group-" + output.chat.id}
+- assertVisible: Send · 2
+- tapOn:
+    id: ${"send-target-friend-" + output.friend.id}
+- assertVisible: Send · 1
+- tapOn:
+    id: send-place-submit
+- extendedWaitUntil:
+    visible: Sent to Old Town Crew
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 10000
+- evalScript: ${output.messages = output.api.call("GET", output.api.BACKEND + "/chats/" + output.chat.id + "/messages", output.friend.token)}
+- assertTrue: ${JSON.stringify(output.messages).indexOf("Floriańska 24") >= 0}

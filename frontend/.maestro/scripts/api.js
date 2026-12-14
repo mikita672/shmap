@@ -78,6 +78,36 @@ function verify(username) {
   call("PUT", E2E + "/users/" + encodeURIComponent(username) + "/verified");
 }
 
+function befriend(sender, receiver) {
+  const sent = call("POST", BACKEND + "/friend-requests", sender.token, {
+    receiverId: receiver.id,
+  });
+  call(
+    "POST",
+    BACKEND + "/friend-requests/" + sent.requestId + "/accept",
+    receiver.token,
+  );
+}
+
+function group(owner, name, members) {
+  return call("POST", BACKEND + "/chats/groups", owner.token, {
+    name: name,
+    memberIds: members.map(function (member) {
+      return member.id;
+    }),
+  });
+}
+
+function route(user, chatId, name) {
+  return call("POST", BACKEND + "/chats/" + chatId + "/routes", user.token, {
+    name: name,
+  });
+}
+
+function offline() {
+  call("POST", TOXIPROXY + "/proxies/backend", null, { enabled: false });
+}
+
 function fail(urlPath, status) {
   call("POST", WIREMOCK + "/mappings", null, {
     priority: 0,
@@ -99,6 +129,10 @@ output.api = {
   otp: otp,
   expireOtp: expireOtp,
   verify: verify,
+  befriend: befriend,
+  group: group,
+  route: route,
+  offline: offline,
   fail: fail,
   resetFaults: resetFaults,
   BACKEND: BACKEND,

@@ -46,6 +46,7 @@ export default function PlaceScreen() {
         renderPrimaryAction={(sheetPlace) =>
           chat?.canSend && (
             <AddPlaceButton
+              testID="place-add-to-route"
               label="Add to route"
               onPress={() => {
                 setPlaceToAdd(toChatPlace(sheetPlace));
@@ -56,7 +57,10 @@ export default function PlaceScreen() {
         }
         renderActions={(sheetPlace) => (
           <>
-            <SendPlaceButton onPress={() => openSendPlace(sheetPlace)} />
+            <SendPlaceButton
+              testID="place-send"
+              onPress={() => openSendPlace(sheetPlace)}
+            />
             <CopyPlaceButton place={sheetPlace} />
             <SharePlaceButton place={sheetPlace} />
           </>

@@ -1,0 +1,36 @@
+appId: com.mdzvtt.shmap
+name: Sending a place without friends shows the empty state and recovers from a lost connection
+tags:
+  - places
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("lonely")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- tapOn:
+    id: map-view
+    point: "50%,60%"
+- extendedWaitUntil:
+    visible: Floriańska 24
+    timeout: 20000
+- runFlow: ../../subflows/expand-place-sheet.yaml
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: place-send
+- extendedWaitUntil:
+    visible:
+      id: send-target-retry
+    timeout: 30000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: send-target-retry
+- extendedWaitUntil:
+    visible: No one to send to yet
+    timeout: 40000
+- assertVisible:
+    id: send-place-submit
+    enabled: false
