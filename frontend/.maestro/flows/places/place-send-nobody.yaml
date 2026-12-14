@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Sending a place without friends shows the empty state and recovers from a lost connection
+name: Sending a place without friends shows the empty state, recovers from a lost connection and leads to Add friends
 tags:
   - places
 onFlowStart:
@@ -34,3 +34,9 @@ onFlowStart:
 - assertVisible:
     id: send-place-submit
     enabled: false
+- tapOn:
+    id: send-target-add-friends
+- extendedWaitUntil:
+    visible:
+      id: screen-add-friends
+    timeout: 10000

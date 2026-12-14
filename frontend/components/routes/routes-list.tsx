@@ -54,6 +54,7 @@ export function RoutesList({
           actionLabel="Start shared route"
           actionIcon="route"
           onAction={onNewRoute}
+          testID="routes-empty-new"
         />
       }
       ItemSeparatorComponent={RowGap}

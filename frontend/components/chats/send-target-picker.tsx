@@ -96,6 +96,7 @@ export function SendTargetPicker({
         actionLabel="Add friends"
         actionIcon="person-add"
         onAction={onAddFriends}
+        testID="send-target-add-friends"
       />
     );
   }

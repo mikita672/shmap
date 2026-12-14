@@ -1,0 +1,72 @@
+appId: com.mdzvtt.shmap
+name: Add to group from a friend's profile adds them to the picked group with a toast
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("grouper")}
+- evalScript: ${output.pal = output.api.register("joiner")}
+- evalScript: ${output.other = output.api.register("member")}
+- evalScript: ${output.api.rename(output.pal, "Zosia", "Joiner")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.me, output.other)}
+- evalScript: ${output.climbers = output.api.group(output.me, "Climbers", [output.other])}
+- evalScript: ${output.already = output.api.group(output.me, "Old crew", [output.pal])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- extendedWaitUntil:
+    visible:
+      id: friend-actions-add-to-group
+    timeout: 10000
+- tapOn:
+    id: friend-actions-add-to-group
+- extendedWaitUntil:
+    visible:
+      id: screen-add-to-group
+    timeout: 10000
+- assertVisible: Add Zosia to a group
+- extendedWaitUntil:
+    visible:
+      id: group-picker-${output.climbers.id}
+    timeout: 10000
+- assertVisible: Groups · 2
+- assertVisible: Already in the group
+- assertVisible:
+    id: add-to-group-submit
+    enabled: false
+- tapOn:
+    id: group-picker-search
+- inputText: nothing like it
+- extendedWaitUntil:
+    visible: No groups found
+    timeout: 5000
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: group-picker-search
+- inputText: climb
+- hideKeyboard
+- extendedWaitUntil:
+    notVisible:
+      id: group-picker-${output.already.id}
+    timeout: 5000
+- tapOn:
+    id: group-picker-${output.climbers.id}
+- assertVisible:
+    id: add-to-group-submit
+    enabled: true
+- tapOn:
+    id: add-to-group-submit
+- extendedWaitUntil:
+    visible: Zosia was added to Climbers
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats", output.pal.token).some(function (chat) { return chat.id === output.climbers.id })}'
