@@ -122,6 +122,10 @@ function message(user, chatId, text) {
   });
 }
 
+function unfriend(user, friend) {
+  call("DELETE", BACKEND + "/friends/" + friend.id, user.token);
+}
+
 function block(user, target) {
   call("PUT", BACKEND + "/blocks/" + target.id, user.token);
 }
@@ -198,6 +202,7 @@ output.api = {
   verify: verify,
   befriend: befriend,
   block: block,
+  unfriend: unfriend,
   direct: direct,
   message: message,
   request: request,

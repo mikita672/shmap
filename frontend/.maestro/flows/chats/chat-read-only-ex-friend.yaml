@@ -1,0 +1,67 @@
+appId: com.mdzvtt.shmap
+name: A direct chat with an ex-friend is read-only, offers Add friend, and opens again once they're friends
+tags:
+  - chats
+  - read-only
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("leftover")}
+- evalScript: ${output.pal = output.api.register("expal")}
+- evalScript: ${output.api.rename(output.pal, "Tomek", "Expal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Old times")}
+- evalScript: ${output.api.unfriend(output.pal, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.dm.id}
+- extendedWaitUntil:
+    visible:
+      id: read-only-bar
+    timeout: 10000
+- assertVisible: You're no longer friends
+- assertVisible: Old times
+- assertNotVisible:
+    id: composer-input
+- extendedWaitUntil:
+    visible:
+      id: read-only-add
+    timeout: 10000
+- assertVisible: .*Add Tomek as a friend again to send messages.*
+- tapOn:
+    id: read-only-add
+- extendedWaitUntil:
+    visible:
+      id: read-only-requested
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.pal.token).length === 1}'
+- tapOn:
+    id: read-only-requested
+- extendedWaitUntil:
+    visible:
+      id: read-only-add
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.pal.token).length === 0}'
+- evalScript: ${output.api.request(output.pal, output.me)}
+- back
+- tapOn:
+    id: chat-row-${output.dm.id}
+- extendedWaitUntil:
+    visible:
+      id: read-only-accept
+    timeout: 10000
+- tapOn:
+    id: read-only-accept
+- extendedWaitUntil:
+    visible:
+      id: composer-input
+    timeout: 15000
+- assertNotVisible:
+    id: read-only-bar
