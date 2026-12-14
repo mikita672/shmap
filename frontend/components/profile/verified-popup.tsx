@@ -16,7 +16,7 @@ export function VerifiedPopup({
   onClose,
 }: VerifiedPopupProps) {
   return (
-    <Popup visible={visible} onClose={onClose}>
+    <Popup testID="verified-popup" visible={visible} onClose={onClose}>
       <View className="items-center px-6 pt-8 pb-6">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
           <VerifiedTick size={32} />
@@ -35,6 +35,7 @@ export function VerifiedPopup({
           variant="secondary"
           size="xl"
           className="w-full"
+          testID="verified-popup-close"
           onPress={onClose}
         >
           <Text>Close</Text>

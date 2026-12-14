@@ -47,6 +47,7 @@ export function AchievementsCard({
       className={cn("overflow-hidden rounded-[28px] bg-action", className)}
     >
       <Pressable
+        testID="achievements-toggle"
         onPress={() => setExpanded((value) => !value)}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
@@ -97,6 +98,7 @@ export function AchievementsCard({
             {summary.series.map((series) => (
               <AchievementColumn
                 key={series.series}
+                testID={`achievement-${series.series.toLowerCase()}`}
                 className="w-1/5 flex-none"
                 series={series}
                 onPress={() => openSeries(series)}

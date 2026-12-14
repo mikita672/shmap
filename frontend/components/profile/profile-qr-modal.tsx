@@ -38,12 +38,14 @@ export function ProfileQrModal({
 
   return (
     <Popup
+      testID="profile-qr-modal"
       visible={visible}
       onClose={onClose}
       className="items-center gap-4 px-6 pt-8 pb-6"
     >
       <RoundButton
         icon="close"
+        testID="profile-qr-close"
         accessibilityLabel="Close"
         hitSlop={8}
         onPress={onClose}
@@ -79,7 +81,12 @@ export function ProfileQrModal({
         Scan to open my profile on Shmap
       </Text>
 
-      <Button size="xl" className="self-stretch" onPress={handleCopyLink}>
+      <Button
+        size="xl"
+        className="self-stretch"
+        testID="profile-qr-copy"
+        onPress={handleCopyLink}
+      >
         <Text className="text-2xl">Copy link</Text>
       </Button>
     </Popup>

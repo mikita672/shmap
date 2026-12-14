@@ -3,6 +3,7 @@ import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
 export interface ProfileStat {
+  key: "routes" | "distance" | "friends";
   value: string;
   label: string;
   onPress?: () => void;
@@ -11,14 +12,16 @@ export interface ProfileStat {
 export interface ProfileStatsProps {
   stats: ProfileStat[];
   className?: string;
+  testID?: string;
 }
 
-export function ProfileStats({ stats, className }: ProfileStatsProps) {
+export function ProfileStats({ stats, className, testID }: ProfileStatsProps) {
   return (
     <View className={cn("flex-row rounded-[28px] bg-action py-3.5", className)}>
       {stats.map((stat) => (
         <Pressable
-          key={stat.label}
+          key={stat.key}
+          testID={testID ? `${testID}-${stat.key}` : undefined}
           onPress={stat.onPress}
           disabled={!stat.onPress}
           accessibilityRole={stat.onPress ? "button" : undefined}

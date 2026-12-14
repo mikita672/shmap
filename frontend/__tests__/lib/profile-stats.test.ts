@@ -14,9 +14,14 @@ describe("buildProfileStats", () => {
         onFriendsPress,
       }),
     ).toEqual([
-      { value: "4", label: "routes", onPress: onRoutesPress },
-      { value: "12.5 km", label: "distance", onPress: onRoutesPress },
-      { value: "7", label: "friends", onPress: onFriendsPress },
+      { key: "routes", value: "4", label: "routes", onPress: onRoutesPress },
+      {
+        key: "distance",
+        value: "12.5 km",
+        label: "distance",
+        onPress: onRoutesPress,
+      },
+      { key: "friends", value: "7", label: "friends", onPress: onFriendsPress },
     ]);
   });
 
@@ -51,7 +56,9 @@ describe("buildProfileStats", () => {
         distanceMeters: null,
         friendsCount: 3,
       }),
-    ).toEqual([{ value: "3", label: "friends", onPress: undefined }]);
+    ).toEqual([
+      { key: "friends", value: "3", label: "friends", onPress: undefined },
+    ]);
     expect(
       buildProfileStats({
         routesCount: null,

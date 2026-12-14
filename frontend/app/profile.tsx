@@ -87,8 +87,9 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-profile" className="flex-1 bg-background">
       <BackButton
+        testID="profile-back"
         className="absolute left-6 z-10"
         style={{ top: Math.max(insets.top + 8, 48) }}
       />
@@ -116,6 +117,7 @@ export default function ProfileScreen() {
 
         {publicProfile ? (
           <ProfileStats
+            testID="profile-stats"
             className="mx-6 mt-6"
             stats={buildProfileStats({
               routesCount: publicProfile.routesCount,

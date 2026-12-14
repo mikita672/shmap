@@ -25,7 +25,7 @@ export function AchievementPopup({
   const maxHeight = height - insets.top - insets.bottom - SCREEN_MARGIN * 2;
 
   return (
-    <Popup visible={visible} onClose={onClose}>
+    <Popup testID="achievement-popup" visible={visible} onClose={onClose}>
       {series && (
         <View className="pt-8 pb-6" style={{ maxHeight }}>
           <ScrollView
@@ -61,6 +61,7 @@ export function AchievementPopup({
               variant="secondary"
               size="xl"
               className="w-full"
+              testID="achievement-popup-close"
               onPress={onClose}
             >
               <Text>Close</Text>

@@ -1,0 +1,66 @@
+appId: com.mdzvtt.shmap
+name: Earned achievements show on the profile and open their levels
+tags:
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("earner")}
+- evalScript: ${output.friend = output.api.register("mate")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Badge Crew", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.friend, output.chat.id, "Badge walk")}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty north", 50.0617, 19.9373)}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty south", 50.0515, 19.9446)}
+- evalScript: '${output.api.finish(output.friend, output.walk.id, [output.me, output.friend], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- extendedWaitUntil:
+    visible:
+      id: achievements-toggle
+    timeout: 15000
+- tapOn:
+    id: achievements-toggle
+- extendedWaitUntil:
+    visible:
+      id: achievement-routes
+    timeout: 5000
+- assertVisible:
+    id: achievement-friends
+- tapOn:
+    id: achievement-routes
+- extendedWaitUntil:
+    visible:
+      id: achievement-popup
+    timeout: 5000
+- assertVisible:
+    text: Routes
+    childOf:
+      id: achievement-popup
+- tapOn:
+    id: achievement-popup-close
+- assertNotVisible:
+    id: achievement-popup
+- tapOn:
+    id: achievement-friends
+- extendedWaitUntil:
+    visible:
+      id: achievement-popup
+    timeout: 5000
+- assertVisible:
+    text: Friends
+    childOf:
+      id: achievement-popup
+- tapOn:
+    id: achievement-popup-backdrop
+    point: "50%,3%"
+- assertNotVisible:
+    id: achievement-popup
+- tapOn:
+    id: achievements-toggle
+- assertNotVisible:
+    id: achievement-routes
