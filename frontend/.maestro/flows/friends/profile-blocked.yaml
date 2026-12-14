@@ -1,0 +1,51 @@
+appId: com.mdzvtt.shmap
+name: When the person blocks you, their profile and its lists turn into the unavailable card on refresh
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("unwanted")}
+- evalScript: ${output.target = output.api.register("blocker")}
+- evalScript: ${output.other = output.api.register("blockpal")}
+- evalScript: ${output.api.befriend(output.target, output.other)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.target.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-stats-routes
+    timeout: 10000
+- tapOn:
+    id: user-profile-stats-routes
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-routes-tabs
+    timeout: 10000
+- evalScript: ${output.api.block(output.target, output.me)}
+- swipe:
+    from:
+      id: profile-routes-refresh
+    direction: DOWN
+- extendedWaitUntil:
+    visible: This profile isn't available
+    timeout: 10000
+- swipe:
+    from:
+      id: profile-list-refresh
+    direction: DOWN
+- extendedWaitUntil:
+    visible: This profile isn't available
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: This profile isn't available
+    timeout: 10000
+- assertNotVisible: "@${output.target.username}"

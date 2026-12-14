@@ -1,0 +1,60 @@
+appId: com.mdzvtt.shmap
+name: A friend's routes stat opens their finished routes, and a card opens the route
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("follower")}
+- evalScript: ${output.target = output.api.register("trekker")}
+- evalScript: ${output.other = output.api.register("trekmate")}
+- evalScript: ${output.api.rename(output.target, "Ola", "Trekker")}
+- evalScript: ${output.api.befriend(output.me, output.target)}
+- evalScript: ${output.api.befriend(output.target, output.other)}
+- evalScript: ${output.chat = output.api.group(output.target, "Hikes", [output.other])}
+- evalScript: '${output.walk = output.api.finishedRoute(output.target, output.chat.id, "Wawel loop", [output.target, output.other], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.target.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-stats-routes
+    timeout: 10000
+- tapOn:
+    id: user-profile-stats-routes
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-routes-tabs
+    timeout: 10000
+- assertVisible: Ola's routes
+- extendedWaitUntil:
+    visible:
+      id: profile-routes-route-${output.walk.id}
+    timeout: 15000
+- tapOn:
+    id: profile-routes-route-${output.walk.id}
+- extendedWaitUntil:
+    notVisible:
+      id: screen-profile-routes-tabs
+    timeout: 10000
+- assertVisible: Wawel loop
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-routes-tabs
+    timeout: 10000
+- swipe:
+    from:
+      id: profile-routes-refresh
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: profile-routes-route-${output.walk.id}
+    timeout: 10000

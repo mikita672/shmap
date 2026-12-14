@@ -104,6 +104,10 @@ function rename(user, firstName, lastName) {
   user.lastName = lastName;
 }
 
+function updateMe(user, changes) {
+  return call("PATCH", BACKEND + "/users/me", user.token, changes);
+}
+
 function favorite(user, friend) {
   call("PUT", BACKEND + "/friends/" + friend.id + "/favorite", user.token);
 }
@@ -187,6 +191,7 @@ output.api = {
   request: request,
   rename: rename,
   favorite: favorite,
+  updateMe: updateMe,
   group: group,
   route: route,
   stop: stop,

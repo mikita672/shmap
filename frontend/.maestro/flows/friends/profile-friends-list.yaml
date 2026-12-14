@@ -1,0 +1,52 @@
+appId: com.mdzvtt.shmap
+name: A friend's friends stat opens their friends list, and a row opens that person
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("browser")}
+- evalScript: ${output.target = output.api.register("connector")}
+- evalScript: ${output.other = output.api.register("otherpal")}
+- evalScript: ${output.api.rename(output.target, "Tomasz", "Connector")}
+- evalScript: ${output.api.befriend(output.me, output.target)}
+- evalScript: ${output.api.befriend(output.target, output.other)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.target.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-stats-friends
+    timeout: 10000
+- tapOn:
+    id: user-profile-stats-friends
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-friends-tabs
+    timeout: 10000
+- assertVisible: Tomasz's friends
+- extendedWaitUntil:
+    visible:
+      id: profile-friends-${output.other.username}
+    timeout: 10000
+- assertVisible:
+    id: profile-friends-${output.me.username}
+- tapOn:
+    id: profile-friends-${output.other.username}
+- extendedWaitUntil:
+    visible: "@${output.other.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-profile-friends-tabs
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-profile-friends-tabs
+    timeout: 10000

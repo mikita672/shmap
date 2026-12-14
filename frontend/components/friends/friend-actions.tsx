@@ -32,6 +32,7 @@ export function FriendActions({
           className="flex-1"
           disabled={openChat.isPending}
           onPress={() => openChat.mutate(friendId)}
+          testID="friend-actions-message"
         >
           <Text className="text-2xl">Message</Text>
         </Button>
@@ -42,6 +43,7 @@ export function FriendActions({
           accessibilityLabel={
             shownFavorite ? "Remove from favorites" : "Add to favorites"
           }
+          testID="friend-actions-favorite"
           onPress={() => {
             if (setFavorite.isPending) return;
             setFavorite.mutate({ friendId, favorite: !favorite });
@@ -52,6 +54,7 @@ export function FriendActions({
       <Button
         variant="secondary"
         size="xl"
+        testID="friend-actions-add-to-group"
         onPress={() =>
           router.push({
             pathname: "/add-to-group/[userId]",

@@ -1,0 +1,48 @@
+appId: com.mdzvtt.shmap
+name: An open routes list turns into the private note when the account goes private, and the profile hides its stats
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("outsider")}
+- evalScript: ${output.target = output.api.register("shy")}
+- evalScript: ${output.other = output.api.register("shypal")}
+- evalScript: ${output.api.befriend(output.target, output.other)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.target.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-stats-friends
+    timeout: 10000
+- tapOn:
+    id: user-profile-stats-routes
+- extendedWaitUntil:
+    visible: No routes yet
+    timeout: 10000
+- evalScript: "${output.api.updateMe(output.target, {privateAccount: true})}"
+- swipe:
+    from:
+      id: profile-routes-refresh
+    direction: DOWN
+- extendedWaitUntil:
+    visible: This account is private
+    timeout: 10000
+- assertVisible: Become friends to see their routes
+- back
+- extendedWaitUntil:
+    visible: This account is private
+    timeout: 10000
+- assertVisible: Become friends to see their routes, stats and friends
+- assertNotVisible:
+    id: user-profile-stats-friends
+- assertVisible:
+    id: relationship-add
