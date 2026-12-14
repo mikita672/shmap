@@ -30,6 +30,7 @@ export type FriendRowProps = FriendRowTrailingProps & {
   disabled?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  testID?: string;
 };
 
 export function FriendRow({
@@ -40,6 +41,7 @@ export function FriendRow({
   disabled = false,
   onPress,
   onLongPress,
+  testID,
   ...trailing
 }: FriendRowProps) {
   const [verifiedPopupVisible, setVerifiedPopupVisible] = useState(false);
@@ -51,6 +53,7 @@ export function FriendRow({
         onLongPress={onLongPress}
         disabled={!onPress && !onLongPress}
         accessibilityRole={onPress ? "button" : undefined}
+        testID={testID}
         className="flex-1 flex-row items-center gap-3 active:opacity-80"
       >
         <Avatar uri={avatarUrl} tone="surface" />
@@ -78,7 +81,12 @@ export function FriendRow({
         </View>
       </Pressable>
 
-      <FriendRowTrailing {...trailing} name={name} disabled={disabled} />
+      <FriendRowTrailing
+        {...trailing}
+        name={name}
+        disabled={disabled}
+        testID={testID}
+      />
 
       {verified && (
         <VerifiedPopup
@@ -92,7 +100,11 @@ export function FriendRow({
 }
 
 function FriendRowTrailing(
-  props: FriendRowTrailingProps & { name: string; disabled: boolean },
+  props: FriendRowTrailingProps & {
+    name: string;
+    disabled: boolean;
+    testID?: string;
+  },
 ) {
   switch (props.variant) {
     case "actions":
@@ -103,6 +115,7 @@ function FriendRowTrailing(
             variant="tonal"
             accessibilityLabel={`Message ${props.name}`}
             disabled={props.disabled || !props.onMessage}
+            testID={props.testID && `${props.testID}-message`}
             onPress={props.onMessage}
           />
           <RowIconButton
@@ -110,6 +123,7 @@ function FriendRowTrailing(
             size={24}
             accessibilityLabel={`More actions for ${props.name}`}
             disabled={props.disabled}
+            testID={props.testID && `${props.testID}-more`}
             onPress={props.onMore}
           />
         </View>
@@ -122,6 +136,7 @@ function FriendRowTrailing(
             variant="filled"
             accessibilityLabel={`Accept ${props.name}`}
             disabled={props.disabled}
+            testID={props.testID && `${props.testID}-accept`}
             onPress={props.onAccept}
           />
           <RoundButton
@@ -129,6 +144,7 @@ function FriendRowTrailing(
             variant="tonal"
             accessibilityLabel={`Decline ${props.name}`}
             disabled={props.disabled}
+            testID={props.testID && `${props.testID}-decline`}
             onPress={props.onDecline}
           />
         </View>
@@ -140,6 +156,7 @@ function FriendRowTrailing(
           variant="tonal"
           accessibilityLabel={`Cancel request to ${props.name}`}
           disabled={props.disabled}
+          testID={props.testID && `${props.testID}-cancel`}
           onPress={props.onCancel}
         />
       );
@@ -150,6 +167,7 @@ function FriendRowTrailing(
             label="Add"
             accessibilityLabel={`Add ${props.name}`}
             disabled={props.disabled}
+            testID={props.testID && `${props.testID}-add`}
             onPress={props.onAdd}
           />
           <RowIconButton
@@ -157,6 +175,7 @@ function FriendRowTrailing(
             size={20}
             accessibilityLabel={`Dismiss ${props.name}`}
             disabled={props.disabled}
+            testID={props.testID && `${props.testID}-dismiss`}
             onPress={props.onDismiss}
           />
         </View>
@@ -167,6 +186,7 @@ function FriendRowTrailing(
           label="Add"
           accessibilityLabel={`Add ${props.name}`}
           disabled={props.disabled}
+          testID={props.testID && `${props.testID}-add`}
           onPress={props.onAdd}
         />
       );
@@ -176,6 +196,7 @@ function FriendRowTrailing(
           label="Accept"
           accessibilityLabel={`Accept ${props.name}`}
           disabled={props.disabled}
+          testID={props.testID && `${props.testID}-accept`}
           onPress={props.onAccept}
         />
       );
@@ -186,6 +207,7 @@ function FriendRowTrailing(
           variant="tonal"
           accessibilityLabel={`Unblock ${props.name}`}
           disabled={props.disabled}
+          testID={props.testID && `${props.testID}-unblock`}
           onPress={props.onUnblock}
         />
       );
@@ -208,6 +230,7 @@ interface RowIconButtonProps {
   accessibilityLabel: string;
   disabled: boolean;
   onPress: () => void;
+  testID?: string;
 }
 
 function RowIconButton({
@@ -216,6 +239,7 @@ function RowIconButton({
   accessibilityLabel,
   disabled,
   onPress,
+  testID,
 }: RowIconButtonProps) {
   const verticalSlop = (MIN_TOUCH_TARGET - size) / 2;
 
@@ -226,6 +250,7 @@ function RowIconButton({
       hitSlop={{ top: verticalSlop, bottom: verticalSlop, left: 4, right: 8 }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      testID={testID}
       className={cn("active:opacity-60", disabled && "opacity-50")}
     >
       <MaterialIcons name={icon} size={size} className="text-secondary" />

@@ -58,6 +58,8 @@ function propName(name) {
   return undefined;
 }
 
+const WILDCARD = "\u0000";
+
 const isTestIdName = (name) => name === "testID" || name?.endsWith("TestID");
 
 function idValues(expression) {
@@ -205,15 +207,18 @@ function readFlows() {
       continue;
     }
     for (const match of text.matchAll(
-      /(?:^|[\s{,-])(?:id|[A-Z_]*ID):\s*(["']?)([^"'\s,}#]+)\1/gm,
+      /(?:^|[\s{,-])(?:id|[A-Z_]*ID):\s*(["']?)((?:\$\{[^}]*\}|[^"'\s,}#])+)\1/gm,
     )) {
-      if (!match[2].includes("${")) ids.add(match[2]);
+      ids.add(match[2].replace(/\$\{[^}]*\}/g, WILDCARD));
     }
   }
   return { count: files.length, ids: [...ids], knownBug };
 }
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 function matchesFlowId(flowId, id) {
+  if (flowId.includes(WILDCARD)) return false;
   if (flowId === id || flowId.startsWith(`${id}-`)) return true;
   try {
     return new RegExp(`^(?:${flowId})$`).test(id);
@@ -225,8 +230,9 @@ function matchesFlowId(flowId, id) {
 function isUsed(id, flowIds) {
   if (id.kind === "exact")
     return flowIds.some((flowId) => matchesFlowId(flowId, id.value));
-  return (
-    id.value !== "" && flowIds.some((flowId) => flowId.startsWith(id.value))
+  const pattern = new RegExp(`^${id.parts.map(escapeRegExp).join(".+")}$`);
+  return flowIds.some((flowId) =>
+    pattern.test(flowId.replaceAll(WILDCARD, "x")),
   );
 }
 
@@ -288,7 +294,7 @@ const staleNoId = noId.filter(
 
 const allIds = [...scans.values()].flatMap((scan) => scan.ids);
 const trackedIds = allIds.filter(
-  (id) => !(id.kind === "template" && id.value === ""),
+  (id) => !(id.kind === "template" && id.parts.every((part) => part === "")),
 );
 const unusedIds = trackedIds.filter((id) => !isUsed(id, flows.ids));
 
@@ -349,7 +355,8 @@ section(
   `testIDs no flow uses (${unusedIds.length})`,
   groupByFile(
     unusedIds,
-    (id) => `${id.line} ${id.value}${id.kind === "template" ? "…" : ""}`,
+    (id) =>
+      `${id.line} ${id.kind === "template" ? id.parts.join("…") : id.value}`,
   ),
 );
 section(

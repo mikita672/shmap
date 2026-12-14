@@ -89,6 +89,10 @@ function befriend(sender, receiver) {
   );
 }
 
+function block(user, target) {
+  call("PUT", BACKEND + "/blocks/" + target.id, user.token);
+}
+
 function group(owner, name, members) {
   return call("POST", BACKEND + "/chats/groups", owner.token, {
     name: name,
@@ -152,6 +156,7 @@ output.api = {
   expireOtp: expireOtp,
   verify: verify,
   befriend: befriend,
+  block: block,
   group: group,
   route: route,
   stop: stop,

@@ -1,0 +1,32 @@
+appId: com.mdzvtt.shmap
+name: Unblocking a user removes the row and lets them send requests again
+tags:
+  - settings
+  - blocks
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.troll = output.api.register("troll")}
+- evalScript: ${output.me = output.api.register("blocker")}
+- evalScript: ${output.api.block(output.me, output.troll)}
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/friend-requests", output.troll.token, {receiverId: output.me.id}) >= 400}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-blocked-users.yaml
+- extendedWaitUntil:
+    visible:
+      id: blocked-${output.troll.username}
+    timeout: 10000
+- assertVisible: E2e Troll
+- assertVisible: "@${output.troll.username}"
+- tapOn:
+    id: blocked-${output.troll.username}-unblock
+- extendedWaitUntil:
+    notVisible:
+      id: blocked-${output.troll.username}
+    timeout: 10000
+- assertVisible: No blocked users
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/friend-requests", output.troll.token, {receiverId: output.me.id}) < 300}'

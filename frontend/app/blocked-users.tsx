@@ -10,7 +10,7 @@ export default function BlockedUsersScreen() {
   const { data: blockedUsers, isPending, error, refetch } = useBlockedUsers();
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-background" testID="screen-blocked-users">
       <ScreenHeader title="Blocked users" />
 
       {isPending ? (
@@ -22,7 +22,7 @@ export default function BlockedUsersScreen() {
           <Text className="text-center">
             {getErrorMessage(error, "Couldn't load blocked users")}
           </Text>
-          <Button onPress={() => refetch()}>
+          <Button onPress={() => refetch()} testID="blocked-users-retry">
             <Text>Retry</Text>
           </Button>
         </View>
