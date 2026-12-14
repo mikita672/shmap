@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: For someone who isn't a friend the menu offers only Share and Block, and Block can be cancelled
+tags:
+  - friends
+  - menu
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("glancer")}
+- evalScript: ${output.stranger = output.api.register("unknown")}
+- evalScript: ${output.api.rename(output.stranger, "Ewa", "Unknown")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.stranger.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-more
+    timeout: 10000
+- tapOn:
+    id: user-profile-more
+- extendedWaitUntil:
+    visible:
+      id: friend-menu-share
+    timeout: 5000
+- assertVisible:
+    id: friend-menu-block
+- assertNotVisible:
+    id: friend-menu-favorite
+- assertNotVisible:
+    id: friend-menu-add-to-group
+- assertNotVisible:
+    id: friend-menu-mute
+- assertNotVisible:
+    id: friend-menu-remove
+- tapOn:
+    id: friend-menu-block
+- extendedWaitUntil:
+    visible: Block Ewa?
+    timeout: 5000
+- assertNotVisible: .*removes Ewa from your friends.*
+- tapOn:
+    id: friend-block-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: friend-block-dialog
+    timeout: 5000
+- assertVisible:
+    id: relationship-add
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/friend-requests", output.stranger.token, {receiverId: output.me.id}) < 300}'

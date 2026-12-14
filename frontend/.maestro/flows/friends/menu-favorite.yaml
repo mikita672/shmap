@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: The friend menu adds a friend to favorites and removes them again
+tags:
+  - friends
+  - menu
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("menufan")}
+- evalScript: ${output.pal = output.api.register("menupal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.pal.username}-more
+    timeout: 10000
+- assertNotVisible: Favorites
+- tapOn:
+    id: friend-${output.pal.username}-more
+- extendedWaitUntil:
+    visible:
+      id: friend-menu
+    timeout: 5000
+- assertVisible: "@${output.pal.username}"
+- tapOn:
+    id: friend-menu-close
+- extendedWaitUntil:
+    notVisible:
+      id: friend-menu
+    timeout: 5000
+- tapOn:
+    id: friend-${output.pal.username}-more
+- extendedWaitUntil:
+    visible: Add to favorites
+    timeout: 5000
+- tapOn:
+    id: friend-menu-favorite
+- extendedWaitUntil:
+    visible: Favorites
+    timeout: 10000
+- tapOn:
+    id: friend-${output.pal.username}-more
+- extendedWaitUntil:
+    visible: Remove from favorites
+    timeout: 5000
+- tapOn:
+    id: friend-menu-favorite
+- extendedWaitUntil:
+    notVisible: Favorites
+    timeout: 10000

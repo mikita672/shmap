@@ -1,0 +1,67 @@
+appId: com.mdzvtt.shmap
+name: The profile menu mutes and unmutes a friend's routes with a toast, and opens the share sheet
+tags:
+  - friends
+  - menu
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("muter")}
+- evalScript: ${output.pal = output.api.register("noisy")}
+- evalScript: ${output.api.rename(output.pal, "Marek", "Noisy")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-more
+    timeout: 10000
+- tapOn:
+    id: user-profile-more
+- extendedWaitUntil:
+    visible: Mute routes
+    timeout: 5000
+- tapOn:
+    id: friend-menu-mute
+- extendedWaitUntil:
+    visible: Marek's routes muted
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: Marek's routes muted
+    timeout: 10000
+- tapOn:
+    id: user-profile-more
+- extendedWaitUntil:
+    visible: Unmute routes
+    timeout: 5000
+- tapOn:
+    id: friend-menu-mute
+- extendedWaitUntil:
+    visible: Marek's routes unmuted
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: Marek's routes unmuted
+    timeout: 10000
+- tapOn:
+    id: user-profile-more
+- extendedWaitUntil:
+    visible:
+      id: friend-menu-share
+    timeout: 5000
+- tapOn:
+    id: friend-menu-share
+- extendedWaitUntil:
+    visible: Sharing text
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-tabs
+    timeout: 10000
