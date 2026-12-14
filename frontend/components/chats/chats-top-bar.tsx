@@ -25,6 +25,7 @@ export function ChatsTopBar({
           <TopBarIconButton
             icon="arrow-back"
             accessibilityLabel="Close search"
+            testID="chats-search-close"
             onPress={() => onSearchQueryChange(null)}
           />
           <TextInput
@@ -36,6 +37,7 @@ export function ChatsTopBar({
             autoCapitalize="none"
             autoCorrect={false}
             placeholder="Search chats"
+            testID="chats-search-input"
             className="h-full flex-1 py-0 text-lg text-heading placeholder:text-heading/60"
           />
         </View>
@@ -50,11 +52,13 @@ export function ChatsTopBar({
           <TopBarIconButton
             icon="search"
             accessibilityLabel="Search chats"
+            testID="chats-search-open"
             onPress={() => onSearchQueryChange("")}
           />
           <TopBarIconButton
             icon="group-add"
             accessibilityLabel="New group"
+            testID="chats-new-group"
             onPress={onNewGroup}
           />
         </View>
@@ -67,12 +71,14 @@ interface TopBarIconButtonProps {
   icon: MaterialIconName;
   accessibilityLabel: string;
   onPress?: () => void;
+  testID?: string;
 }
 
 function TopBarIconButton({
   icon,
   accessibilityLabel,
   onPress,
+  testID,
 }: TopBarIconButtonProps) {
   return (
     <Pressable
@@ -80,6 +86,7 @@ function TopBarIconButton({
       disabled={!onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      testID={testID}
       className={cn(
         "h-12 w-12 items-center justify-center rounded-full active:opacity-60",
         !onPress && "opacity-50",

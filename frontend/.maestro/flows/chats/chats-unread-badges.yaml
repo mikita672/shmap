@@ -1,0 +1,58 @@
+appId: com.mdzvtt.shmap
+name: Unread messages show on the chats tab and on each row, and clear when the chat is opened
+tags:
+  - chats
+  - unread
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("reader")}
+- evalScript: ${output.pal = output.api.register("sender")}
+- evalScript: ${output.other = output.api.register("poster")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.me, output.other)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "First")}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Second")}
+- evalScript: ${output.trip = output.api.group(output.other, "Unread group", [output.me])}
+- evalScript: ${output.api.message(output.other, output.trip.id, "Hello group")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- extendedWaitUntil:
+    visible: Chats, 3 unread messages
+    timeout: 15000
+- assertVisible:
+    text: "3"
+    childOf:
+      id: tab-chats
+- runFlow: ../../subflows/open-chats.yaml
+- extendedWaitUntil:
+    visible: 2 unread messages
+    timeout: 10000
+- assertVisible: 1 unread message
+- tapOn:
+    id: chat-row-${output.dm.id}
+- extendedWaitUntil:
+    visible: Second
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    notVisible: 2 unread messages
+    timeout: 10000
+- assertVisible: 1 unread message
+- extendedWaitUntil:
+    visible:
+      text: "1"
+      childOf:
+        id: tab-chats
+    timeout: 10000
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Third")}
+- extendedWaitUntil:
+    visible:
+      text: "2"
+      childOf:
+        id: tab-chats
+    timeout: 15000

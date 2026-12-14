@@ -112,6 +112,16 @@ function favorite(user, friend) {
   call("PUT", BACKEND + "/friends/" + friend.id + "/favorite", user.token);
 }
 
+function direct(user, other) {
+  return call("PUT", BACKEND + "/chats/direct/" + other.id, user.token);
+}
+
+function message(user, chatId, text) {
+  return call("POST", BACKEND + "/chats/" + chatId + "/messages", user.token, {
+    text: text,
+  });
+}
+
 function block(user, target) {
   call("PUT", BACKEND + "/blocks/" + target.id, user.token);
 }
@@ -188,6 +198,8 @@ output.api = {
   verify: verify,
   befriend: befriend,
   block: block,
+  direct: direct,
+  message: message,
   request: request,
   rename: rename,
   favorite: favorite,
