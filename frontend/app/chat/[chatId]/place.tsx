@@ -26,7 +26,7 @@ export default function PlaceScreen() {
 
   if (!place) {
     return (
-      <View className="flex-1 bg-background">
+      <View testID="screen-chat-place" className="flex-1 bg-background">
         <TitleHeader title="Place" />
         <View className="flex-1 justify-center px-6">
           <NoteCard
@@ -41,6 +41,7 @@ export default function PlaceScreen() {
   return (
     <>
       <PlaceMap
+        testID="screen-chat-place"
         initialPlace={toPlaceDetails(place)}
         leading="back"
         renderPrimaryAction={(sheetPlace) =>

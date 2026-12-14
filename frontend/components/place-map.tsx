@@ -71,6 +71,7 @@ export interface PlaceMapProps {
   onPlaceOpen?: () => void;
   ref?: Ref<PlaceMapHandle>;
   children?: ReactNode;
+  testID?: string;
 }
 
 export function PlaceMap({
@@ -82,6 +83,7 @@ export function PlaceMap({
   topControl,
   overlayHeight = 0,
   onMapPress,
+  testID,
   onPlaceOpen,
   ref,
   children,
@@ -271,7 +273,7 @@ export function PlaceMap({
   }
 
   return (
-    <View className="flex-1">
+    <View testID={testID} className="flex-1">
       <Map
         ref={mapRef}
         testID="map-view"

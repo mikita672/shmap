@@ -126,6 +126,7 @@ export function MessageRow({
             isMine={isMine}
             senderName={senderName}
             onSenderPress={handleSenderPress}
+            senderTestID={`message-sender-${message.id}`}
           />
         </Pressable>
       ) : (

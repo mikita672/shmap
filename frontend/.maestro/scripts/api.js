@@ -126,6 +126,20 @@ function unfriend(user, friend) {
   call("DELETE", BACKEND + "/friends/" + friend.id, user.token);
 }
 
+function placeMessage(user, chatId, name, latitude, longitude) {
+  return call("POST", BACKEND + "/chats/" + chatId + "/messages", user.token, {
+    place: {
+      osmId: null,
+      name: name,
+      address: null,
+      osmKey: null,
+      osmValue: null,
+      latitude: latitude,
+      longitude: longitude,
+    },
+  });
+}
+
 function block(user, target) {
   call("PUT", BACKEND + "/blocks/" + target.id, user.token);
 }
@@ -205,6 +219,7 @@ output.api = {
   unfriend: unfriend,
   direct: direct,
   message: message,
+  placeMessage: placeMessage,
   request: request,
   rename: rename,
   favorite: favorite,
