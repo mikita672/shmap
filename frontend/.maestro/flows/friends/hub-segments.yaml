@@ -1,0 +1,46 @@
+appId: com.mdzvtt.shmap
+name: The friends button shows pending requests and the hub switches between friends and requests
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("popular")}
+- evalScript: ${output.asker = output.api.register("asker")}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible: Friends, 1 pending request
+    timeout: 10000
+- runFlow: ../../subflows/open-hub.yaml
+- assertVisible:
+    id: hub-tabs-friends
+    selected: true
+- extendedWaitUntil:
+    visible: No friends yet
+    timeout: 10000
+- tapOn:
+    id: hub-tabs-requests
+- extendedWaitUntil:
+    visible: E2e Asker
+    timeout: 10000
+- assertVisible:
+    id: hub-tabs-requests
+    selected: true
+- assertNotVisible: No friends yet
+- tapOn:
+    id: hub-tabs-friends
+- extendedWaitUntil:
+    visible: No friends yet
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-friends
+    timeout: 10000

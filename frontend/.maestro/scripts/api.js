@@ -89,6 +89,25 @@ function befriend(sender, receiver) {
   );
 }
 
+function request(sender, receiver) {
+  return call("POST", BACKEND + "/friend-requests", sender.token, {
+    receiverId: receiver.id,
+  });
+}
+
+function rename(user, firstName, lastName) {
+  call("PATCH", BACKEND + "/users/me", user.token, {
+    firstName: firstName,
+    lastName: lastName,
+  });
+  user.firstName = firstName;
+  user.lastName = lastName;
+}
+
+function favorite(user, friend) {
+  call("PUT", BACKEND + "/friends/" + friend.id + "/favorite", user.token);
+}
+
 function block(user, target) {
   call("PUT", BACKEND + "/blocks/" + target.id, user.token);
 }
@@ -165,6 +184,9 @@ output.api = {
   verify: verify,
   befriend: befriend,
   block: block,
+  request: request,
+  rename: rename,
+  favorite: favorite,
   group: group,
   route: route,
   stop: stop,

@@ -1,0 +1,32 @@
+appId: com.mdzvtt.shmap
+name: With no friends the hub says so and + opens Add friends
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("alone")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible: No friends yet
+    timeout: 10000
+- assertVisible: Tap + to find people you know.
+- assertNotVisible:
+    id: friends-select
+- tapOn:
+    id: hub-add
+- extendedWaitUntil:
+    notVisible:
+      id: screen-friends-hub
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-friends-hub
+    timeout: 10000

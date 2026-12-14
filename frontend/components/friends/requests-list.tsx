@@ -165,6 +165,7 @@ function RequestsListRow({ row, now }: RequestsListRowProps) {
           time={formatTimeAgo(createdAt, now)}
           avatarUrl={user.avatarUrl}
           onPress={() => router.push(getProfileHref(user.username))}
+          testID={`activity-${user.username}`}
         />
       );
     }
