@@ -1,0 +1,48 @@
+appId: com.mdzvtt.shmap
+name: The edit profile form explains empty names, a short username and a bad email
+tags:
+  - profile
+  - edit-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("checker")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-edit-profile.yaml
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-first-name
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-last-name
+- hideKeyboard
+- assertVisible: First name is required
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-username
+- inputText: ab
+- hideKeyboard
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-email
+- inputText: not-an-email
+- hideKeyboard
+- assertVisible: Last name is required
+- assertVisible: Username must be between 3 and 30 characters
+- tapOn:
+    id: edit-profile-bio
+- hideKeyboard
+- assertVisible: Please provide a valid email address
+- tapOn:
+    id: edit-profile-save
+- assertVisible:
+    id: screen-edit-profile
+- assertNotVisible: Profile updated

@@ -205,7 +205,7 @@ function readFlows() {
       continue;
     }
     for (const match of text.matchAll(
-      /(?:^|[\s{,-])id:\s*(["']?)([^"'\s,}#]+)\1/gm,
+      /(?:^|[\s{,-])(?:id|[A-Z_]*ID):\s*(["']?)([^"'\s,}#]+)\1/gm,
     )) {
       if (!match[2].includes("${")) ids.add(match[2]);
     }

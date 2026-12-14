@@ -102,6 +102,7 @@ export default function ProfileScreen() {
         }}
       >
         <EditableAvatar
+          testID="profile-avatar"
           uri={profile.avatarUrl}
           isLoading={avatar.isPending}
           onEdit={() => setAvatarSheetVisible(true)}
