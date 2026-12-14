@@ -69,6 +69,7 @@ export function FriendRow({
               <VerifiedTick
                 size={16}
                 onPress={() => setVerifiedPopupVisible(true)}
+                testID={testID && `${testID}-verified`}
               />
             )}
           </View>

@@ -218,8 +218,8 @@ function readFlows() {
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function matchesFlowId(flowId, id) {
-  if (flowId.includes(WILDCARD)) return false;
   if (flowId === id || flowId.startsWith(`${id}-`)) return true;
+  if (flowId.includes(WILDCARD)) return false;
   try {
     return new RegExp(`^(?:${flowId})$`).test(id);
   } catch {
