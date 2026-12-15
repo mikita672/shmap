@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Deleting the chat's only route asks first, leaves the route screen, and the empty routes list starts a new route
+name: Deleting a route asks first, the empty routes list it leaves behind starts a new route
 tags:
   - routes
 onFlowStart:
@@ -44,6 +44,24 @@ onFlowStart:
     id: route-more
 - extendedWaitUntil:
     visible:
+      id: route-menu-all-routes
+    timeout: 10000
+- tapOn:
+    id: route-menu-all-routes
+- extendedWaitUntil:
+    visible:
+      id: route-row-${output.walk.id}
+    timeout: 10000
+- tapOn:
+    id: route-row-${output.walk.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 10000
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
       id: route-menu-delete
     timeout: 10000
 - tapOn:
@@ -56,25 +74,15 @@ onFlowStart:
     id: route-delete-confirm
 - extendedWaitUntil:
     visible:
-      id: screen-chat
+      id: screen-chat-routes
     timeout: 15000
 - assertTrue: ${output.api.status("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token) == 404}
-- extendedWaitUntil:
-    notVisible:
-      id: route-bar
-    timeout: 10000
-- tapOn:
-    id: chat-header
-- extendedWaitUntil:
-    visible:
-      id: chat-info-routes
-    timeout: 10000
-- tapOn:
-    id: chat-info-routes
 - extendedWaitUntil:
     visible:
       id: routes-empty-new
     timeout: 10000
+- assertNotVisible:
+    id: route-row-${output.walk.id}
 - tapOn:
     id: routes-empty-new
 - extendedWaitUntil:

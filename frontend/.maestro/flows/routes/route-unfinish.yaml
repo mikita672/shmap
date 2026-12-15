@@ -10,15 +10,17 @@ onFlowStart:
 - evalScript: ${output.api.befriend(output.me, output.pal)}
 - evalScript: ${output.trip = output.api.group(output.pal, "Unfinish group", [output.me])}
 - evalScript: ${output.walk = output.api.finishedRoute(output.pal, output.trip.id, "Done walk", [output.me, output.pal], "FRIENDS")}
+- evalScript: ${output.card = output.api.routeMessage(output.pal, output.trip.id, output.walk.id)}
 - runFlow:
     file: ../../subflows/login.yaml
     env:
       EMAIL: ${output.me.email}
       PASSWORD: ${output.me.password}
 - runFlow:
-    file: ../../subflows/open-route.yaml
+    file: ../../subflows/open-route-card.yaml
     env:
       CHAT_ID: ${output.trip.id}
+      MESSAGE_ID: ${output.card.id}
 - extendedWaitUntil:
     visible:
       id: route-done-card
