@@ -241,6 +241,26 @@ function fail(urlPath, status) {
   });
 }
 
+function pause() {
+  call("GET", "http://localhost:8095/e2e/pause");
+}
+
+function pushes(text) {
+  const found = call("POST", WIREMOCK + "/requests/find", null, {
+    method: "POST",
+    urlPath: "/expo/--/api/v2/push/send",
+  }).requests;
+  const messages = [];
+  found.forEach(function (request) {
+    json(request.body).forEach(function (message) {
+      if (message.body === text) {
+        messages.push(message);
+      }
+    });
+  });
+  return messages;
+}
+
 function resetFaults() {
   call("POST", TOXIPROXY + "/reset");
   call("POST", WIREMOCK + "/mappings/reset");
@@ -276,5 +296,7 @@ output.api = {
   slow: slow,
   fail: fail,
   resetFaults: resetFaults,
+  pause: pause,
+  pushes: pushes,
   BACKEND: BACKEND,
 };

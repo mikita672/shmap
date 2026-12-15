@@ -1,0 +1,38 @@
+appId: com.mdzvtt.shmap
+name: After login the phone's push token reaches the backend, so a friend's message is pushed to it
+tags:
+  - push
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("pushme")}
+- evalScript: ${output.pal = output.api.register("pushpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.chat = output.api.direct(output.pal, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- evalScript: ${output.attempt = 0}
+- evalScript: ${output.pushed = []}
+- repeat:
+    times: 30
+    while:
+      true: ${output.pushed.length == 0}
+    commands:
+      - evalScript: ${output.attempt = output.attempt + 1}
+      - evalScript: ${output.text = "Push check " + output.me.username + " " + output.attempt}
+      - evalScript: ${output.api.message(output.pal, output.chat.id, output.text)}
+      - evalScript: ${output.api.pause()}
+      - evalScript: ${output.pushed = output.api.pushes(output.text)}
+- assertTrue: ${output.pushed.length == 1}
+- assertTrue: ${output.pushed[0].to.indexOf("ExponentPushToken[") == 0}
+- assertTrue: ${output.pushed[0].title == "E2e Pushpal"}
+- assertTrue: ${output.pushed[0].data.type == "chat.message"}
+- assertTrue: ${output.pushed[0].data.chatId == output.chat.id}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.chat.id}
+- assertVisible: ${output.text}

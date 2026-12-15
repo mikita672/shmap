@@ -1,0 +1,10 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/e2e/pause"
+  },
+  "response": {
+    "status": 204,
+    "fixedDelayMilliseconds": 1000
+  }
+}
