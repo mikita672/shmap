@@ -70,7 +70,7 @@ export default function ProfileScreen() {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your profile")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button testID="profile-retry" onPress={() => refetch()}>
           <Text>Retry</Text>
         </Button>
       </View>
@@ -133,6 +133,7 @@ export default function ProfileScreen() {
         ) : statsError ? (
           <View className="mx-6 mt-6">
             <LoadError
+              testID="profile-stats-retry"
               message={getErrorMessage(statsError, "Couldn't load your stats")}
               onRetry={() => refetchStats()}
             />
@@ -147,6 +148,7 @@ export default function ProfileScreen() {
         ) : achievementsError ? (
           <View className="mx-6 mt-3">
             <LoadError
+              testID="profile-achievements-retry"
               message={getErrorMessage(
                 achievementsError,
                 "Couldn't load your achievements",

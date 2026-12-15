@@ -52,7 +52,7 @@ export default function EditProfileScreen() {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your profile")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button testID="edit-profile-retry" onPress={() => refetch()}>
           <Text>Retry</Text>
         </Button>
       </View>

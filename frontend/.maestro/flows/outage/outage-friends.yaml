@@ -1,0 +1,89 @@
+appId: com.mdzvtt.shmap
+name: With the backend down, the friends feed, requests, suggestions and people search show Retry, which loads them once it's back
+tags:
+  - outage
+  - friends
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downfriends")}
+- evalScript: ${output.pal = output.api.register("downfriendspal")}
+- evalScript: ${output.asker = output.api.register("downasker")}
+- evalScript: ${output.maybe = output.api.register("downmaybe")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.pal, output.maybe)}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: tab-friends
+- extendedWaitUntil:
+    visible:
+      id: feed-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: feed-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: No routes yet
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: friends-hub
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.pal.username}
+    timeout: 10000
+- tapOn:
+    id: hub-tabs-requests
+- extendedWaitUntil:
+    visible:
+      id: requests-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: requests-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.asker.username}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: hub-add
+- extendedWaitUntil:
+    visible:
+      id: suggestions-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: suggestions-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.maybe.username}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: add-search
+- inputText: ${output.maybe.username}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: add-search-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: add-search-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: result-${output.maybe.username}
+    timeout: 15000

@@ -223,6 +223,16 @@ function offline() {
   call("POST", TOXIPROXY + "/proxies/backend", null, { enabled: false });
 }
 
+function slow(latency) {
+  call("POST", TOXIPROXY + "/proxies/backend/toxics", null, {
+    name: "slow",
+    type: "latency",
+    stream: "downstream",
+    toxicity: 1,
+    attributes: { latency: latency },
+  });
+}
+
 function fail(urlPath, status) {
   call("POST", WIREMOCK + "/mappings", null, {
     priority: 0,
@@ -263,6 +273,7 @@ output.api = {
   interests: interests,
   suggest: suggest,
   offline: offline,
+  slow: slow,
   fail: fail,
   resetFaults: resetFaults,
   BACKEND: BACKEND,

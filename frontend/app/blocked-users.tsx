@@ -27,7 +27,11 @@ export default function BlockedUsersScreen() {
           </Button>
         </View>
       ) : (
-        <BlockedUsersList blockedUsers={blockedUsers} onRefresh={refetch} />
+        <BlockedUsersList
+          testID="blocked-users-list"
+          blockedUsers={blockedUsers}
+          onRefresh={refetch}
+        />
       )}
     </View>
   );

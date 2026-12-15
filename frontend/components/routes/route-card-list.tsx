@@ -111,6 +111,7 @@ export function RouteCardList({
     return (
       <View className="flex-1 justify-center px-6">
         <LoadError
+          testID={testID ? `${testID}-retry` : undefined}
           message={getErrorMessage(error, errorMessage)}
           onRetry={() => refetch()}
         />

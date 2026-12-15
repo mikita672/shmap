@@ -1,0 +1,122 @@
+appId: com.mdzvtt.shmap
+name: Opened without a connection, the friends list, friend pickers and own profile show Retry; a friends list that fails after the feed loads shows Retry too
+tags:
+  - outage
+  - friends
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("coldstart")}
+- evalScript: ${output.pal = output.api.register("coldstartpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.me, "Cold group", [output.pal])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/relaunch-offline.yaml
+- tapOn:
+    id: tab-friends
+- extendedWaitUntil:
+    visible:
+      id: feed-retry
+    timeout: 20000
+- tapOn:
+    id: friends-hub
+- extendedWaitUntil:
+    visible:
+      id: friends-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: friends-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.pal.username}
+    timeout: 15000
+- runFlow: ../../subflows/relaunch-offline.yaml
+- openLink: shmap://new-group
+- extendedWaitUntil:
+    visible:
+      id: friend-picker-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: friend-picker-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: friend-picker-${output.pal.username}
+    timeout: 15000
+- runFlow: ../../subflows/relaunch-offline.yaml
+- openLink: shmap://add-to-group/${output.pal.id}
+- extendedWaitUntil:
+    visible:
+      id: add-to-group-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: add-to-group-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: group-picker-${output.trip.id}
+    timeout: 15000
+- runFlow: ../../subflows/relaunch-offline.yaml
+- openLink: shmap://profile
+- extendedWaitUntil:
+    visible:
+      id: profile-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: profile-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: profile-edit
+    timeout: 15000
+- runFlow: ../../subflows/relaunch-offline.yaml
+- openLink: shmap://edit-profile
+- extendedWaitUntil:
+    visible:
+      id: edit-profile-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: edit-profile-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: screen-edit-profile
+    timeout: 15000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000
+- evalScript: ${output.api.slow(4000)}
+- tapOn:
+    id: tab-friends
+- extendedWaitUntil:
+    visible:
+      id: feed
+    timeout: 20000
+- evalScript: ${output.api.offline()}
+- extendedWaitUntil:
+    visible:
+      id: feed-friends-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: feed-friends-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: No routes yet
+    timeout: 15000

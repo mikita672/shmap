@@ -78,6 +78,7 @@ function FeedEmpty() {
   if (!friends) {
     return (
       <LoadError
+        testID="feed-friends-retry"
         message={getErrorMessage(error, "Couldn't load your friends")}
         onRetry={() => refetch()}
       />

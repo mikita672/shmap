@@ -125,7 +125,7 @@ export default function ChatScreen() {
               <Text className="text-center">
                 {getErrorMessage(error, "Couldn't load this chat")}
               </Text>
-              <Button onPress={() => refetch()}>
+              <Button testID="chat-retry" onPress={() => refetch()}>
                 <Text>Retry</Text>
               </Button>
             </>
