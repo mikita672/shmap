@@ -199,6 +199,26 @@ function finishedRoute(user, chatId, name, participants, visibility) {
   return created;
 }
 
+function interests(user, routeId, categories) {
+  return call(
+    "PUT",
+    BACKEND + "/routes/" + routeId + "/interests",
+    user.token,
+    {
+      categories: categories,
+    },
+  );
+}
+
+function suggest(user, routeId) {
+  return call(
+    "POST",
+    BACKEND + "/routes/" + routeId + "/suggestions",
+    user.token,
+    {},
+  );
+}
+
 function offline() {
   call("POST", TOXIPROXY + "/proxies/backend", null, { enabled: false });
 }
@@ -240,6 +260,8 @@ output.api = {
   stop: stop,
   finish: finish,
   finishedRoute: finishedRoute,
+  interests: interests,
+  suggest: suggest,
   offline: offline,
   fail: fail,
   resetFaults: resetFaults,

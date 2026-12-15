@@ -47,7 +47,7 @@ export function InterestsPopup({
   };
 
   return (
-    <Popup visible={visible} onClose={handleClose}>
+    <Popup visible={visible} onClose={handleClose} testID="interests-popup">
       <View className="items-center px-6 pb-6 pt-8">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
           <MaterialIcons
@@ -71,6 +71,7 @@ export function InterestsPopup({
           {PLACE_CATEGORIES.map((category) => (
             <CategoryChip
               key={category}
+              testID={`interest-${category.toLowerCase()}`}
               category={category}
               variant={selected.has(category) ? "on" : "off"}
               onPress={save.isPending ? undefined : () => toggle(category)}
@@ -90,6 +91,7 @@ export function InterestsPopup({
             className="w-full"
             disabled={save.isPending}
             onPress={handleSave}
+            testID="interests-save"
           >
             <Text className="text-2xl">
               {save.isPending ? "Saving…" : "Save"}
@@ -101,6 +103,7 @@ export function InterestsPopup({
             className="w-full"
             disabled={save.isPending}
             onPress={handleClose}
+            testID="interests-cancel"
           >
             <Text className="text-xl">Cancel</Text>
           </Button>

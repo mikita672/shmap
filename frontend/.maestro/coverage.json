@@ -21,6 +21,12 @@
       "element": "DateTimePicker",
       "reason": "The inline picker only renders on iOS; on Android DateRow opens the system date dialog, which the flow drives through its day cells and OK button",
       "flow": "flows/routes/route-finish.yaml"
+    },
+    {
+      "file": "components/routes/suggestion-layers.tsx",
+      "element": "ViewAnnotation",
+      "reason": "Suggestion pins are MapLibre ViewAnnotations, which take no testID and are neither drawn nor in the Android view hierarchy on the emulator (SCRUM-188), so the flow selects a suggestion from its card, which calls the same onSelectSuggestion",
+      "flow": "flows/routes/planner-ask.yaml"
     }
   ],
   "exclusions": [

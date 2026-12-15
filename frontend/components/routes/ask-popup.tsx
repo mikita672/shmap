@@ -20,7 +20,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
   const [note, setNote] = useState("");
 
   return (
-    <Popup visible={visible} onClose={onClose}>
+    <Popup visible={visible} onClose={onClose} testID="ask-popup">
       <View className="items-center px-6 pb-6 pt-8">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
           <MaterialIcons
@@ -40,6 +40,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
         </View>
 
         <TextField
+          testID="ask-note"
           label="Note (optional)"
           placeholder="e.g. cheap, good for kids, rainy day"
           value={note}
@@ -55,6 +56,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
             size="xl"
             className="w-full"
             onPress={() => onSuggest(note.trim())}
+            testID="ask-submit"
           >
             <Text className="text-2xl">Suggest</Text>
           </Button>
@@ -63,6 +65,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
             size="xl"
             className="w-full"
             onPress={onClose}
+            testID="ask-cancel"
           >
             <Text className="text-xl">Cancel</Text>
           </Button>

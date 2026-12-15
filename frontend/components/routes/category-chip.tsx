@@ -37,6 +37,7 @@ export interface CategoryChipProps {
   count?: number;
   onPress?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function CategoryChip({
@@ -45,12 +46,14 @@ export function CategoryChip({
   count,
   onPress,
   className,
+  testID,
 }: CategoryChipProps) {
   const { label, icon } = PLACE_CATEGORY_INFO[category];
   const content = contentVariants({ variant });
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "text"}
