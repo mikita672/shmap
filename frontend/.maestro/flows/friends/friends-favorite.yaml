@@ -28,10 +28,10 @@ onFlowStart:
 - assertVisible:
     text: E2e Plain
     below: All friends · 2
-- swipe:
-    from:
-      id: friends-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: friends-refresh
 - extendedWaitUntil:
     visible:
       id: friend-${output.star.username}

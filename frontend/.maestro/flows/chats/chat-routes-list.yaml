@@ -46,10 +46,10 @@ onFlowStart:
 - assertVisible:
     text: Future walk
     above: Past walk
-- swipe:
-    from:
-      id: routes-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: routes-refresh
 - extendedWaitUntil:
     visible:
       id: route-row-${output.done.id}
@@ -82,4 +82,10 @@ onFlowStart:
 - back
 - extendedWaitUntil:
     visible: Planned · 2
+    timeout: 10000
+- tapOn:
+    id: title-header-back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-info
     timeout: 10000

@@ -29,10 +29,10 @@ onFlowStart:
     visible: No routes yet
     timeout: 10000
 - evalScript: "${output.api.updateMe(output.target, {privateAccount: true})}"
-- swipe:
-    from:
-      id: profile-routes-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: profile-routes-refresh
 - extendedWaitUntil:
     visible: This account is private
     timeout: 10000

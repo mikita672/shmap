@@ -1,0 +1,56 @@
+appId: com.mdzvtt.shmap
+name: Copy link in the QR popup puts my profile link on the clipboard, so it can be pasted into a chat and sent
+tags:
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("qrlink")}
+- evalScript: ${output.pal = output.api.register("qrlinkpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.chat = output.api.direct(output.pal, output.me)}
+- evalScript: ${output.link = "https://shmap.dev/u/" + output.me.username}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- tapOn:
+    id: profile-qr
+- extendedWaitUntil:
+    visible:
+      id: profile-qr-modal
+    timeout: 5000
+- tapOn:
+    id: profile-qr-copy
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: profile-qr-modal
+    timeout: 5000
+- openLink: shmap://chat/${output.chat.id}
+- extendedWaitUntil:
+    visible:
+      id: composer-input
+    timeout: 15000
+- longPressOn:
+    id: composer-input
+- extendedWaitUntil:
+    visible: Paste
+    timeout: 5000
+- tapOn: Paste
+- extendedWaitUntil:
+    visible: ${output.link}
+    timeout: 5000
+- tapOn:
+    id: composer-send
+- assertVisible:
+    id: composer-send
+    enabled: false
+- extendedWaitUntil:
+    notVisible:
+      id: message-outgoing
+    timeout: 15000
+- evalScript: ${output.messages = output.api.call("GET", output.api.BACKEND + "/chats/" + output.chat.id + "/messages", output.pal.token)}
+- assertTrue: ${output.messages.length == 1 && output.messages[0].text == output.link}

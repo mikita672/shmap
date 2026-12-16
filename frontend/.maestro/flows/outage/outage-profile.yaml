@@ -128,10 +128,10 @@ onFlowComplete:
     timeout: 15000
 - assertVisible:
     id: blocked-users-list
-- swipe:
-    from:
-      id: blocked-users-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: blocked-users-refresh
 - extendedWaitUntil:
     visible:
       id: blocked-${output.blocky.username}

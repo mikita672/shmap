@@ -29,6 +29,15 @@
       "flow": "flows/routes/planner-ask.yaml"
     }
   ],
+  "knownBugIds": [
+    {
+      "file": "components/routes/route-layers.tsx",
+      "id": "route-pin-…",
+      "bug": "SCRUM-188",
+      "reason": "Route stop pins are neither drawn nor in the Android view hierarchy, so no passing flow can find them by id; route-pin-tap.yaml taps the single stop by its point until the fix",
+      "flow": "flows/routes/route-pins-visible.yaml"
+    }
+  ],
   "exclusions": [
     {
       "what": "Google sign-in success",

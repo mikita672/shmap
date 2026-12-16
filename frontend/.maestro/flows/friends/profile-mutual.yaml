@@ -30,10 +30,10 @@ onFlowStart:
       id: user-profile-mutual
     timeout: 10000
 - assertVisible: 2 mutual friends
-- swipe:
-    from:
-      id: user-profile-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: user-profile-refresh
 - extendedWaitUntil:
     visible: 2 mutual friends
     timeout: 10000

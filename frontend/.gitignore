@@ -54,3 +54,6 @@ app-example
 # local Expo modules: Gradle output
 modules/*/android/build/
 
+
+# maestro e2e report
+.maestro/report.xml

@@ -37,10 +37,10 @@ onFlowStart:
     text: Weekend trip
     above: Kuba Talker
 - evalScript: ${output.api.message(output.pal, output.dm.id, "Are you coming?")}
-- swipe:
-    from:
-      id: chats-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: chats-refresh
 - extendedWaitUntil:
     visible: Are you coming\?
     timeout: 10000

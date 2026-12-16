@@ -50,10 +50,10 @@ onFlowStart:
     visible:
       id: screen-profile-routes-tabs
     timeout: 10000
-- swipe:
-    from:
-      id: profile-routes-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: profile-routes-refresh
 - extendedWaitUntil:
     visible:
       id: profile-routes-route-${output.walk.id}

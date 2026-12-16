@@ -1,0 +1,7 @@
+appId: com.mdzvtt.shmap
+---
+- swipe:
+    from:
+      id: ${ID}
+    direction: DOWN
+    duration: 1500

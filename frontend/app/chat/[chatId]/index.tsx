@@ -91,6 +91,7 @@ export default function ChatScreen() {
       style={{ paddingBottom: insets.bottom }}
     >
       <ChatHeader
+        testID="chat-header"
         chat={chat}
         onMore={
           chat?.type === "DIRECT"
@@ -135,6 +136,7 @@ export default function ChatScreen() {
         <>
           {latestRoute && (
             <RouteBar
+              testID="route-bar"
               className="mt-2.5"
               route={latestRoute}
               moreCount={moreRouteCount}

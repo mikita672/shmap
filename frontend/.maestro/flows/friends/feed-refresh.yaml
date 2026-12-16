@@ -22,10 +22,10 @@ onFlowStart:
     visible: No routes yet
     timeout: 10000
 - evalScript: '${output.walk = output.api.finishedRoute(output.friend, output.chat.id, "Vistula loop", [output.friend], "FRIENDS")}'
-- swipe:
-    from:
-      id: feed-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: feed-refresh
 - extendedWaitUntil:
     visible:
       id: feed-route-${output.walk.id}

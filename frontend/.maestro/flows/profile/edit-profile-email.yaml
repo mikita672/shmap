@@ -1,0 +1,46 @@
+appId: com.mdzvtt.shmap
+name: "[BUG SCRUM-190] Changing the email saves it and keeps the user signed in"
+tags:
+  - profile
+  - edit-profile
+  - known-bug
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("emailer")}
+- evalScript: ${output.newEmail = ("em" + output.api.uid()).toLowerCase() + "@example.com"}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-edit-profile.yaml
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-email
+- inputText: ${output.newEmail}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: edit-profile-save
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: edit-profile-save
+- extendedWaitUntil:
+    visible: Profile updated
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: screen-profile
+    timeout: 10000
+- assertVisible: ${output.newEmail}
+- evalScript: ${output.api.pause()}
+- evalScript: ${output.api.pause()}
+- evalScript: ${output.api.pause()}
+- assertVisible:
+    id: screen-profile
+- assertNotVisible:
+    id: screen-login
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/auth/authenticate", null, { email: output.newEmail, password: output.me.password }) === 200}'

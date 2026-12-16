@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Editing the profile saves the names, username, email and bio
+name: Editing the profile saves the names, username and bio
 tags:
   - profile
   - edit-profile
@@ -35,12 +35,6 @@ onFlowStart:
       ID: edit-profile-username
 - inputText: ${output.newName}
 - hideKeyboard
-- runFlow:
-    file: ../../subflows/clear-field.yaml
-    env:
-      ID: edit-profile-email
-- inputText: ${output.newName + "@example.com"}
-- hideKeyboard
 - tapOn:
     id: edit-profile-bio
 - inputText: Walks every Sunday
@@ -60,6 +54,5 @@ onFlowStart:
       id: screen-profile
     timeout: 10000
 - assertVisible: ${"@" + output.newName}
-- assertVisible: ${output.newName + "@example.com"}
-- evalScript: ${output.saved = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.newName, output.viewer.token).user}
-- assertTrue: ${output.saved.firstName === "Ada" && output.saved.lastName === "Byron"}
+- evalScript: ${output.saved = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.newName, output.viewer.token)}
+- assertTrue: ${output.saved.user.firstName === "Ada" && output.saved.user.lastName === "Byron" && output.saved.bio === "Walks every Sunday"}

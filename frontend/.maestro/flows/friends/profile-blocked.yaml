@@ -30,17 +30,17 @@ onFlowStart:
       id: screen-profile-routes-tabs
     timeout: 10000
 - evalScript: ${output.api.block(output.target, output.me)}
-- swipe:
-    from:
-      id: profile-routes-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: profile-routes-refresh
 - extendedWaitUntil:
     visible: This profile isn't available
     timeout: 10000
-- swipe:
-    from:
-      id: profile-list-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: profile-list-refresh
 - extendedWaitUntil:
     visible: This profile isn't available
     timeout: 10000

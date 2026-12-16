@@ -28,10 +28,10 @@ onFlowStart:
 - assertVisible: Friend requests you get and send will show up here.
 - assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.asker.token).length === 0}'
 - evalScript: ${output.api.request(output.asker, output.me)}
-- swipe:
-    from:
-      id: requests-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: requests-refresh
 - extendedWaitUntil:
     visible:
       id: incoming-${output.asker.username}

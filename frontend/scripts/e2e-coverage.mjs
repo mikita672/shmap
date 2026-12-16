@@ -199,20 +199,24 @@ function readFlows() {
     ...listFiles(join(MAESTRO, "subflows"), [".yaml", ".yml"]),
   ];
   const ids = new Set();
-  const knownBug = [];
+  const knownBug = new Map();
   for (const path of files) {
     const text = readFileSync(path, "utf8");
     if (/^\s*-\s*["']?known-bug["']?\s*$/m.test(text)) {
-      knownBug.push(rel(path));
+      knownBug.set(toPosix(relative(MAESTRO, path)), idsIn(text));
       continue;
     }
-    for (const match of text.matchAll(
-      /(?:^|[\s{,-])(?:id|[A-Z_]*ID):\s*(["']?)((?:\$\{[^}]*\}|[^"'\s,}#])+)\1/gm,
-    )) {
-      ids.add(match[2].replace(/\$\{[^}]*\}/g, WILDCARD));
-    }
+    for (const id of idsIn(text)) ids.add(id);
   }
   return { count: files.length, ids: [...ids], knownBug };
+}
+
+function idsIn(text) {
+  return [
+    ...text.matchAll(
+      /(?:^|[\s{,-])(?:id|[A-Z_]*ID):\s*(["']?)((?:\$\{[^}]*\}|[^"'\s,}#])+)\1/gm,
+    ),
+  ].map((match) => match[2].replace(/\$\{[^}]*\}/g, WILDCARD));
 }
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -240,6 +244,7 @@ const config = JSON.parse(readFileSync(join(MAESTRO, "coverage.json"), "utf8"));
 const redirects = config.redirects ?? {};
 const noId = config.noId ?? [];
 const exclusions = config.exclusions ?? [];
+const knownBugIds = config.knownBugIds ?? [];
 const flows = readFlows();
 const flowExists = (flow) => existsSync(join(MAESTRO, flow));
 
@@ -296,7 +301,22 @@ const allIds = [...scans.values()].flatMap((scan) => scan.ids);
 const trackedIds = allIds.filter(
   (id) => !(id.kind === "template" && id.parts.every((part) => part === "")),
 );
-const unusedIds = trackedIds.filter((id) => !isUsed(id, flows.ids));
+const idLabel = (id) =>
+  id.kind === "template" ? id.parts.join("…") : id.value;
+const knownBugKey = (entry) => `${entry.file}#${entry.id}`;
+const waiverFor = (id) =>
+  knownBugIds.find(
+    (entry) =>
+      entry.file === id.file &&
+      entry.id === idLabel(id) &&
+      isUsed(id, flows.knownBug.get(entry.flow) ?? []),
+  );
+const idsNoFlowUses = trackedIds.filter((id) => !isUsed(id, flows.ids));
+const waitingIds = idsNoFlowUses.filter((id) => waiverFor(id));
+const unusedIds = idsNoFlowUses.filter((id) => !waiverFor(id));
+const staleKnownBugIds = knownBugIds.filter(
+  (entry) => !waitingIds.some((id) => waiverFor(id) === entry),
+);
 
 const configFlows = [
   ...Object.entries(redirects).map(([route, flow]) => ({
@@ -309,6 +329,10 @@ const configFlows = [
   })),
   ...exclusions.map((entry) => ({
     where: `exclusions "${entry.what}"`,
+    flow: entry.flow,
+  })),
+  ...knownBugIds.map((entry) => ({
+    where: `knownBugIds ${knownBugKey(entry)}`,
     flow: entry.flow,
   })),
 ];
@@ -353,11 +377,14 @@ section(
 );
 section(
   `testIDs no flow uses (${unusedIds.length})`,
-  groupByFile(
-    unusedIds,
-    (id) =>
-      `${id.line} ${id.kind === "template" ? id.parts.join("…") : id.value}`,
-  ),
+  groupByFile(unusedIds, (id) => `${id.line} ${idLabel(id)}`),
+);
+section(
+  `testIDs only a known-bug flow uses (${waitingIds.length})`,
+  waitingIds.map((id) => {
+    const entry = waiverFor(id);
+    return `  ${id.file}: ${id.line} ${idLabel(id)} (${entry.bug}, ${entry.flow})`;
+  }),
 );
 section(
   `coverage.json flows that don't exist (${missingFlows.length})`,
@@ -372,21 +399,25 @@ section(
   staleNoId.map((entry) => `  ${noIdKey(entry)}`),
 );
 section(
+  `coverage.json knownBugIds entries that waive nothing (${staleKnownBugIds.length})`,
+  staleKnownBugIds.map((entry) => `  ${knownBugKey(entry)}`),
+);
+section(
   `coverage.json exclusions without a reason (${exclusionsWithoutReason.length})`,
   exclusionsWithoutReason.map((entry) => `  ${entry.what}`),
 );
 section(
-  `Flows tagged known-bug, not counted (${flows.knownBug.length})`,
-  flows.knownBug.map((flow) => `  ${flow}`),
+  `Flows tagged known-bug, not run (${flows.knownBug.size})`,
+  [...flows.knownBug.keys()].map((flow) => `  ${flow}`),
 );
 
 const coveredElements = allElements.length - missingIds.length;
-const usedIds = trackedIds.length - unusedIds.length;
+const usedIds = trackedIds.length - idsNoFlowUses.length;
 console.log(`
 Summary
   Routes opened:        ${opened.length}/${routes.length}
   Interactive elements: ${coveredElements}/${allElements.length} with a testID (${noId.length} noId entries)
-  testIDs used:         ${usedIds}/${trackedIds.length}
+  testIDs used:         ${usedIds}/${trackedIds.length} (${waitingIds.length} only in known-bug flows)
   Flows read:           ${flows.count} (${flows.ids.length} distinct ids)
   Exclusions:           ${exclusions.length}`);
 
@@ -398,6 +429,7 @@ const gaps =
   missingFlows.length +
   unknownRedirects.length +
   staleNoId.length +
+  staleKnownBugIds.length +
   exclusionsWithoutReason.length;
 
 if (gaps > 0) {

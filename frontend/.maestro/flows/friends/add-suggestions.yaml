@@ -46,10 +46,10 @@ onFlowStart:
     notVisible:
       id: suggestion-${output.skipped.username}
     timeout: 10000
-- swipe:
-    from:
-      id: suggestions-refresh
-    direction: DOWN
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: suggestions-refresh
 - extendedWaitUntil:
     visible:
       id: suggestion-${output.wanted.username}
