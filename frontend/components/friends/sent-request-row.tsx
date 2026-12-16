@@ -22,6 +22,7 @@ export function SentRequestRow({ request }: SentRequestRowProps) {
       disabled={cancel.isPending}
       onPress={() => router.push(getProfileHref(user.username))}
       onCancel={() => cancel.mutate(request.id)}
+      testID={`sent-${user.username}`}
     />
   );
 }

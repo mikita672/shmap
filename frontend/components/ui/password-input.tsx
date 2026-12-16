@@ -17,6 +17,7 @@ function PasswordInput({
   error,
   className,
   containerClassName,
+  testID,
   ...props
 }: PasswordInputProps) {
   const [isVisible, setIsVisible] = React.useState(false);
@@ -28,6 +29,7 @@ function PasswordInput({
           secureTextEntry={!isVisible}
           autoCapitalize="none"
           autoCorrect={false}
+          testID={testID}
           aria-invalid={Boolean(error)}
           className={cn(
             "h-14 rounded-full pl-7 pr-14 sm:h-14",
@@ -37,6 +39,7 @@ function PasswordInput({
           {...props}
         />
         <Pressable
+          testID={testID ? `${testID}-toggle` : undefined}
           onPress={() => setIsVisible((visible) => !visible)}
           hitSlop={8}
           accessibilityRole="button"

@@ -22,10 +22,15 @@ export default function PickPlaceScreen() {
 
   return (
     <PlaceMap
+      testID="screen-pick-place"
       leading="back"
       sheetOpensExpanded
       renderActions={(place) => (
-        <SendPlaceButton label={label} onPress={() => handleSend(place)} />
+        <SendPlaceButton
+          testID="pick-place-send"
+          label={label}
+          onPress={() => handleSend(place)}
+        />
       )}
     />
   );

@@ -1,0 +1,63 @@
+appId: com.mdzvtt.shmap
+name: Group info adds friends to the group, and members already in it can't be picked
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("adder")}
+- evalScript: ${output.inside = output.api.register("inside")}
+- evalScript: ${output.outside = output.api.register("outside")}
+- evalScript: ${output.api.befriend(output.me, output.inside)}
+- evalScript: ${output.api.befriend(output.me, output.outside)}
+- evalScript: ${output.trip = output.api.group(output.me, "Growing group", [output.inside])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: chat-header
+- extendedWaitUntil:
+    visible:
+      id: chat-info-add-members
+    timeout: 10000
+- tapOn:
+    id: chat-info-add-members
+- extendedWaitUntil:
+    visible:
+      id: screen-add-members
+    timeout: 10000
+- assertVisible: Add to Growing group
+- extendedWaitUntil:
+    visible:
+      id: friend-picker-${output.outside.username}
+    timeout: 10000
+- assertVisible: Already in the group
+- assertVisible:
+    id: add-members-submit
+    enabled: false
+- tapOn:
+    id: friend-picker-${output.inside.username}
+- assertVisible:
+    id: add-members-submit
+    enabled: false
+- tapOn:
+    id: friend-picker-${output.outside.username}
+- tapOn:
+    id: add-members-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-info
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Members · 3
+    timeout: 10000
+- assertVisible:
+    id: chat-info-member-${output.outside.id}
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats/" + output.trip.id, output.outside.token).members.length === 2}'

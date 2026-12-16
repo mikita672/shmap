@@ -31,6 +31,7 @@ export type RouteMessageCardProps = RouteMessageCardState & {
   isMine: boolean;
   senderName?: string;
   onSenderPress?: () => void;
+  senderTestID?: string;
 };
 
 function getRouteCardMeta(route: RouteResponse) {
@@ -50,6 +51,7 @@ export function RouteMessageCard({
   isMine,
   senderName,
   onSenderPress,
+  senderTestID,
   ...rest
 }: RouteMessageCardProps) {
   const foreground = isMine
@@ -85,6 +87,7 @@ export function RouteMessageCard({
           disabled={!onSenderPress}
           accessibilityRole={onSenderPress ? "button" : undefined}
           accessibilityHint={onSenderPress ? "Opens their profile" : undefined}
+          testID={senderTestID}
           className="self-start active:opacity-80"
         >
           <Text

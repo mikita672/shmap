@@ -1,0 +1,36 @@
+appId: com.mdzvtt.shmap
+name: Tapping a stop pin on the map opens the stop, and the close button goes back to the route
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("pintapper")}
+- evalScript: ${output.pal = output.api.register("pintapperpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Pin group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "One stop")}
+- evalScript: ${output.pin = output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417).stops[0]}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- waitForAnimationToEnd
+- tapOn:
+    point: 50%,50%
+- extendedWaitUntil:
+    visible:
+      id: stop-remove
+    timeout: 10000
+- assertVisible: Barbican
+- tapOn:
+    id: place-close
+- extendedWaitUntil:
+    visible:
+      id: route-add-place
+    timeout: 10000

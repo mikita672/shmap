@@ -1,0 +1,42 @@
+appId: com.mdzvtt.shmap
+name: A username that is already taken blocks saving until it is changed
+tags:
+  - profile
+  - edit-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.other = output.api.register("taken")}
+- evalScript: ${output.me = output.api.register("renamer")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-edit-profile.yaml
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-username
+- inputText: ${output.other.username}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: This username is already taken
+    timeout: 10000
+- assertVisible:
+    id: edit-profile-save
+    enabled: false
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-username
+- inputText: ${("free" + output.api.uid()).toLowerCase()}
+- hideKeyboard
+- extendedWaitUntil:
+    notVisible: This username is already taken
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: edit-profile-save
+      enabled: true
+    timeout: 10000

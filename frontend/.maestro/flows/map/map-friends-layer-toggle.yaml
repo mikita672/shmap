@@ -1,0 +1,43 @@
+appId: com.mdzvtt.shmap
+name: The friends' routes layer turns off after an error, says when it is empty and turns off on tap
+tags:
+  - map
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("layers")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- assertVisible:
+    id: map-layers
+    checked: false
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: map-layers
+- extendedWaitUntil:
+    visible: Couldn't load friends' routes
+    timeout: 40000
+- assertVisible:
+    id: map-layers
+    checked: false
+- evalScript: ${output.api.resetFaults()}
+- extendedWaitUntil:
+    notVisible: Couldn't load friends' routes
+    timeout: 15000
+- tapOn:
+    id: map-layers
+- extendedWaitUntil:
+    visible: No friends' routes yet
+    timeout: 40000
+- assertVisible:
+    id: map-layers
+    checked: true
+- tapOn:
+    id: map-layers
+- assertVisible:
+    id: map-layers
+    checked: false

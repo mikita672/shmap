@@ -1,0 +1,57 @@
+appId: com.mdzvtt.shmap
+name: The dark theme applies to the map, chats and profile and can be switched back
+tags:
+  - settings
+  - theme
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("darkmode")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- tapOn:
+    id: theme-dark
+- assertVisible:
+    id: theme-dark
+    selected: true
+- takeScreenshot: settings-dark
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-profile
+    timeout: 10000
+- takeScreenshot: profile-dark
+- tapOn:
+    id: profile-back
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 10000
+- takeScreenshot: map-dark
+- tapOn:
+    id: tab-chats
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000
+- takeScreenshot: chats-dark
+- tapOn:
+    id: tab-map
+- runFlow: ../../subflows/open-settings.yaml
+- assertVisible:
+    id: theme-dark
+    selected: true
+- tapOn:
+    id: theme-auto
+- assertVisible:
+    id: theme-auto
+    selected: true
+- tapOn:
+    id: theme-light
+- assertVisible:
+    id: theme-light
+    selected: true

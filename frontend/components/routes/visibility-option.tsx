@@ -8,6 +8,7 @@ export interface VisibilityOptionProps {
   selected: boolean;
   disabled?: boolean;
   onPress: () => void;
+  testID?: string;
 }
 
 export function VisibilityOption({
@@ -16,9 +17,11 @@ export function VisibilityOption({
   selected,
   disabled,
   onPress,
+  testID,
 }: VisibilityOptionProps) {
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="radio"

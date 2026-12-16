@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: launch-signed-out.yaml
+- tapOn:
+    id: login-reset-link
+- extendedWaitUntil:
+    visible:
+      id: screen-password-reset
+    timeout: 10000

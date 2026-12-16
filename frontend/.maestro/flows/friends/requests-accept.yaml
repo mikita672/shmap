@@ -1,0 +1,52 @@
+appId: com.mdzvtt.shmap
+name: Accepting an incoming request makes a friend, and the row opens the sender's profile
+tags:
+  - friends
+  - requests
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("accepter")}
+- evalScript: ${output.asker = output.api.register("asker")}
+- evalScript: ${output.mutual = output.api.register("mutual")}
+- evalScript: ${output.api.befriend(output.me, output.mutual)}
+- evalScript: ${output.api.befriend(output.asker, output.mutual)}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-requests.yaml
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.asker.username}
+    timeout: 10000
+- assertVisible: Incoming · 1
+- assertVisible: 1 mutual friend
+- tapOn:
+    id: incoming-${output.asker.username}
+- extendedWaitUntil:
+    visible: "@${output.asker.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-friends-hub
+- back
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.asker.username}-accept
+    timeout: 10000
+- tapOn:
+    id: incoming-${output.asker.username}-accept
+- extendedWaitUntil:
+    notVisible:
+      id: incoming-${output.asker.username}
+    timeout: 10000
+- assertNotVisible: Incoming · 1
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.asker.token).some(function (friend) { return friend.user.id === output.me.id })}'
+- tapOn:
+    id: hub-tabs-friends
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.asker.username}
+    timeout: 10000

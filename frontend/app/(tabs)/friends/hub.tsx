@@ -96,9 +96,13 @@ export default function FriendsHubScreen() {
   ];
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-friends-hub" className="flex-1 bg-background">
       {selectedIds ? (
-        <SelectionHeader count={picked.length} onClose={stopSelecting} />
+        <SelectionHeader
+          count={picked.length}
+          onClose={stopSelecting}
+          testID="hub-selection-close"
+        />
       ) : (
         <ScreenHeader title="Friends" />
       )}
@@ -112,11 +116,13 @@ export default function FriendsHubScreen() {
             if (next !== "friends") stopSelecting();
           }}
           className="flex-1"
+          testID="hub-tabs"
         />
         <RoundButton
           icon="add"
           size="md"
           accessibilityLabel="Add friends"
+          testID="hub-add"
           onPress={() => router.push("/friends/add")}
         />
       </View>
@@ -139,6 +145,7 @@ export default function FriendsHubScreen() {
           <Button
             size="xl"
             disabled={picked.length === 0}
+            testID="hub-create-group"
             onPress={() =>
               router.push({
                 pathname: "/new-group/details",

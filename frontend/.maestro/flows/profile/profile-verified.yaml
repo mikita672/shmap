@@ -1,0 +1,37 @@
+appId: com.mdzvtt.shmap
+name: A verified user sees the tick on their profile and what it means
+tags:
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("verified")}
+- evalScript: ${output.api.verify(output.me.username)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- tapOn:
+    id: profile-verified
+- extendedWaitUntil:
+    visible:
+      id: verified-popup
+    timeout: 5000
+- assertVisible: ${".*belongs to " + output.me.firstName + " " + output.me.lastName + ".*"}
+- tapOn:
+    id: verified-popup-close
+- assertNotVisible:
+    id: verified-popup
+- tapOn:
+    id: profile-verified
+- extendedWaitUntil:
+    visible:
+      id: verified-popup
+    timeout: 5000
+- tapOn:
+    id: verified-popup-backdrop
+    point: "50%,3%"
+- assertNotVisible:
+    id: verified-popup

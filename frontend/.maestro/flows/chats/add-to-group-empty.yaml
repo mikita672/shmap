@@ -1,0 +1,49 @@
+appId: com.mdzvtt.shmap
+name: With no groups, Add to group from the menu offers to start a new group with that friend
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("groupless")}
+- evalScript: ${output.pal = output.api.register("onlypal")}
+- evalScript: ${output.api.rename(output.pal, "Janek", "Onlypal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.pal.username}-more
+    timeout: 10000
+- tapOn:
+    id: friend-${output.pal.username}-more
+- tapOn:
+    id: friend-menu-add-to-group
+- extendedWaitUntil:
+    visible:
+      id: screen-add-to-group
+    timeout: 10000
+- extendedWaitUntil:
+    visible: No groups yet
+    timeout: 10000
+- assertVisible: Create a group with Janek to plan a route together
+- assertNotVisible:
+    id: add-to-group-submit
+- tapOn:
+    id: group-picker-new-group
+- extendedWaitUntil:
+    notVisible:
+      id: screen-add-to-group
+    timeout: 10000
+- assertVisible: New group
+- assertVisible: Janek Onlypal
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-add-to-group
+    timeout: 10000

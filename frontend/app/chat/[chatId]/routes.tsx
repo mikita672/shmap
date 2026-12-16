@@ -36,7 +36,7 @@ export default function ChatRoutesScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-chat-routes" className="flex-1 bg-background">
       <TitleHeader title="Routes" />
 
       {isPending ? (
@@ -48,13 +48,14 @@ export default function ChatRoutesScreen() {
           <Text className="text-center">
             {getErrorMessage(error, "Couldn't load routes")}
           </Text>
-          <Button onPress={() => refetch()}>
+          <Button onPress={() => refetch()} testID="chat-routes-retry">
             <Text>Retry</Text>
           </Button>
         </View>
       ) : (
         <>
           <RoutesList
+            testID="chat-routes-list"
             routes={routes}
             now={dataUpdatedAt}
             onOpenRoute={openRoute}
@@ -66,7 +67,7 @@ export default function ChatRoutesScreen() {
               className="px-[26px] pt-3"
               style={{ paddingBottom: insets.bottom + 12 }}
             >
-              <Button size="xl" onPress={openNewRoute}>
+              <Button size="xl" onPress={openNewRoute} testID="chat-routes-new">
                 <Text className="text-2xl">New route</Text>
               </Button>
             </View>

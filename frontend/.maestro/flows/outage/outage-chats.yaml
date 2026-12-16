@@ -1,0 +1,93 @@
+appId: com.mdzvtt.shmap
+name: With the backend down, the chats list, a chat, its messages, its info and its routes show Retry, which loads them once it's back
+tags:
+  - outage
+  - chats
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downchats")}
+- evalScript: ${output.pal = output.api.register("downchatspal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.talk = output.api.group(output.pal, "Talk group", [output.me])}
+- evalScript: ${output.info = output.api.group(output.pal, "Info group", [output.me])}
+- evalScript: ${output.plans = output.api.group(output.pal, "Plans group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.plans.id, "Outage walk")}
+- evalScript: ${output.api.message(output.pal, output.talk.id, "Still there?")}
+- evalScript: ${output.api.message(output.pal, output.info.id, "Info hello")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: tab-chats
+- extendedWaitUntil:
+    visible:
+      id: chats-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: chats-retry
+- extendedWaitUntil:
+    visible:
+      id: chat-row-${output.talk.id}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://chat/${output.talk.id}
+- extendedWaitUntil:
+    visible:
+      id: chat-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: chat-retry
+- extendedWaitUntil:
+    visible: Still there\?
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://chat/${output.info.id}/info
+- extendedWaitUntil:
+    visible:
+      id: chat-info-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: chat-info-retry
+- extendedWaitUntil:
+    visible:
+      id: chat-info-member-${output.pal.id}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://chat/${output.info.id}
+- extendedWaitUntil:
+    visible:
+      id: messages-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: messages-retry
+- extendedWaitUntil:
+    visible: Info hello
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://chat/${output.plans.id}/routes
+- extendedWaitUntil:
+    visible:
+      id: chat-routes-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: chat-routes-retry
+- extendedWaitUntil:
+    visible:
+      id: route-row-${output.walk.id}
+    timeout: 15000

@@ -1,0 +1,8 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: tab-chats
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000

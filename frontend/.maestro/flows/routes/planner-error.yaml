@@ -1,0 +1,58 @@
+appId: com.mdzvtt.shmap
+name: "A failing AI answer shows an error under the button, and asking again works"
+tags:
+  - routes
+  - planner
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("failer")}
+- evalScript: ${output.pal = output.api.register("failerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Planner group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Planner walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.interests(output.pal, output.walk.id, ["LANDMARKS", "PARKS"])}
+- evalScript: ${output.api.fail("/ai/chat/completions", 500)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-suggestions
+- extendedWaitUntil:
+    visible:
+      id: suggestions-close
+    timeout: 10000
+- tapOn:
+    id: planner-ask
+- extendedWaitUntil:
+    visible:
+      id: ask-submit
+    timeout: 10000
+- tapOn:
+    id: ask-submit
+- extendedWaitUntil:
+    visible: Suggestions are unavailable right now. Try again later
+    timeout: 45000
+- assertVisible: No suggestions yet
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: planner-ask
+- extendedWaitUntil:
+    visible:
+      id: ask-submit
+    timeout: 10000
+- tapOn:
+    id: ask-submit
+- extendedWaitUntil:
+    visible: Wawel Royal Castle
+    timeout: 45000
+- assertNotVisible: Suggestions are unavailable right now. Try again later

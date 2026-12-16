@@ -33,7 +33,7 @@ export default function NewGroupScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-new-group" className="flex-1 bg-background">
       <TitleHeader title="New group" />
 
       <FriendPicker selectedIds={selectedIds} onToggle={handleToggle} />
@@ -42,6 +42,7 @@ export default function NewGroupScreen() {
         <Button
           size="xl"
           disabled={picked.length === 0}
+          testID="new-group-next"
           onPress={() =>
             router.push({
               pathname: "/new-group/details",

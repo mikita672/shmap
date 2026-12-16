@@ -1,0 +1,28 @@
+appId: com.mdzvtt.shmap
+name: "[BUG SCRUM-188] Route stop pins are drawn on the route map"
+tags:
+  - routes
+  - known-bug
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("pinviewer")}
+- evalScript: ${output.pal = output.api.register("pinviewerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Pin group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "One stop")}
+- evalScript: ${output.pin = output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417).stops[0]}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: route-pin-${output.pin.id}
+    timeout: 15000

@@ -7,6 +7,7 @@ export interface VerifiedTickProps {
   onPress?: () => void;
   iconClassName?: string;
   className?: string;
+  testID?: string;
 }
 
 export function VerifiedTick({
@@ -14,6 +15,7 @@ export function VerifiedTick({
   onPress,
   iconClassName = "text-action-foreground",
   className,
+  testID,
 }: VerifiedTickProps) {
   const icon = (
     <MaterialIcons
@@ -31,6 +33,7 @@ export function VerifiedTick({
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       hitSlop={12}
       accessibilityRole="button"

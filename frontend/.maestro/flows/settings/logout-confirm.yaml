@@ -1,0 +1,32 @@
+appId: com.mdzvtt.shmap
+name: Logging out returns to the login screen and stays signed out after a relaunch
+tags:
+  - settings
+  - logout
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("leaver")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- tapOn:
+    id: settings-logout
+- extendedWaitUntil:
+    visible:
+      id: logout-confirm
+    timeout: 5000
+- tapOn:
+    id: logout-confirm
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 15000
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 60000

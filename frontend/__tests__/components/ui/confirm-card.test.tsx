@@ -92,4 +92,25 @@ describe("ConfirmCard", () => {
     expect(onConfirm).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
   });
+
+  it("suffixes its testID onto the confirm and cancel buttons", async () => {
+    const { view, onConfirm, onCancel } = renderCard({ testID: "block-user" });
+    await view;
+    const user = userEvent.setup();
+
+    expect(screen.getByTestId("block-user")).toHaveTextContent(/Block Anna\?/);
+    await user.press(screen.getByTestId("block-user-confirm"));
+    await user.press(screen.getByTestId("block-user-cancel"));
+
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the buttons without testIDs when it has none", async () => {
+    await renderCard().view;
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).not.toHaveProp("testID");
+    }
+  });
 });

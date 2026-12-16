@@ -20,12 +20,14 @@ export interface TravelModeSwitchProps {
   value: TravelMode;
   onValueChange?: (value: TravelMode) => void;
   className?: string;
+  testID?: string;
 }
 
 export function TravelModeSwitch({
   value,
   onValueChange,
   className,
+  testID,
 }: TravelModeSwitchProps) {
   const selectedIndex = Math.max(
     0,
@@ -67,6 +69,7 @@ export function TravelModeSwitch({
             key={mode.value}
             onPress={() => handlePress(mode.value)}
             disabled={disabled}
+            testID={testID && `${testID}-${mode.value.toLowerCase()}`}
             accessibilityRole="tab"
             accessibilityLabel={TRAVEL_MODE_LABELS[mode.value]}
             accessibilityState={{ selected: isSelected, disabled }}

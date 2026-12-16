@@ -19,6 +19,7 @@ export function BlockedUserRow({ blocked }: BlockedUserRowProps) {
       verified={user.verified}
       disabled={unblock.isPending}
       onUnblock={() => unblock.mutate(user)}
+      testID={`blocked-${user.username}`}
     />
   );
 }

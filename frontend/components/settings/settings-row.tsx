@@ -21,12 +21,14 @@ export type SettingsRowProps = SettingsRowTrailingProps & {
   icon: MaterialIconName;
   label: string;
   subtitle?: string;
+  testID?: string;
 };
 
 export function SettingsRow({
   icon,
   label,
   subtitle,
+  testID,
   ...trailing
 }: SettingsRowProps) {
   const content = (
@@ -45,6 +47,7 @@ export function SettingsRow({
 
     return (
       <Pressable
+        testID={testID}
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="switch"
@@ -65,6 +68,7 @@ export function SettingsRow({
 
   return (
     <Pressable
+      testID={testID}
       onPress={trailing.onPress}
       accessibilityRole="button"
       className={ROW_CLASS}

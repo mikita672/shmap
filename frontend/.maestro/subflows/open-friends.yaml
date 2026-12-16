@@ -1,0 +1,8 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: tab-friends
+- extendedWaitUntil:
+    visible:
+      id: screen-friends
+    timeout: 10000

@@ -18,6 +18,7 @@ export interface PlaceMessageCardProps {
   isFailed?: boolean;
   senderName?: string;
   onSenderPress?: () => void;
+  senderTestID?: string;
 }
 
 export function PlaceMessageCard({
@@ -28,6 +29,7 @@ export function PlaceMessageCard({
   isFailed = false,
   senderName,
   onSenderPress,
+  senderTestID,
 }: PlaceMessageCardProps) {
   const foreground = isMine
     ? "text-bubble-out-foreground"
@@ -52,6 +54,7 @@ export function PlaceMessageCard({
           disabled={!onSenderPress}
           accessibilityRole={onSenderPress ? "button" : undefined}
           accessibilityHint={onSenderPress ? "Opens their profile" : undefined}
+          testID={senderTestID}
           className="self-start active:opacity-80"
         >
           <Text

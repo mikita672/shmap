@@ -1,0 +1,58 @@
+{
+  "redirects": {
+    "app/index.tsx": "flows/auth/session-persists.yaml",
+    "app/u/[username].tsx": "flows/links/link-signed-in.yaml"
+  },
+  "noId": [
+    {
+      "file": "components/map/friends-routes-layer.tsx",
+      "element": "GeoJSONSource",
+      "reason": "MapLibre draws the routes inside the map view, so they are not in the view hierarchy; the flow taps the line by its point on the map",
+      "flow": "flows/map/map-route-tap.yaml"
+    },
+    {
+      "file": "components/routes/route-layers.tsx",
+      "element": "ViewAnnotation",
+      "reason": "MapLibre ViewAnnotation takes no testID and its pins are not in the Android view hierarchy (SCRUM-188), so the flow taps the single stop at the map centre",
+      "flow": "flows/routes/route-pin-tap.yaml"
+    },
+    {
+      "file": "components/routes/date-row.tsx",
+      "element": "DateTimePicker",
+      "reason": "The inline picker only renders on iOS; on Android DateRow opens the system date dialog, which the flow drives through its day cells and OK button",
+      "flow": "flows/routes/route-finish.yaml"
+    },
+    {
+      "file": "components/routes/suggestion-layers.tsx",
+      "element": "ViewAnnotation",
+      "reason": "Suggestion pins are MapLibre ViewAnnotations, which take no testID and are neither drawn nor in the Android view hierarchy on the emulator (SCRUM-188), so the flow selects a suggestion from its card, which calls the same onSelectSuggestion",
+      "flow": "flows/routes/planner-ask.yaml"
+    }
+  ],
+  "knownBugIds": [
+    {
+      "file": "components/routes/route-layers.tsx",
+      "id": "route-pin-…",
+      "bug": "SCRUM-188",
+      "reason": "Route stop pins are neither drawn nor in the Android view hierarchy, so no passing flow can find them by id; route-pin-tap.yaml taps the single stop by its point until the fix",
+      "flow": "flows/routes/route-pins-visible.yaml"
+    }
+  ],
+  "exclusions": [
+    {
+      "what": "Google sign-in success",
+      "reason": "The Google account picker is a Play Services screen and a real sign-in needs a real Google account, so the flow taps the button and cancels.",
+      "flow": "flows/auth/login-google-cancel.yaml"
+    },
+    {
+      "what": "Decoding a real QR code with the camera",
+      "reason": "The emulator camera can't be pointed at a code, so the scanner's result path is covered by opening https://shmap.dev/u/<username> with openLink.",
+      "flow": "flows/links/link-signed-in.yaml"
+    },
+    {
+      "what": "Tapping a delivered push notification",
+      "reason": "Expo's push service isn't reachable from the e2e stack, so the flow checks in WireMock's journal that the backend sent the push to the device's token.",
+      "flow": "flows/push/push-registered.yaml"
+    }
+  ]
+}

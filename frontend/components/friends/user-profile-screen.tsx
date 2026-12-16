@@ -63,7 +63,10 @@ export function UserProfileScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View
+      testID={`screen-user-profile-${scope}`}
+      className="flex-1 bg-background"
+    >
       <View
         className="pointer-events-box-none absolute left-6 right-6 z-10 flex-row items-center justify-between"
         style={{ top }}
@@ -73,6 +76,7 @@ export function UserProfileScreen() {
           <RoundButton
             icon="more-vert"
             accessibilityLabel={`More actions for ${profile.user.firstName} ${profile.user.lastName}`}
+            testID="user-profile-more"
             onPress={() =>
               menu.open({
                 user: profile.user,
@@ -98,7 +102,7 @@ export function UserProfileScreen() {
               <Text className="text-center">
                 {getErrorMessage(error, "Couldn't load this profile")}
               </Text>
-              <Button onPress={() => refetch()}>
+              <Button onPress={() => refetch()} testID="user-profile-retry">
                 <Text>Retry</Text>
               </Button>
             </>
@@ -114,6 +118,7 @@ export function UserProfileScreen() {
               onRefresh={refetchByUser}
               progressViewOffset={top}
               className="bg-action text-secondary"
+              testID="user-profile-refresh"
             />
           }
         >
@@ -126,7 +131,10 @@ export function UserProfileScreen() {
                   {profile.user.firstName} {profile.user.lastName}
                 </Text>
                 {profile.user.verified && (
-                  <VerifiedTick onPress={() => setVerifiedPopupVisible(true)} />
+                  <VerifiedTick
+                    onPress={() => setVerifiedPopupVisible(true)}
+                    testID="user-profile-verified"
+                  />
                 )}
               </View>
               <Text className="text-center leading-6 tracking-[0.5px] text-secondary">
@@ -143,6 +151,7 @@ export function UserProfileScreen() {
             {!profile.previewOnly && (
               <ProfileStats
                 className="self-stretch"
+                testID="user-profile-stats"
                 stats={buildProfileStats({
                   routesCount: profile.routesCount,
                   distanceMeters: profile.distanceMeters,
@@ -167,6 +176,7 @@ export function UserProfileScreen() {
                   <MutualFriendsPreview
                     count={profile.mutualFriendsCount}
                     users={mutualFriends}
+                    testID="user-profile-mutual"
                     onPress={() =>
                       router.push(getMutualFriendsHref(username, scope))
                     }

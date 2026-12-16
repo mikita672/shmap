@@ -14,9 +14,10 @@ export interface ChatHeaderProps {
   chat?: ChatResponse;
   onMore?: () => void;
   onPress?: () => void;
+  testID?: string;
 }
 
-export function ChatHeader({ chat, onMore, onPress }: ChatHeaderProps) {
+export function ChatHeader({ chat, onMore, onPress, testID }: ChatHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -31,6 +32,7 @@ export function ChatHeader({ chat, onMore, onPress }: ChatHeaderProps) {
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole={onPress ? "button" : undefined}
+            testID={testID}
             className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
           >
             {chat.type === "GROUP" ? (
@@ -56,6 +58,7 @@ export function ChatHeader({ chat, onMore, onPress }: ChatHeaderProps) {
           <RoundButton
             icon="more-vert"
             accessibilityLabel="Chat options"
+            testID={testID ? `${testID}-more` : undefined}
             disabled={!onMore}
             onPress={onMore}
           />

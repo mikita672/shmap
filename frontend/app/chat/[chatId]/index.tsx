@@ -86,10 +86,12 @@ export default function ChatScreen() {
 
   return (
     <View
+      testID="screen-chat"
       className="flex-1 bg-background"
       style={{ paddingBottom: insets.bottom }}
     >
       <ChatHeader
+        testID="chat-header"
         chat={chat}
         onMore={
           chat?.type === "DIRECT"
@@ -124,7 +126,7 @@ export default function ChatScreen() {
               <Text className="text-center">
                 {getErrorMessage(error, "Couldn't load this chat")}
               </Text>
-              <Button onPress={() => refetch()}>
+              <Button testID="chat-retry" onPress={() => refetch()}>
                 <Text>Retry</Text>
               </Button>
             </>
@@ -134,6 +136,7 @@ export default function ChatScreen() {
         <>
           {latestRoute && (
             <RouteBar
+              testID="route-bar"
               className="mt-2.5"
               route={latestRoute}
               moreCount={moreRouteCount}

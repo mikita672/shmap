@@ -1,0 +1,36 @@
+appId: com.mdzvtt.shmap
+name: Settings opens the map data screen and a credit opens its license page
+tags:
+  - settings
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("credits")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- tapOn:
+    id: settings-map-data
+- extendedWaitUntil:
+    visible:
+      id: screen-map-data
+    timeout: 10000
+- tapOn:
+    id: credit-openstreetmap
+- extendedWaitUntil:
+    notVisible:
+      id: screen-map-data
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-map-data
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-settings
+    timeout: 10000

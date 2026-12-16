@@ -54,7 +54,7 @@ export default function AddToGroupScreen() {
     : "Add to a group";
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-add-to-group" className="flex-1 bg-background">
       <TitleHeader title={title} />
 
       {isPending ? (
@@ -66,7 +66,7 @@ export default function AddToGroupScreen() {
           <Text className="text-center">
             {getErrorMessage(error, "Couldn't load your friends")}
           </Text>
-          <Button onPress={() => refetch()}>
+          <Button onPress={() => refetch()} testID="add-to-group-retry">
             <Text>Retry</Text>
           </Button>
         </View>
@@ -99,6 +99,7 @@ export default function AddToGroupScreen() {
               <Button
                 size="xl"
                 disabled={selectedId === null || addMembers.isPending}
+                testID="add-to-group-submit"
                 onPress={handleAdd}
               >
                 <Text className="text-2xl">

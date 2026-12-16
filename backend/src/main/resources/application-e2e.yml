@@ -1,0 +1,12 @@
+ai:
+  limits:
+    per-user-daily: 1000
+    global-daily: 100000
+app:
+  password-reset:
+    limits:
+      codes-per-email-minute: 100
+      codes-per-email-hour: 1000
+      codes-per-email-day: 10000
+      codes-per-ip-hour: 10000
+      wrong-codes-per-ip-hour: 10000

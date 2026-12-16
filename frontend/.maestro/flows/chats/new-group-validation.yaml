@@ -1,0 +1,72 @@
+appId: com.mdzvtt.shmap
+name: New group needs at least one friend and a non-blank name, and caps the name at 50 characters
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("careful")}
+- evalScript: ${output.one = output.api.register("solo")}
+- evalScript: ${output.api.befriend(output.me, output.one)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- tapOn:
+    id: chats-new-group
+- extendedWaitUntil:
+    visible:
+      id: friend-picker-${output.one.username}
+    timeout: 10000
+- assertVisible:
+    id: new-group-next
+    enabled: false
+- tapOn:
+    id: friend-picker-search
+- inputText: nobody like this
+- extendedWaitUntil:
+    visible: No friends found
+    timeout: 5000
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: friend-picker-search
+- hideKeyboard
+- tapOn:
+    id: friend-picker-${output.one.username}
+- assertVisible:
+    id: new-group-next
+    enabled: true
+- tapOn:
+    id: new-group-next
+- extendedWaitUntil:
+    visible:
+      id: screen-new-group-details
+    timeout: 10000
+- assertVisible:
+    id: new-group-create
+    enabled: false
+- tapOn:
+    id: new-group-name
+- inputText: "   "
+- hideKeyboard
+- assertVisible:
+    id: new-group-create
+    enabled: false
+- tapOn:
+    id: new-group-name
+- inputText: abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123
+- hideKeyboard
+- assertVisible:
+    id: new-group-create
+    enabled: true
+- assertVisible: "   abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstu"
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-new-group
+    timeout: 10000
+- assertVisible: 1 selected

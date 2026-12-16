@@ -1,0 +1,6 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: ${ID}
+    point: "95%,50%"
+- eraseText: 60

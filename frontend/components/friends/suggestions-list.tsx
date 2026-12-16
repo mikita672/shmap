@@ -36,7 +36,7 @@ export function SuggestionsList() {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load suggestions")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="suggestions-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -74,6 +74,7 @@ export function SuggestionsList() {
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="suggestions-refresh"
         />
       }
       ItemSeparatorComponent={RowGap}

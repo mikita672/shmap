@@ -1,0 +1,13 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-chats.yaml
+- extendedWaitUntil:
+    visible:
+      id: chat-row-${CHAT_ID}
+    timeout: 10000
+- tapOn:
+    id: chat-row-${CHAT_ID}
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000

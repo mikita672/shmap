@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: Cancelling Google sign-in returns to the login screen
+tags:
+  - auth
+  - login
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/launch-signed-out.yaml
+- tapOn:
+    id: login-google
+- extendedWaitUntil:
+    notVisible:
+      id: screen-login
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: login-google
+      enabled: true
+    timeout: 15000
+- assertVisible:
+    id: screen-login

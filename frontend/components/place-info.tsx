@@ -146,6 +146,7 @@ export function PlaceHeader({ place, leading, onClose }: PlaceHeaderProps) {
         variant="ghost"
         size="icon"
         className="h-8 w-8 shrink-0"
+        testID="place-close"
         onPress={onClose}
         accessibilityLabel="Dismiss place details"
       >
@@ -174,6 +175,7 @@ export function PlaceAddress({ place }: { place: PlaceDetails }) {
         <AddressRow icon="location-outline" text={fallbackAddress} />
       ) : null}
       <Pressable
+        testID="place-copy-coordinates"
         onPress={() => copyText(coordsText)}
         accessibilityLabel="Copy coordinates"
         className="flex-row items-start gap-3 active:opacity-60"

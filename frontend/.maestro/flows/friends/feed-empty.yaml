@@ -1,0 +1,32 @@
+appId: com.mdzvtt.shmap
+name: The feed asks to add friends first, then says no routes yet once there are friends
+tags:
+  - friends
+  - feed
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.loner = output.api.register("loner")}
+- evalScript: ${output.me = output.api.register("waiting")}
+- evalScript: ${output.friend = output.api.register("idle")}
+- evalScript: ${output.api.befriend(output.friend, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.loner.email}
+      PASSWORD: ${output.loner.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible: Add friends to see their routes
+    timeout: 10000
+- assertVisible: Tap the friends button above to find people you know.
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible: No routes yet
+    timeout: 10000
+- assertVisible: Routes your friends take will show up here.

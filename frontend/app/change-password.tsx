@@ -93,6 +93,7 @@ export default function ChangePasswordScreen() {
 
   return (
     <KeyboardAvoidingView
+      testID="screen-change-password"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1 bg-background"
     >
@@ -115,6 +116,7 @@ export default function ChangePasswordScreen() {
 
         <View className="gap-3">
           <PasswordInput
+            testID="change-password-current"
             placeholder="Current password"
             autoComplete="current-password"
             value={currentPassword}
@@ -129,6 +131,7 @@ export default function ChangePasswordScreen() {
           />
           <PasswordInput
             ref={newPasswordRef}
+            testID="change-password-new"
             placeholder="New password"
             autoComplete="new-password"
             value={newPassword}
@@ -143,6 +146,7 @@ export default function ChangePasswordScreen() {
           />
           <PasswordInput
             ref={confirmPasswordRef}
+            testID="change-password-confirm"
             placeholder="Confirm new password"
             autoComplete="new-password"
             value={confirmPassword}
@@ -156,6 +160,7 @@ export default function ChangePasswordScreen() {
         <Button
           size="xl"
           className="mt-5"
+          testID="change-password-submit"
           disabled={!isFormFilled || changePasswordMutation.isPending}
           onPress={handleSubmit}
         >
@@ -171,6 +176,7 @@ export default function ChangePasswordScreen() {
           <Button
             variant="ghost"
             className="h-auto px-0 py-0 active:bg-transparent"
+            testID="change-password-reset"
             onPress={() =>
               signOut({ redirectTo: "/passwordReset" }).catch(() =>
                 toast.error("Couldn't log out. Please try again."),
@@ -184,7 +190,11 @@ export default function ChangePasswordScreen() {
         </View>
       </ScrollView>
 
-      <BackButton className="absolute left-6" style={{ top: backButtonTop }} />
+      <BackButton
+        testID="change-password-back"
+        className="absolute left-6"
+        style={{ top: backButtonTop }}
+      />
     </KeyboardAvoidingView>
   );
 }

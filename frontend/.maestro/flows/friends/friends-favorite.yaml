@@ -1,0 +1,58 @@
+appId: com.mdzvtt.shmap
+name: Favorite friends are listed first and a row opens the profile or the chat
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("fan")}
+- evalScript: ${output.star = output.api.register("star")}
+- evalScript: ${output.plain = output.api.register("plain")}
+- evalScript: ${output.api.befriend(output.me, output.star)}
+- evalScript: ${output.api.befriend(output.me, output.plain)}
+- evalScript: ${output.api.favorite(output.me, output.star)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible: Favorites
+    timeout: 10000
+- assertVisible:
+    text: E2e Star
+    below: Favorites
+    above: All friends · 2
+- assertVisible:
+    text: E2e Plain
+    below: All friends · 2
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: friends-refresh
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.star.username}
+    timeout: 10000
+- tapOn:
+    id: friend-${output.star.username}
+- extendedWaitUntil:
+    visible: "@${output.star.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-friends-hub
+- back
+- tapOn:
+    id: friend-${output.plain.username}-message
+- extendedWaitUntil:
+    notVisible:
+      id: screen-friends-hub
+    timeout: 15000
+- assertVisible: E2e Plain
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-friends-hub
+    timeout: 10000

@@ -1,0 +1,79 @@
+appId: com.mdzvtt.shmap
+name: "Ask AI for places sends the note, lists the suggestions and opens one's details"
+tags:
+  - routes
+  - planner
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("asker")}
+- evalScript: ${output.pal = output.api.register("askerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Planner group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Planner walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.interests(output.pal, output.walk.id, ["LANDMARKS", "PARKS"])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-suggestions
+- extendedWaitUntil:
+    visible:
+      id: suggestions-close
+    timeout: 10000
+- assertVisible: Ask AI for places
+- tapOn:
+    id: planner-ask
+- extendedWaitUntil:
+    visible:
+      id: ask-submit
+    timeout: 10000
+- tapOn:
+    id: ask-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: ask-popup
+    timeout: 10000
+- tapOn:
+    id: planner-ask
+- extendedWaitUntil:
+    visible:
+      id: ask-submit
+    timeout: 10000
+- tapOn:
+    id: ask-note
+- inputText: rainy day
+- hideKeyboard
+- assertVisible:
+    id: ask-submit
+- tapOn:
+    id: ask-submit
+- extendedWaitUntil:
+    visible: Wawel Royal Castle
+    timeout: 45000
+- evalScript: ${output.found = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id + "/suggestions", output.pal.token).suggestions}
+- assertTrue: ${output.found.length == 3}
+- assertVisible:
+    id: suggestion-${output.found[0].id}
+- evalScript: '${output.sent = output.api.call("POST", "http://localhost:8095/__admin/requests/find", null, { method: "POST", urlPath: "/ai/chat/completions" }).requests}'
+- assertTrue: ${output.sent[output.sent.length - 1].body.indexOf("rainy day") >= 0}
+- tapOn:
+    id: suggestion-${output.found[0].id}
+- extendedWaitUntil:
+    visible: Why AI picked it
+    timeout: 10000
+- tapOn:
+    id: suggestion-back
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.found[1].id}
+    timeout: 10000

@@ -13,6 +13,7 @@ export interface RoutesListProps {
   onOpenRoute: (routeId: number) => void;
   onRefresh: () => Promise<unknown>;
   onNewRoute?: () => void;
+  testID?: string;
 }
 
 export function RoutesList({
@@ -21,6 +22,7 @@ export function RoutesList({
   onOpenRoute,
   onRefresh,
   onNewRoute,
+  testID,
 }: RoutesListProps) {
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(onRefresh);
 
@@ -35,10 +37,16 @@ export function RoutesList({
 
   return (
     <SectionList
+      testID={testID}
       sections={sections}
       keyExtractor={(route) => String(route.id)}
       renderItem={({ item }) => (
-        <RouteRow route={item} now={now} onPress={() => onOpenRoute(item.id)} />
+        <RouteRow
+          route={item}
+          now={now}
+          onPress={() => onOpenRoute(item.id)}
+          testID={`route-row-${item.id}`}
+        />
       )}
       renderSectionHeader={({ section }) => (
         <SectionLabel
@@ -54,6 +62,7 @@ export function RoutesList({
           actionLabel="Start shared route"
           actionIcon="route"
           onAction={onNewRoute}
+          testID="routes-empty-new"
         />
       }
       ItemSeparatorComponent={RowGap}
@@ -62,6 +71,7 @@ export function RoutesList({
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="routes-refresh"
         />
       }
       contentContainerClassName="grow px-[26px] pb-6 pt-2"

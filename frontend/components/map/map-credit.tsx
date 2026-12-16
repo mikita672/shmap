@@ -53,6 +53,7 @@ export function MapCredit({ ready, dismissed, style }: MapCreditProps) {
       >
         <Link href="/map-data" push asChild>
           <Pressable
+            testID="map-credit"
             hitSlop={8}
             accessibilityRole="link"
             accessibilityLabel={`Map data ${MAP_DATA_CREDIT}`}

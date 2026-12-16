@@ -12,9 +12,10 @@ export interface DateRowProps {
   value: string;
   onChange: (date: string) => void;
   disabled?: boolean;
+  testID?: string;
 }
 
-export function DateRow({ value, onChange, disabled }: DateRowProps) {
+export function DateRow({ value, onChange, disabled, testID }: DateRowProps) {
   const [now] = useState(() => Date.now());
   const [iosPickerOpen, setIosPickerOpen] = useState(false);
 
@@ -38,6 +39,7 @@ export function DateRow({ value, onChange, disabled }: DateRowProps) {
   return (
     <View className="gap-2">
       <Pressable
+        testID={testID}
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="button"

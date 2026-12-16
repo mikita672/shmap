@@ -1,0 +1,16 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: launch-signed-out.yaml
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000

@@ -8,6 +8,7 @@ export interface ActivityItemProps {
   time: string;
   avatarUrl?: string | null;
   onPress?: () => void;
+  testID?: string;
 }
 
 export function ActivityItem({
@@ -16,11 +17,13 @@ export function ActivityItem({
   time,
   avatarUrl,
   onPress,
+  testID,
 }: ActivityItemProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      testID={testID}
       accessibilityRole={onPress ? "button" : undefined}
       className="flex-row items-center gap-3 py-1 pl-3 pr-5 active:opacity-80"
     >

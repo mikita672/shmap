@@ -110,7 +110,7 @@ export function AddToRoutePopup({
 
   if (step === "new") {
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup testID="add-to-route" visible={visible} onClose={handleClose}>
         <Animated.View entering={STEP_ENTERING}>
           <NewRouteForm
             description={joinSentences(
@@ -138,7 +138,12 @@ export function AddToRoutePopup({
   }
 
   return (
-    <Popup visible={visible} onClose={handleClose} className="pb-5 pt-6">
+    <Popup
+      testID="add-to-route"
+      visible={visible}
+      onClose={handleClose}
+      className="pb-5 pt-6"
+    >
       <Animated.View entering={STEP_ENTERING}>
         <View className="items-center gap-1 px-6 pb-4">
           <View className="mb-1 h-14 w-14 items-center justify-center rounded-full bg-action">
@@ -168,7 +173,7 @@ export function AddToRoutePopup({
             <Text className="text-center text-sm leading-5 text-card-muted">
               {getErrorMessage(error, "Couldn't load routes")}
             </Text>
-            <Button onPress={() => refetch()}>
+            <Button testID="add-to-route-retry" onPress={() => refetch()}>
               <Text>Retry</Text>
             </Button>
           </View>
@@ -203,6 +208,7 @@ export function AddToRoutePopup({
             <View className="px-5 pt-2">
               <RoutePickerRow
                 variant="new"
+                testID="add-to-route-new"
                 disabled={isAdding}
                 onPress={place ? () => setStep("new") : undefined}
               />
@@ -213,6 +219,7 @@ export function AddToRoutePopup({
 
       <RoundButton
         icon="close"
+        testID="add-to-route-close"
         accessibilityLabel="Close"
         hitSlop={8}
         onPress={handleClose}
@@ -269,6 +276,7 @@ function AddToRouteRow({
   return (
     <RoutePickerRow
       variant="route"
+      testID={`add-to-route-${route.id}`}
       route={route}
       isAdding={isAdding}
       disabled={disabled}

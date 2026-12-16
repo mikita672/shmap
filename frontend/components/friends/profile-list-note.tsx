@@ -27,6 +27,7 @@ export function ProfileListNote({ username, children }: ProfileListNoteProps) {
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="profile-list-refresh"
         />
       }
     >

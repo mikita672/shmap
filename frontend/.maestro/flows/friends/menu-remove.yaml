@@ -1,0 +1,49 @@
+appId: com.mdzvtt.shmap
+name: Remove friend asks to confirm, can be cancelled, and removes the friend on both sides
+tags:
+  - friends
+  - menu
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("remover")}
+- evalScript: ${output.pal = output.api.register("exfriend")}
+- evalScript: ${output.api.rename(output.pal, "Piotr", "Exfriend")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible:
+      id: friend-${output.pal.username}-more
+    timeout: 10000
+- tapOn:
+    id: friend-${output.pal.username}-more
+- tapOn:
+    id: friend-menu-remove
+- extendedWaitUntil:
+    visible:
+      id: friend-remove-dialog
+    timeout: 5000
+- assertVisible: Remove Piotr?
+- tapOn:
+    id: friend-remove-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: friend-remove-dialog
+    timeout: 5000
+- assertVisible:
+    id: friend-${output.pal.username}
+- tapOn:
+    id: friend-${output.pal.username}-more
+- tapOn:
+    id: friend-menu-remove
+- tapOn:
+    id: friend-remove-confirm
+- extendedWaitUntil:
+    visible: No friends yet
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.pal.token).length === 0}'

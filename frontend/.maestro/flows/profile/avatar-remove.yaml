@@ -1,0 +1,62 @@
+appId: com.mdzvtt.shmap
+name: The avatar is changed from edit profile, the camera can be cancelled and the photo removed
+tags:
+  - profile
+  - avatar
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("remover")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-edit-profile.yaml
+- runFlow:
+    file: ../../subflows/upload-avatar.yaml
+    env:
+      AVATAR: edit-profile-avatar-edit
+- tapOn:
+    id: edit-profile-avatar
+- extendedWaitUntil:
+    visible:
+      id: avatar-camera
+    timeout: 5000
+- tapOn:
+    id: avatar-camera
+- extendedWaitUntil:
+    notVisible:
+      id: avatar-sheet
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: avatar-remove
+    timeout: 15000
+- tapOn:
+    id: avatar-cancel
+- assertNotVisible:
+    id: avatar-sheet
+- tapOn:
+    id: edit-profile-avatar
+- extendedWaitUntil:
+    visible:
+      id: avatar-remove
+    timeout: 5000
+- tapOn:
+    id: avatar-sheet-backdrop
+    point: "50%,5%"
+- assertNotVisible:
+    id: avatar-sheet
+- tapOn:
+    id: edit-profile-avatar-edit
+- tapOn:
+    id: avatar-remove
+- extendedWaitUntil:
+    notVisible:
+      id: avatar-sheet
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Avatar removed
+    timeout: 15000

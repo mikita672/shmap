@@ -98,6 +98,7 @@ export function ThemeSwitch({ className }: ThemeSwitchProps) {
           return (
             <Pressable
               key={option.key}
+              testID={`theme-${option.key}`}
               onPress={() => handleSelect(option.key)}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}

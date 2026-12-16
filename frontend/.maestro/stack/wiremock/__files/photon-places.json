@@ -1,0 +1,173 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9354, 50.0541]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900001,
+        "osm_key": "tourism",
+        "osm_value": "attraction",
+        "type": "house",
+        "name": "Wawel Royal Castle",
+        "street": "Wawel",
+        "housenumber": "5",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9373, 50.0617]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900002,
+        "osm_key": "place",
+        "osm_value": "square",
+        "type": "house",
+        "name": "Main Market Square",
+        "street": "Rynek Główny",
+        "housenumber": "1",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9394, 50.0616]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900003,
+        "osm_key": "amenity",
+        "osm_value": "place_of_worship",
+        "type": "house",
+        "name": "St. Mary's Basilica",
+        "street": "Plac Mariacki",
+        "housenumber": "5",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9368, 50.0616]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900004,
+        "osm_key": "tourism",
+        "osm_value": "museum",
+        "type": "house",
+        "name": "Cloth Hall",
+        "street": "Rynek Główny",
+        "housenumber": "3",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9379, 50.0632]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 900005,
+        "osm_key": "amenity",
+        "osm_value": "cafe",
+        "type": "house",
+        "name": "Camelot Café",
+        "street": "Świętego Tomasza",
+        "housenumber": "17",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.933, 50.0605]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900006,
+        "osm_key": "leisure",
+        "osm_value": "park",
+        "type": "house",
+        "name": "Planty Park",
+        "street": "Planty",
+        "housenumber": "1",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9237, 50.0601]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900007,
+        "osm_key": "tourism",
+        "osm_value": "museum",
+        "type": "house",
+        "name": "National Museum",
+        "street": "Aleja 3 Maja",
+        "housenumber": "1",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [19.9446, 50.0515]
+      },
+      "properties": {
+        "osm_type": "W",
+        "osm_id": 900008,
+        "osm_key": "place",
+        "osm_value": "square",
+        "type": "house",
+        "name": "Plac Nowy",
+        "street": "Plac Nowy",
+        "housenumber": "1",
+        "postcode": "31-000",
+        "city": "Kraków",
+        "state": "Lesser Poland Voivodeship",
+        "country": "Poland"
+      }
+    }
+  ]
+}

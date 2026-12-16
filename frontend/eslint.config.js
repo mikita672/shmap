@@ -7,4 +7,10 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    files: ['.maestro/scripts/**/*.js'],
+    languageOptions: {
+      globals: { http: 'readonly', json: 'readonly', output: 'writable' },
+    },
+  },
 ]);

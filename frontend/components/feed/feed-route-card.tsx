@@ -13,6 +13,7 @@ export interface FeedRouteCardProps {
   mapWidth: number;
   onPress: () => void;
   onAuthorPress?: () => void;
+  testID?: string;
 }
 
 const FEED_MAP_HEIGHT = 220;
@@ -24,6 +25,7 @@ export function FeedRouteCard({
   mapWidth,
   onPress,
   onAuthorPress,
+  testID,
 }: FeedRouteCardProps) {
   return (
     <View className="overflow-hidden rounded-[28px] bg-action">
@@ -32,12 +34,14 @@ export function FeedRouteCard({
         myId={myId}
         now={now}
         onAuthorPress={onAuthorPress}
+        testID={testID && `${testID}-author`}
       />
 
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`Open route ${route.name}`}
+        testID={testID}
         className="active:opacity-80"
       >
         <RouteMapPreview

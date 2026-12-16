@@ -16,6 +16,7 @@ export interface EditableAvatarProps {
   onEdit?: () => void;
   className?: string;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 }
 
 export function EditableAvatar({
@@ -25,10 +26,12 @@ export function EditableAvatar({
   onEdit,
   className,
   style,
+  testID,
 }: EditableAvatarProps) {
   return (
     <View className={cn("relative self-center", className)} style={style}>
       <Pressable
+        testID={testID}
         onPress={onEdit}
         disabled={isLoading}
         className="active:opacity-80"
@@ -45,6 +48,7 @@ export function EditableAvatar({
       </Pressable>
 
       <Pressable
+        testID={testID ? `${testID}-edit` : undefined}
         onPress={onEdit}
         disabled={isLoading}
         className={cn(

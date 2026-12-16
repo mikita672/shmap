@@ -20,6 +20,7 @@ export function buildProfileStats({
 
   if (routesCount !== null) {
     stats.push({
+      key: "routes",
       value: String(routesCount),
       label: routesCount === 1 ? "route" : "routes",
       onPress: onRoutesPress,
@@ -27,6 +28,7 @@ export function buildProfileStats({
   }
   if (distanceMeters !== null) {
     stats.push({
+      key: "distance",
       value: formatTotalDistance(distanceMeters),
       label: "distance",
       onPress: onRoutesPress,
@@ -34,6 +36,7 @@ export function buildProfileStats({
   }
   if (friendsCount !== null) {
     stats.push({
+      key: "friends",
       value: String(friendsCount),
       label: friendsCount === 1 ? "friend" : "friends",
       onPress: onFriendsPress,

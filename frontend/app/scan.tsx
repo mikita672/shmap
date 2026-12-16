@@ -62,6 +62,7 @@ export default function ScanScreen() {
     <RoundButton
       icon="close"
       accessibilityLabel="Close scanner"
+      testID="scan-close"
       onPress={() => router.back()}
       className="absolute left-6 z-10"
       style={{ top: insets.top + 12 }}
@@ -70,7 +71,10 @@ export default function ScanScreen() {
 
   if (permission?.status === "denied") {
     return (
-      <View className="flex-1 justify-center gap-6 bg-background px-6">
+      <View
+        testID="screen-scan-denied"
+        className="flex-1 justify-center gap-6 bg-background px-6"
+      >
         {closeButton}
         <NoteCard
           title="Camera access needed"
@@ -78,6 +82,7 @@ export default function ScanScreen() {
         />
         <Button
           size="xl"
+          testID="scan-allow"
           onPress={() =>
             permission.canAskAgain
               ? requestPermission()
@@ -93,7 +98,7 @@ export default function ScanScreen() {
   }
 
   return (
-    <View className="flex-1 bg-black">
+    <View testID="screen-scan" className="flex-1 bg-black">
       <StatusBar style="light" />
       {permission?.granted && (
         <>

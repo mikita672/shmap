@@ -29,10 +29,12 @@ export default function AddStopScreen() {
 
   return (
     <PlaceMap
+      testID="screen-add-stop"
       leading="back"
       sheetOpensExpanded
       renderActions={(place) => (
         <AddPlaceButton
+          testID="add-stop-submit"
           className="flex-1"
           label={
             addStop.isPending

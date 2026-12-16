@@ -1,0 +1,10 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-hub.yaml
+- tapOn:
+    id: hub-tabs-requests
+- extendedWaitUntil:
+    visible:
+      id: hub-tabs-requests
+      selected: true
+    timeout: 5000

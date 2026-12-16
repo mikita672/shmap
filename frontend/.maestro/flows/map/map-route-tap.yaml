@@ -1,0 +1,78 @@
+appId: com.mdzvtt.shmap
+name: Tapping a friend's finished route on the map shows its card and opens the route
+tags:
+  - map
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("viewer")}
+- evalScript: ${output.friend = output.api.register("hiker")}
+- evalScript: ${output.other = output.api.register("buddy")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.api.befriend(output.friend, output.other)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Trail Club", [output.other])}
+- evalScript: ${output.walk = output.api.route(output.friend, output.chat.id, "Planty walk")}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty north", 50.0617, 19.9373)}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty south", 50.0515, 19.9446)}
+- evalScript: '${output.api.finish(output.friend, output.walk.id, [output.friend, output.other], "FRIENDS")}'
+- setLocation:
+    latitude: 50.0603
+    longitude: 19.9361
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- tapOn:
+    id: map-layers
+- extendedWaitUntil:
+    visible:
+      id: map-layers
+      checked: true
+      enabled: true
+    timeout: 15000
+- tapOn:
+    id: map-my-location
+- extendedWaitUntil:
+    visible:
+      id: map-my-location
+      enabled: true
+    timeout: 15000
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: map-view
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible:
+            id: map-route-card
+          timeout: 3000
+- assertVisible: Planty walk
+- tapOn:
+    id: map-view
+    point: "50%,20%"
+- assertNotVisible:
+    id: map-route-card
+- assertNotVisible:
+    id: place-close
+- tapOn:
+    id: map-view
+    point: "50%,50%"
+- extendedWaitUntil:
+    visible:
+      id: map-route-card
+    timeout: 5000
+- tapOn:
+    id: map-route-card-open
+- extendedWaitUntil:
+    visible: Planty walk
+    timeout: 15000
+- assertNotVisible:
+    id: map-route-card
+- back
+- extendedWaitUntil:
+    visible:
+      id: map-route-card
+    timeout: 10000

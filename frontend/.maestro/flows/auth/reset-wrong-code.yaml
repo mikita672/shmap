@@ -1,0 +1,54 @@
+appId: com.mdzvtt.shmap
+name: A wrong code shows under the field, and Resend sends a code that replaces the old one
+tags:
+  - auth
+  - reset
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("wrongcode")}
+- runFlow: ../../subflows/open-reset.yaml
+- runFlow:
+    file: ../../subflows/request-reset-code.yaml
+    env:
+      EMAIL: ${output.user.email}
+- evalScript: ${output.first = output.api.otp(output.user.email)}
+- evalScript: '${output.wrong = output.first === "111111" ? "222222" : "111111"}'
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.wrong}
+- extendedWaitUntil:
+    visible: "Invalid verification code"
+    timeout: 20000
+- tapOn:
+    id: reset-code
+    point: "95%,50%"
+- eraseText: 1
+- assertNotVisible: "Invalid verification code"
+- assertVisible:
+    id: reset-verify
+    enabled: false
+- tapOn:
+    id: reset-resend
+- extendedWaitUntil:
+    visible:
+      id: reset-resend
+      enabled: true
+    timeout: 20000
+- evalScript: ${output.second = output.api.otp(output.user.email)}
+- assertTrue: ${output.second !== output.first}
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.first}
+- extendedWaitUntil:
+    visible: "Invalid verification code"
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.second}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000

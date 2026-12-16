@@ -1,0 +1,59 @@
+appId: com.mdzvtt.shmap
+name: Sending a message shows it in the chat and the friend receives it; blank text can't be sent
+tags:
+  - chats
+  - messages
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("writer")}
+- evalScript: ${output.pal = output.api.register("receiver")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- assertVisible:
+    id: composer-send
+    enabled: false
+- tapOn:
+    id: composer-input
+- inputText: "   "
+- assertVisible:
+    id: composer-send
+    enabled: false
+- inputText: Hello from e2e
+- assertVisible:
+    id: composer-send
+    enabled: true
+- tapOn:
+    id: composer-send
+- extendedWaitUntil:
+    visible: Hello from e2e
+    timeout: 10000
+- assertVisible:
+    id: composer-send
+    enabled: false
+- extendedWaitUntil:
+    notVisible:
+      id: message-outgoing
+    timeout: 15000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats/" + output.dm.id + "/messages", output.pal.token).some(function (m) { return m.text === "Hello from e2e" })}'
+- tapOn:
+    id: composer-input
+- inputText: Second line
+- tapOn:
+    id: composer-send
+- extendedWaitUntil:
+    visible: Second line
+    timeout: 10000
+- assertVisible:
+    text: Hello from e2e
+    above: Second line
+- assertVisible: Today

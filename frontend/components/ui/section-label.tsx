@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 export interface SectionLabelAction {
   label: string;
   onPress: () => void;
+  testID?: string;
 }
 
 export interface SectionLabelProps {
@@ -38,6 +39,7 @@ export function SectionLabel({
       {action && (
         <Pressable
           onPress={action.onPress}
+          testID={action.testID}
           accessibilityRole="button"
           hitSlop={12}
           className="active:opacity-60"

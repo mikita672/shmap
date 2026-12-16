@@ -1,0 +1,60 @@
+appId: com.mdzvtt.shmap
+name: A place card opens the place viewer, its sender avatar opens their profile, and a long press adds it to a route
+tags:
+  - chats
+  - places
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("viewer")}
+- evalScript: ${output.pal = output.api.register("pinner")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Castle trip", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Castle walk")}
+- evalScript: ${output.pin = output.api.placeMessage(output.pal, output.trip.id, "Wawel Castle", 50.0541, 19.9354)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible:
+      id: message-place-${output.pin.id}
+    timeout: 10000
+- tapOn:
+    id: message-avatar-${output.pin.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-root
+    timeout: 10000
+- back
+- tapOn:
+    id: message-place-${output.pin.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-place
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Wawel Castle
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000
+- longPressOn:
+    id: message-place-${output.pin.id}
+- extendedWaitUntil:
+    visible:
+      id: add-to-route-${output.walk.id}
+    timeout: 10000
+- tapOn:
+    id: add-to-route-${output.walk.id}
+- extendedWaitUntil:
+    visible: Added to Castle walk
+    timeout: 15000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops.some(function (s) { return s.place.name === "Wawel Castle" })}'

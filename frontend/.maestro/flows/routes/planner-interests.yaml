@@ -1,0 +1,81 @@
+appId: com.mdzvtt.shmap
+name: "Nobody's picks yet: Pick interests opens the chips, Cancel keeps nothing and Save stores mine"
+tags:
+  - routes
+  - planner
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("picker")}
+- evalScript: ${output.pal = output.api.register("pickerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Planner group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Planner walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-suggestions
+- extendedWaitUntil:
+    visible:
+      id: suggestions-close
+    timeout: 10000
+- assertVisible: No suggestions yet
+- assertVisible: Pick interests
+- tapOn:
+    id: planner-ask
+- extendedWaitUntil:
+    visible:
+      id: interests-popup
+    timeout: 10000
+- tapOn:
+    id: interest-parks
+- assertVisible:
+    id: interest-parks
+    selected: true
+- tapOn:
+    id: interests-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: interests-popup
+    timeout: 10000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).interests.every(function (entry) { return entry.categories.length == 0 })}
+- tapOn:
+    id: interests-edit
+- extendedWaitUntil:
+    visible:
+      id: interest-landmarks
+    timeout: 10000
+- assertVisible:
+    id: interest-parks
+    selected: false
+- tapOn:
+    id: interest-landmarks
+- tapOn:
+    id: interest-cafes
+- tapOn:
+    id: interests-save
+- extendedWaitUntil:
+    notVisible:
+      id: interests-popup
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Ask AI for places
+    timeout: 10000
+- evalScript: ${output.mine = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).interests.filter(function (entry) { return entry.user.id == output.me.id })[0].categories.join(",")}
+- assertTrue: ${output.mine == "LANDMARKS,CAFES"}
+- tapOn:
+    id: suggestions-close
+- extendedWaitUntil:
+    visible:
+      id: route-suggestions
+    timeout: 10000

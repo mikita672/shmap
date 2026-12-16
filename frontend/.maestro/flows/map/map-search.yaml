@@ -1,0 +1,56 @@
+appId: com.mdzvtt.shmap
+name: Searching places shows results, opens a place and handles no results
+tags:
+  - map
+  - search
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("search")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- tapOn:
+    id: search-input
+- inputText: Krakow
+- extendedWaitUntil:
+    visible:
+      id: search-result-0
+    timeout: 15000
+- assertVisible: Wawel Royal Castle
+- assertVisible: Main Market Square
+- tapOn:
+    id: search-result-0
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 15000
+- assertVisible: Wawel Royal Castle
+- tapOn:
+    id: place-copy-coordinates
+- extendedWaitUntil:
+    visible: Copied to clipboard
+    timeout: 5000
+- tapOn:
+    id: search-clear
+- assertNotVisible:
+    id: place-close
+- inputText: nothing here
+- extendedWaitUntil:
+    visible: No results found
+    timeout: 15000
+- tapOn:
+    id: search-dismiss
+- assertNotVisible: No results found
+- tapOn:
+    id: search-input
+- eraseText: 20
+- inputText: Rynek
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: place-close
+    timeout: 15000
+- assertVisible: Wawel Royal Castle

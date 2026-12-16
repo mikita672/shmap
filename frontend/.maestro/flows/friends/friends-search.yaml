@@ -1,0 +1,52 @@
+appId: com.mdzvtt.shmap
+name: Friends search ignores Polish diacritics, matches @username and says when nothing matches
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("seeker")}
+- evalScript: ${output.lukasz = output.api.register("lukasz")}
+- evalScript: ${output.anna = output.api.register("anna")}
+- evalScript: ${output.api.rename(output.lukasz, "Łukasz", "Żółwiński")}
+- evalScript: ${output.api.rename(output.anna, "Anna", "Nowak")}
+- evalScript: ${output.api.befriend(output.me, output.lukasz)}
+- evalScript: ${output.api.befriend(output.me, output.anna)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible: All friends · 2
+    timeout: 10000
+- assertVisible: Łukasz Żółwiński
+- assertVisible: Anna Nowak
+- tapOn:
+    id: friends-search
+- inputText: zolwi
+- extendedWaitUntil:
+    notVisible: Anna Nowak
+    timeout: 5000
+- assertVisible: Łukasz Żółwiński
+- assertVisible: All friends · 2
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: friends-search
+- inputText: "@${output.anna.username}"
+- extendedWaitUntil:
+    notVisible: Łukasz Żółwiński
+    timeout: 5000
+- assertVisible: Anna Nowak
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: friends-search
+- inputText: nobody here
+- extendedWaitUntil:
+    visible: No friends found
+    timeout: 5000
+- assertVisible: Try another name or @username.

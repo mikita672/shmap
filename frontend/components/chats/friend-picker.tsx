@@ -38,7 +38,7 @@ export function FriendPicker({
         <Text className="text-center text-chat-list-foreground">
           {getErrorMessage(error, "Couldn't load your friends")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="friend-picker-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -57,6 +57,7 @@ export function FriendPicker({
       <SearchField
         className="mx-6 mt-2"
         placeholder="Search friends"
+        testID="friend-picker-search"
         value={query}
         onChangeText={setQuery}
       />
@@ -74,6 +75,7 @@ export function FriendPicker({
               key={friend.user.id}
               name={friend.user.firstName.trim() || friend.user.username}
               onRemove={() => onToggle(friend.user.id)}
+              testID={`friend-picker-chip-${friend.user.username}`}
             />
           ))}
         </ScrollView>
@@ -119,6 +121,7 @@ export function FriendPicker({
               avatarUrl={friend.user.avatarUrl}
               selected={selected}
               onPress={isMember ? undefined : () => onToggle(friend.user.id)}
+              testID={`friend-picker-${friend.user.username}`}
             />
           );
         }}

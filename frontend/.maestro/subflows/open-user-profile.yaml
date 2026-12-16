@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- openLink:
+    link: https://shmap.dev/u/${USERNAME}
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-tabs
+    timeout: 15000

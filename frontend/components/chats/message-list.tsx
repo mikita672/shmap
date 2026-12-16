@@ -183,7 +183,7 @@ export function MessageList({
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load messages")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="messages-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -218,6 +218,7 @@ export function MessageList({
           ) : item.kind === "outgoing" ? (
             <Pressable
               className="flex-row justify-end pt-1"
+              testID="message-outgoing"
               disabled={!item.message.failed}
               accessibilityRole={item.message.failed ? "button" : undefined}
               accessibilityHint={
@@ -267,6 +268,7 @@ export function MessageList({
         visible={!stick.isAtBottom}
         badge={newBelowCount}
         onPress={() => stick.scrollToBottom()}
+        testID="chat-scroll-to-bottom"
       />
     </View>
   );

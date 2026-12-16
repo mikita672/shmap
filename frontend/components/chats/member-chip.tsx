@@ -7,15 +7,22 @@ export interface MemberChipProps {
   name: string;
   onRemove?: () => void;
   className?: string;
+  testID?: string;
 }
 
-export function MemberChip({ name, onRemove, className }: MemberChipProps) {
+export function MemberChip({
+  name,
+  onRemove,
+  className,
+  testID,
+}: MemberChipProps) {
   return (
     <Pressable
       onPress={onRemove}
       disabled={!onRemove}
       accessibilityRole="button"
       accessibilityLabel={`Remove ${name}`}
+      testID={testID}
       className={cn(
         "h-8 flex-row items-center gap-1 rounded-full bg-action-chip pl-3 pr-2 active:opacity-80",
         className,

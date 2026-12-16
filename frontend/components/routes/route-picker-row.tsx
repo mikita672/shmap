@@ -17,11 +17,13 @@ export type RoutePickerRowProps =
       isAdding?: boolean;
       disabled?: boolean;
       onPress?: () => void;
+      testID?: string;
     }
   | {
       variant: "new";
       disabled?: boolean;
       onPress?: () => void;
+      testID?: string;
     };
 
 export function RoutePickerRow(props: RoutePickerRowProps) {
@@ -37,6 +39,7 @@ function RouteRow({
   isAdding = false,
   disabled = false,
   onPress,
+  testID,
 }: Extract<RoutePickerRowProps, { variant: "route" }>) {
   const isFull = route.stopCount >= MAX_ROUTE_STOPS;
   const meta = isAdding
@@ -51,6 +54,7 @@ function RouteRow({
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
@@ -89,11 +93,13 @@ function RouteRow({
 function NewRouteRow({
   disabled = false,
   onPress,
+  testID,
 }: Extract<RoutePickerRowProps, { variant: "new" }>) {
   const isDisabled = disabled || !onPress;
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"

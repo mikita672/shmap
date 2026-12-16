@@ -28,21 +28,33 @@ export function ProfileActions({
           variant="secondary"
           size="xl"
           className="flex-1"
+          testID="profile-share"
           onPress={onShareProfile}
         >
           <Text>Share profile</Text>
         </Button>
         <QrCodeButton
+          testID="profile-qr"
           accessibilityLabel="Show profile QR code"
           onPress={onShowQrCode}
         />
       </View>
 
-      <Button variant="secondary" size="xl" onPress={onOpenSettings}>
+      <Button
+        variant="secondary"
+        size="xl"
+        testID="profile-settings"
+        onPress={onOpenSettings}
+      >
         <Text>Settings</Text>
       </Button>
 
-      <Button variant="secondary" size="xl" onPress={onEditProfile}>
+      <Button
+        variant="secondary"
+        size="xl"
+        testID="profile-edit"
+        onPress={onEditProfile}
+      >
         <Text>Edit profile</Text>
       </Button>
     </View>

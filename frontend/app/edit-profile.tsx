@@ -52,7 +52,7 @@ export default function EditProfileScreen() {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your profile")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button testID="edit-profile-retry" onPress={() => refetch()}>
           <Text>Retry</Text>
         </Button>
       </View>
@@ -128,6 +128,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
 
   return (
     <KeyboardAvoidingView
+      testID="screen-edit-profile"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1 bg-background"
     >
@@ -139,6 +140,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
         keyboardShouldPersistTaps="handled"
       >
         <EditableAvatar
+          testID="edit-profile-avatar"
           uri={profile.avatarUrl}
           isLoading={avatar.isPending}
           onEdit={() => setAvatarSheetVisible(true)}
@@ -148,6 +150,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
           <View className="flex-row items-start gap-3">
             <TextField
               containerClassName="flex-1"
+              testID="edit-profile-first-name"
               label="First name"
               value={values.firstName}
               error={errors.firstName}
@@ -163,6 +166,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
             <TextField
               ref={lastNameRef}
               containerClassName="flex-1"
+              testID="edit-profile-last-name"
               label="Last name"
               value={values.lastName}
               error={errors.lastName}
@@ -179,6 +183,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
 
           <TextField
             ref={usernameRef}
+            testID="edit-profile-username"
             label="Username"
             value={values.username}
             error={
@@ -200,6 +205,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
 
           <TextField
             ref={emailRef}
+            testID="edit-profile-email"
             label="Email"
             value={values.email}
             error={errors.email}
@@ -217,6 +223,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
 
           <TextField
             ref={bioRef}
+            testID="edit-profile-bio"
             label="Bio"
             value={values.bio}
             error={errors.bio}
@@ -233,6 +240,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
         <Button
           size="xl"
+          testID="edit-profile-save"
           onPress={handleSave}
           disabled={
             !form.isDirty ||

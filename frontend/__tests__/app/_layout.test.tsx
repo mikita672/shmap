@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { act, fireEvent } from "@testing-library/react-native";
 import { router, Slot, usePathname, useTheme } from "expo-router";
 import { colorScheme } from "nativewind";
+import * as sonner from "sonner-native";
 
 import { renderRouter, screen } from "@/test/router";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
@@ -154,6 +155,31 @@ describe("app/_layout module setup", () => {
       handleNotification: expect.any(Function),
     });
   });
+
+  it.each([
+    { flag: "1", calls: 1 },
+    { flag: undefined, calls: 0 },
+  ])(
+    "hides LogBox notifications only in e2e runs (EXPO_PUBLIC_E2E=$flag)",
+    ({ flag, calls }) => {
+      jest.replaceProperty(process, "env", {
+        ...process.env,
+        EXPO_PUBLIC_E2E: flag,
+      });
+      let ignoreAllLogs: jest.SpyInstance | undefined;
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { LogBox } = require("react-native");
+        ignoreAllLogs = jest
+          .spyOn(LogBox, "ignoreAllLogs")
+          .mockImplementation(() => {});
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        require("@/app/_layout");
+      });
+
+      expect(ignoreAllLogs).toHaveBeenCalledTimes(calls);
+    },
+  );
 
   it.each([
     {
@@ -306,5 +332,20 @@ describe("RootLayout navigation", () => {
     } finally {
       await act(async () => colorScheme.set("system"));
     }
+  });
+});
+
+describe("RootLayout toaster", () => {
+  it("stretches the toast positioner over the screen so toasts stay in the accessibility tree", async () => {
+    const toaster = jest.spyOn(sonner, "Toaster");
+
+    await renderApp("/");
+
+    expect(toaster.mock.lastCall?.[0]).toEqual(
+      expect.objectContaining({
+        position: "bottom-center",
+        positionerStyle: { top: 0 },
+      }),
+    );
   });
 });

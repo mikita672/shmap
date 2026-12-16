@@ -73,7 +73,7 @@ export default function RouteScreen() {
     const canEditPlan = route.canEdit && route.completion === null;
 
     return (
-      <View className="flex-1 bg-background">
+      <View testID="screen-route" className="flex-1 bg-background">
         <RouteMap
           route={route}
           selectedStopId={selectedStopId}
@@ -188,7 +188,7 @@ export default function RouteScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-route" className="flex-1 bg-background">
       <TitleHeader title="Route" />
 
       {isPending ? (
@@ -207,7 +207,7 @@ export default function RouteScreen() {
           <Text className="text-center">
             {getErrorMessage(error, "Couldn't load this route")}
           </Text>
-          <Button onPress={() => refetch()}>
+          <Button onPress={() => refetch()} testID="route-retry">
             <Text>Retry</Text>
           </Button>
         </View>

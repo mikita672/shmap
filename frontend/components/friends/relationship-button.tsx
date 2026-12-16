@@ -24,6 +24,7 @@ export function RelationshipButton({ profile }: RelationshipButtonProps) {
           size="xl"
           disabled={disabled}
           onPress={() => send.mutate(profile.user.id)}
+          testID="relationship-add"
         >
           <Text className="text-2xl">Add friend</Text>
         </Button>
@@ -36,6 +37,7 @@ export function RelationshipButton({ profile }: RelationshipButtonProps) {
           disabled={disabled}
           accessibilityHint="Cancels your friend request"
           onPress={() => cancel.mutate(profile.requestId)}
+          testID="relationship-requested"
         >
           <Text className="text-2xl">Requested</Text>
         </Button>
@@ -46,6 +48,7 @@ export function RelationshipButton({ profile }: RelationshipButtonProps) {
           size="xl"
           disabled={disabled}
           onPress={() => accept.mutate(profile.requestId)}
+          testID="relationship-accept"
         >
           <Text className="text-2xl">Accept</Text>
         </Button>

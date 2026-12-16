@@ -12,6 +12,7 @@ export interface MutualFriendsPreviewProps {
   users?: UserSummaryResponse[];
   onPress?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function MutualFriendsPreview({
@@ -19,6 +20,7 @@ export function MutualFriendsPreview({
   users,
   onPress,
   className,
+  testID,
 }: MutualFriendsPreviewProps) {
   const avatarCount = Math.min(count, MAX_AVATARS);
 
@@ -28,6 +30,7 @@ export function MutualFriendsPreview({
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
       hitSlop={8}
+      testID={testID}
       className={cn("flex-row items-center gap-2 active:opacity-60", className)}
     >
       <View className="flex-row">

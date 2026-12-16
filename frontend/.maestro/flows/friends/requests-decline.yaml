@@ -1,0 +1,38 @@
+appId: com.mdzvtt.shmap
+name: Declining an incoming request removes it and the sender can ask again
+tags:
+  - friends
+  - requests
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("decliner")}
+- evalScript: ${output.asker = output.api.register("pushy")}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-requests.yaml
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.asker.username}-decline
+    timeout: 10000
+- assertVisible: "@${output.asker.username}"
+- tapOn:
+    id: incoming-${output.asker.username}-decline
+- extendedWaitUntil:
+    visible: No requests yet
+    timeout: 10000
+- assertVisible: Friend requests you get and send will show up here.
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.asker.token).length === 0}'
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: requests-refresh
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.asker.username}
+    timeout: 10000

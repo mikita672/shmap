@@ -8,12 +8,14 @@ import { NoteCard } from "@/components/ui/note-card";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
 import { useProfileFriends } from "@/hooks/useProfileFriends";
+import { useProfileScope } from "@/hooks/useProfileScope";
 import { pickNewestAnswers, usePublicProfile } from "@/hooks/usePublicProfile";
 import { AuthErrorCode, type PublicProfileResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export function ProfileFriendsScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
+  const scope = useProfileScope();
   const profileQuery = usePublicProfile(username);
   const profile = profileQuery.data;
   const friendsQuery = useProfileFriends(username);
@@ -29,7 +31,10 @@ export function ProfileFriendsScreen() {
       : "Friends";
 
   return (
-    <View className="flex-1 bg-background">
+    <View
+      testID={`screen-profile-friends-${scope}`}
+      className="flex-1 bg-background"
+    >
       <ScreenHeader title={title} />
 
       {note ? (
@@ -43,13 +48,14 @@ export function ProfileFriendsScreen() {
           <Text className="text-center">
             {getErrorMessage(error, "Couldn't load friends")}
           </Text>
-          <Button onPress={() => refetch()}>
+          <Button onPress={() => refetch()} testID="profile-friends-retry">
             <Text>Retry</Text>
           </Button>
         </View>
       ) : (
         <UserList
           users={users}
+          testID="profile-friends"
           emptyTitle="No friends yet"
           emptyDescription={
             isSelf

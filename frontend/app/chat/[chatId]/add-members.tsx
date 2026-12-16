@@ -58,7 +58,7 @@ export default function AddMembersScreen() {
   const title = "Add to " + (chat?.type === "GROUP" ? chat.name : "chat");
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-add-members" className="flex-1 bg-background">
       <TitleHeader title={title} />
 
       <FriendPicker
@@ -68,7 +68,12 @@ export default function AddMembersScreen() {
       />
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
-        <Button size="xl" disabled={!canAdd} onPress={handleAdd}>
+        <Button
+          size="xl"
+          disabled={!canAdd}
+          onPress={handleAdd}
+          testID="add-members-submit"
+        >
           <Text className="text-2xl">
             {addMembers.isPending ? "Adding…" : "Add"}
           </Text>

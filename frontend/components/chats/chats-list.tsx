@@ -41,7 +41,7 @@ export function ChatsList({ searchQuery }: ChatsListProps) {
         <Text className="text-center text-chat-list-foreground">
           {getErrorMessage(error, "Couldn't load your chats")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="chats-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -49,7 +49,12 @@ export function ChatsList({ searchQuery }: ChatsListProps) {
   }
 
   if (chats.length === 0) {
-    return <ChatsEmpty onAction={() => router.push("/new-group")} />;
+    return (
+      <ChatsEmpty
+        onAction={() => router.push("/new-group")}
+        testID="chats-empty-new-group"
+      />
+    );
   }
 
   const matches = chats.filter((chat) => matchesChatSearch(chat, searchQuery));
@@ -63,6 +68,7 @@ export function ChatsList({ searchQuery }: ChatsListProps) {
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
           className="bg-action text-secondary"
+          testID="chats-refresh"
         />
       }
       keyboardShouldPersistTaps="handled"
@@ -85,6 +91,7 @@ export function ChatsList({ searchQuery }: ChatsListProps) {
           avatarUrl={chat.type === "DIRECT" ? chat.otherUser.avatarUrl : null}
           unreadCount={chat.unreadCount}
           divider={index < matches.length - 1}
+          testID={`chat-row-${chat.id}`}
           onPress={() =>
             router.push({
               pathname: "/chat/[chatId]",

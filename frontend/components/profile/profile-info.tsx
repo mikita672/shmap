@@ -34,11 +34,13 @@ export function ProfileInfo({
         </Text>
         {verified && (
           <VerifiedTick
+            testID="profile-verified"
             onPress={onVerifiedPress}
             iconClassName="text-tab-icon-active"
           />
         )}
         <Pressable
+          testID="profile-copy-username"
           onPress={handleCopy}
           className="p-1 active:opacity-60"
           accessibilityLabel="Copy username"

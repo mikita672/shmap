@@ -1,0 +1,29 @@
+appId: com.mdzvtt.shmap
+name: Cancelling a sent request removes it from Sent and from the receiver's requests
+tags:
+  - friends
+  - requests
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.target = output.api.register("crush")}
+- evalScript: ${output.me = output.api.register("hopeful")}
+- evalScript: ${output.api.request(output.me, output.target)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-requests.yaml
+- extendedWaitUntil:
+    visible:
+      id: sent-${output.target.username}
+    timeout: 10000
+- assertVisible: Sent · 1
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.target.token).length === 1}'
+- tapOn:
+    id: sent-${output.target.username}-cancel
+- extendedWaitUntil:
+    visible: No requests yet
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.target.token).length === 0}'

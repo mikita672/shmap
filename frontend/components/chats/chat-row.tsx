@@ -16,6 +16,7 @@ export interface ChatRowProps {
   unreadCount?: number;
   divider?: boolean;
   onPress?: () => void;
+  testID?: string;
 }
 
 export function ChatRow({
@@ -27,6 +28,7 @@ export function ChatRow({
   unreadCount = 0,
   divider = true,
   onPress,
+  testID,
 }: ChatRowProps) {
   const isUnread = unreadCount > 0;
 
@@ -35,6 +37,7 @@ export function ChatRow({
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
+      testID={testID}
       className="h-[76px] flex-row items-center gap-3 px-4 active:opacity-80"
     >
       {isGroup ? (

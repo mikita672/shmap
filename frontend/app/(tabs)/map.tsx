@@ -34,7 +34,7 @@ export default function MapScreen() {
     : undefined;
 
   return (
-    <View className="flex-1">
+    <View testID="screen-map" className="flex-1">
       <PlaceMap
         ref={placeMapRef}
         overlayHeight={selectedRoute ? cardHeight + CARD_MARGIN : 0}
@@ -46,6 +46,7 @@ export default function MapScreen() {
         onPlaceOpen={() => setSelection(null)}
         topControl={
           <LayersButton
+            testID="map-layers"
             on={friendsRoutes.on}
             loading={friendsRoutes.loading}
             onPress={() => {
@@ -56,7 +57,10 @@ export default function MapScreen() {
         }
         renderActions={(place) => (
           <>
-            <SendPlaceButton onPress={() => openSendPlace(place)} />
+            <SendPlaceButton
+              testID="place-send"
+              onPress={() => openSendPlace(place)}
+            />
             <CopyPlaceButton place={place} />
             <SharePlaceButton place={place} />
           </>
@@ -84,6 +88,7 @@ export default function MapScreen() {
           onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
         >
           <MapRouteCard
+            testID="map-route-card"
             route={selectedRoute}
             myId={me?.id}
             now={selection.at}

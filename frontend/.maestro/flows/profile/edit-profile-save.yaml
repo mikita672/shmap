@@ -1,0 +1,58 @@
+appId: com.mdzvtt.shmap
+name: Editing the profile saves the names, username and bio
+tags:
+  - profile
+  - edit-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.viewer = output.api.register("looker")}
+- evalScript: ${output.me = output.api.register("editor")}
+- evalScript: ${output.newName = ("ed" + output.api.uid()).toLowerCase()}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-edit-profile.yaml
+- assertVisible:
+    id: edit-profile-save
+    enabled: false
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-first-name
+- inputText: Ada
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-last-name
+- inputText: Byron
+- hideKeyboard
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: edit-profile-username
+- inputText: ${output.newName}
+- hideKeyboard
+- tapOn:
+    id: edit-profile-bio
+- inputText: Walks every Sunday
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: edit-profile-save
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: edit-profile-save
+- extendedWaitUntil:
+    visible: Profile updated
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: screen-profile
+    timeout: 10000
+- assertVisible: ${"@" + output.newName}
+- evalScript: ${output.saved = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.newName, output.viewer.token)}
+- assertTrue: ${output.saved.user.firstName === "Ada" && output.saved.user.lastName === "Byron" && output.saved.bio === "Walks every Sunday"}

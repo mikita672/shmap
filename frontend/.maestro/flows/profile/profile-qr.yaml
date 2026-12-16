@@ -1,0 +1,40 @@
+appId: com.mdzvtt.shmap
+name: The profile QR code opens in a popup and closes with the button or the backdrop
+tags:
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("qrcode")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- tapOn:
+    id: profile-qr
+- extendedWaitUntil:
+    visible:
+      id: profile-qr-modal
+    timeout: 5000
+- assertVisible:
+    text: ${"@" + output.me.username}
+    childOf:
+      id: profile-qr-modal
+- assertVisible: Scan to open my profile on Shmap
+- tapOn:
+    id: profile-qr-close
+- assertNotVisible:
+    id: profile-qr-modal
+- tapOn:
+    id: profile-qr
+- extendedWaitUntil:
+    visible:
+      id: profile-qr-modal
+    timeout: 5000
+- tapOn:
+    id: profile-qr-modal-backdrop
+    point: "50%,3%"
+- assertNotVisible:
+    id: profile-qr-modal

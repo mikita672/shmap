@@ -89,7 +89,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <Text className="text-on-surface-muted text-sm text-center">
         Could not load place details.{"\n"}Check your connection and try again.
       </Text>
-      <Button variant="outline" onPress={onRetry}>
+      <Button variant="outline" testID="place-retry" onPress={onRetry}>
         <Text>Retry</Text>
       </Button>
     </View>

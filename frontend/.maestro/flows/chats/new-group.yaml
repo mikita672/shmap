@@ -1,0 +1,87 @@
+appId: com.mdzvtt.shmap
+name: New group picks friends, names the group, creates it and opens its chat
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("founder")}
+- evalScript: ${output.one = output.api.register("alpha")}
+- evalScript: ${output.two = output.api.register("beta")}
+- evalScript: ${output.three = output.api.register("gamma")}
+- evalScript: ${output.api.rename(output.one, "Ala", "Alpha")}
+- evalScript: ${output.api.rename(output.two, "Bartek", "Beta")}
+- evalScript: ${output.api.rename(output.three, "Celina", "Gamma")}
+- evalScript: ${output.api.befriend(output.me, output.one)}
+- evalScript: ${output.api.befriend(output.me, output.two)}
+- evalScript: ${output.api.befriend(output.me, output.three)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- tapOn:
+    id: chats-new-group
+- extendedWaitUntil:
+    visible:
+      id: screen-new-group
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Friends · 3
+    timeout: 10000
+- tapOn:
+    id: friend-picker-search
+- inputText: bart
+- extendedWaitUntil:
+    notVisible:
+      id: friend-picker-${output.one.username}
+    timeout: 5000
+- tapOn:
+    id: friend-picker-${output.two.username}
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: friend-picker-search
+- hideKeyboard
+- tapOn:
+    id: friend-picker-${output.one.username}
+- tapOn:
+    id: friend-picker-${output.three.username}
+- extendedWaitUntil:
+    visible: 3 selected
+    timeout: 5000
+- tapOn:
+    id: friend-picker-chip-${output.three.username}
+- extendedWaitUntil:
+    visible: 2 selected
+    timeout: 5000
+- tapOn:
+    id: new-group-next
+- extendedWaitUntil:
+    visible:
+      id: screen-new-group-details
+    timeout: 10000
+- assertVisible: Members · 3
+- assertVisible: Ala Alpha
+- assertVisible: Bartek Beta
+- assertNotVisible: Celina Gamma
+- tapOn:
+    id: new-group-name
+- inputText: Saturday hike
+- hideKeyboard
+- tapOn:
+    id: new-group-create
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 15000
+- assertVisible: Saturday hike
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats", output.one.token).some(function (chat) { return chat.type === "GROUP" && chat.name === "Saturday hike" })}'
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000
+- assertVisible: Saturday hike

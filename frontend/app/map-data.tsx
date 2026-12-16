@@ -11,7 +11,7 @@ export default function MapDataScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-map-data" className="flex-1 bg-background">
       <ScreenHeader title="Map data & licenses" />
 
       <ScrollView

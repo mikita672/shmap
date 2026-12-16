@@ -1,0 +1,45 @@
+appId: com.mdzvtt.shmap
+name: The pending request count shows on the friends button and the Requests segment and drops after accepting
+tags:
+  - friends
+  - requests
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("wanted")}
+- evalScript: ${output.one = output.api.register("knocker")}
+- evalScript: ${output.two = output.api.register("caller")}
+- evalScript: ${output.api.request(output.one, output.me)}
+- evalScript: ${output.api.request(output.two, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible: Friends, 2 pending requests
+    timeout: 10000
+- runFlow: ../../subflows/open-hub.yaml
+- assertVisible:
+    text: "2"
+    childOf:
+      id: hub-tabs-requests
+- tapOn:
+    id: hub-tabs-requests
+- extendedWaitUntil:
+    visible:
+      id: incoming-${output.one.username}-accept
+    timeout: 10000
+- tapOn:
+    id: incoming-${output.one.username}-accept
+- extendedWaitUntil:
+    visible:
+      text: "1"
+      childOf:
+        id: hub-tabs-requests
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: Friends, 1 pending request
+    timeout: 10000

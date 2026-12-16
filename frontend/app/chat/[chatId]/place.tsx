@@ -26,7 +26,7 @@ export default function PlaceScreen() {
 
   if (!place) {
     return (
-      <View className="flex-1 bg-background">
+      <View testID="screen-chat-place" className="flex-1 bg-background">
         <TitleHeader title="Place" />
         <View className="flex-1 justify-center px-6">
           <NoteCard
@@ -41,11 +41,13 @@ export default function PlaceScreen() {
   return (
     <>
       <PlaceMap
+        testID="screen-chat-place"
         initialPlace={toPlaceDetails(place)}
         leading="back"
         renderPrimaryAction={(sheetPlace) =>
           chat?.canSend && (
             <AddPlaceButton
+              testID="place-add-to-route"
               label="Add to route"
               onPress={() => {
                 setPlaceToAdd(toChatPlace(sheetPlace));
@@ -56,7 +58,10 @@ export default function PlaceScreen() {
         }
         renderActions={(sheetPlace) => (
           <>
-            <SendPlaceButton onPress={() => openSendPlace(sheetPlace)} />
+            <SendPlaceButton
+              testID="place-send"
+              onPress={() => openSendPlace(sheetPlace)}
+            />
             <CopyPlaceButton place={sheetPlace} />
             <SharePlaceButton place={sheetPlace} />
           </>

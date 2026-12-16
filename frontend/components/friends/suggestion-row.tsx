@@ -33,6 +33,7 @@ export function SuggestionRow({ suggestion, sentRequest }: SuggestionRowProps) {
       Keyboard.dismiss();
       router.push(getProfileHref(user.username));
     },
+    testID: `suggestion-${user.username}`,
   };
 
   if (sentRequest) {

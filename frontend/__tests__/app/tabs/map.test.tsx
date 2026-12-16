@@ -72,7 +72,7 @@ async function pressRoute(id: number) {
 async function pressMap(lon = 21.01, lat = 52.23) {
   await act(async () =>
     screen
-      .getByTestId("maplibre.Map")
+      .getByTestId("map-view")
       .props.onPress({ nativeEvent: { lngLat: [lon, lat] } }),
   );
 }
@@ -116,7 +116,7 @@ describe("MapScreen friends' routes layer", () => {
   it("starts with the friends' routes layer off", async () => {
     await renderWithProviders(<MapScreen />, { queryClient });
 
-    expect(await screen.findByTestId("maplibre.Map")).toBeOnTheScreen();
+    expect(await screen.findByTestId("map-view")).toBeOnTheScreen();
     expect(layersSwitch()).not.toBeChecked();
     expect(
       screen.queryByTestId("maplibre.GeoJSONSource.friends-routes"),
@@ -291,7 +291,7 @@ describe("MapScreen route card", () => {
 describe("MapScreen places", () => {
   it("drops a pin with Send, Copy and Share actions when no route is selected", async () => {
     await renderWithProviders(<MapScreen />, { queryClient });
-    await screen.findByTestId("maplibre.Map");
+    await screen.findByTestId("map-view");
 
     await pressMap(21.01, 52.23);
 

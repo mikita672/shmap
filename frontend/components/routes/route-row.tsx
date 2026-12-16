@@ -15,9 +15,10 @@ export interface RouteRowProps {
   route: RouteSummaryResponse;
   now: number;
   onPress: () => void;
+  testID?: string;
 }
 
-export function RouteRow({ route, now, onPress }: RouteRowProps) {
+export function RouteRow({ route, now, onPress, testID }: RouteRowProps) {
   const stats = [
     formatStopCount(route.stopCount),
     route.distanceMeters != null && formatDistance(route.distanceMeters),
@@ -35,6 +36,7 @@ export function RouteRow({ route, now, onPress }: RouteRowProps) {
       accessibilityRole="button"
       accessibilityLabel={`Open route ${route.name}`}
       onPress={onPress}
+      testID={testID}
       className="h-[76px] flex-row items-center gap-3 rounded-full bg-route pl-3 pr-4 active:bg-route/80"
     >
       <View className="h-12 w-12 items-center justify-center rounded-full bg-route-chip">

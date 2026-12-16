@@ -1,0 +1,8 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: search-avatar
+- extendedWaitUntil:
+    visible:
+      id: screen-profile
+    timeout: 15000

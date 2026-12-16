@@ -7,16 +7,19 @@ export interface SuggestionsButtonProps {
   onPress: () => void;
   count?: number;
   className?: string;
+  testID?: string;
 }
 
 export function SuggestionsButton({
   onPress,
   count,
   className,
+  testID,
 }: SuggestionsButtonProps) {
   return (
     <Pressable
       onPress={onPress}
+      testID={testID}
       accessibilityRole="button"
       className={cn(
         "min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-action px-4 py-2 active:opacity-80 dark:bg-on-surface/15",

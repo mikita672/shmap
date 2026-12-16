@@ -44,7 +44,7 @@ export function GroupPicker({
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your groups")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="group-picker-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -61,6 +61,7 @@ export function GroupPicker({
         title="No groups yet"
         description={`Create a group with ${friendName} to plan a route together`}
         onAction={onNewGroup}
+        testID="group-picker-new-group"
       />
     );
   }
@@ -72,6 +73,7 @@ export function GroupPicker({
       <SearchField
         className="mx-6 mt-2"
         placeholder="Search groups"
+        testID="group-picker-search"
         value={query}
         onChangeText={setQuery}
       />
@@ -109,6 +111,7 @@ export function GroupPicker({
                 isMember ? "Already in the group" : `${memberCount} members`
               }
               selected={selected}
+              testID={`group-picker-${group.id}`}
               onPress={
                 isMember
                   ? undefined

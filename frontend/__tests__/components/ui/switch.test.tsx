@@ -52,4 +52,12 @@ describe("Switch", () => {
     expect(nativeSwitch()).toHaveProp("enabled", false);
     expect(nativeSwitch()).toBeDisabled();
   });
+
+  it("forwards its testID to the native switch", async () => {
+    await renderWithProviders(
+      <Switch value testID="settings-private-switch" />,
+    );
+
+    expect(nativeSwitch()).toHaveProp("testID", "settings-private-switch");
+  });
 });

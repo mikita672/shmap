@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- stopApp
+- evalScript: ${output.api.offline()}
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000

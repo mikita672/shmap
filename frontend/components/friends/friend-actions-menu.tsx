@@ -86,12 +86,17 @@ export function FriendActionsMenu({
 
   if (step === "remove") {
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup
+        visible={visible}
+        onClose={handleClose}
+        testID="friend-remove-dialog"
+      >
         <Animated.View entering={CONFIRM_ENTERING}>
           <ConfirmCard
             icon="person-remove"
             title={`Remove ${user.firstName}?`}
             message={`${user.firstName} will be removed from your friends and won't be notified. You can send a new request later.`}
+            testID="friend-remove"
             confirmLabel="Remove"
             pendingLabel="Removing…"
             isPending={remove.isPending}
@@ -110,12 +115,17 @@ export function FriendActionsMenu({
     const message = `${user.firstName} won't be able to find you, see your profile or send you requests, and won't be notified.${friendNote} You can unblock ${user.firstName} in Settings.`;
 
     return (
-      <Popup visible={visible} onClose={handleClose}>
+      <Popup
+        visible={visible}
+        onClose={handleClose}
+        testID="friend-block-dialog"
+      >
         <Animated.View entering={CONFIRM_ENTERING}>
           <ConfirmCard
             icon="block"
             title={`Block ${user.firstName}?`}
             message={message}
+            testID="friend-block"
             confirmLabel="Block"
             pendingLabel="Blocking…"
             isPending={block.isPending}
@@ -135,7 +145,12 @@ export function FriendActionsMenu({
   }
 
   return (
-    <Popup visible={visible} onClose={onClose} className="pt-6 pb-3">
+    <Popup
+      visible={visible}
+      onClose={onClose}
+      className="pt-6 pb-3"
+      testID="friend-menu"
+    >
       <View className="items-center gap-1 px-6 pb-4">
         <Avatar uri={user.avatarUrl} size={56} />
         <Text className="text-center text-xl leading-7 tracking-[0.5px] text-card-title">
@@ -154,30 +169,47 @@ export function FriendActionsMenu({
               person.favorite ? "Remove from favorites" : "Add to favorites"
             }
             onPress={handleToggleFavorite}
+            testID="friend-menu-favorite"
           />
-          <SheetItem label="Add to group" onPress={handleAddToGroup} />
+          <SheetItem
+            label="Add to group"
+            onPress={handleAddToGroup}
+            testID="friend-menu-add-to-group"
+          />
           <SheetItem
             label={person.muted ? "Unmute routes" : "Mute routes"}
             onPress={handleToggleMuted}
+            testID="friend-menu-mute"
           />
         </>
       )}
-      <SheetItem label="Share profile" onPress={handleShare} />
+      <SheetItem
+        label="Share profile"
+        onPress={handleShare}
+        testID="friend-menu-share"
+      />
       <MenuDivider />
       {person.isFriend && (
         <SheetItem
           label="Remove friend"
           tone="danger"
           onPress={() => setStep("remove")}
+          testID="friend-menu-remove"
         />
       )}
-      <SheetItem label="Block" tone="danger" onPress={() => setStep("block")} />
+      <SheetItem
+        label="Block"
+        tone="danger"
+        onPress={() => setStep("block")}
+        testID="friend-menu-block"
+      />
 
       <RoundButton
         icon="close"
         accessibilityLabel="Close"
         hitSlop={8}
         onPress={onClose}
+        testID="friend-menu-close"
         className="absolute right-4 top-4"
       />
     </Popup>

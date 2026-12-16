@@ -11,6 +11,7 @@ export interface MessageBubbleProps {
   isFailed?: boolean;
   senderName?: string;
   onSenderPress?: () => void;
+  senderTestID?: string;
 }
 
 export function MessageBubble({
@@ -21,6 +22,7 @@ export function MessageBubble({
   isFailed = false,
   senderName,
   onSenderPress,
+  senderTestID,
 }: MessageBubbleProps) {
   return (
     <View
@@ -38,6 +40,7 @@ export function MessageBubble({
           accessibilityRole={onSenderPress ? "button" : undefined}
           accessibilityHint={onSenderPress ? "Opens their profile" : undefined}
           hitSlop={4}
+          testID={senderTestID}
           className="self-start active:opacity-80"
         >
           <Text className="text-sm font-medium leading-5 text-bubble-sender">

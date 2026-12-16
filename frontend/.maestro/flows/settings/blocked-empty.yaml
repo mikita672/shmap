@@ -1,0 +1,24 @@
+appId: com.mdzvtt.shmap
+name: Blocked users shows an empty note when nobody is blocked
+tags:
+  - settings
+  - blocks
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("nobody")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-blocked-users.yaml
+- extendedWaitUntil:
+    visible: No blocked users
+    timeout: 10000
+- assertVisible: People you block will show up here
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-settings
+    timeout: 10000

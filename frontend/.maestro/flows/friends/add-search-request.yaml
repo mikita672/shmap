@@ -1,0 +1,81 @@
+appId: com.mdzvtt.shmap
+name: Searching people shows Add, Requested, Accept and Friends, and each button does its job
+tags:
+  - friends
+  - add
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.tag = "Zq" + output.api.uid()}
+- evalScript: ${output.me = output.api.register("finder")}
+- evalScript: ${output.stranger = output.api.register("stranger")}
+- evalScript: ${output.asker = output.api.register("asker")}
+- evalScript: ${output.friend = output.api.register("friend")}
+- evalScript: ${output.api.rename(output.stranger, "Kasia", output.tag)}
+- evalScript: ${output.api.rename(output.asker, "Kuba", output.tag)}
+- evalScript: ${output.api.rename(output.friend, "Kamil", output.tag)}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-add-friends.yaml
+- tapOn:
+    id: add-search
+- inputText: nobody is called this
+- extendedWaitUntil:
+    visible: No people found
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/clear-field.yaml
+    env:
+      ID: add-search
+- inputText: ${output.tag}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: result-${output.stranger.username}-add
+    timeout: 10000
+- assertVisible:
+    id: result-${output.asker.username}-accept
+- assertVisible:
+    text: Friends
+    rightOf:
+      id: result-${output.friend.username}
+- assertVisible: Kamil ${output.tag}
+- tapOn:
+    id: result-${output.stranger.username}-add
+- extendedWaitUntil:
+    visible:
+      id: result-${output.stranger.username}-cancel
+    timeout: 10000
+- assertVisible: Requested
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.stranger.token).length === 1}'
+- tapOn:
+    id: result-${output.stranger.username}-cancel
+- extendedWaitUntil:
+    visible:
+      id: result-${output.stranger.username}-add
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.stranger.token).length === 0}'
+- tapOn:
+    id: result-${output.asker.username}-accept
+- extendedWaitUntil:
+    notVisible:
+      id: result-${output.asker.username}-accept
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.asker.token).length === 1}'
+- tapOn:
+    id: result-${output.friend.username}
+- extendedWaitUntil:
+    visible: "@${output.friend.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-add-friends
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-add-friends
+    timeout: 10000

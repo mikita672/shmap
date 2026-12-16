@@ -47,7 +47,7 @@ class PasswordResetIT extends IntegrationTest {
     private String requestCode(TestUser user, String ip) throws Exception {
         forgot(user.email(), ip).andExpect(status().isOk());
         ArgumentCaptor<String> otp = ArgumentCaptor.forClass(String.class);
-        verify(emailService).sendOtpEmail(eq(user.email()), otp.capture());
+        verify(otpEmailSender).sendOtpEmail(eq(user.email()), otp.capture());
         return otp.getValue();
     }
 
@@ -90,13 +90,13 @@ class PasswordResetIT extends IntegrationTest {
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.message").value("Verification code sent to your email"));
 
-            verify(emailService, never()).sendOtpEmail(anyString(), anyString());
+            verify(otpEmailSender, never()).sendOtpEmail(anyString(), anyString());
         }
 
         @Test
         void stillAnswersSuccessWhenTheEmailCannotBeSent() throws Exception {
             TestUser user = register();
-            doThrow(new Exception("Failed to send otp code")).when(emailService).sendOtpEmail(anyString(),
+            doThrow(new Exception("Failed to send otp code")).when(otpEmailSender).sendOtpEmail(anyString(),
                     anyString());
 
             forgot(user.email(), uniqueIp())
@@ -110,7 +110,7 @@ class PasswordResetIT extends IntegrationTest {
 
             forgot("  " + user.email().toUpperCase() + " ", uniqueIp()).andExpect(status().isOk());
 
-            verify(emailService).sendOtpEmail(eq(user.email()), anyString());
+            verify(otpEmailSender).sendOtpEmail(eq(user.email()), anyString());
         }
 
         @Test
@@ -131,7 +131,7 @@ class PasswordResetIT extends IntegrationTest {
 
             assertThat(resetTokens(user)).isEqualTo(1);
             ArgumentCaptor<String> codes = ArgumentCaptor.forClass(String.class);
-            verify(emailService, org.mockito.Mockito.times(2)).sendOtpEmail(eq(user.email()), codes.capture());
+            verify(otpEmailSender, org.mockito.Mockito.times(2)).sendOtpEmail(eq(user.email()), codes.capture());
             String second = codes.getAllValues().get(1);
             if (!first.equals(second)) {
                 verifyOtp(user.email(), first, ip).andExpect(status().isBadRequest());

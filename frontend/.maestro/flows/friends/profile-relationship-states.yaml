@@ -1,0 +1,75 @@
+appId: com.mdzvtt.shmap
+name: A profile's main button follows the relationship from Add friend through Requested and Accept to friend actions
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("visitor")}
+- evalScript: ${output.stranger = output.api.register("stranger")}
+- evalScript: ${output.asker = output.api.register("asker")}
+- evalScript: ${output.api.request(output.asker, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.stranger.username}
+- extendedWaitUntil:
+    visible:
+      id: relationship-add
+    timeout: 10000
+- assertVisible: "@${output.stranger.username}"
+- tapOn:
+    id: relationship-add
+- extendedWaitUntil:
+    visible:
+      id: relationship-requested
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.stranger.token).length === 1}'
+- tapOn:
+    id: relationship-requested
+- extendedWaitUntil:
+    visible:
+      id: relationship-add
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.stranger.token).length === 0}'
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.asker.username}
+- extendedWaitUntil:
+    visible:
+      id: relationship-accept
+    timeout: 10000
+- tapOn:
+    id: relationship-accept
+- extendedWaitUntil:
+    visible:
+      id: friend-actions-message
+    timeout: 10000
+- assertVisible: Friends since.*
+- assertNotVisible:
+    id: relationship-accept
+- assertVisible: Add to favorites
+- tapOn:
+    id: friend-actions-favorite
+- extendedWaitUntil:
+    visible: Remove from favorites
+    timeout: 10000
+- tapOn:
+    id: friend-actions-message
+- extendedWaitUntil:
+    notVisible:
+      id: screen-user-profile-tabs
+    timeout: 15000
+- assertVisible: E2e Asker
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-user-profile-tabs
+    timeout: 10000

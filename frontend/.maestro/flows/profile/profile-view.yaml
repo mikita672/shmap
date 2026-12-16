@@ -1,0 +1,82 @@
+appId: com.mdzvtt.shmap
+name: The own profile shows the user, their stats and opens the lists and screens behind them
+tags:
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("owner")}
+- evalScript: ${output.friend = output.api.register("pal")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Castle Crew", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.friend, output.chat.id, "Castle loop")}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty north", 50.0617, 19.9373)}
+- evalScript: ${output.api.stop(output.friend, output.walk.id, "Planty south", 50.0515, 19.9446)}
+- evalScript: '${output.api.finish(output.friend, output.walk.id, [output.me, output.friend], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- assertVisible: ${"@" + output.me.username}
+- assertVisible: ${output.me.email}
+- extendedWaitUntil:
+    visible:
+      id: profile-stats-routes
+      text: ".*1.*route.*"
+    timeout: 15000
+- assertVisible:
+    id: profile-stats-friends
+    text: ".*1.*friend.*"
+- tapOn:
+    id: profile-copy-username
+- extendedWaitUntil:
+    visible: Username copied to clipboard!
+    timeout: 5000
+- tapOn:
+    id: profile-stats-routes
+- extendedWaitUntil:
+    visible: Castle loop
+    timeout: 15000
+- back
+- tapOn:
+    id: profile-stats-distance
+- extendedWaitUntil:
+    visible: Castle loop
+    timeout: 15000
+- back
+- tapOn:
+    id: profile-stats-friends
+- extendedWaitUntil:
+    visible: ${output.friend.firstName + " " + output.friend.lastName}
+    timeout: 15000
+- back
+- tapOn:
+    id: profile-share
+- extendedWaitUntil:
+    visible: Sharing text
+    timeout: 10000
+- back
+- assertVisible:
+    id: screen-profile
+- tapOn:
+    id: profile-settings
+- extendedWaitUntil:
+    visible: Settings
+    timeout: 10000
+- assertNotVisible:
+    id: screen-profile
+- back
+- tapOn:
+    id: profile-edit
+- extendedWaitUntil:
+    visible: Edit profile
+    timeout: 10000
+- back
+- tapOn:
+    id: profile-back
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 10000

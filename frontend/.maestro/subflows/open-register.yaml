@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: launch-signed-out.yaml
+- tapOn:
+    id: login-register-link
+- extendedWaitUntil:
+    visible:
+      id: screen-register
+    timeout: 10000

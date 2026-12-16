@@ -1,0 +1,24 @@
+appId: com.mdzvtt.shmap
+---
+- addMedia:
+    - ../fixtures/avatar.png
+- tapOn:
+    id: ${AVATAR}
+- extendedWaitUntil:
+    visible:
+      id: avatar-library
+    timeout: 5000
+- tapOn:
+    id: avatar-library
+- extendedWaitUntil:
+    visible: Recent
+    timeout: 15000
+- tapOn:
+    point: "16%,34%"
+- extendedWaitUntil:
+    visible: CROP
+    timeout: 15000
+- tapOn: CROP
+- extendedWaitUntil:
+    visible: Avatar updated
+    timeout: 30000

@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/expo/--/api/v2/push/send"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"data\":[{{#each (parseJson request.body) as |message|}}{{#unless @first}},{{/unless}}{\"status\":\"ok\",\"id\":\"e2e-ticket-{{@index}}\"}{{/each}}]}",
+    "transformers": ["response-template"]
+  }
+}

@@ -178,6 +178,7 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
+      testID="screen-register"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
     >
@@ -185,9 +186,12 @@ export default function RegisterScreen() {
         contentContainerClassName="flex-grow"
         keyboardShouldPersistTaps="handled"
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <TouchableWithoutFeedback
+          testID="register-dismiss-keyboard"
+          onPress={Keyboard.dismiss}
+        >
           <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton />
+            <BackButton testID="register-back" />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
@@ -202,6 +206,7 @@ export default function RegisterScreen() {
                 <Input
                   textContentType="givenName"
                   autoComplete="given-name"
+                  testID="register-first-name"
                   placeholder="First name"
                   maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={firstname}
@@ -226,6 +231,7 @@ export default function RegisterScreen() {
                 <Input
                   textContentType="familyName"
                   autoComplete="family-name"
+                  testID="register-last-name"
                   placeholder="Last name"
                   maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={lastname}
@@ -253,6 +259,7 @@ export default function RegisterScreen() {
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect={false}
+                testID="register-username"
                 placeholder="Username"
                 value={username}
                 onChangeText={(t) => {
@@ -278,6 +285,7 @@ export default function RegisterScreen() {
                 textContentType="emailAddress"
                 autoComplete="email"
                 autoCapitalize="none"
+                testID="register-email"
                 placeholder="Email"
                 maxLength={PROFILE_LIMITS.emailMaxLength}
                 value={email}
@@ -304,6 +312,7 @@ export default function RegisterScreen() {
                 textContentType="newPassword"
                 secureTextEntry
                 autoComplete="new-password"
+                testID="register-password"
                 placeholder="Password"
                 value={password}
                 onChangeText={(t) => {
@@ -330,6 +339,7 @@ export default function RegisterScreen() {
                 textContentType="newPassword"
                 secureTextEntry
                 autoComplete="new-password"
+                testID="register-confirm-password"
                 placeholder="Confirm password"
                 value={confirmPassword}
                 onChangeText={(t) => {
@@ -351,6 +361,7 @@ export default function RegisterScreen() {
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
+                testID="register-submit"
                 className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
                 onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
@@ -364,6 +375,7 @@ export default function RegisterScreen() {
                 )}
               </Button>
               <Button
+                testID="register-google"
                 className="bg-secondary active:bg-secondary/80 rounded-full h-[60px] w-[60px] justify-center items-center"
                 onPress={handleGoogleSignIn}
                 disabled={isDisabled}
@@ -386,6 +398,7 @@ export default function RegisterScreen() {
               </Text>
               <Link href="/login" asChild>
                 <Button
+                  testID="register-login-link"
                   variant="ghost"
                   className="px-1 h-auto active:bg-transparent"
                 >
