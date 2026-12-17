@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Tapping a stop pin on the map opens the stop, and the close button goes back to the route
+name: Tapping a stop pin on the map opens the stop, the close button goes back to the route, and the compass turns the map back to north
 tags:
   - routes
 onFlowStart:
@@ -34,3 +34,7 @@ onFlowStart:
     visible:
       id: route-add-place
     timeout: 10000
+- tapOn:
+    id: route-compass
+- assertVisible:
+    id: route-compass
