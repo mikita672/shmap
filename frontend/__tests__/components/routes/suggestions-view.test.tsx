@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as Crypto from "expo-crypto";
 
 import {
   SuggestionsView,
@@ -26,9 +27,14 @@ import {
 } from "./routes.helpers";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("@/lib/api/users");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+
+beforeEach(() => {
+  jest.mocked(Crypto.randomUUID).mockReturnValue("client-1");
+});
 
 const me = makeProfile({ id: 1 });
 const anna = makeUser({ id: 2, firstName: "Anna" });
@@ -465,7 +471,7 @@ describe("SuggestionsView", () => {
           ])?.suggestions,
         ).toEqual([park]),
       );
-      expect(addRouteStop).toHaveBeenCalledWith(300, museum.place);
+      expect(addRouteStop).toHaveBeenCalledWith(300, museum.place, "client-1");
       expect(queryClient.getQueryData(["routes", 300])).toEqual(updated);
     });
 
@@ -623,7 +629,7 @@ describe("SuggestionsView", () => {
       expect(
         await screen.findByRole("button", { name: /Adding…/ }),
       ).toBeDisabled();
-      expect(addRouteStop).toHaveBeenCalledWith(300, park.place);
+      expect(addRouteStop).toHaveBeenCalledWith(300, park.place, "client-1");
       await act(async () => resolveAdd(axiosResponse(makeRoute())));
     });
 

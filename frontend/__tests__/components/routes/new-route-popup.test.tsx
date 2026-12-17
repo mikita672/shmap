@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as Crypto from "expo-crypto";
 import { toast } from "sonner-native";
 
 import {
@@ -18,6 +19,11 @@ import { renderWithProviders } from "@/test/utils";
 import { requestPopupClose } from "./routes.helpers";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+
+beforeEach(() => {
+  jest.mocked(Crypto.randomUUID).mockReturnValue("client-1");
+});
 
 const anna = makeUser({ id: 2, firstName: "Anna" });
 const directChat = makeChat({
@@ -89,6 +95,7 @@ describe("NewRoutePopup", () => {
       name: "Food walk",
       travelMode: "WALKING",
       message: undefined,
+      clientId: "client-1",
     });
     expect(queryClient.getQueryData(["routes", 301])).toEqual(route);
   });

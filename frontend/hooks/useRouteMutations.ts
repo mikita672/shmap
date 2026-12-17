@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { chatRoutesQueryOptions } from "@/hooks/useChatRoutes";
+import { useClientId } from "@/hooks/useClientId";
 import { markFeedStale } from "@/hooks/useFeed";
 import { markProfilesStale } from "@/hooks/usePublicProfile";
 import { routeQueryOptions } from "@/hooks/useRoute";
@@ -54,13 +55,18 @@ export const routeEditMutationKey = (routeId: number) => [
 
 export function useCreateRoute(chatId: number) {
   const queryClient = useQueryClient();
+  const { clientIdFor, reset } = useClientId();
 
   return useMutation({
     mutationFn: async (data: CreateRouteRequest) => {
-      const response = await createRoute(chatId, data);
+      const response = await createRoute(chatId, {
+        ...data,
+        clientId: clientIdFor(data),
+      });
       return response.data;
     },
     onSuccess: (route) => {
+      reset();
       queryClient.setQueryData(routeQueryOptions(route.id).queryKey, route);
       void queryClient.invalidateQueries({
         queryKey: chatRoutesQueryOptions(chatId).queryKey,
@@ -80,18 +86,25 @@ export type AddPlaceOutcome =
 
 export function useCreateRouteWithPlace(chatId: number) {
   const queryClient = useQueryClient();
+  const routeClientId = useClientId();
+  const stopClientId = useClientId();
 
   return useMutation({
-    mutationFn: async ({
-      route,
-      place,
-    }: {
+    mutationFn: async (data: {
       route: CreateRouteRequest;
       place: ChatPlace;
     }) => {
-      const { data: created } = await createRoute(chatId, route);
+      const { route, place } = data;
+      const { data: created } = await createRoute(chatId, {
+        ...route,
+        clientId: routeClientId.clientIdFor(data),
+      });
       try {
-        const { data: withPlace } = await addRouteStop(created.id, place);
+        const { data: withPlace } = await addRouteStop(
+          created.id,
+          place,
+          stopClientId.clientIdFor(data),
+        );
         const outcome: AddPlaceOutcome = { status: "added" };
         return { route: withPlace, outcome };
       } catch (error) {
@@ -103,6 +116,8 @@ export function useCreateRouteWithPlace(chatId: number) {
       }
     },
     onSuccess: ({ route, outcome }) => {
+      routeClientId.reset();
+      stopClientId.reset();
       const { queryKey } = routeQueryOptions(route.id);
       if (outcome.status === "added") {
         queryClient.setQueryData(queryKey, route);
@@ -277,15 +292,17 @@ export function useDeleteRoute(routeId: number) {
 export function useAddStop(routeId: number) {
   const queryClient = useQueryClient();
   const { queryKey } = routeQueryOptions(routeId);
+  const { clientIdFor, reset } = useClientId();
 
   return useMutation({
     mutationKey: routeEditMutationKey(routeId),
     scope: { id: `route-${routeId}` },
     mutationFn: async (place: ChatPlace) => {
-      const response = await addRouteStop(routeId, place);
+      const response = await addRouteStop(routeId, place, clientIdFor(place));
       return response.data;
     },
     onSuccess: (route) => {
+      reset();
       queryClient.setQueryData(queryKey, route);
       invalidateChatRoutes(queryClient, route.chatId);
     },

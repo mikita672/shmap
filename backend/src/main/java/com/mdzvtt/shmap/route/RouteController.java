@@ -59,7 +59,7 @@ public class RouteController {
     @ResponseStatus(HttpStatus.CREATED)
     public RouteResponse addStop(@AuthenticationPrincipal User user, @PathVariable Long routeId,
             @Valid @RequestBody AddRouteStopRequest request) {
-        return routeEditor.addStop(user.getId(), routeId, request.place().toSnapshot());
+        return routeEditor.addStop(user.getId(), routeId, request.place().toSnapshot(), request.clientId());
     }
 
     @DeleteMapping("/routes/{routeId}/stops/{stopId}")
@@ -102,6 +102,6 @@ public class RouteController {
     public RouteResponse create(@AuthenticationPrincipal User user, @PathVariable Long chatId,
             @Valid @RequestBody CreateRouteRequest request) {
         return routeService.create(user.getId(), chatId, request.name(), request.travelMode(),
-                request.message());
+                request.message(), request.clientId());
     }
 }

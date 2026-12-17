@@ -10,6 +10,7 @@ import com.mdzvtt.shmap.chat.ChatType;
 import com.mdzvtt.shmap.directions.RoutingRequest;
 import com.mdzvtt.shmap.directions.RoutingResult;
 import com.mdzvtt.shmap.directions.TravelMode;
+import com.mdzvtt.shmap.exception.ClientIdReusedException;
 import com.mdzvtt.shmap.exception.NotChatMemberException;
 import com.mdzvtt.shmap.exception.NotFriendsException;
 import com.mdzvtt.shmap.exception.RouteNotFoundException;
@@ -40,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -48,6 +50,7 @@ import java.util.stream.Collectors;
 public class RouteService {
     private final RouteRepository routeRepository;
     private final RouteInterestRepository routeInterestRepository;
+    private final RouteRequestKeyRepository routeRequestKeyRepository;
     private final UserRepository userRepository;
     private final ChatAccess chatAccess;
     private final ChatMemberRepository chatMemberRepository;
@@ -57,11 +60,22 @@ public class RouteService {
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public RouteResponse create(Integer userId, Long chatId, String name, TravelMode travelMode, String message) {
+    public RouteResponse create(Integer userId, Long chatId, String name, TravelMode travelMode, String message,
+            UUID clientId) {
+        chatAccess.lock(chatId);
         Chat chat = chatAccess.findForMember(userId, chatId);
+        if (clientId != null) {
+            Optional<RouteRequestKey> used = routeRequestKeyRepository.findByUserIdAndClientId(userId, clientId);
+            if (used.isPresent()) {
+                return toResponse(createdBy(used.get(), chatId), userId);
+            }
+        }
         requireCanEdit(chat, userId);
-        Route route = routeRepository.save(
-                new Route(chat, name, userRepository.getReferenceById(userId), travelMode));
+        User creator = userRepository.getReferenceById(userId);
+        Route route = routeRepository.save(new Route(chat, name, creator, travelMode));
+        if (clientId != null) {
+            routeRequestKeyRepository.save(new RouteRequestKey(creator, clientId, RequestKind.CREATE_ROUTE, route));
+        }
         announceChanged(route);
         chatService.sendRoute(userId, chatId, route, message);
         return toResponse(route, userId);
@@ -146,9 +160,21 @@ public class RouteService {
     }
 
     @Transactional
-    public Optional<RoutingRequest> addStop(Integer userId, Long routeId, PlaceSnapshot place) {
-        Route route = lockRoute(userId, routeId);
-        route.addStop(new RouteStop(place, userRepository.getReferenceById(userId)));
+    public Optional<RoutingRequest> addStop(Integer userId, Long routeId, PlaceSnapshot place, UUID clientId) {
+        Route route = lockMemberRoute(userId, routeId);
+        if (clientId != null) {
+            Optional<RouteRequestKey> used = routeRequestKeyRepository.findByUserIdAndClientId(userId, clientId);
+            if (used.isPresent()) {
+                requireStopKeyFor(used.get(), routeId);
+                return Optional.empty();
+            }
+        }
+        requireCanEdit(route.getChat(), userId);
+        User addedBy = userRepository.getReferenceById(userId);
+        route.addStop(new RouteStop(place, addedBy));
+        if (clientId != null) {
+            routeRequestKeyRepository.save(new RouteRequestKey(addedBy, clientId, RequestKind.ADD_STOP, route));
+        }
         announceChanged(route);
         return route.pathToBuild();
     }
@@ -199,10 +225,35 @@ public class RouteService {
     }
 
     private Route lockRoute(Integer userId, Long routeId) {
-        routeRepository.findByIdForUpdate(routeId).orElseThrow(RouteNotFoundException::new);
-        Route route = findRoute(userId, routeId);
+        Route route = lockMemberRoute(userId, routeId);
         requireCanEdit(route.getChat(), userId);
         return route;
+    }
+
+    private Route lockMemberRoute(Integer userId, Long routeId) {
+        routeRepository.findByIdForUpdate(routeId).orElseThrow(RouteNotFoundException::new);
+        return findRoute(userId, routeId);
+    }
+
+    private Route createdBy(RouteRequestKey key, Long chatId) {
+        if (key.getKind() != RequestKind.CREATE_ROUTE) {
+            throw new ClientIdReusedException();
+        }
+        Route route = key.getRoute();
+        if (route == null) {
+            throw new RouteNotFoundException();
+        }
+        if (!route.getChat().getId().equals(chatId)) {
+            throw new ClientIdReusedException();
+        }
+        return route;
+    }
+
+    private void requireStopKeyFor(RouteRequestKey key, Long routeId) {
+        Route route = key.getRoute();
+        if (key.getKind() != RequestKind.ADD_STOP || route == null || !route.getId().equals(routeId)) {
+            throw new ClientIdReusedException();
+        }
     }
 
     private Route findRoute(Integer userId, Long routeId) {
