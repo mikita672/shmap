@@ -86,18 +86,25 @@ export type AddPlaceOutcome =
 
 export function useCreateRouteWithPlace(chatId: number) {
   const queryClient = useQueryClient();
+  const routeClientId = useClientId();
+  const stopClientId = useClientId();
 
   return useMutation({
-    mutationFn: async ({
-      route,
-      place,
-    }: {
+    mutationFn: async (data: {
       route: CreateRouteRequest;
       place: ChatPlace;
     }) => {
-      const { data: created } = await createRoute(chatId, route);
+      const { route, place } = data;
+      const { data: created } = await createRoute(chatId, {
+        ...route,
+        clientId: routeClientId.clientIdFor(data),
+      });
       try {
-        const { data: withPlace } = await addRouteStop(created.id, place);
+        const { data: withPlace } = await addRouteStop(
+          created.id,
+          place,
+          stopClientId.clientIdFor(data),
+        );
         const outcome: AddPlaceOutcome = { status: "added" };
         return { route: withPlace, outcome };
       } catch (error) {
@@ -109,6 +116,8 @@ export function useCreateRouteWithPlace(chatId: number) {
       }
     },
     onSuccess: ({ route, outcome }) => {
+      routeClientId.reset();
+      stopClientId.reset();
       const { queryKey } = routeQueryOptions(route.id);
       if (outcome.status === "added") {
         queryClient.setQueryData(queryKey, route);

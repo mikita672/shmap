@@ -185,7 +185,11 @@ describe("useCreateRouteWithPlace", () => {
       });
     });
 
-    expect(addRouteStop).toHaveBeenCalledWith(301, PLACE);
+    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, {
+      name: "Trip",
+      clientId: "client-1",
+    });
+    expect(addRouteStop).toHaveBeenCalledWith(301, PLACE, "client-2");
     expect(outcome).toEqual({ route: withPlace, outcome: { status: "added" } });
     expect(queryClient.getQueryData(["routes", 301])).toEqual(withPlace);
     expect(isInvalidated(queryClient, ["routes", 301])).toBe(false);

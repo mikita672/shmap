@@ -374,8 +374,9 @@ describe("AddToRoutePopup", () => {
         name: "Food walk",
         travelMode: "WALKING",
         message: undefined,
+        clientId: "client-1",
       });
-      expect(addRouteStop).toHaveBeenCalledWith(310, place);
+      expect(addRouteStop).toHaveBeenCalledWith(310, place, "client-1");
       expect(toast.success).toHaveBeenCalledWith("Added to Food walk", {
         description: undefined,
         action: expect.objectContaining({ label: "Open" }),
