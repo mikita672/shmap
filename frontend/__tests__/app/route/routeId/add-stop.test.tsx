@@ -136,10 +136,16 @@ describe("AddStopScreen", () => {
     expect(takeRouteFocus(300)).toEqual([21.0094, 52.2513]);
   });
 
-  it("goes back without a focus point when the reply has no stops", async () => {
-    jest
-      .mocked(addRouteStop)
-      .mockResolvedValue(axiosResponse({ ...route, stops: [] }));
+  it("focuses the picked place when another stop is last in the reply", async () => {
+    jest.mocked(addRouteStop).mockResolvedValue(
+      axiosResponse({
+        ...route,
+        stops: [
+          ...route.stops,
+          makeRouteStop({ place: makePlace({ latitude: 50, longitude: 19 }) }),
+        ],
+      }),
+    );
     await renderScreen();
 
     await fireEvent.press(
@@ -147,7 +153,7 @@ describe("AddStopScreen", () => {
     );
 
     await waitFor(() => expect(router.back).toHaveBeenCalled());
-    expect(takeRouteFocus(300)).toBeNull();
+    expect(takeRouteFocus(300)).toEqual([21.0094, 52.2513]);
   });
 
   it("shows progress while adding", async () => {

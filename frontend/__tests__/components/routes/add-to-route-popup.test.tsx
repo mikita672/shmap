@@ -240,11 +240,21 @@ describe("AddToRoutePopup", () => {
       });
     });
 
-    it("opens a route without focus when the added stop is not in the reply", async () => {
+    it("focuses the sent place when another stop is last in the reply", async () => {
       jest.mocked(getChatRoutes).mockResolvedValue(axiosResponse([oldTown]));
-      jest
-        .mocked(addRouteStop)
-        .mockResolvedValue(axiosResponse(makeRoute({ id: 300, stops: [] })));
+      jest.mocked(addRouteStop).mockResolvedValue(
+        axiosResponse(
+          makeRoute({
+            id: 300,
+            stops: [
+              makeRouteStop({ place }),
+              makeRouteStop({
+                place: makePlace({ latitude: 50, longitude: 19 }),
+              }),
+            ],
+          }),
+        ),
+      );
       const { view, onClose } = renderPopup();
       await view;
 
@@ -254,7 +264,7 @@ describe("AddToRoutePopup", () => {
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       toastAction("success").onClick();
 
-      expect(takeRouteFocus(300)).toBeNull();
+      expect(takeRouteFocus(300)).toEqual([21.0, 52.23]);
       expect(router.push).toHaveBeenCalled();
     });
 

@@ -70,8 +70,7 @@ export function AddToRoutePopup({
     outcome: AddPlaceOutcome = { status: "added" },
   ) => {
     close();
-    const added =
-      outcome.status === "added" ? route.stops.at(-1)?.place : undefined;
+    const added = outcome.status === "added" ? place : null;
     const showToast =
       outcome.status === "added"
         ? toast.success
