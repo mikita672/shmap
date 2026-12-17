@@ -16,6 +16,7 @@ The project is in early development. Accounts, profiles, friends, chats and the 
 - [Profile links](#profile-links)
 - [API documentation](#api-documentation)
 - [Live updates](#live-updates)
+- [Database migrations](#database-migrations)
 - [CI and releases](#ci-and-releases)
 - [Tasks: Jira and GitHub](#tasks-jira-and-github)
 - [License](#license)
@@ -56,7 +57,7 @@ The website at [shmap.dev](https://shmap.dev) is a Cloudflare Worker with static
 │   │   ├── realtime/     live event stream and Redis pub/sub
 │   │   ├── storage/      S3-compatible object storage
 │   │   └── configuration/ security, JWT, OpenAPI
-│   ├── sql/              one-off SQL scripts for the production database
+│   ├── src/main/resources/db/migration/  Flyway migrations: the database schema
 │   ├── docker-compose.yml  local PostgreSQL and Redis
 │   └── Dockerfile
 ├── frontend/             Expo / React Native app
@@ -98,7 +99,7 @@ set -a; source .env; set +a
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-The API listens on `http://localhost:8080`. On startup, before Hibernate, the backend runs the scripts in `src/main/resources/db/`: `extensions.sql` installs the PostgreSQL extensions it needs (`unaccent`, for accent-insensitive search), and `token-expires-at.sql` adds a column that Hibernate can't add as `NOT NULL` to a table that already has rows. Hibernate then creates and updates the rest of the schema. The database user needs the `CREATE` privilege on the database the first time; the Docker Compose user has it. A few changes also need a one-off script from `backend/sql/` on the production database (see [CI and releases](#ci-and-releases)).
+The API listens on `http://localhost:8080`. On startup, [Flyway](https://documentation.red-gate.com/flyway) brings the database up to date with the migrations in `src/main/resources/db/migration/`, and Hibernate then checks that the schema matches the entities. On an empty database the first start creates everything, including the `unaccent` extension, so the database user needs the `CREATE` privilege on the database; the Docker Compose user has it. See [Database migrations](#database-migrations) for how to change the schema.
 
 The backend reads these environment variables:
 
@@ -115,6 +116,7 @@ The backend reads these environment variables:
 | `ORS_API_KEY`                                                                                                         | openrouteservice key for route paths. The backend won't start without it. A free key comes from [account.heigit.org](https://account.heigit.org) |
 | `CHIBIGEO_API_KEY`                                                                                                    | Place search and AI route suggestions. The backend won't start without it. A free key comes from [app.chibigeo.com](https://app.chibigeo.com)    |
 | `PHOTON_BASE_URL`                                                                                                     | Optional, defaults to ChibiGeo's Photon API. The backend sends `CHIBIGEO_API_KEY` to this server too, so point it only at one you trust          |
+| `SPRING_FLYWAY_URL`                                                                                                   | Optional. A separate database URL for migrations only; production uses Neon's direct (non-pooled) URL here. Defaults to `DB_URL`                 |
 
 ### Mobile app
 
@@ -263,6 +265,33 @@ Close the stream when the app goes to the background. Cloud Run bills an instanc
 
 Instances share events through Redis pub/sub on one channel, so it doesn't matter which instance serves a stream or a send. Production uses an [Upstash](https://upstash.com) free database, and local development uses the `redis` container from Docker Compose. If Redis is down, REST keeps working and live updates pause until it returns. The timeouts and limits are under `app.realtime` in `application.yml`, and the Cloud Run request timeout (60 minutes) and concurrency (250) are set in the release workflow.
 
+## Database migrations
+
+The schema lives in `backend/src/main/resources/db/migration/` as [Flyway](https://documentation.red-gate.com/flyway) migrations. On startup Flyway applies the ones the database hasn't seen yet, in version order, and records each in the `flyway_schema_history` table. Hibernate never changes the schema: it runs with `ddl-auto: validate` and stops the startup if a table, column or sequence is missing, or a named index or unique key from an `@Index` / `@UniqueConstraint` isn't there.
+
+To change the schema:
+
+1. Change the entity.
+2. Add `V<n>__<what_it_does>.sql` with the next free number, one concern per file. A misnamed file stops the startup instead of being skipped.
+3. Run the backend tests (`./mvnw verify`): they start from an empty database, so every migration runs and is checked against the entities.
+
+Rules:
+
+- Never edit a migration that has run anywhere. Flyway checks each file's checksum and refuses to start if one changed. Fix things in a new migration.
+- Each migration runs in its own transaction. If it fails, it's rolled back, the backend doesn't start, and the next start tries it again.
+- In production the new Cloud Run revision runs the migrations while the old revision still serves traffic, so a migration must work with the old code too. Add first (a nullable column, a new table) and remove or tighten (`NOT NULL`, dropping a column) in a later release, once no running code needs the old shape.
+- A data migration that can fail on existing rows checks them first and stops with a clear message, like `V5`.
+
+Production runs migrations through Neon's direct connection (`SPRING_FLYWAY_URL`, from the `db-url-direct` secret), because the pooled one (PgBouncer in transaction mode) doesn't support all the session-level features migration tools rely on. `V1__baseline.sql` is the production schema as it was on 2026-12-17, when the project switched from Hibernate's `ddl-auto: update` to Flyway; the production database was marked as already at version 1 with `flyway baseline` instead of running it. To see what has run on a database, use the Flyway CLI from `backend/`:
+
+```bash
+docker run --rm -e FLYWAY_URL -e FLYWAY_USER -e FLYWAY_PASSWORD \
+  -v "$PWD/src/main/resources/db/migration:/flyway/migrations:ro" \
+  flyway/flyway:12.4.0 -locations=filesystem:/flyway/migrations info
+```
+
+`FLYWAY_URL` is a JDBC URL such as `jdbc:postgresql://localhost:5432/shmapdb`; add `--network host` for a database on your machine.
+
 ## CI and releases
 
 Feature branches are merged into `develop`. A pull request from `develop` into `release` starts a release.
@@ -275,7 +304,7 @@ Every push and pull request runs ESLint and the TypeScript type check on the app
 4. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
 5. publishes a GitHub release with the three app builds attached.
 
-Some backend changes also need a one-off SQL script from `backend/sql/`, run by hand against the production database once the new Cloud Run revision serves all traffic. The scripts can be run more than once. The one waiting now is `scrum-148-token-expiry-after-deploy.sql`: it fills in missing token expiry times and makes `token.expires_at` required. Nothing breaks if it runs late; the column stays nullable until then.
+Schema changes ship with the backend: the new revision applies its migrations on startup (see [Database migrations](#database-migrations)). If a migration fails, the revision never receives traffic and the previous one keeps serving.
 
 You can download the app from the [releases page](https://github.com/mikita672/shmap/releases). The APK installs directly on Android. The IPA has to be signed with your own certificate before you can install it on an iPhone.
 
