@@ -12,7 +12,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public interface RouteRepository extends JpaRepository<Route, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -30,8 +29,6 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
             order by r.updatedAt desc, r.id desc
             """)
     List<RouteListRow> findSummaries(Long chatId);
-
-    Optional<Route> findByChatIdAndCreatedByIdAndClientId(Long chatId, Integer createdById, UUID clientId);
 
     @EntityGraph(attributePaths = { "createdBy", "stops", "stops.addedBy" })
     @Query("""

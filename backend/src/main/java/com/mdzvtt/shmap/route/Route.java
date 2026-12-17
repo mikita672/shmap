@@ -56,8 +56,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "route", indexes = {
         @Index(name = "idx_route_chat", columnList = "chat_id"),
-        @Index(name = "idx_route_completed_at", columnList = "completed_at desc, id desc"),
-        @Index(name = "uk_route_client_id", columnList = "chat_id, created_by_id, client_id", unique = true) }, check = @CheckConstraint(name = "ck_route_completion", constraint = "(finished_on is null) = (visibility is null) and (finished_on is null) = (completed_at is null)"))
+        @Index(name = "idx_route_completed_at", columnList = "completed_at desc, id desc") }, check = @CheckConstraint(name = "ck_route_completion", constraint = "(finished_on is null) = (visibility is null) and (finished_on is null) = (completed_at is null)"))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Route {
@@ -104,9 +103,6 @@ public class Route {
     @Column(nullable = false)
     private Instant updatedAt;
 
-    @Column(updatable = false)
-    private UUID clientId;
-
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "route_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -118,14 +114,13 @@ public class Route {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Set<User> participants = new LinkedHashSet<>();
 
-    public Route(Chat chat, String name, User createdBy, TravelMode travelMode, UUID clientId) {
+    public Route(Chat chat, String name, User createdBy, TravelMode travelMode) {
         this.chat = chat;
         this.name = name;
         this.travelMode = travelMode;
         this.pathStatus = PathStatus.NONE;
         this.createdBy = createdBy;
         this.updatedAt = Instant.now();
-        this.clientId = clientId;
     }
 
     public void rename(String name) {

@@ -30,7 +30,7 @@ class RouteTest {
     private long nextStopId = 100;
 
     private Route route() {
-        return new Route(Chat.group("G"), "Walk", creator, TravelMode.WALKING, null);
+        return new Route(Chat.group("G"), "Walk", creator, TravelMode.WALKING);
     }
 
     private RouteStop stop(double latitude, double longitude) {
