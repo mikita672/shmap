@@ -1,5 +1,6 @@
 import { act, waitFor } from "@testing-library/react-native";
 import type { QueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
 import { toast } from "sonner-native";
 
 import {
@@ -45,6 +46,13 @@ import {
 import { createTestQueryClient, renderHookWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+
+let uuid = 0;
+beforeEach(() => {
+  uuid = 0;
+  jest.mocked(Crypto.randomUUID).mockImplementation(() => `client-${++uuid}`);
+});
 
 const ROUTE_ID = 300;
 const CHAT_ID = 50;
@@ -128,7 +136,10 @@ describe("useCreateRoute", () => {
 
     await run(() => result.current.mutateAsync({ name: "Evening walk" }));
 
-    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, { name: "Evening walk" });
+    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, {
+      name: "Evening walk",
+      clientId: "client-1",
+    });
     expect(queryClient.getQueryData(["routes", 301])).toEqual(created);
     expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
   });

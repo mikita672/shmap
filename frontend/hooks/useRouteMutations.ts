@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { chatRoutesQueryOptions } from "@/hooks/useChatRoutes";
+import { useClientId } from "@/hooks/useClientId";
 import { markFeedStale } from "@/hooks/useFeed";
 import { markProfilesStale } from "@/hooks/usePublicProfile";
 import { routeQueryOptions } from "@/hooks/useRoute";
@@ -54,13 +55,18 @@ export const routeEditMutationKey = (routeId: number) => [
 
 export function useCreateRoute(chatId: number) {
   const queryClient = useQueryClient();
+  const { clientIdFor, reset } = useClientId();
 
   return useMutation({
     mutationFn: async (data: CreateRouteRequest) => {
-      const response = await createRoute(chatId, data);
+      const response = await createRoute(chatId, {
+        ...data,
+        clientId: clientIdFor(data),
+      });
       return response.data;
     },
     onSuccess: (route) => {
+      reset();
       queryClient.setQueryData(routeQueryOptions(route.id).queryKey, route);
       void queryClient.invalidateQueries({
         queryKey: chatRoutesQueryOptions(chatId).queryKey,
