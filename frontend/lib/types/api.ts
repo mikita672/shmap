@@ -412,6 +412,7 @@ export interface CreateRouteRequest {
   name: string;
   travelMode?: TravelMode;
   message?: string;
+  clientId?: string;
 }
 
 export interface RouteCompletionRequest {
