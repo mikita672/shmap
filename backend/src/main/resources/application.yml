@@ -14,19 +14,20 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
         format_sql: true
+        tooling:
+          schema:
+            "[index_validation]": named
+            "[unique_key_validation]": named
     database: PostgreSQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-  sql:
-    init:
-      mode: always
-      schema-locations:
-        - classpath:db/extensions.sql
-        - classpath:db/token-expires-at.sql
+  flyway:
+    validate-migration-naming: true
+    fail-on-missing-locations: true
   data:
     redis:
       url: ${REDIS_URL}
