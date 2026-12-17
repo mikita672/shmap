@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -57,11 +58,19 @@ public class RouteService {
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public RouteResponse create(Integer userId, Long chatId, String name, TravelMode travelMode, String message) {
+    public RouteResponse create(Integer userId, Long chatId, String name, TravelMode travelMode, String message,
+            UUID clientId) {
+        chatAccess.lock(chatId);
         Chat chat = chatAccess.findForMember(userId, chatId);
+        if (clientId != null) {
+            var created = routeRepository.findByChatIdAndCreatedByIdAndClientId(chatId, userId, clientId);
+            if (created.isPresent()) {
+                return toResponse(created.get(), userId);
+            }
+        }
         requireCanEdit(chat, userId);
         Route route = routeRepository.save(
-                new Route(chat, name, userRepository.getReferenceById(userId), travelMode));
+                new Route(chat, name, userRepository.getReferenceById(userId), travelMode, clientId));
         announceChanged(route);
         chatService.sendRoute(userId, chatId, route, message);
         return toResponse(route, userId);

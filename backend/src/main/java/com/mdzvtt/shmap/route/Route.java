@@ -118,13 +118,14 @@ public class Route {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Set<User> participants = new LinkedHashSet<>();
 
-    public Route(Chat chat, String name, User createdBy, TravelMode travelMode) {
+    public Route(Chat chat, String name, User createdBy, TravelMode travelMode, UUID clientId) {
         this.chat = chat;
         this.name = name;
         this.travelMode = travelMode;
         this.pathStatus = PathStatus.NONE;
         this.createdBy = createdBy;
         this.updatedAt = Instant.now();
+        this.clientId = clientId;
     }
 
     public void rename(String name) {

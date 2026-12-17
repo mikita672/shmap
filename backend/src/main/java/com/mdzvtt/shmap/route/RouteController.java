@@ -102,6 +102,6 @@ public class RouteController {
     public RouteResponse create(@AuthenticationPrincipal User user, @PathVariable Long chatId,
             @Valid @RequestBody CreateRouteRequest request) {
         return routeService.create(user.getId(), chatId, request.name(), request.travelMode(),
-                request.message());
+                request.message(), request.clientId());
     }
 }
