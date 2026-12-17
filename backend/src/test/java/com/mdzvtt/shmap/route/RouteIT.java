@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -870,6 +871,86 @@ class RouteIT extends IntegrationTest {
                         post(crew.owner(), "/api/v1/routes/{id}/stops",
                                         json("place", place("A", 1, 1), "clientId", "not-a-uuid"), routeId)
                                         .andExpect(status().isBadRequest());
+                }
+
+                @Test
+                void aReplayAfterTheRouteWasDeletedAnswersNotFoundAndCreatesNothing() throws Exception {
+                        Crew crew = crew();
+                        String clientId = UUID.randomUUID().toString();
+                        long routeId = readLong(post(crew.owner(), "/api/v1/chats/{id}/routes",
+                                        json("name", "Walk", "clientId", clientId), crew.chatId())
+                                        .andExpect(status().isCreated()), "$.id");
+                        delete(crew.friend(), "/api/v1/routes/{id}", routeId).andExpect(status().isNoContent());
+
+                        post(crew.owner(), "/api/v1/chats/{id}/routes", json("name", "Walk", "clientId", clientId),
+                                        crew.chatId())
+                                        .andExpect(status().isNotFound())
+                                        .andExpect(jsonPath("$.code").value("ROUTE_NOT_FOUND"));
+
+                        get(crew.owner(), "/api/v1/chats/{id}/routes", crew.chatId())
+                                        .andExpect(jsonPath("$", hasSize(0)));
+                        get(crew.owner(), "/api/v1/chats/{id}/messages", crew.chatId())
+                                        .andExpect(jsonPath("$[?(@.type == 'ROUTE')]", hasSize(1)));
+                }
+
+                @Test
+                void aReplayAfterTheStopWasRemovedReturnsTheRouteWithoutIt() throws Exception {
+                        Crew crew = crew();
+                        long routeId = createRoute(crew.owner(), crew.chatId(), "R");
+                        routingFinds(1000, 600);
+                        addStop(crew.owner(), routeId, place("A", 52.23, 21.01));
+                        String clientId = UUID.randomUUID().toString();
+                        List<Number> ids = read(post(crew.owner(), "/api/v1/routes/{id}/stops",
+                                        json("place", place("B", 52.25, 21.05), "clientId", clientId), routeId)
+                                        .andExpect(status().isCreated()), "$.stops[*].id");
+                        delete(crew.friend(), "/api/v1/routes/{id}/stops/{stopId}", routeId, ids.getLast())
+                                        .andExpect(status().isOk());
+                        clearInvocations(openRouteServiceApi);
+
+                        post(crew.owner(), "/api/v1/routes/{id}/stops",
+                                        json("place", place("B", 52.25, 21.05), "clientId", clientId), routeId)
+                                        .andExpect(status().isCreated())
+                                        .andExpect(jsonPath("$.stops", hasSize(1)))
+                                        .andExpect(jsonPath("$.stops[0].place.name").value("A"));
+                        verify(openRouteServiceApi, never()).directions(anyString(), any());
+                }
+
+                @Test
+                void aClientIdBelongsToOneRequest() throws Exception {
+                        Crew crew = crew();
+                        long direct = directChat(crew.owner(), crew.friend());
+                        String createKey = UUID.randomUUID().toString();
+                        String stopKey = UUID.randomUUID().toString();
+                        long routeId = readLong(post(crew.owner(), "/api/v1/chats/{id}/routes",
+                                        json("name", "Walk", "clientId", createKey), crew.chatId())
+                                        .andExpect(status().isCreated()), "$.id");
+                        long otherRouteId = createRoute(crew.owner(), crew.chatId(), "Other");
+                        post(crew.owner(), "/api/v1/routes/{id}/stops",
+                                        json("place", place("A", 1, 1), "clientId", stopKey), routeId)
+                                        .andExpect(status().isCreated());
+
+                        post(crew.owner(), "/api/v1/chats/{id}/routes", json("name", "Walk", "clientId", createKey),
+                                        direct)
+                                        .andExpect(status().isConflict())
+                                        .andExpect(jsonPath("$.code").value("CLIENT_ID_REUSED"));
+                        post(crew.owner(), "/api/v1/routes/{id}/stops",
+                                        json("place", place("B", 2, 2), "clientId", createKey), routeId)
+                                        .andExpect(status().isConflict())
+                                        .andExpect(jsonPath("$.code").value("CLIENT_ID_REUSED"));
+                        post(crew.owner(), "/api/v1/routes/{id}/stops",
+                                        json("place", place("A", 1, 1), "clientId", stopKey), otherRouteId)
+                                        .andExpect(status().isConflict())
+                                        .andExpect(jsonPath("$.code").value("CLIENT_ID_REUSED"));
+                        post(crew.owner(), "/api/v1/chats/{id}/routes", json("name", "Walk", "clientId", stopKey),
+                                        crew.chatId())
+                                        .andExpect(status().isConflict())
+                                        .andExpect(jsonPath("$.code").value("CLIENT_ID_REUSED"));
+
+                        get(crew.owner(), "/api/v1/chats/{id}/routes", direct).andExpect(jsonPath("$", hasSize(0)));
+                        get(crew.owner(), "/api/v1/chats/{id}/routes", crew.chatId())
+                                        .andExpect(jsonPath("$", hasSize(2)));
+                        assertThat(stopIds(crew.owner(), routeId)).hasSize(1);
+                        assertThat(stopIds(crew.owner(), otherRouteId)).isEmpty();
                 }
         }
 }
