@@ -283,15 +283,17 @@ export function useDeleteRoute(routeId: number) {
 export function useAddStop(routeId: number) {
   const queryClient = useQueryClient();
   const { queryKey } = routeQueryOptions(routeId);
+  const { clientIdFor, reset } = useClientId();
 
   return useMutation({
     mutationKey: routeEditMutationKey(routeId),
     scope: { id: `route-${routeId}` },
     mutationFn: async (place: ChatPlace) => {
-      const response = await addRouteStop(routeId, place);
+      const response = await addRouteStop(routeId, place, clientIdFor(place));
       return response.data;
     },
     onSuccess: (route) => {
+      reset();
       queryClient.setQueryData(queryKey, route);
       invalidateChatRoutes(queryClient, route.chatId);
     },

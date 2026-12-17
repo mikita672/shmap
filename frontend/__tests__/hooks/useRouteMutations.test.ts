@@ -599,7 +599,7 @@ describe("server-confirmed route edits", () => {
       useEdit: () => useAddStop(ROUTE_ID),
       variables: PLACE,
       api: addRouteStop,
-      apiArgs: [ROUTE_ID, PLACE],
+      apiArgs: [ROUTE_ID, PLACE, "client-1"],
       marksViewsStale: false,
       reloadsOnError: true,
       fallback: "Couldn't add the place",
@@ -713,7 +713,7 @@ describe("server-confirmed route edits", () => {
     });
 
     await waitFor(() =>
-      expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE),
+      expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE, "client-1"),
     );
   });
 });

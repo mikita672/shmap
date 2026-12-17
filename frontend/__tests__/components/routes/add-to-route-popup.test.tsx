@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as Crypto from "expo-crypto";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
 
@@ -21,8 +22,13 @@ import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 import { requestPopupClose } from "./routes.helpers";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+
+beforeEach(() => {
+  jest.mocked(Crypto.randomUUID).mockReturnValue("client-1");
+});
 
 const anna = makeUser({ id: 2, firstName: "Anna" });
 const chat = makeChat({ id: 50, type: "DIRECT", name: null, members: [anna] });
@@ -218,7 +224,7 @@ describe("AddToRoutePopup", () => {
       );
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-      expect(addRouteStop).toHaveBeenCalledWith(300, place);
+      expect(addRouteStop).toHaveBeenCalledWith(300, place, "client-1");
       expect(toast.success).toHaveBeenCalledWith("Added to Old Town walk", {
         description: undefined,
         action: { label: "Open", onClick: expect.any(Function) },

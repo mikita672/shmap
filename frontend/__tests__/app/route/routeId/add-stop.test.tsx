@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 
 import AddStopScreen from "@/app/route/[routeId]/add-stop";
@@ -16,8 +17,13 @@ import {
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+
+beforeEach(() => {
+  jest.mocked(Crypto.randomUUID).mockReturnValue("client-1");
+});
 
 const mockPickedPlace: PlaceDetails = {
   id: "N900",
@@ -114,15 +120,19 @@ describe("AddStopScreen", () => {
     );
 
     await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-    expect(addRouteStop).toHaveBeenCalledWith(300, {
-      osmId: "N900",
-      name: "Barbican",
-      address: "Nowomiejska 15, Warszawa",
-      osmKey: "tourism",
-      osmValue: "attraction",
-      latitude: 52.2513,
-      longitude: 21.0094,
-    });
+    expect(addRouteStop).toHaveBeenCalledWith(
+      300,
+      {
+        osmId: "N900",
+        name: "Barbican",
+        address: "Nowomiejska 15, Warszawa",
+        osmKey: "tourism",
+        osmValue: "attraction",
+        latitude: 52.2513,
+        longitude: 21.0094,
+      },
+      "client-1",
+    );
     expect(takeRouteFocus(300)).toEqual([21.0094, 52.2513]);
   });
 
