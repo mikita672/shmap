@@ -5,8 +5,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { useWindowDimensions } from "react-native";
+import { Animated, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Reanimated, {
+  useAnimatedStyle,
+  type SharedValue,
+} from "react-native-reanimated";
 import { useFocusEffect } from "expo-router";
 import {
   Camera,
@@ -14,8 +18,11 @@ import {
   type CameraRef,
   type InitialViewState,
   type LngLat,
+  type MapRef,
 } from "@maplibre/maplibre-react-native";
 import "@/lib/maplibre-log-filter";
+import { CompassButton } from "@/components/map/compass-button";
+import { CREDIT_HEIGHT, SHEET_GAP } from "@/components/routes/route-credit";
 import { RouteLayers } from "@/components/routes/route-layers";
 import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { useMapStyle } from "@/hooks/useMapStyle";
@@ -30,9 +37,12 @@ const SHEET_SHARE = 0.5;
 const SUGGESTIONS_SHEET_SHARE = 0.6;
 const FIT_MARGIN = 40;
 const FOCUS_DURATION = 800;
+const COMPASS_SIZE = 44;
+const COMPASS_GAP = 12;
 
 export interface RouteMapProps {
   route: RouteResponse;
+  sheetPosition: SharedValue<number>;
   selectedStopId?: number | null;
   onSelectStop?: (stopId: number) => void;
   suggestions?: RouteSuggestionResponse[];
@@ -43,6 +53,7 @@ export interface RouteMapProps {
 
 export function RouteMap({
   route,
+  sheetPosition,
   selectedStopId,
   onSelectStop,
   suggestions,
@@ -54,6 +65,20 @@ export function RouteMap({
   const mapStyle = useMapStyle();
   const { height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
+  const mapRef = useRef<MapRef>(null);
+  const [bearing] = useState(() => new Animated.Value(0));
+  const compassStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY:
+          sheetPosition.value -
+          SHEET_GAP -
+          CREDIT_HEIGHT -
+          COMPASS_GAP -
+          COMPASS_SIZE,
+      },
+    ],
+  }));
   const routeId = route.id;
   const [initialViewState] = useState<InitialViewState>(() => {
     const points = route.stops.map(({ place }): LngLat => [
@@ -151,25 +176,42 @@ export function RouteMap({
   );
 
   return (
-    <Map
-      mapStyle={mapStyle}
-      style={{ flex: 1 }}
-      compass={false}
-      attribution={false}
-    >
-      <Camera ref={cameraRef} initialViewState={initialViewState} />
-      {suggestions && (
-        <SuggestionLayers
-          suggestions={suggestions}
-          selectedSuggestionId={selectedSuggestionId}
-          onPressSuggestion={onSelectSuggestion}
+    <View className="flex-1">
+      <Map
+        ref={mapRef}
+        mapStyle={mapStyle}
+        style={{ flex: 1 }}
+        compass={false}
+        attribution={false}
+        onRegionIsChanging={(event) => {
+          bearing.setValue(event.nativeEvent.bearing);
+        }}
+        onRegionDidChange={(event) => {
+          bearing.setValue(event.nativeEvent.bearing);
+        }}
+      >
+        <Camera ref={cameraRef} initialViewState={initialViewState} />
+        {suggestions && (
+          <SuggestionLayers
+            suggestions={suggestions}
+            selectedSuggestionId={selectedSuggestionId}
+            onPressSuggestion={onSelectSuggestion}
+          />
+        )}
+        <RouteLayers
+          route={route}
+          selectedStopId={selectedStopId}
+          onPressStop={onSelectStop}
         />
-      )}
-      <RouteLayers
-        route={route}
-        selectedStopId={selectedStopId}
-        onPressStop={onSelectStop}
-      />
-    </Map>
+      </Map>
+      <Reanimated.View className="absolute right-4 top-0" style={compassStyle}>
+        <CompassButton
+          cameraRef={cameraRef}
+          mapRef={mapRef}
+          bearing={bearing}
+          testID="route-compass"
+        />
+      </Reanimated.View>
+    </View>
   );
 }

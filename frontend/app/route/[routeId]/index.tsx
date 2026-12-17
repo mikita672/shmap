@@ -76,6 +76,7 @@ export default function RouteScreen() {
       <View testID="screen-route" className="flex-1 bg-background">
         <RouteMap
           route={route}
+          sheetPosition={sheetPosition}
           selectedStopId={selectedStopId}
           onSelectStop={(stopId) => {
             setIsSuggestionsOpen(false);

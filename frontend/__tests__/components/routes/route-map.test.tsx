@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
+import { makeMutable } from "react-native-reanimated";
 
 import { RouteMap } from "@/components/routes/route-map";
 import { MAP_STYLE_JSON } from "@/lib/map-style";
@@ -14,6 +15,7 @@ import { makeSuggestion } from "./routes.helpers";
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
 const { height } = Dimensions.get("window");
+const sheetPosition = makeMutable(height);
 
 const stopA = makeRouteStop({
   id: 401,
@@ -39,7 +41,11 @@ function renderMap(
   isDark = false,
 ) {
   return renderWithProviders(
-    <RouteMap route={makeRoute({ stops: [stopA, stopB] })} {...props} />,
+    <RouteMap
+      route={makeRoute({ stops: [stopA, stopB] })}
+      sheetPosition={sheetPosition}
+      {...props}
+    />,
     { isDark },
   );
 }
@@ -105,7 +111,10 @@ describe("RouteMap", () => {
   it("does not move for an unknown or missing selection", async () => {
     const view = await renderMap({ selectedStopId: 999 });
     await view.rerender(
-      <RouteMap route={makeRoute({ stops: [stopA, stopB] })} />,
+      <RouteMap
+        route={makeRoute({ stops: [stopA, stopB] })}
+        sheetPosition={sheetPosition}
+      />,
     );
 
     expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();
@@ -163,7 +172,12 @@ describe("RouteMap", () => {
     expect(cameraRefMethods.fitBounds).not.toHaveBeenCalled();
 
     await view.rerender(
-      <RouteMap route={route} suggestions={[suggestion]} fitKey={1} />,
+      <RouteMap
+        route={route}
+        sheetPosition={sheetPosition}
+        suggestions={[suggestion]}
+        fitKey={1}
+      />,
     );
 
     expect(cameraRefMethods.fitBounds).toHaveBeenCalledWith(
