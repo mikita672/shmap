@@ -99,7 +99,7 @@ set -a; source .env; set +a
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-The API listens on `http://localhost:8080`. On startup, [Flyway](https://documentation.red-gate.com/flyway) brings the database up to date with the migrations in `src/main/resources/db/migration/`, and Hibernate then checks that the schema matches the entities. On an empty database the first start creates everything, including the `unaccent` extension, so the database user needs the `CREATE` privilege on the database; the Docker Compose user has it. See [Database migrations](#database-migrations) for how to change the schema.
+The API listens on `http://localhost:8080`. On startup, [Flyway](https://documentation.red-gate.com/flyway) brings the database up to date with the migrations in `src/main/resources/db/migration/`, and Hibernate then checks that the schema matches the entities. On an empty database the first start creates everything, including the `unaccent` extension, so the database user needs the `CREATE` privilege on the database; the Docker Compose user has it. See [Database migrations](#database-migrations) for how to change the schema, and [A local database from before Flyway](#a-local-database-from-before-flyway) if the backend stops with "Found non-empty schema(s)".
 
 The backend reads these environment variables:
 
@@ -291,6 +291,33 @@ docker run --rm -e FLYWAY_URL -e FLYWAY_USER -e FLYWAY_PASSWORD \
 ```
 
 `FLYWAY_URL` is a JDBC URL such as `jdbc:postgresql://localhost:5432/shmapdb`; add `--network host` for a database on your machine.
+
+### A local database from before Flyway
+
+A database that Hibernate built (any backend older than the Flyway switch) has tables but no `flyway_schema_history`, so the backend stops with "Found non-empty schema(s) … but no schema history table". Don't run `flyway baseline` on it. Hibernate's schema doesn't match `V1` (other constraint names and column order), and it may already have tables from later migrations, such as `route_request_key` from `V2`, so Flyway would either skip changes the database is missing or fail on objects it already has. Rebuild it from the migrations instead. Stop the backend first.
+
+If the data is disposable, delete the Compose volumes in `backend/` and start over:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+To keep the data, dump only the rows, let Flyway build the schema on an empty database, and load the rows back. In `backend/`:
+
+```bash
+eval "$(grep -E '^POSTGRES_(USER|PASSWORD|DB)=' .env)"
+docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" shmap_postgresql pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --data-only --disable-triggers --no-owner > ~/shmap-dev-data.sql
+docker exec shmap_postgresql psql -U "$POSTGRES_USER" -d postgres -c "drop database $POSTGRES_DB with (force)" -c "create database $POSTGRES_DB"
+```
+
+Start the backend once, so Flyway applies every migration, and stop it. Then load the rows:
+
+```bash
+docker exec -i shmap_postgresql psql -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" -d "$POSTGRES_DB" < ~/shmap-dev-data.sql
+```
+
+The load runs in one transaction, so if a row breaks a newer constraint (an uppercase email, for example), nothing is loaded: fix that row in the dump and run it again. Restart the backend afterwards.
 
 ## CI and releases
 
