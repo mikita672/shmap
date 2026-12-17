@@ -20,12 +20,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.EmbeddedColumnNaming;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Entity
-@Table(name = "route_stop", indexes = {
-        @Index(name = "idx_route_stop_route", columnList = "route_id, position"),
-        @Index(name = "uk_route_stop_client_id", columnList = "route_id, added_by_id, client_id", unique = true) }, check = @CheckConstraint(name = "ck_route_stop_place", constraint = "place_name is not null and place_latitude is not null and place_longitude is not null"))
+@Table(name = "route_stop", indexes = @Index(name = "idx_route_stop_route", columnList = "route_id, position"), check = @CheckConstraint(name = "ck_route_stop_place", constraint = "place_name is not null and place_latitude is not null and place_longitude is not null"))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RouteStop {
@@ -45,12 +42,8 @@ public class RouteStop {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(updatable = false)
-    private UUID clientId;
-
-    public RouteStop(PlaceSnapshot place, User addedBy, UUID clientId) {
+    public RouteStop(PlaceSnapshot place, User addedBy) {
         this.place = place;
         this.addedBy = addedBy;
-        this.clientId = clientId;
     }
 }

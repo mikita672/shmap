@@ -162,11 +162,19 @@ public class RouteService {
     @Transactional
     public Optional<RoutingRequest> addStop(Integer userId, Long routeId, PlaceSnapshot place, UUID clientId) {
         Route route = lockMemberRoute(userId, routeId);
-        if (clientId != null && route.hasStop(userId, clientId)) {
-            return Optional.empty();
+        if (clientId != null) {
+            Optional<RouteRequestKey> used = routeRequestKeyRepository.findByUserIdAndClientId(userId, clientId);
+            if (used.isPresent()) {
+                requireStopKeyFor(used.get(), routeId);
+                return Optional.empty();
+            }
         }
         requireCanEdit(route.getChat(), userId);
-        route.addStop(new RouteStop(place, userRepository.getReferenceById(userId), clientId));
+        User addedBy = userRepository.getReferenceById(userId);
+        route.addStop(new RouteStop(place, addedBy));
+        if (clientId != null) {
+            routeRequestKeyRepository.save(new RouteRequestKey(addedBy, clientId, RequestKind.ADD_STOP, route));
+        }
         announceChanged(route);
         return route.pathToBuild();
     }
@@ -239,6 +247,13 @@ public class RouteService {
             throw new ClientIdReusedException();
         }
         return route;
+    }
+
+    private void requireStopKeyFor(RouteRequestKey key, Long routeId) {
+        Route route = key.getRoute();
+        if (key.getKind() != RequestKind.ADD_STOP || route == null || !route.getId().equals(routeId)) {
+            throw new ClientIdReusedException();
+        }
     }
 
     private Route findRoute(Integer userId, Long routeId) {

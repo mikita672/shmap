@@ -51,7 +51,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Table(name = "route", indexes = {
@@ -146,11 +145,6 @@ public class Route {
         stops.add(stop);
         markPathStale();
         touch();
-    }
-
-    public boolean hasStop(Integer addedById, UUID clientId) {
-        return stops.stream()
-                .anyMatch(stop -> clientId.equals(stop.getClientId()) && addedById.equals(stop.getAddedBy().getId()));
     }
 
     public void removeStop(Long stopId) {
