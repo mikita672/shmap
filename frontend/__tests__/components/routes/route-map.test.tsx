@@ -1,13 +1,14 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 import { makeMutable } from "react-native-reanimated";
+import type { TestInstance } from "test-renderer";
 
 import { RouteMap } from "@/components/routes/route-map";
 import { MAP_STYLE_JSON } from "@/lib/map-style";
 import { setRouteFocus, takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse } from "@/lib/types/api";
 import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
-import { cameraRefMethods } from "@/test/mocks/maplibre";
+import { cameraRefMethods, DEFAULT_CENTER } from "@/test/mocks/maplibre";
 import { renderWithProviders } from "@/test/utils";
 import { makeSuggestion } from "./routes.helpers";
 
@@ -246,5 +247,38 @@ describe("RouteMap", () => {
 
     expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
     expect(takeRouteFocus(999)).toEqual([21.05, 52.25]);
+  });
+
+  it("turns the compass icon with the map", async () => {
+    await renderMap();
+    const map = screen.getByTestId("maplibre.Map");
+    const icon = () =>
+      screen.getByTestId("route-compass").children[0] as TestInstance;
+
+    await act(async () => {
+      map.props.onRegionIsChanging({
+        nativeEvent: { bearing: 90, center: DEFAULT_CENTER },
+      });
+    });
+    expect(icon()).toHaveStyle({ transform: [{ rotate: "-135deg" }] });
+
+    await act(async () => {
+      map.props.onRegionDidChange({
+        nativeEvent: { bearing: 180, center: DEFAULT_CENTER },
+      });
+    });
+    expect(icon()).toHaveStyle({ transform: [{ rotate: "-225deg" }] });
+  });
+
+  it("turns the map back to north from the compass", async () => {
+    await renderMap();
+
+    await fireEvent.press(screen.getByTestId("route-compass"));
+
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
+      center: DEFAULT_CENTER,
+      bearing: 0,
+      duration: 400,
+    });
   });
 });
