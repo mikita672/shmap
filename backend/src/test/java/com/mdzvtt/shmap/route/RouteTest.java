@@ -34,7 +34,8 @@ class RouteTest {
     }
 
     private RouteStop stop(double latitude, double longitude) {
-        RouteStop stop = new RouteStop(new PlaceSnapshot(null, "P", null, null, null, latitude, longitude), creator);
+        RouteStop stop = new RouteStop(new PlaceSnapshot(null, "P", null, null, null, latitude, longitude), creator,
+                null);
         ReflectionTestUtils.setField(stop, "id", nextStopId++);
         return stop;
     }

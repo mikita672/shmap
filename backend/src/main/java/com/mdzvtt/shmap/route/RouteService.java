@@ -155,9 +155,13 @@ public class RouteService {
     }
 
     @Transactional
-    public Optional<RoutingRequest> addStop(Integer userId, Long routeId, PlaceSnapshot place) {
-        Route route = lockRoute(userId, routeId);
-        route.addStop(new RouteStop(place, userRepository.getReferenceById(userId)));
+    public Optional<RoutingRequest> addStop(Integer userId, Long routeId, PlaceSnapshot place, UUID clientId) {
+        Route route = lockMemberRoute(userId, routeId);
+        if (clientId != null && route.hasStop(userId, clientId)) {
+            return Optional.empty();
+        }
+        requireCanEdit(route.getChat(), userId);
+        route.addStop(new RouteStop(place, userRepository.getReferenceById(userId), clientId));
         announceChanged(route);
         return route.pathToBuild();
     }
@@ -208,10 +212,14 @@ public class RouteService {
     }
 
     private Route lockRoute(Integer userId, Long routeId) {
-        routeRepository.findByIdForUpdate(routeId).orElseThrow(RouteNotFoundException::new);
-        Route route = findRoute(userId, routeId);
+        Route route = lockMemberRoute(userId, routeId);
         requireCanEdit(route.getChat(), userId);
         return route;
+    }
+
+    private Route lockMemberRoute(Integer userId, Long routeId) {
+        routeRepository.findByIdForUpdate(routeId).orElseThrow(RouteNotFoundException::new);
+        return findRoute(userId, routeId);
     }
 
     private Route findRoute(Integer userId, Long routeId) {

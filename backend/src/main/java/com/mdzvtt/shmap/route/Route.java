@@ -153,6 +153,11 @@ public class Route {
         touch();
     }
 
+    public boolean hasStop(Integer addedById, UUID clientId) {
+        return stops.stream()
+                .anyMatch(stop -> clientId.equals(stop.getClientId()) && addedById.equals(stop.getAddedBy().getId()));
+    }
+
     public void removeStop(Long stopId) {
         requirePlanned();
         if (!stops.removeIf(stop -> stop.getId().equals(stopId))) {

@@ -48,8 +48,9 @@ public class RouteStop {
     @Column(updatable = false)
     private UUID clientId;
 
-    public RouteStop(PlaceSnapshot place, User addedBy) {
+    public RouteStop(PlaceSnapshot place, User addedBy, UUID clientId) {
         this.place = place;
         this.addedBy = addedBy;
+        this.clientId = clientId;
     }
 }
