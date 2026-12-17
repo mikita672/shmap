@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Pressable, Animated, ActivityIndicator } from "react-native";
+import { CompassButton } from "@/components/map/compass-button";
 import { Ionicons } from "@/lib/icons";
 import {
   type CameraRef,
@@ -67,18 +68,6 @@ export function MapControls({
     };
   }, [locationEnabled]);
 
-  const handleCompass = async () => {
-    onCompass();
-    if (cameraRef.current && mapRef.current) {
-      const center = await mapRef.current.getCenter();
-      cameraRef.current.easeTo({
-        center,
-        bearing: 0,
-        duration: 400,
-      });
-    }
-  };
-
   const handleMyLocation = async () => {
     if (isLocating) return;
     try {
@@ -90,11 +79,6 @@ export function MapControls({
       setIsLocating(false);
     }
   };
-
-  const rotate = bearing.interpolate({
-    inputRange: [0, 360],
-    outputRange: ["-45deg", "-405deg"],
-  });
 
   const animatedStyle = useAnimatedStyle(() => {
     const bottomOffset = animatedBottomOffset?.value ?? 0;
@@ -112,21 +96,13 @@ export function MapControls({
 
       {locationEnabled && (
         <>
-          <Pressable
+          <CompassButton
+            cameraRef={cameraRef}
+            mapRef={mapRef}
+            bearing={bearing}
+            onPress={onCompass}
             testID="map-compass"
-            onPress={handleCompass}
-            className="bg-tab-bubble active:opacity-70 w-11 h-11 rounded-full items-center justify-center shadow-sm shadow-black/10 elevation-3"
-            accessibilityLabel="Reset compass to north"
-            accessibilityRole="button"
-          >
-            <Animated.View style={{ transform: [{ rotate }] }}>
-              <Ionicons
-                name="compass-outline"
-                size={24}
-                className="text-tab-icon-active"
-              />
-            </Animated.View>
-          </Pressable>
+          />
 
           <Pressable
             testID="map-my-location"
