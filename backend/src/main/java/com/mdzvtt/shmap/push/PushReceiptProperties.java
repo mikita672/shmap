@@ -8,5 +8,5 @@ import java.time.Duration;
 
 @Validated
 @ConfigurationProperties("push.receipts")
-public record PushReceiptProperties(@NotNull Duration keepFor) {
+public record PushReceiptProperties(@NotNull Duration checkAfter, @NotNull Duration keepFor) {
 }

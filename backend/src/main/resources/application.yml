@@ -83,6 +83,7 @@ push:
   expo:
     access-token: ${EXPO_ACCESS_TOKEN:}
   receipts:
+    check-after: 15m
     keep-for: 24h
 ai:
   base-url: ${AI_BASE_URL:}

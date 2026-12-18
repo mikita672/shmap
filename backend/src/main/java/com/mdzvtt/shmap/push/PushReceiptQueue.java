@@ -1,5 +1,6 @@
 package com.mdzvtt.shmap.push;
 
+import com.mdzvtt.shmap.exception.PushReceiptsUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -39,6 +41,33 @@ class PushReceiptQueue {
         } catch (DataAccessException e) {
             log.warn("Could not save {} push ticket(s), their receipts won't be checked: {}", entries.size(),
                     e.getMessage());
+        }
+    }
+
+    List<PendingReceipt> findDue(Instant now) {
+        long sentBefore = now.minus(properties.checkAfter()).toEpochMilli();
+        Set<TypedTuple<String>> entries = callRedis(
+                () -> redis.opsForZSet().rangeByScoreWithScores(KEY, 0, sentBefore));
+        return entries.stream().map(PushReceiptQueue::toPendingReceipt).toList();
+    }
+
+    long dropExpired(Instant now) {
+        long sentBefore = now.minus(properties.keepFor()).toEpochMilli();
+        return callRedis(() -> redis.opsForZSet().removeRangeByScore(KEY, 0, sentBefore));
+    }
+
+    private static PendingReceipt toPendingReceipt(TypedTuple<String> entry) {
+        String value = entry.getValue();
+        int separator = value.indexOf(SEPARATOR);
+        return new PendingReceipt(value.substring(0, separator), value.substring(separator + SEPARATOR.length()),
+                Instant.ofEpochMilli(entry.getScore().longValue()));
+    }
+
+    private static <T> T callRedis(Supplier<T> command) {
+        try {
+            return command.get();
+        } catch (DataAccessException e) {
+            throw new PushReceiptsUnavailableException("Redis is unavailable", e);
         }
     }
 }
