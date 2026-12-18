@@ -100,6 +100,9 @@ app:
     channel: shmap:events
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
+  internal:
+    audience: ${INTERNAL_AUDIENCE:}
+    invoker: ${INTERNAL_INVOKER:}
   password-reset:
     limits:
       codes-per-email-minute: 1
