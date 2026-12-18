@@ -48,11 +48,12 @@ const piotr = makeFriend({
 
 function useParamsFromRouter() {
   const [params, setParams] = useState<Record<string, string>>({});
-  jest
-    .mocked(router.setParams)
-    .mockImplementation((next) =>
-      setParams((current) => ({ ...current, ...next })),
-    );
+  jest.mocked(router.setParams).mockImplementation((next) =>
+    setParams((current) => ({
+      ...current,
+      ...(next as Record<string, string>),
+    })),
+  );
   return params;
 }
 
