@@ -82,6 +82,8 @@ place:
 push:
   expo:
     access-token: ${EXPO_ACCESS_TOKEN:}
+  receipts:
+    keep-for: 24h
 ai:
   base-url: ${AI_BASE_URL:}
   model: ${AI_MODEL:}
