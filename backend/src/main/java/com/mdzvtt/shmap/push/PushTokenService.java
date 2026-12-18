@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Collection;
 
 @Service
@@ -25,5 +26,10 @@ public class PushTokenService {
     @Transactional
     public void removeTokens(Collection<String> tokens) {
         pushTokenRepository.deleteByTokenIn(tokens);
+    }
+
+    @Transactional
+    public int removeIfNotRegisteredSince(String token, Instant sentAt) {
+        return pushTokenRepository.deleteIfNotRegisteredSince(token, sentAt);
     }
 }

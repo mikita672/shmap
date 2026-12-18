@@ -16,6 +16,7 @@ The project is in early development. Accounts, profiles, friends, chats and the 
 - [Profile links](#profile-links)
 - [API documentation](#api-documentation)
 - [Live updates](#live-updates)
+- [Push receipts](#push-receipts)
 - [Database migrations](#database-migrations)
 - [CI and releases](#ci-and-releases)
 - [Tasks: Jira and GitHub](#tasks-jira-and-github)
@@ -117,6 +118,7 @@ The backend reads these environment variables:
 | `CHIBIGEO_API_KEY`                                                                                                    | Place search and AI route suggestions. The backend won't start without it. A free key comes from [app.chibigeo.com](https://app.chibigeo.com)                                                                                                                  |
 | `PHOTON_BASE_URL`                                                                                                     | Optional, defaults to ChibiGeo's Photon API. The backend sends `CHIBIGEO_API_KEY` to this server too, so point it only at one you trust                                                                                                                        |
 | `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD`                                                   | Optional. A separate database connection for migrations only; production uses Neon's direct (non-pooled) URL here. Without the URL, migrations use `DB_URL`. With it, set the user and password too: Flyway doesn't take them from `DB_USER` and `DB_PASSWORD` |
+| `INTERNAL_AUDIENCE`, `INTERNAL_INVOKER`                                                                               | Optional. Who may call `/internal/**`, see [Push receipts](#push-receipts). Without them nobody can                                                                                                                                                            |
 
 ### Mobile app
 
@@ -264,6 +266,55 @@ The stream ends when any of these happens, and the app reconnects with a backoff
 Close the stream when the app goes to the background. Cloud Run bills an instance for as long as any stream is open on it.
 
 Instances share events through Redis pub/sub on one channel, so it doesn't matter which instance serves a stream or a send. Production uses an [Upstash](https://upstash.com) free database, and local development uses the `redis` container from Docker Compose. If Redis is down, REST keeps working and live updates pause until it returns. The timeouts and limits are under `app.realtime` in `application.yml`, and the Cloud Run request timeout (60 minutes) and concurrency (250) are set in the release workflow.
+
+## Push receipts
+
+Pushes go out through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/). Expo answers each send with a ticket, which only means it accepted the push. Whether Google or Apple took it is in a separate receipt, which is ready about 15 minutes later and has to be asked for.
+
+1. When Expo accepts a push, the backend saves its ticket ID, the push token and the send time in the Redis sorted set `push:receipts:pending`.
+2. Every 15 minutes [Cloud Scheduler](https://cloud.google.com/scheduler/docs) calls `POST /internal/push-receipts/check`. The backend asks Expo for the receipts of all pushes sent at least 15 minutes ago.
+3. If a receipt says `DeviceNotRegistered`, the push token is deleted, unless the phone registered again after that push. Other errors are only logged: rejected credentials as `ERROR`, because they need fixing before pushes arrive again, the rest as `WARN`. Nothing is sent again.
+4. A push without a receipt is asked about on every run until it's 24 hours old, when Expo deletes receipts.
+
+Each run logs one summary line, such as `Push receipts: 12 delivered, 1 dead token(s) removed, 0 failed, 2 not ready, 0 expired`. The two time limits are under `push.receipts` in `application.yml`.
+
+The check runs inside a request and not in a `@Scheduled` method because Cloud Run gives an instance almost no CPU between requests, so network calls from a timer often time out there.
+
+### Who may call `/internal`
+
+Everything under `/internal/**` accepts only an ID token signed by Google. Its audience has to be `INTERNAL_AUDIENCE` (the backend's URL) and its email `INTERNAL_INVOKER` (the scheduler's service account). The release workflow sets both. If they're empty, as in local development, every call gets a 401.
+
+### Setting up the scheduler
+
+This is done once per Google Cloud project, after a release that contains the endpoint:
+
+```bash
+gcloud services enable cloudscheduler.googleapis.com --project shmap-505120
+
+gcloud iam service-accounts create shmap-scheduler \
+  --display-name "Cloud Scheduler jobs" --project shmap-505120
+
+gcloud scheduler jobs create http check-push-receipts \
+  --project shmap-505120 --location europe-central2 \
+  --schedule "*/15 * * * *" --time-zone Etc/UTC \
+  --uri "https://shmap-backend-761707913997.europe-central2.run.app/internal/push-receipts/check" \
+  --http-method POST --attempt-deadline 60s \
+  --oidc-service-account-email shmap-scheduler@shmap-505120.iam.gserviceaccount.com \
+  --oidc-token-audience "https://shmap-backend-761707913997.europe-central2.run.app"
+```
+
+To run the check right away, or to stop and restart it:
+
+```bash
+gcloud scheduler jobs run check-push-receipts --project shmap-505120 --location europe-central2
+gcloud scheduler jobs pause check-push-receipts --project shmap-505120 --location europe-central2
+gcloud scheduler jobs resume check-push-receipts --project shmap-505120 --location europe-central2
+```
+
+If a run fails, its status code tells you why:
+
+- **401**: the token was rejected. Compare the job's service account and audience with `INTERNAL_INVOKER` and `INTERNAL_AUDIENCE`.
+- **503**: Redis or Expo didn't answer. The waiting tickets stay in Redis, and the next run tries again.
 
 ## Database migrations
 

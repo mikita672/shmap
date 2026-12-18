@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -15,6 +16,7 @@ public class PushNotifier {
     private final PushTokenRepository pushTokenRepository;
     private final PushTokenService pushTokenService;
     private final PushSender pushSender;
+    private final PushReceiptQueue pushReceiptQueue;
 
     public void notify(Collection<Integer> userIds, PushContent content) {
         List<String> tokens = pushTokenRepository.findTokensByUserIdIn(userIds);
@@ -26,12 +28,13 @@ public class PushNotifier {
                         content.channelId(), content.threadId()))
                 .toList();
 
-        int sent = 0;
+        Instant sentAt = Instant.now();
+        List<PushResult.Sent> sent = new ArrayList<>();
         int failed = 0;
         List<String> deadTokens = new ArrayList<>();
         for (PushResult result : pushSender.send(messages)) {
             switch (result) {
-                case PushResult.Sent s -> sent++;
+                case PushResult.Sent s -> sent.add(s);
                 case PushResult.DeviceNotRegistered d -> deadTokens.add(d.token());
                 case PushResult.Failed f -> failed++;
             }
@@ -39,7 +42,8 @@ public class PushNotifier {
         if (!deadTokens.isEmpty()) {
             pushTokenService.removeTokens(deadTokens);
         }
-        log.info("Push {}: {} sent, {} failed, {} dead token(s) removed", content.data().get("type"), sent, failed,
-                deadTokens.size());
+        pushReceiptQueue.add(sent, sentAt);
+        log.info("Push {}: {} sent, {} failed, {} dead token(s) removed", content.data().get("type"), sent.size(),
+                failed, deadTokens.size());
     }
 }

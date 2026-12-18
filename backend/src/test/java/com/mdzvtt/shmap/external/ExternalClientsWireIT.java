@@ -325,7 +325,7 @@ class ExternalClientsWireIT {
         assertThat(REQUESTS).hasSize(2);
         assertThat(results).hasSize(101);
         assertThat(results.getFirst()).isEqualTo(new PushResult.DeviceNotRegistered("ExponentPushToken[0]"));
-        assertThat(results.get(1)).isEqualTo(new PushResult.Sent("ExponentPushToken[1]"));
+        assertThat(results.get(1)).isEqualTo(new PushResult.Sent("ExponentPushToken[1]", "t1"));
         assertThat(results.getLast()).isEqualTo(new PushResult.Failed("ExponentPushToken[100]"));
         Recorded first = REQUESTS.getFirst();
         assertThat(first.header("Authorization")).isNull();
