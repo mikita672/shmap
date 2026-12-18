@@ -10,4 +10,7 @@ import java.util.List;
 public interface ExpoPushApi {
     @PostExchange("/--/api/v2/push/send")
     ExpoPushResponse send(@RequestBody List<ExpoPushMessage> messages);
+
+    @PostExchange("/--/api/v2/push/getReceipts")
+    ExpoReceiptsResponse getReceipts(@RequestBody ExpoReceiptsRequest request);
 }

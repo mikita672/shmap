@@ -30,7 +30,7 @@ class PushReceiptQueue {
         double score = sentAt.toEpochMilli();
         Set<TypedTuple<String>> entries = sent.stream()
                 .filter(push -> push.ticketId() != null)
-                .map(push -> TypedTuple.of(push.ticketId() + SEPARATOR + push.token(), score))
+                .map(push -> TypedTuple.of(toEntry(push.ticketId(), push.token()), score))
                 .collect(Collectors.toSet());
         if (entries.isEmpty()) {
             return;
@@ -51,9 +51,23 @@ class PushReceiptQueue {
         return entries.stream().map(PushReceiptQueue::toPendingReceipt).toList();
     }
 
+    void remove(List<PendingReceipt> receipts) {
+        if (receipts.isEmpty()) {
+            return;
+        }
+        Object[] entries = receipts.stream()
+                .map(receipt -> toEntry(receipt.ticketId(), receipt.token()))
+                .toArray();
+        callRedis(() -> redis.opsForZSet().remove(KEY, entries));
+    }
+
     long dropExpired(Instant now) {
         long sentBefore = now.minus(properties.keepFor()).toEpochMilli();
         return callRedis(() -> redis.opsForZSet().removeRangeByScore(KEY, 0, sentBefore));
+    }
+
+    private static String toEntry(String ticketId, String token) {
+        return ticketId + SEPARATOR + token;
     }
 
     private static PendingReceipt toPendingReceipt(TypedTuple<String> entry) {
