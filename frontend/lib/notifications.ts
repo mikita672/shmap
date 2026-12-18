@@ -6,16 +6,21 @@ import { getOpenChatId } from "@/lib/open-chat";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
 
 export const MESSAGES_CHANNEL_ID = "messages";
+export const FRIENDS_CHANNEL_ID = "friends";
 
 const PERMISSION_ASKED_KEY = "notification-permission-asked";
 
-async function ensureMessagesChannel() {
+async function ensureChannels() {
   if (Platform.OS !== "android") {
     return;
   }
   await Notifications.setNotificationChannelAsync(MESSAGES_CHANNEL_ID, {
     name: "Messages",
     importance: Notifications.AndroidImportance.HIGH,
+  });
+  await Notifications.setNotificationChannelAsync(FRIENDS_CHANNEL_ID, {
+    name: "Friends",
+    importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
 
@@ -45,7 +50,7 @@ async function ensurePermission() {
 export async function getExpoPushToken(
   devicePushToken?: Notifications.DevicePushToken,
 ) {
-  await ensureMessagesChannel();
+  await ensureChannels();
   if (!(await ensurePermission())) {
     return null;
   }
