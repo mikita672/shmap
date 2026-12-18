@@ -4,7 +4,7 @@ import { router, useSegments } from "expo-router";
 
 import { useNotificationTap } from "@/hooks/useNotificationTap";
 import { setOpenChatId } from "@/lib/open-chat";
-import { renderHookWithProviders } from "@/test/utils";
+import { createTestQueryClient, renderHookWithProviders } from "@/test/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -28,12 +28,14 @@ type Auth = { isAuthenticated?: boolean; isLoading?: boolean };
 async function renderTap(
   response: Response | null | undefined,
   auth: Auth = {},
+  queryClient = createTestQueryClient(),
 ) {
   jest
     .mocked(Notifications.useLastNotificationResponse)
     .mockReturnValue(response as Response);
   return renderHookWithProviders(() => useNotificationTap(), {
     auth: { isAuthenticated: true, isLoading: false, ...auth },
+    queryClient,
   });
 }
 
@@ -79,6 +81,33 @@ describe("useNotificationTap", () => {
       pathname: "/chat/[chatId]",
       params: { chatId: "51" },
     });
+  });
+
+  it("opens fresh requests from a tapped friend request notification", async () => {
+    jest.mocked(router.canDismiss).mockReturnValue(true);
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(["friend-requests", "incoming"], []);
+
+    await renderTap(
+      tap({ type: "friend.request", requestId: 9 }),
+      {},
+      queryClient,
+    );
+
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(
+      queryClient.getQueryState(["friend-requests", "incoming"])?.isInvalidated,
+    ).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(
+      { pathname: "/friends/hub", params: { tab: "requests" } },
+      { withAnchor: true },
+    );
+    expect(
+      jest.mocked(router.dismissAll).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(router.navigate).mock.invocationCallOrder[0]);
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("does nothing without a tapped notification", async () => {
@@ -143,8 +172,8 @@ describe("useNotificationTap", () => {
   it.each([
     { name: "has no data", data: null },
     {
-      name: "is not about a chat",
-      data: { type: "friend.request", chatId: 50 },
+      name: "has an unknown type",
+      data: { type: "route.finished", chatId: 50 },
     },
     {
       name: "has an invalid chat id",

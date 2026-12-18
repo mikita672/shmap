@@ -103,7 +103,7 @@ export function parsePushData(data: unknown): PushData | null {
   }
 }
 
-export function getPushChatId(data: unknown): number | null {
+function getPushChatId(data: unknown): number | null {
   const push = parsePushData(data);
   return push !== null && "chatId" in push ? push.chatId : null;
 }
