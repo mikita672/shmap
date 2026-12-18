@@ -110,6 +110,37 @@ describe("useNotificationTap", () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it("opens the new friend's fresh profile from a tapped accepted notification", async () => {
+    jest.mocked(router.canDismiss).mockReturnValue(true);
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(["profiles", "ola"], {});
+    queryClient.setQueryData(["friends"], []);
+
+    await renderTap(
+      tap({ type: "friend.accepted", userId: 3, username: "ola" }),
+      {},
+      queryClient,
+    );
+
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(queryClient.getQueryState(["profiles", "ola"])?.isInvalidated).toBe(
+      true,
+    );
+    expect(queryClient.getQueryState(["friends"])?.isInvalidated).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(
+      {
+        pathname: "/friends/profile/[username]",
+        params: { username: "ola" },
+      },
+      { withAnchor: true },
+    );
+    expect(
+      jest.mocked(router.dismissAll).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(router.navigate).mock.invocationCallOrder[0]);
+  });
+
   it("does nothing without a tapped notification", async () => {
     await renderTap(undefined);
 
@@ -178,6 +209,10 @@ describe("useNotificationTap", () => {
     {
       name: "has an invalid chat id",
       data: { type: "chat.message", chatId: "abc" },
+    },
+    {
+      name: "has an invalid username",
+      data: { type: "friend.accepted", username: "a/b" },
     },
   ])("forgets a notification that $name", async ({ data }) => {
     await renderTap(tap(data));

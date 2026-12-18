@@ -3,9 +3,10 @@ import * as Notifications from "expo-notifications";
 import { router, useSegments } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import { refreshFriendRequests } from "@/lib/friend-cache";
+import { refreshFriendRequests, refreshFriendships } from "@/lib/friend-cache";
 import { getOpenChatId } from "@/lib/open-chat";
 import { parsePushData } from "@/lib/notifications";
+import { getProfileHref } from "@/lib/profile-link";
 
 function dismissOpenScreens() {
   if (router.canDismiss()) {
@@ -57,6 +58,11 @@ export function useNotificationTap() {
           { pathname: "/friends/hub", params: { tab: "requests" } },
           { withAnchor: true },
         );
+        return;
+      case "friend.accepted":
+        void refreshFriendships(queryClient);
+        dismissOpenScreens();
+        router.navigate(getProfileHref(push.username), { withAnchor: true });
         return;
     }
   }, [response, isLoading, isAuthenticated, hasLeftIndex, queryClient]);
