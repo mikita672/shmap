@@ -221,6 +221,11 @@ describe("parsePushData", () => {
       { type: "chat.message", chatId: 7, extra: "ignored" },
       { type: "chat.message", chatId: 7 },
     ],
+    [{ type: "friend.request", requestId: 9 }, { type: "friend.request" }],
+    [
+      { type: "friend.accepted", userId: 3, username: "Ola.Nowak" },
+      { type: "friend.accepted", username: "ola.nowak" },
+    ],
   ])("reads %o", (data, expected) => {
     expect(parsePushData(data)).toEqual(expected);
   });
@@ -230,13 +235,15 @@ describe("parsePushData", () => {
     ["undefined", undefined],
     ["a string", "chat.message"],
     ["a number", 7],
-    ["an unknown type", { type: "friend.request", chatId: 7 }],
+    ["an unknown type", { type: "route.finished", chatId: 7 }],
     ["a missing type", { chatId: 7 }],
     ["a missing chat id", { type: "chat.message" }],
     ["a zero chat id", { type: "chat.message", chatId: 0 }],
     ["a negative chat id", { type: "chat.message", chatId: -3 }],
     ["a fractional chat id", { type: "chat.message", chatId: 1.5 }],
     ["a non-numeric chat id", { type: "chat.message", chatId: "abc" }],
+    ["a missing username", { type: "friend.accepted", userId: 3 }],
+    ["an invalid username", { type: "friend.accepted", username: "a/b" }],
   ])("returns null for %s", (_case, data) => {
     expect(parsePushData(data)).toBeNull();
   });

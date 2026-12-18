@@ -1,19 +1,15 @@
-import {
-  useMutation,
-  useQueryClient,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { markFeedStale } from "@/hooks/useFeed";
 import { friendActivityQueryOptions } from "@/hooks/useFriendActivity";
 import { friendsQueryOptions } from "@/hooks/useFriends";
-import { friendSuggestionsQueryOptions } from "@/hooks/useFriendSuggestions";
 import {
   acceptFriendRequest,
   cancelFriendRequest,
   declineFriendRequest,
   sendFriendRequest,
 } from "@/lib/api/friend-requests";
+import { refreshFriendRequests, refreshFriendships } from "@/lib/friend-cache";
 import { AuthErrorCode } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
@@ -32,21 +28,6 @@ async function removeRequest(
   }
 }
 
-function invalidateFriendships(queryClient: QueryClient) {
-  return [
-    queryClient.invalidateQueries({
-      queryKey: friendSuggestionsQueryOptions.queryKey,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: friendsQueryOptions.queryKey,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: friendActivityQueryOptions.queryKey,
-    }),
-    markFeedStale(queryClient),
-  ];
-}
-
 export function useSendFriendRequest() {
   const queryClient = useQueryClient();
 
@@ -63,17 +44,10 @@ export function useSendFriendRequest() {
     onError: (error) => {
       toast.error(getErrorMessage(error, "Couldn't send the request"));
     },
-    onSettled: (result) => {
-      const invalidations = [
-        queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
-        queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
-        queryClient.invalidateQueries({ queryKey: ["profiles"] }),
-      ];
-      if (result?.outcome !== "REQUEST_SENT") {
-        invalidations.push(...invalidateFriendships(queryClient));
-      }
-      return Promise.all(invalidations);
-    },
+    onSettled: (result) =>
+      result?.outcome === "REQUEST_SENT"
+        ? refreshFriendRequests(queryClient)
+        : refreshFriendships(queryClient),
   });
 }
 
@@ -110,19 +84,13 @@ export function useDeclineFriendRequest() {
     onError: (error) => {
       toast.error(getErrorMessage(error, "Couldn't decline the request"));
     },
-    onSettled: (result) => {
-      const invalidations = [
-        queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
-        queryClient.invalidateQueries({ queryKey: ["profiles"] }),
-      ];
-      if (result !== "REMOVED") {
-        invalidations.push(
-          queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
-          ...invalidateFriendships(queryClient),
-        );
-      }
-      return Promise.all(invalidations);
-    },
+    onSettled: (result) =>
+      result === "REMOVED"
+        ? Promise.all([
+            queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
+            queryClient.invalidateQueries({ queryKey: ["profiles"] }),
+          ])
+        : refreshFriendships(queryClient),
   });
 }
 
@@ -135,16 +103,9 @@ export function useCancelFriendRequest() {
     onError: (error) => {
       toast.error(getErrorMessage(error, "Couldn't cancel the request"));
     },
-    onSettled: (result) => {
-      const invalidations = [
-        queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
-        queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
-        queryClient.invalidateQueries({ queryKey: ["profiles"] }),
-      ];
-      if (result !== "REMOVED") {
-        invalidations.push(...invalidateFriendships(queryClient));
-      }
-      return Promise.all(invalidations);
-    },
+    onSettled: (result) =>
+      result === "REMOVED"
+        ? refreshFriendRequests(queryClient)
+        : refreshFriendships(queryClient),
   });
 }

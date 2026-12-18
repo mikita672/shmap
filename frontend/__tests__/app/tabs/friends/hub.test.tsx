@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { notifyManager } from "@tanstack/react-query";
 import { DeviceEventEmitter } from "react-native";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { toast } from "sonner-native";
 
 import FriendsHubScreen from "@/app/(tabs)/friends/hub";
@@ -45,7 +46,19 @@ const piotr = makeFriend({
   }),
 });
 
+function useParamsFromRouter() {
+  const [params, setParams] = useState<Record<string, string>>({});
+  jest.mocked(router.setParams).mockImplementation((next) =>
+    setParams((current) => ({
+      ...current,
+      ...(next as Record<string, string>),
+    })),
+  );
+  return params;
+}
+
 beforeEach(() => {
+  jest.mocked(useLocalSearchParams).mockImplementation(useParamsFromRouter);
   jest.mocked(getFriends).mockResolvedValue(axiosResponse([anna, piotr]));
   jest
     .mocked(getIncomingRequestCount)
