@@ -3,7 +3,7 @@ import * as Notifications from "expo-notifications";
 import { router, useSegments } from "expo-router";
 import { useAuth } from "@/hooks/useAuth";
 import { getOpenChatId } from "@/lib/open-chat";
-import { parsePushData } from "@/lib/notifications";
+import { getPushChatId } from "@/lib/notifications";
 
 export function useNotificationTap() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,8 +27,8 @@ export function useNotificationTap() {
       return;
     }
 
-    const data = parsePushData(response.notification.request.content.data);
-    if (!data || data.chatId === getOpenChatId()) {
+    const chatId = getPushChatId(response.notification.request.content.data);
+    if (chatId === null || chatId === getOpenChatId()) {
       return;
     }
 
@@ -38,7 +38,7 @@ export function useNotificationTap() {
     router.navigate("/chats");
     router.push({
       pathname: "/chat/[chatId]",
-      params: { chatId: String(data.chatId) },
+      params: { chatId: String(chatId) },
     });
   }, [response, isLoading, isAuthenticated, hasLeftIndex]);
 }
