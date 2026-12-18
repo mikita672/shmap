@@ -52,7 +52,7 @@ public class ExpoPushSender implements PushSender {
 
     private static PushResult toResult(String token, ExpoPushResponse.Ticket ticket) {
         if ("ok".equals(ticket.status())) {
-            return new PushResult.Sent(token);
+            return new PushResult.Sent(token, ticket.id());
         }
         String error = ticket.details() == null ? null : ticket.details().error();
         if (DEVICE_NOT_REGISTERED.equals(error)) {
