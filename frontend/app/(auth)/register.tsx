@@ -20,6 +20,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
@@ -306,58 +307,38 @@ export default function RegisterScreen() {
               )}
             </View>
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                testID="register-password"
-                placeholder="Password"
-                value={password}
-                onChangeText={(t) => {
-                  setPassword(t);
-                  setPasswordError(undefined);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "h-14 sm:h-14 rounded-full px-7",
-                  shownPasswordError && "border-destructive border-2",
-                )}
-              />
-              {shownPasswordError && (
-                <Text className="text-destructive text-xs mt-1 px-7">
-                  {shownPasswordError}
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Password"
+              value={password}
+              onChangeText={(t) => {
+                setPassword(t);
+                setPasswordError(undefined);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={shownPasswordError}
+            />
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                testID="register-confirm-password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChangeText={(t) => {
-                  setConfirmPassword(t);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "h-14 sm:h-14 rounded-full px-7",
-                  confirmPasswordMismatch && "border-destructive border-2",
-                )}
-              />
-              {confirmPasswordMismatch && (
-                <Text className="text-destructive text-xs mt-1 px-7">
-                  Passwords do not match
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-confirm-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Confirm password"
+              value={confirmPassword}
+              onChangeText={(t) => {
+                setConfirmPassword(t);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={
+                confirmPasswordMismatch ? "Passwords do not match" : undefined
+              }
+            />
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button

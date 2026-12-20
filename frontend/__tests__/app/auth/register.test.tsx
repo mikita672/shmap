@@ -60,10 +60,12 @@ function deferred<T>() {
 
 const input = (placeholder: string) => screen.getByPlaceholderText(placeholder);
 
-/** Buttons in screen order: back, Register, Google (logo only), Log In link. */
+/** Found by testID, because the Google button has no text and Register loses its text while sending. */
 function buttons() {
-  const [back, register, google, logIn] = screen.getAllByRole("button");
-  return { back, register, google, logIn };
+  return {
+    register: screen.getByTestId("register-submit"),
+    google: screen.getByTestId("register-google"),
+  };
 }
 
 interface FormValues {
