@@ -22,7 +22,6 @@ import {
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, signOut } = useAuth();
-  const backButtonTop = Math.max(insets.top + 8, 48);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -93,12 +92,16 @@ export default function ChangePasswordScreen() {
 
   return (
     <View testID="screen-change-password" className="flex-1 bg-background">
+      <View
+        className="flex-row px-6 pb-1"
+        style={{ paddingTop: Math.max(insets.top + 8, 48) }}
+      >
+        <BackButton testID="change-password-back" className="relative" />
+      </View>
+
       <FormScrollView
         contentContainerClassName="justify-center px-6"
-        contentContainerStyle={{
-          paddingTop: backButtonTop + 56,
-          paddingBottom: insets.bottom + 24,
-        }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
         <View className="items-center mb-16">
           <Text className="text-heading text-4xl leading-[44px] tracking-[0.5px] text-center">
@@ -184,12 +187,6 @@ export default function ChangePasswordScreen() {
           </Button>
         </View>
       </FormScrollView>
-
-      <BackButton
-        testID="change-password-back"
-        className="absolute left-6"
-        style={{ top: backButtonTop }}
-      />
     </View>
   );
 }
