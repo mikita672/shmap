@@ -20,6 +20,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
@@ -216,12 +217,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.firstname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.firstname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.firstname}
                   </Text>
                 )}
@@ -241,12 +242,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.lastname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.lastname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.lastname}
                   </Text>
                 )}
@@ -268,12 +269,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.username && "border-destructive border-2",
                 )}
               />
               {fieldErrors.username && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.username}
                 </Text>
               )}
@@ -295,74 +296,55 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.email && "border-destructive border-2",
                 )}
               />
               {fieldErrors.email && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.email}
                 </Text>
               )}
             </View>
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                testID="register-password"
-                placeholder="Password"
-                value={password}
-                onChangeText={(t) => {
-                  setPassword(t);
-                  setPasswordError(undefined);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "rounded-full h-[60px]",
-                  shownPasswordError && "border-destructive border-2",
-                )}
-              />
-              {shownPasswordError && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
-                  {shownPasswordError}
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Password"
+              value={password}
+              onChangeText={(t) => {
+                setPassword(t);
+                setPasswordError(undefined);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={shownPasswordError}
+            />
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                testID="register-confirm-password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChangeText={(t) => {
-                  setConfirmPassword(t);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "rounded-full h-[60px]",
-                  confirmPasswordMismatch && "border-destructive border-2",
-                )}
-              />
-              {confirmPasswordMismatch && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
-                  Passwords do not match
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-confirm-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Confirm password"
+              value={confirmPassword}
+              onChangeText={(t) => {
+                setConfirmPassword(t);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={
+                confirmPasswordMismatch ? "Passwords do not match" : undefined
+              }
+            />
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
                 testID="register-submit"
-                className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                size="xl"
+                className="flex-1 bg-primary active:bg-primary/80"
                 onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
               >
@@ -376,7 +358,8 @@ export default function RegisterScreen() {
               </Button>
               <Button
                 testID="register-google"
-                className="bg-secondary active:bg-secondary/80 rounded-full h-[60px] w-[60px] justify-center items-center"
+                size="icon-xl"
+                className="bg-secondary active:bg-secondary/80"
                 onPress={handleGoogleSignIn}
                 disabled={isDisabled}
               >
