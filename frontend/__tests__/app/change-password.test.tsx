@@ -19,7 +19,7 @@ jest.mock("@/lib/api/users");
 
 const current = () => screen.getByPlaceholderText("Current password");
 const next = () => screen.getByPlaceholderText("New password");
-const confirm = () => screen.getByPlaceholderText("Confirm new password");
+const confirm = () => screen.getByPlaceholderText("Confirm password");
 const updateButton = () =>
   screen.getByRole("button", { name: /Update password|Updating…/ });
 
@@ -159,7 +159,7 @@ describe("ChangePasswordScreen", () => {
 
     await fireEvent(next(), "submitEditing");
     expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "Confirm new password",
+      "Confirm password",
     );
   });
 

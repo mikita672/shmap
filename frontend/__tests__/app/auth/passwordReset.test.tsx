@@ -70,7 +70,7 @@ async function fillPasswords(password: string, confirm = password) {
     password,
   );
   await fireEvent.changeText(
-    screen.getByPlaceholderText("Confirm new password"),
+    screen.getByPlaceholderText("Confirm password"),
     confirm,
   );
 }
@@ -513,9 +513,7 @@ describe("PasswordResetScreen new password step", () => {
       expect(within(reset).queryByText("Reset password")).not.toBeOnTheScreen(),
     );
     expect(reset).toBeDisabled();
-    expect(
-      screen.getByPlaceholderText("Confirm new password"),
-    ).not.toBeEnabled();
+    expect(screen.getByPlaceholderText("Confirm password")).not.toBeEnabled();
 
     await act(async () => request.resolve(OK));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
@@ -556,7 +554,7 @@ describe("PasswordResetScreen new password step", () => {
     expect(await screen.findByText("Password is too weak")).toBeOnTheScreen();
 
     await fireEvent.changeText(
-      screen.getByPlaceholderText("Confirm new password"),
+      screen.getByPlaceholderText("Confirm password"),
       "new-secret-",
     );
 

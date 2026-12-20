@@ -145,7 +145,7 @@ export default function ChangePasswordScreen() {
           <PasswordInput
             ref={confirmPasswordRef}
             testID="change-password-confirm"
-            placeholder="Confirm new password"
+            placeholder="Confirm password"
             autoComplete="new-password"
             value={confirmPassword}
             onChangeText={setConfirmPassword}

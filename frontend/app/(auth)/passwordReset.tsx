@@ -353,7 +353,7 @@ export default function PasswordResetScreen() {
                 <PasswordInput
                   testID="reset-confirm-password"
                   textContentType="newPassword"
-                  placeholder="Confirm new password"
+                  placeholder="Confirm password"
                   value={confirmPassword}
                   onChangeText={(text) => {
                     setConfirmPassword(text);
