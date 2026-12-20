@@ -1,8 +1,11 @@
 import { useEffect } from "react";
+import { View } from "react-native";
 import { router, Stack } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AuthLayout() {
+  const insets = useSafeAreaInsets();
   const { pendingRedirect, clearPendingRedirect } = useAuth();
 
   useEffect(() => {
@@ -12,10 +15,17 @@ export default function AuthLayout() {
   }, [pendingRedirect, clearPendingRedirect]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="login" />
-      <Stack.Screen name="register" />
-      <Stack.Screen name="passwordReset" />
-    </Stack>
+    <View className="flex-1">
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+        <Stack.Screen name="passwordReset" />
+      </Stack>
+      <View
+        pointerEvents="none"
+        className="absolute inset-x-0 top-0 bg-background"
+        style={{ height: insets.top }}
+      />
+    </View>
   );
 }
