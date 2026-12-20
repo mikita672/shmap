@@ -281,9 +281,8 @@ describe("ChangePasswordScreen", () => {
 
     // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView with its props.
     const [formScrollView] = screen.container.queryAll(
-      (node) => node.props.mode === "layout",
+      (node) => node.props.bottomOffset === 100,
     );
-    expect(formScrollView).toHaveProp("bottomOffset", 24);
     expect(formScrollView).toContainElement(current());
   });
 });

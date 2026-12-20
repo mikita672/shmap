@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { KeyboardAwareScrollView } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
-const GAP_ABOVE_KEYBOARD = 24;
+const SPACE_BELOW_FOCUSED_FIELD = 100;
 
 export type FormScrollViewProps = ComponentProps<
   typeof KeyboardAwareScrollView
@@ -14,8 +14,7 @@ export function FormScrollView({
 }: FormScrollViewProps) {
   return (
     <KeyboardAwareScrollView
-      mode="layout"
-      bottomOffset={GAP_ABOVE_KEYBOARD}
+      bottomOffset={SPACE_BELOW_FOCUSED_FIELD}
       keyboardShouldPersistTaps="handled"
       contentContainerClassName={cn("flex-grow", contentContainerClassName)}
       {...props}
