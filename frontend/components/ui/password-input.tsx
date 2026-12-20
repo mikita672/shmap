@@ -10,17 +10,20 @@ type PasswordInputProps = Omit<
   "secureTextEntry"
 > & {
   error?: string;
+  invalid?: boolean;
   containerClassName?: string;
 };
 
 function PasswordInput({
   error,
+  invalid = false,
   className,
   containerClassName,
   testID,
   ...props
 }: PasswordInputProps) {
   const [isVisible, setIsVisible] = React.useState(false);
+  const isInvalid = invalid || Boolean(error);
 
   return (
     <View className={cn("w-full gap-1.5", containerClassName)}>
@@ -30,10 +33,10 @@ function PasswordInput({
           autoCapitalize="none"
           autoCorrect={false}
           testID={testID}
-          aria-invalid={Boolean(error)}
+          aria-invalid={isInvalid}
           className={cn(
             "h-14 rounded-full pl-7 pr-14 sm:h-14",
-            error && "border-destructive border-2",
+            isInvalid && "border-destructive border-2",
             className,
           )}
           {...props}
