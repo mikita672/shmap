@@ -216,12 +216,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.firstname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.firstname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.firstname}
                   </Text>
                 )}
@@ -241,12 +241,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.lastname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.lastname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.lastname}
                   </Text>
                 )}
@@ -268,12 +268,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.username && "border-destructive border-2",
                 )}
               />
               {fieldErrors.username && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.username}
                 </Text>
               )}
@@ -295,12 +295,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.email && "border-destructive border-2",
                 )}
               />
               {fieldErrors.email && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.email}
                 </Text>
               )}
@@ -322,12 +322,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   shownPasswordError && "border-destructive border-2",
                 )}
               />
               {shownPasswordError && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {shownPasswordError}
                 </Text>
               )}
@@ -348,12 +348,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   confirmPasswordMismatch && "border-destructive border-2",
                 )}
               />
               {confirmPasswordMismatch && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   Passwords do not match
                 </Text>
               )}
@@ -362,7 +362,8 @@ export default function RegisterScreen() {
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
                 testID="register-submit"
-                className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                size="xl"
+                className="flex-1 bg-primary active:bg-primary/80"
                 onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
               >
@@ -376,7 +377,8 @@ export default function RegisterScreen() {
               </Button>
               <Button
                 testID="register-google"
-                className="bg-secondary active:bg-secondary/80 rounded-full h-[60px] w-[60px] justify-center items-center"
+                size="icon-xl"
+                className="bg-secondary active:bg-secondary/80"
                 onPress={handleGoogleSignIn}
                 disabled={isDisabled}
               >
