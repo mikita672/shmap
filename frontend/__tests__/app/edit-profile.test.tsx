@@ -338,18 +338,15 @@ describe("EditProfileScreen form", () => {
     expect(router.back).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { os: "ios", behavior: "padding" },
-    { os: "android", behavior: "height" },
-  ] as const)(
-    "avoids the keyboard with $behavior on $os",
-    async ({ os, behavior }) => {
+  it.each(["ios", "android"] as const)(
+    "avoids the keyboard with padding on %s",
+    async (os) => {
       jest.replaceProperty(Platform, "OS", os);
 
       await renderForm();
 
       // The form's top element is the KeyboardAvoidingView.
-      expect(screen.root).toHaveProp("behavior", behavior);
+      expect(screen.root).toHaveProp("behavior", "padding");
     },
   );
 });

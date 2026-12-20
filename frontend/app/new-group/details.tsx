@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, Platform, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerRow } from "@/components/chats/picker-row";
@@ -56,7 +56,7 @@ export default function NewGroupDetailsScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior="padding"
       className="flex-1 bg-background"
       testID="screen-new-group-details"
     >

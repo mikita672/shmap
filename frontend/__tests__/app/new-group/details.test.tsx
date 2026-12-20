@@ -157,13 +157,13 @@ describe("NewGroupDetailsScreen", () => {
     ).toBeOnTheScreen();
   });
 
-  it.each([
-    ["ios", "padding"],
-    ["android", "height"],
-  ] as const)("avoids the keyboard on %s with %s", async (os, behavior) => {
-    jest.replaceProperty(Platform, "OS", os);
-    await renderWithProviders(<NewGroupDetailsScreen />);
+  it.each(["ios", "android"] as const)(
+    "avoids the keyboard with padding on %s",
+    async (os) => {
+      jest.replaceProperty(Platform, "OS", os);
+      await renderWithProviders(<NewGroupDetailsScreen />);
 
-    expect(keyboardAvoidingView()).toHaveProp("behavior", behavior);
-  });
+      expect(keyboardAvoidingView()).toHaveProp("behavior", "padding");
+    },
+  );
 });
