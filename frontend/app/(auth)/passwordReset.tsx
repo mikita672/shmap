@@ -241,19 +241,20 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-7",
                     apiError?.fieldErrors?.email &&
                       "border-destructive border-2",
                   )}
                 />
                 {apiError?.fieldErrors?.email && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-7">
                     {apiError.fieldErrors.email}
                   </Text>
                 )}
                 <Button
                   testID="reset-send-code"
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={!normalizedEmail || isPending}
                   onPress={() =>
                     forgotMutation.mutate(
@@ -287,7 +288,7 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending && !isMaxAttempts}
                   className={cn(
-                    "rounded-full h-[60px] text-center text-xl tracking-widest",
+                    "h-14 sm:h-14 rounded-full text-center text-xl tracking-widest",
                     (isInvalidOtp || apiError?.fieldErrors?.otp) &&
                       "border-destructive border-2",
                   )}
@@ -301,7 +302,8 @@ export default function PasswordResetScreen() {
                 )}
                 <Button
                   testID="reset-verify"
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
                   onPress={() =>
                     verifyMutation.mutate(
@@ -355,12 +357,12 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending}
                   className={cn(
-                    "mb-4 rounded-full h-[60px]",
+                    "mb-4 h-14 sm:h-14 rounded-full px-7",
                     shownPasswordError && "border-destructive border-2",
                   )}
                 />
                 {shownPasswordError && (
-                  <Text className="text-destructive text-xs -mt-3 mb-3 ml-4">
+                  <Text className="text-destructive text-xs -mt-3 mb-3 px-7">
                     {shownPasswordError}
                   </Text>
                 )}
@@ -376,18 +378,19 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-7",
                     passwordsMismatch && "border-destructive border-2",
                   )}
                 />
                 {passwordsMismatch && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-7">
                     Passwords do not match
                   </Text>
                 )}
                 <Button
                   testID="reset-submit"
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={
                     !normalizedEmail ||
                     !newPassword ||
