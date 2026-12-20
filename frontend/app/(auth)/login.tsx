@@ -20,6 +20,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loginUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/utils/error";
@@ -188,29 +189,18 @@ export default function LoginScreen() {
               )}
             </View>
 
-            <View className="w-full mb-4">
-              <Input
-                testID="login-password"
-                keyboardType="default"
-                textContentType="password"
-                secureTextEntry
-                autoComplete="password"
-                placeholder="Password"
-                value={password}
-                onChangeText={handlePasswordChange}
-                editable={!isPending}
-                className={cn(
-                  "h-14 sm:h-14 rounded-full px-7",
-                  (isInvalidCredentials || passwordFieldError) &&
-                    "border-destructive border-2",
-                )}
-              />
-              {passwordFieldError && (
-                <Text className="text-destructive text-xs mt-1 px-7">
-                  {passwordFieldError}
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="login-password"
+              containerClassName="mb-4"
+              textContentType="password"
+              autoComplete="password"
+              placeholder="Password"
+              value={password}
+              onChangeText={handlePasswordChange}
+              editable={!isPending}
+              invalid={isInvalidCredentials}
+              error={passwordFieldError}
+            />
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
