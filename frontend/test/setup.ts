@@ -26,9 +26,10 @@ jest.mock(
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
-jest.mock("react-native-keyboard-controller", () =>
-  require("react-native-keyboard-controller/jest"),
-);
+jest.mock("react-native-keyboard-controller", () => ({
+  ...require("react-native-keyboard-controller/jest"),
+  ...require("./mocks/keyboard-controller"),
+}));
 jest.mock("@gorhom/bottom-sheet", () => require("@gorhom/bottom-sheet/mock"));
 
 // Local mocks for native libraries that ship none (see test/mocks/*).

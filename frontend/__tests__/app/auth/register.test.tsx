@@ -1,5 +1,4 @@
 import React from "react";
-import { Platform } from "react-native";
 import {
   act,
   fireEvent,
@@ -320,20 +319,17 @@ describe("RegisterScreen form", () => {
     expect(router.push).toHaveBeenCalledWith("/login");
   });
 
-  it.each([
-    { os: "ios", behavior: "padding" },
-    { os: "android", behavior: "height" },
-  ] as const)(
-    "avoids the keyboard with $behavior on $os",
-    async ({ os, behavior }) => {
-      jest.replaceProperty(Platform, "OS", os);
+  it("puts the form in a keyboard-aware scroll view", async () => {
+    await renderWithProviders(<RegisterScreen />);
 
-      const view = await renderWithProviders(<RegisterScreen />);
-
-      // The screen's top element is the KeyboardAvoidingView.
-      expect(view.root).toHaveProp("behavior", behavior);
-    },
-  );
+    // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView with its props.
+    const [formScrollView] = screen.container.queryAll(
+      (node) => node.props.bottomOffset === 100,
+    );
+    expect(formScrollView).toContainElement(
+      screen.getByTestId("register-confirm-password"),
+    );
+  });
 });
 
 describe("RegisterScreen Google sign-up", () => {

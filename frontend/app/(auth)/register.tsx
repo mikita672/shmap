@@ -5,10 +5,7 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
-  ScrollView,
 } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
@@ -20,6 +17,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
 import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
@@ -178,20 +176,13 @@ export default function RegisterScreen() {
   const isDisabled = registerMutation.isPending || isGooglePending;
 
   return (
-    <KeyboardAvoidingView
-      testID="screen-register"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-      >
+    <View testID="screen-register" className="flex-1 bg-background">
+      <FormScrollView>
         <TouchableWithoutFeedback
           testID="register-dismiss-keyboard"
           onPress={Keyboard.dismiss}
         >
-          <View className="flex-1 justify-center items-center bg-background p-6">
+          <View className="flex-1 justify-center items-center p-6">
             <BackButton testID="register-back" />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
@@ -393,7 +384,7 @@ export default function RegisterScreen() {
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }

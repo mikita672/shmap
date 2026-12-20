@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform, TextInput } from "react-native";
+import { TextInput } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -19,7 +19,7 @@ jest.mock("@/lib/api/users");
 
 const current = () => screen.getByPlaceholderText("Current password");
 const next = () => screen.getByPlaceholderText("New password");
-const confirm = () => screen.getByPlaceholderText("Confirm new password");
+const confirm = () => screen.getByPlaceholderText("Confirm password");
 const updateButton = () =>
   screen.getByRole("button", { name: /Update password|Updating…/ });
 
@@ -159,7 +159,7 @@ describe("ChangePasswordScreen", () => {
 
     await fireEvent(next(), "submitEditing");
     expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "Confirm new password",
+      "Confirm password",
     );
   });
 
@@ -276,18 +276,13 @@ describe("ChangePasswordScreen", () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    { os: "ios", behavior: "padding" },
-    { os: "android", behavior: "height" },
-  ] as const)(
-    "avoids the keyboard with $behavior on $os",
-    async ({ os, behavior }) => {
-      jest.replaceProperty(Platform, "OS", os);
+  it("puts the form in a keyboard-aware scroll view", async () => {
+    await renderWithProviders(<ChangePasswordScreen />);
 
-      await renderWithProviders(<ChangePasswordScreen />);
-
-      // The screen's top element is the KeyboardAvoidingView.
-      expect(screen.root).toHaveProp("behavior", behavior);
-    },
-  );
+    // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView with its props.
+    const [formScrollView] = screen.container.queryAll(
+      (node) => node.props.bottomOffset === 100,
+    );
+    expect(formScrollView).toContainElement(current());
+  });
 });
