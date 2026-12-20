@@ -15,6 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { BackButton } from "@/components/ui/back-button";
 import { forgotPassword, verifyOtp, resetPassword } from "@/lib/api/auth";
 import { extractApiError } from "@/lib/utils/error";
@@ -344,10 +345,10 @@ export default function PasswordResetScreen() {
 
             {step === "newPassword" && (
               <View className="w-full">
-                <Input
-                  textContentType="newPassword"
-                  secureTextEntry
+                <PasswordInput
                   testID="reset-new-password"
+                  containerClassName="mb-4"
+                  textContentType="newPassword"
                   placeholder="New password"
                   value={newPassword}
                   onChangeText={(text) => {
@@ -356,20 +357,11 @@ export default function PasswordResetScreen() {
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
-                  className={cn(
-                    "mb-4 h-14 sm:h-14 rounded-full px-7",
-                    shownPasswordError && "border-destructive border-2",
-                  )}
+                  error={shownPasswordError}
                 />
-                {shownPasswordError && (
-                  <Text className="text-destructive text-xs -mt-3 mb-3 px-7">
-                    {shownPasswordError}
-                  </Text>
-                )}
-                <Input
-                  textContentType="newPassword"
-                  secureTextEntry
+                <PasswordInput
                   testID="reset-confirm-password"
+                  textContentType="newPassword"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChangeText={(text) => {
@@ -377,16 +369,10 @@ export default function PasswordResetScreen() {
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
-                  className={cn(
-                    "h-14 sm:h-14 rounded-full px-7",
-                    passwordsMismatch && "border-destructive border-2",
-                  )}
+                  error={
+                    passwordsMismatch ? "Passwords do not match" : undefined
+                  }
                 />
-                {passwordsMismatch && (
-                  <Text className="text-destructive text-xs mt-1 px-7">
-                    Passwords do not match
-                  </Text>
-                )}
                 <Button
                   testID="reset-submit"
                   size="xl"
