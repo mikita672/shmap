@@ -24,6 +24,7 @@ function PasswordInput({
 }: PasswordInputProps) {
   const [isVisible, setIsVisible] = React.useState(false);
   const isInvalid = invalid || Boolean(error);
+  const isLocked = props.editable === false;
 
   return (
     <View className={cn("w-full gap-1.5", containerClassName)}>
@@ -44,10 +45,14 @@ function PasswordInput({
         <Pressable
           testID={testID ? `${testID}-toggle` : undefined}
           onPress={() => setIsVisible((visible) => !visible)}
+          disabled={isLocked}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={isVisible ? "Hide password" : "Show password"}
-          className="absolute right-4 active:opacity-60"
+          className={cn(
+            "absolute right-4 active:opacity-60",
+            isLocked && "opacity-50",
+          )}
         >
           <MaterialIcons
             name={isVisible ? "visibility-off" : "visibility"}
