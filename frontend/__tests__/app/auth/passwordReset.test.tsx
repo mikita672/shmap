@@ -1,5 +1,5 @@
 import React from "react";
-import { BackHandler, DeviceEventEmitter, Platform } from "react-native";
+import { BackHandler, DeviceEventEmitter } from "react-native";
 import {
   act,
   fireEvent,
@@ -189,20 +189,15 @@ describe("PasswordResetScreen email step", () => {
     expect(screen.getByText(EMAIL_PROMPT)).toBeOnTheScreen();
   });
 
-  it.each([
-    { os: "ios", behavior: "padding" },
-    { os: "android", behavior: "height" },
-  ] as const)(
-    "avoids the keyboard with $behavior on $os",
-    async ({ os, behavior }) => {
-      jest.replaceProperty(Platform, "OS", os);
+  it("puts the form in a keyboard-aware scroll view", async () => {
+    await renderWithProviders(<PasswordResetScreen />);
 
-      const view = await renderWithProviders(<PasswordResetScreen />);
-
-      // The screen's top element is the KeyboardAvoidingView.
-      expect(view.root).toHaveProp("behavior", behavior);
-    },
-  );
+    // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView with its props.
+    const [formScrollView] = screen.container.queryAll(
+      (node) => node.props.bottomOffset === 100,
+    );
+    expect(formScrollView).toContainElement(screen.getByTestId("reset-email"));
+  });
 });
 
 describe("PasswordResetScreen code step", () => {

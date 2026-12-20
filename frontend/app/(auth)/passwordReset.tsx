@@ -6,15 +6,13 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
-  ScrollView,
 } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { router, useFocusEffect } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
 import { PasswordInput } from "@/components/ui/password-input";
 import { BackButton } from "@/components/ui/back-button";
 import { forgotPassword, verifyOtp, resetPassword } from "@/lib/api/auth";
@@ -155,20 +153,13 @@ export default function PasswordResetScreen() {
   );
 
   return (
-    <KeyboardAvoidingView
-      testID="screen-password-reset"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-      >
+    <View testID="screen-password-reset" className="flex-1 bg-background">
+      <FormScrollView>
         <TouchableWithoutFeedback
           testID="reset-dismiss-keyboard"
           onPress={Keyboard.dismiss}
         >
-          <View className="flex-1 justify-center items-center bg-background p-6">
+          <View className="flex-1 justify-center items-center p-6">
             <BackButton testID="reset-back" onPress={handleBack} />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
@@ -398,7 +389,7 @@ export default function PasswordResetScreen() {
             )}
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }
