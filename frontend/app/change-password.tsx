@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { Platform, ScrollView, View, type TextInput } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
+import { View, type TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -8,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/useAuth";
@@ -92,18 +92,13 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      testID="screen-change-password"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-background"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow justify-center px-6"
+    <View testID="screen-change-password" className="flex-1 bg-background">
+      <FormScrollView
+        contentContainerClassName="justify-center px-6"
         contentContainerStyle={{
           paddingTop: backButtonTop + 56,
           paddingBottom: insets.bottom + 24,
         }}
-        keyboardShouldPersistTaps="handled"
       >
         <View className="items-center mb-16">
           <Text className="text-heading text-4xl leading-[44px] tracking-[0.5px] text-center">
@@ -188,13 +183,13 @@ export default function ChangePasswordScreen() {
             </Text>
           </Button>
         </View>
-      </ScrollView>
+      </FormScrollView>
 
       <BackButton
         testID="change-password-back"
         className="absolute left-6"
         style={{ top: backButtonTop }}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
