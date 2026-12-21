@@ -138,13 +138,13 @@
 
     /* Primary action (CTA buttons) — Russet */
     --primary: 22.74 65.52% 28.43%;
-    /* Text on primary button — Laurel Green */
-    --primary-foreground: 74 22% 62%;
+    /* Text on primary button — Light Laurel, 4.6:1 on Russet */
+    --primary-foreground: 74 22% 70%;
 
-    /* Secondary elements (Google button, body text) — Laurel Green */
-    --secondary: 74 22% 62%;
-    /* Text on secondary button — Russet */
-    --secondary-foreground: 22.74 65.52% 28.43%;
+    /* Secondary elements (Google button, body text) — Light Laurel */
+    --secondary: 74 22% 70%;
+    /* Text on secondary button — Dark Russet */
+    --secondary-foreground: 22.74 65.52% 18%;
 
     /* Logo / wordmark — Alloy Orange */
     --brand: 25.82 72.69% 44.51%;
@@ -163,8 +163,8 @@
     --accent-foreground: 74 22% 62%;
 
     --muted: 93 15% 18%;
-    /* Muted text — Laurel Green */
-    --muted-foreground: 74 22% 62%;
+    /* Muted text — Light Laurel */
+    --muted-foreground: 74 22% 70%;
 
     /* Error / danger states */
     --destructive: 0 72% 55%; /* Slightly lighter red for dark bg */
@@ -225,11 +225,11 @@
     /* Chat bubbles */
     --bubble-in: 22.74 65.52% 28.43%; /* Russet */
     --bubble-in-foreground: 43 81% 88%; /* Lemon Meringue */
-    --bubble-in-muted: 74 22% 62%; /* Laurel Green — time */
+    --bubble-in-muted: 74 22% 70%; /* Light Laurel — time */
     --bubble-out: 30 34% 58%; /* Camel */
     --bubble-out-foreground: 22.74 65.52% 12%; /* Deep Russet */
     --bubble-out-muted: 22.74 65.52% 18%; /* Dark Russet — time */
-    --bubble-sender: 74 22% 62%; /* Laurel Green — sender name */
+    --bubble-sender: 74 22% 70%; /* Light Laurel — sender name */
     --map-pin: 25.82 72.69% 44.51%; /* Alloy Orange #C4661F — pin on map previews */
     --map-pin-foreground: 52 93% 93%; /* Cornsilk #FEFAE0 — number and ring on route pins */
     --picker-ring: 74 22% 62%; /* Laurel Green #A9B388 — picker checkbox ring */
