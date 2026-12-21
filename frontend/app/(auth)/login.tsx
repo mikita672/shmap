@@ -209,9 +209,9 @@ export default function LoginScreen() {
                 disabled={isPending || !normalizedEmail || !password}
               >
                 {loginMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator className="text-primary-foreground" />
                 ) : (
-                  <Text className="text-secondary font-semibold text-lg">
+                  <Text className="text-primary-foreground font-semibold text-lg">
                     Log In
                   </Text>
                 )}
@@ -224,7 +224,7 @@ export default function LoginScreen() {
                 className="bg-secondary active:bg-secondary/80"
               >
                 {isGooglePending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator className="text-secondary-foreground" />
                 ) : (
                   <Image
                     source={require("@/assets/images/google-logo.png")}

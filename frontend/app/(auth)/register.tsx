@@ -340,9 +340,9 @@ export default function RegisterScreen() {
                 disabled={isDisabled || !canSubmit}
               >
                 {registerMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator className="text-primary-foreground" />
                 ) : (
-                  <Text className="text-secondary font-semibold text-lg">
+                  <Text className="text-primary-foreground font-semibold text-lg">
                     Register
                   </Text>
                 )}
@@ -355,7 +355,7 @@ export default function RegisterScreen() {
                 disabled={isDisabled}
               >
                 {isGooglePending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator className="text-secondary-foreground" />
                 ) : (
                   <Image
                     source={require("@/assets/images/google-logo.png")}

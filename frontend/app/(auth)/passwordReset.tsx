@@ -255,9 +255,9 @@ export default function PasswordResetScreen() {
                   }
                 >
                   {forgotMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Send code
                     </Text>
                   )}
@@ -304,9 +304,9 @@ export default function PasswordResetScreen() {
                   }
                 >
                   {verifyMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Verify
                     </Text>
                   )}
@@ -377,9 +377,9 @@ export default function PasswordResetScreen() {
                   onPress={handleResetPassword}
                 >
                   {resetMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Reset password
                     </Text>
                   )}
