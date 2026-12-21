@@ -4,6 +4,7 @@ import { renderHookWithProviders } from "@/test/utils";
 const RUSSET = "hsl(22.74, 65.52%, 28.43%)";
 const LEMON_MERINGUE = "hsl(43, 81%, 88%)";
 const CAMEL = "hsl(30, 34%, 58%)";
+const LIGHT_CAMEL = "hsl(30, 34%, 75%)";
 
 describe("useTabColors", () => {
   it("uses the default light palette when no tone is given", async () => {
@@ -37,7 +38,7 @@ describe("useTabColors", () => {
       iconActive: RUSSET,
       bubble: CAMEL,
       label: "hsl(52, 93%, 93%)",
-      labelActive: RUSSET,
+      labelActive: CAMEL,
     });
   });
 
@@ -71,11 +72,11 @@ describe("useTabColors", () => {
     expect(result.current).toEqual({
       background: RUSSET,
       border: RUSSET,
-      icon: CAMEL,
+      icon: LIGHT_CAMEL,
       iconActive: RUSSET,
       bubble: CAMEL,
-      label: CAMEL,
-      labelActive: CAMEL,
+      label: LIGHT_CAMEL,
+      labelActive: LIGHT_CAMEL,
     });
   });
 

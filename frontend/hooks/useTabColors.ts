@@ -35,16 +35,16 @@ const TAB_COLORS = {
       iconActive: "hsl(22.74, 65.52%, 28.43%)", // --tab-icon-active: Russet #783D19
       bubble: "hsl(30, 34%, 58%)", // --tab-bubble: Camel
       label: "hsl(52, 93%, 93%)", // Cornsilk
-      labelActive: "hsl(22.74, 65.52%, 28.43%)", // Russet
+      labelActive: "hsl(30, 34%, 58%)", // Camel
     },
     contrast: {
       background: "hsl(22.74, 65.52%, 28.43%)", // Russet #783D19
       border: "hsl(22.74, 65.52%, 28.43%)", // same as the bar
-      icon: "hsl(30, 34%, 58%)", // Camel #B99470
+      icon: "hsl(30, 34%, 75%)", // Light Camel #D5BFAA
       iconActive: "hsl(22.74, 65.52%, 28.43%)", // Russet #783D19
       bubble: "hsl(30, 34%, 58%)", // Camel #B99470
-      label: "hsl(30, 34%, 58%)", // Camel
-      labelActive: "hsl(30, 34%, 58%)", // Camel
+      label: "hsl(30, 34%, 75%)", // Light Camel
+      labelActive: "hsl(30, 34%, 75%)", // Light Camel
     },
   },
 };
