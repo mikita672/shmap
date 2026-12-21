@@ -70,7 +70,7 @@ describe("PasswordInput", () => {
 
     const input = screen.getByPlaceholderText("Password");
     expect(input).toHaveProp("aria-invalid", true);
-    expect(input.props.className).toContain("border-destructive");
+    expect(input.props.className).toContain("border-error");
     expect(screen.getByText("Password is too short")).toHaveProp(
       "accessibilityLiveRegion",
       "polite",
@@ -88,7 +88,7 @@ describe("PasswordInput", () => {
 
     const input = screen.getByPlaceholderText("Password");
     expect(input).toHaveProp("aria-invalid", false);
-    expect(input.props.className).not.toContain("border-destructive");
+    expect(input.props.className).not.toContain("border-error");
     // The only text left is the visibility icon glyph.
     expect(screen.queryAllByText(/./)).toEqual([
       screen.getByText(materialGlyph("visibility")),

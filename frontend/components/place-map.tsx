@@ -335,7 +335,7 @@ export function PlaceMap({
               <Ionicons
                 name="location-sharp"
                 size={36}
-                className="text-destructive"
+                className="text-map-selected-pin"
               />
             </View>
           </ViewAnnotation>

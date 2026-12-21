@@ -170,11 +170,11 @@ export default function LoginScreen() {
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
                   (isInvalidCredentials || emailFieldError) &&
-                    "border-destructive border-2",
+                    "border-error border-2",
                 )}
               />
               {emailFieldError && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {emailFieldError}
                 </Text>
               )}

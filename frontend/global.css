@@ -49,6 +49,7 @@
     /* Error / danger states */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
+    --error: 0 72% 28%; /* Dark red — error text and field borders on the page */
 
     /* Subtle UI chrome */
     --border: 74 22% 45%; /* Slightly darker Laurel */
@@ -112,6 +113,7 @@
     --bubble-sender: 25.82 72.69% 44.51%; /* Alloy Orange — sender name */
     --map-pin: 25.82 72.69% 44.51%; /* Alloy Orange #C4661F — pin on map previews */
     --map-pin-foreground: 52 93% 93%; /* Cornsilk #FEFAE0 — number and ring on route pins */
+    --map-selected-pin: 0 72% 51%; /* Red — selected place on the map */
     --picker-ring: 30 34% 58%; /* Camel #B99470 — picker checkbox ring */
 
     /* Routes */
@@ -167,8 +169,9 @@
     --muted-foreground: 74 22% 70%;
 
     /* Error / danger states */
-    --destructive: 0 72% 55%; /* Slightly lighter red for dark bg */
+    --destructive: 4 50% 40%; /* Muted red — button fill, white text 7:1 */
     --destructive-foreground: 0 0% 100%;
+    --error: 0 85% 72%; /* Light red — error text and field borders on the page */
 
     /* Subtle UI chrome */
     --border: 93 15% 50%; /* Mid-olive — subtle border on dark bg */
@@ -232,6 +235,7 @@
     --bubble-sender: 74 22% 70%; /* Light Laurel — sender name */
     --map-pin: 25.82 72.69% 44.51%; /* Alloy Orange #C4661F — pin on map previews */
     --map-pin-foreground: 52 93% 93%; /* Cornsilk #FEFAE0 — number and ring on route pins */
+    --map-selected-pin: 0 72% 55%; /* Red — selected place on the map */
     --picker-ring: 74 22% 62%; /* Laurel Green #A9B388 — picker checkbox ring */
 
     /* Routes */

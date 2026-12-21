@@ -42,7 +42,7 @@ function TextField({
             ? "h-28 sm:h-28 rounded-3xl px-6 py-4"
             : "h-14 sm:h-14 rounded-full px-7 py-0",
           "tracking-[0.5px]",
-          error && "border-destructive border-2",
+          error && "border-error border-2",
           className,
         )}
         {...props}
@@ -51,7 +51,7 @@ function TextField({
       {error || hasCounter ? (
         <View className="flex-row justify-between gap-3 px-7">
           <Text
-            className="flex-1 text-destructive text-xs"
+            className="flex-1 text-error text-xs"
             accessibilityLiveRegion="polite"
           >
             {error ?? ""}

@@ -34,6 +34,7 @@ module.exports = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        error: "hsl(var(--error))",
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
@@ -91,6 +92,7 @@ module.exports = {
           DEFAULT: "hsl(var(--map-pin))",
           foreground: "hsl(var(--map-pin-foreground))",
         },
+        "map-selected-pin": "hsl(var(--map-selected-pin))",
         searchbar: "hsl(var(--searchbar))",
         "searchbar-placeholder": "hsl(var(--searchbar-placeholder))",
         avatar: {
