@@ -37,8 +37,8 @@
 
     /* Typed text on input / card surfaces — Dark Camel */
     --on-surface: 30 34% 38%;
-    /* Placeholder text on input / card surfaces — Mid Camel */
-    --on-surface-muted: 30 34% 55%;
+    /* Placeholder + secondary text on input / card surfaces — Dark Olive Green, 5.1:1 */
+    --on-surface-muted: 93.1 15.03% 37.84%;
 
     /* Ghost-button hover overlay — slightly darker Laurel */
     --accent: 74 22% 54%;
@@ -108,7 +108,7 @@
     /* Chat bubbles */
     --bubble-in: 52 93% 93%; /* Cornsilk */
     --bubble-in-foreground: 22.74 65.52% 28.43%; /* Russet */
-    --bubble-in-muted: 30 34% 58%; /* Camel — time */
+    --bubble-in-muted: 30 34% 38%; /* Dark Camel — time */
     --bubble-out: 22.74 65.52% 28.43%; /* Russet */
     --bubble-out-foreground: 52 93% 93%; /* Cornsilk */
     --bubble-out-muted: 43 81% 88%; /* Lemon Meringue — time */
