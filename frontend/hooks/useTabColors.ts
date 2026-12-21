@@ -11,11 +11,11 @@ const TAB_COLORS = {
     default: {
       background: "hsl(74, 22%, 62%)", // --background: Laurel Green #A9B388
       border: "hsl(74, 22%, 45%)", // --border
-      icon: "hsl(43, 81%, 88%)", // --tab-icon: Lemon Meringue #F9EBC7
+      icon: "hsl(93, 15%, 22%)", // --tab-icon: Darker Olive #374130
       iconActive: "hsl(22.74, 65.52%, 28.43%)", // --tab-icon-active: Russet #783D19
       bubble: "hsl(43, 81%, 88%)", // --tab-bubble: Lemon Meringue #F9EBC7
-      label: "hsl(43, 81%, 88%)", // Lemon Meringue
-      labelActive: "hsl(22.74, 65.52%, 28.43%)", // Russet
+      label: "hsl(93, 15%, 22%)", // Darker Olive
+      labelActive: "hsl(22.74, 65.52%, 18%)", // Dark Russet #4C2710
     },
     contrast: {
       background: "hsl(93.1, 15.03%, 37.84%)", // Dark Olive Green #5F6F52
