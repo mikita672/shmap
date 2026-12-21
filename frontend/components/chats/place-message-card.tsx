@@ -34,9 +34,7 @@ export function PlaceMessageCard({
   const foreground = isMine
     ? "text-bubble-out-foreground"
     : "text-bubble-in-foreground";
-  const muted = isMine
-    ? "text-bubble-out-muted opacity-80"
-    : "text-bubble-in-muted";
+  const muted = isMine ? "text-bubble-out-muted" : "text-bubble-in-muted";
 
   return (
     <View

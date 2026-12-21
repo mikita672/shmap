@@ -71,9 +71,7 @@ export function MessageBubble({
         <Text
           className={cn(
             "self-end text-xs leading-4",
-            isMine
-              ? "text-bubble-out-muted opacity-80"
-              : "text-bubble-in-muted",
+            isMine ? "text-bubble-out-muted" : "text-bubble-in-muted",
           )}
         >
           {time}

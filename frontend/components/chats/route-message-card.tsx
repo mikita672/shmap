@@ -57,9 +57,7 @@ export function RouteMessageCard({
   const foreground = isMine
     ? "text-bubble-out-foreground"
     : "text-bubble-in-foreground";
-  const muted = isMine
-    ? "text-bubble-out-muted opacity-80"
-    : "text-bubble-in-muted";
+  const muted = isMine ? "text-bubble-out-muted" : "text-bubble-in-muted";
   const isDeleted = rest.state === "deleted";
   const isDone = rest.state === "active" && rest.route.completion !== null;
   const chipFill = isMine
