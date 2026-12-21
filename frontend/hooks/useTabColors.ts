@@ -29,7 +29,7 @@ const TAB_COLORS = {
   },
   dark: {
     default: {
-      background: "hsl(93, 15%, 38%)", // --background: Dark Olive Green
+      background: "hsl(93, 15%, 18%)", // --background: Deep Olive #2D3527
       border: "hsl(93, 15%, 50%)", // --border
       icon: "hsl(52, 93%, 93%)", // --tab-icon: Cornsilk
       iconActive: "hsl(22.74, 65.52%, 28.43%)", // --tab-icon-active: Russet #783D19

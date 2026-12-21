@@ -31,7 +31,7 @@ describe("useTabColors", () => {
     );
 
     expect(result.current).toEqual({
-      background: "hsl(93, 15%, 38%)",
+      background: "hsl(93, 15%, 18%)",
       border: "hsl(93, 15%, 50%)",
       icon: "hsl(52, 93%, 93%)",
       iconActive: RUSSET,
