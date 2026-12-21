@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TextInput, View } from "react-native";
 import { AttachMenu } from "@/components/chats/attach-menu";
 import { RoundButton } from "@/components/ui/round-button";
+import { cleanText } from "@/lib/clean-text";
 
 const MAX_LENGTH = 2000;
 
@@ -13,11 +14,11 @@ export interface ComposerProps {
 
 export function Composer({ onSend, onSendPlace, onStartRoute }: ComposerProps) {
   const [text, setText] = useState("");
-  const trimmed = text.trim();
+  const cleaned = cleanText(text);
 
   const handleSend = () => {
-    if (!onSend || !trimmed) return;
-    onSend(trimmed);
+    if (!onSend || !cleaned) return;
+    onSend(cleaned);
     setText("");
   };
 
@@ -42,7 +43,7 @@ export function Composer({ onSend, onSendPlace, onStartRoute }: ComposerProps) {
         size="md"
         accessibilityLabel="Send"
         testID="composer-send"
-        disabled={!onSend || !trimmed}
+        disabled={!onSend || !cleaned}
         onPress={handleSend}
       />
     </View>
