@@ -18,4 +18,12 @@ public final class ControlCharacters {
         String singleLine = BREAKS_AND_TABS.matcher(text).replaceAll(" ");
         return SINGLE_LINE.matcher(singleLine).replaceAll("");
     }
+
+    public static String cleanLineToNull(String text) {
+        if (text == null) {
+            return null;
+        }
+        String cleaned = cleanLine(text).strip();
+        return cleaned.isEmpty() ? null : cleaned;
+    }
 }

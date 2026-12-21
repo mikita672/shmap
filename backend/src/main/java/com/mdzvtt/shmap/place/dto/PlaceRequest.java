@@ -24,22 +24,14 @@ public record PlaceRequest(
         @NotNull(message = "Longitude is required") @DecimalMin(value = "-180", message = "Longitude must be between -180 and 180") @DecimalMax(value = "180", message = "Longitude must be between -180 and 180") Double longitude) {
 
     public PlaceRequest {
-        osmId = cleanToNull(osmId);
-        name = name == null ? null : ControlCharacters.cleanLine(name).strip();
-        address = cleanToNull(address);
-        osmKey = cleanToNull(osmKey);
-        osmValue = cleanToNull(osmValue);
+        osmId = ControlCharacters.cleanLineToNull(osmId);
+        name = ControlCharacters.cleanLineToNull(name);
+        address = ControlCharacters.cleanLineToNull(address);
+        osmKey = ControlCharacters.cleanLineToNull(osmKey);
+        osmValue = ControlCharacters.cleanLineToNull(osmValue);
     }
 
     public PlaceSnapshot toSnapshot() {
         return new PlaceSnapshot(osmId, name, address, osmKey, osmValue, latitude, longitude);
-    }
-
-    private static String cleanToNull(String value) {
-        if (value == null) {
-            return null;
-        }
-        String cleaned = ControlCharacters.cleanLine(value).strip();
-        return cleaned.isEmpty() ? null : cleaned;
     }
 }
