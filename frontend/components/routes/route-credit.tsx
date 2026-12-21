@@ -31,7 +31,7 @@ export function RouteCredit({ sheetPosition }: RouteCreditProps) {
           testID="route-credit"
           accessibilityLabel={`Map data ${ROUTE_CREDIT}`}
           accessibilityHint="Opens map data and licenses"
-          className="h-[18px] justify-center rounded-md bg-black/45 px-1.5 active:bg-black/60"
+          className="h-[18px] justify-center rounded-md bg-black/60 px-1.5 active:bg-black/75"
         >
           <Text className="text-[10px] leading-[14px] text-map-pin-foreground/90">
             {ROUTE_CREDIT}

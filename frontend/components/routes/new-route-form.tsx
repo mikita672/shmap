@@ -62,6 +62,7 @@ export function NewRouteForm({
 
       <View className="w-full gap-4 pb-6">
         <TextField
+          surface="card"
           label="Name"
           testID="new-route-name"
           value={name}
@@ -73,6 +74,7 @@ export function NewRouteForm({
           editable={!isPending}
         />
         <TextField
+          surface="card"
           label="Message (optional)"
           testID="new-route-message"
           value={message}
@@ -84,7 +86,7 @@ export function NewRouteForm({
           editable={!isPending}
         />
         <View className="flex-row items-center pl-7">
-          <Text className="flex-1 text-sm leading-5 text-secondary">
+          <Text className="flex-1 text-sm leading-5 text-card-muted">
             Travel mode
           </Text>
           <TravelModeSwitch

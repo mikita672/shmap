@@ -22,6 +22,7 @@ import {
 import type { NativeSyntheticEvent } from "react-native";
 import "@/lib/maplibre-log-filter";
 import { MapCredit } from "@/components/map/map-credit";
+import { SelectedPlacePin } from "@/components/map/selected-place-pin";
 import { MapControls } from "@/components/map-controls";
 import {
   MapSearchBar,
@@ -37,7 +38,6 @@ import {
   type PlaceDetailsSheetProps,
 } from "@/components/place-details-sheet";
 import { useReverseGeocoding } from "@/hooks/useReverseGeocoding";
-import { Ionicons } from "@/lib/icons";
 import { getFlyDuration, waitForAnimation } from "@/lib/map-camera";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
@@ -331,13 +331,7 @@ export function PlaceMap({
             lngLat={[selectedCoord.lon, selectedCoord.lat]}
             anchor="bottom"
           >
-            <View className="items-center">
-              <Ionicons
-                name="location-sharp"
-                size={36}
-                className="text-destructive"
-              />
-            </View>
+            <SelectedPlacePin />
           </ViewAnnotation>
         )}
       </Map>

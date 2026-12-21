@@ -170,11 +170,11 @@ export default function LoginScreen() {
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
                   (isInvalidCredentials || emailFieldError) &&
-                    "border-destructive border-2",
+                    "border-error border-2",
                 )}
               />
               {emailFieldError && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {emailFieldError}
                 </Text>
               )}
@@ -209,9 +209,9 @@ export default function LoginScreen() {
                 disabled={isPending || !normalizedEmail || !password}
               >
                 {loginMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator className="text-primary-foreground" />
                 ) : (
-                  <Text className="text-secondary font-semibold text-lg">
+                  <Text className="text-primary-foreground font-semibold text-lg">
                     Log In
                   </Text>
                 )}
@@ -224,7 +224,7 @@ export default function LoginScreen() {
                 className="bg-secondary active:bg-secondary/80"
               >
                 {isGooglePending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator className="text-secondary-foreground" />
                 ) : (
                   <Image
                     source={require("@/assets/images/google-logo.png")}

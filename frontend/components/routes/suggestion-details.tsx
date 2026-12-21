@@ -61,7 +61,7 @@ export function SuggestionDetails({
         <MaterialIcons
           name="auto-awesome"
           size={18}
-          className="text-brand dark:text-on-surface"
+          className="text-route-icon"
         />
         <View className="flex-1 gap-0.5">
           <Text className="text-sm font-medium leading-5 text-on-surface">

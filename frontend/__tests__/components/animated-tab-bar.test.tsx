@@ -84,6 +84,8 @@ const bar = () => screen.root!;
 // Colors from hooks/useTabColors.ts (light theme).
 const LEMON = "hsl(43, 81%, 88%)";
 const RUSSET = "hsl(22.74, 65.52%, 28.43%)";
+const DARK_RUSSET = "hsl(22.74, 65.52%, 18%)";
+const DARKER_OLIVE = "hsl(93, 15%, 22%)";
 const LAUREL = "hsl(74, 22%, 62%)";
 const OLIVE = "hsl(93.1, 15.03%, 37.84%)";
 
@@ -111,13 +113,13 @@ describe("AnimatedTabBar", () => {
     expect(tab("Map")).toBeSelected();
     expect(tab("Chats")).not.toBeSelected();
     expect(tab("Friends")).not.toBeSelected();
-    expect(screen.getByText("Map")).toHaveStyle({ color: RUSSET });
-    expect(screen.getByText("Chats")).toHaveStyle({ color: LEMON });
+    expect(screen.getByText("Map")).toHaveStyle({ color: DARK_RUSSET });
+    expect(screen.getByText("Chats")).toHaveStyle({ color: DARKER_OLIVE });
     expect(screen.getByTestId("icon-map")).toHaveTextContent(
       `map on ${RUSSET} 24`,
     );
     expect(screen.getByTestId("icon-chats")).toHaveTextContent(
-      `chats off ${LEMON} 24`,
+      `chats off ${DARKER_OLIVE} 24`,
     );
   });
 

@@ -48,6 +48,7 @@ export function FeedRouteCard({
           route={route}
           width={mapWidth}
           height={FEED_MAP_HEIGHT}
+          iconClassName="text-action-foreground"
         />
         <RouteCardFooter route={route} />
       </Pressable>

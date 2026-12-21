@@ -30,7 +30,6 @@ export function MessageBubble({
         "max-w-[288px] gap-0.5 rounded-[18px] px-3 pb-1.5 pt-2",
         isMine ? "rounded-br-md bg-bubble-out" : "rounded-bl-md bg-bubble-in",
         isPending && "opacity-60",
-        isFailed && "opacity-80",
       )}
     >
       {senderName ? (
@@ -71,9 +70,7 @@ export function MessageBubble({
         <Text
           className={cn(
             "self-end text-xs leading-4",
-            isMine
-              ? "text-bubble-out-muted opacity-80"
-              : "text-bubble-in-muted",
+            isMine ? "text-bubble-out-muted" : "text-bubble-in-muted",
           )}
         >
           {time}

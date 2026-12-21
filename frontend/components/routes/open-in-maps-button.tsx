@@ -38,12 +38,12 @@ export function OpenInMapsButton({
         <MaterialIcons
           name="directions"
           size={20}
-          className="text-primary-foreground dark:text-primary"
+          className="text-card-muted"
         />
       )}
       <Text
         numberOfLines={1}
-        className="shrink text-sm font-medium leading-4 text-primary-foreground dark:text-primary"
+        className="shrink text-sm font-medium leading-4 text-card-muted dark:text-card-title"
       >
         {isTooLong
           ? `Map apps take up to ${MAX_ROUTE_STOPS} stops · remove ${extraStops}`

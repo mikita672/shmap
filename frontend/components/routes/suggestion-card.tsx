@@ -52,7 +52,7 @@ export function SuggestionCard({
         </Text>
         <Text
           numberOfLines={1}
-          className="text-[13px] leading-[18px] text-on-surface-muted"
+          className="text-[13px] leading-[18px] text-on-surface-muted dark:text-on-surface"
         >
           {meta}
         </Text>

@@ -19,7 +19,7 @@ const buttonVariants = cva(
           Platform.select({ web: "hover:bg-primary/90" }),
         ),
         destructive: cn(
-          "bg-destructive active:bg-destructive/90 dark:bg-destructive/60 shadow-sm shadow-black/5",
+          "bg-destructive active:bg-destructive/90 shadow-sm shadow-black/5",
           Platform.select({
             web: "hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
           }),
@@ -30,6 +30,8 @@ const buttonVariants = cva(
             web: "hover:bg-accent dark:hover:bg-input/50",
           }),
         ),
+        "surface-outline":
+          "border border-on-surface/30 active:bg-on-surface/10",
         secondary: cn(
           "bg-action active:bg-action/80 shadow-sm shadow-black/5",
           Platform.select({ web: "hover:bg-action/80" }),
@@ -79,6 +81,7 @@ const buttonTextVariants = cva(
           "group-active:text-accent-foreground",
           Platform.select({ web: "group-hover:text-accent-foreground" }),
         ),
+        "surface-outline": "text-on-surface",
         secondary: "text-action-foreground",
         ghost: "group-active:text-accent-foreground",
         link: cn(

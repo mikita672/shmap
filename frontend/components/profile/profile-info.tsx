@@ -29,14 +29,12 @@ export function ProfileInfo({
   return (
     <View className={`items-center ${className ?? ""}`}>
       <View className="flex-row items-center gap-2">
-        <Text className="text-tab-icon-active font-bold text-2xl">
-          @{username}
-        </Text>
+        <Text className="text-heading font-bold text-2xl">@{username}</Text>
         {verified && (
           <VerifiedTick
             testID="profile-verified"
             onPress={onVerifiedPress}
-            iconClassName="text-tab-icon-active"
+            iconClassName="text-heading"
           />
         )}
         <Pressable
@@ -46,15 +44,11 @@ export function ProfileInfo({
           accessibilityLabel="Copy username"
           accessibilityRole="button"
         >
-          <Ionicons
-            name="copy-outline"
-            size={20}
-            className="text-tab-icon-active"
-          />
+          <Ionicons name="copy-outline" size={20} className="text-heading" />
         </Pressable>
       </View>
 
-      <Text className="text-tab-icon-active text-base mt-1">{email}</Text>
+      <Text className="text-secondary text-base mt-1">{email}</Text>
     </View>
   );
 }

@@ -46,14 +46,14 @@ export async function sharePlace(place: PlaceDetails) {
 export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
-      variant="outline"
+      variant="surface-outline"
       className="flex-1 gap-2"
       testID="place-copy"
       onPress={() => copyPlace(place)}
       accessibilityLabel="Copy place info"
     >
       <Ionicons name="copy-outline" size={16} className="text-on-surface" />
-      <Text className="text-on-surface text-sm">Copy</Text>
+      <Text>Copy</Text>
     </Button>
   );
 }
@@ -61,7 +61,7 @@ export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
 export function SharePlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
-      variant="outline"
+      variant="surface-outline"
       className="flex-1 gap-2"
       testID="place-share"
       onPress={() => sharePlace(place)}
@@ -72,7 +72,7 @@ export function SharePlaceButton({ place }: { place: PlaceDetails }) {
         size={16}
         className="text-on-surface"
       />
-      <Text className="text-on-surface text-sm">Share</Text>
+      <Text>Share</Text>
     </Button>
   );
 }

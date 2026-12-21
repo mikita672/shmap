@@ -1,7 +1,11 @@
-import { Modal, View, Text, Pressable, Alert } from "react-native";
+import type { ComponentProps } from "react";
+import { Modal, View, Pressable, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import { Ionicons } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner-native";
 
 interface ChangeAvatarSheetProps {
@@ -97,100 +101,102 @@ export function ChangeAvatarSheet({
       >
         <Pressable
           testID="avatar-sheet"
-          className="bg-surface rounded-t-3xl p-6 pb-10 border-t border-border/50 gap-4"
+          className="gap-4 rounded-t-3xl bg-card px-6 pb-10 pt-3"
           onPress={(e) => e.stopPropagation()}
         >
-          <View className="items-center mb-1">
-            <View className="w-12 h-1.5 bg-muted rounded-full mb-3" />
-            <Text className="text-foreground text-lg font-bold">
+          <View className="items-center">
+            <View className="mb-3 h-1.5 w-12 rounded-full bg-card-muted/40" />
+            <Text className="text-lg font-bold text-card-title">
               Change Profile Photo
             </Text>
-            <Text className="text-on-surface-muted text-xs mt-0.5">
+            <Text className="mt-0.5 text-center text-xs text-card-muted">
               Choose an image for your profile and map marker
             </Text>
           </View>
 
           <View className="gap-2">
-            <Pressable
+            <AvatarOption
               testID="avatar-library"
-              className="flex-row items-center p-3.5 rounded-2xl bg-muted/40 active:bg-muted"
+              icon="images-outline"
+              label="Choose from Library"
+              description="Pick a photo from your gallery"
               onPress={handlePickFromLibrary}
-            >
-              <View className="h-10 w-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">
-                <Ionicons
-                  name="images-outline"
-                  size={20}
-                  className="text-primary"
-                />
-              </View>
-              <View className="flex-1">
-                <Text className="text-foreground font-semibold text-base">
-                  Choose from Library
-                </Text>
-                <Text className="text-on-surface-muted text-xs">
-                  Pick a photo from your gallery
-                </Text>
-              </View>
-            </Pressable>
-
-            <Pressable
+            />
+            <AvatarOption
               testID="avatar-camera"
-              className="flex-row items-center p-3.5 rounded-2xl bg-muted/40 active:bg-muted"
+              icon="camera-outline"
+              label="Take Photo"
+              description="Capture a new picture using camera"
               onPress={handleTakePhoto}
-            >
-              <View className="h-10 w-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">
-                <Ionicons
-                  name="camera-outline"
-                  size={20}
-                  className="text-primary"
-                />
-              </View>
-              <View className="flex-1">
-                <Text className="text-foreground font-semibold text-base">
-                  Take Photo
-                </Text>
-                <Text className="text-on-surface-muted text-xs">
-                  Capture a new picture using camera
-                </Text>
-              </View>
-            </Pressable>
-
+            />
             {hasCurrentAvatar && (
-              <Pressable
+              <AvatarOption
                 testID="avatar-remove"
-                className="flex-row items-center p-3.5 rounded-2xl bg-destructive/10 active:bg-destructive/20"
+                icon="trash-outline"
+                label="Remove Photo"
+                description="Reset to default initials"
+                danger
                 onPress={handleRemove}
-              >
-                <View className="h-10 w-10 rounded-full bg-destructive/20 items-center justify-center mr-3.5">
-                  <Ionicons
-                    name="trash-outline"
-                    size={20}
-                    className="text-destructive"
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-destructive font-semibold text-base">
-                    Remove Photo
-                  </Text>
-                  <Text className="text-destructive/70 text-xs">
-                    Reset to default initials
-                  </Text>
-                </View>
-              </Pressable>
+              />
             )}
           </View>
 
-          <Pressable
+          <Button
+            variant="secondary"
+            size="xl"
+            className="w-full"
             testID="avatar-cancel"
-            className="p-3.5 rounded-2xl bg-muted/60 active:bg-muted items-center mt-1"
             onPress={onClose}
           >
-            <Text className="text-foreground font-medium text-base">
-              Cancel
-            </Text>
-          </Pressable>
+            <Text className="text-xl">Cancel</Text>
+          </Button>
         </Pressable>
       </Pressable>
     </Modal>
+  );
+}
+
+interface AvatarOptionProps {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  description: string;
+  danger?: boolean;
+  onPress: () => void;
+  testID?: string;
+}
+
+function AvatarOption({
+  icon,
+  label,
+  description,
+  danger = false,
+  onPress,
+  testID,
+}: AvatarOptionProps) {
+  return (
+    <Pressable
+      testID={testID}
+      className="flex-row items-center gap-3.5 rounded-2xl bg-on-surface/10 p-3.5 active:opacity-60"
+      onPress={onPress}
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-on-surface/10">
+        <Ionicons
+          name={icon}
+          size={20}
+          className={danger ? "text-card-danger" : "text-on-surface"}
+        />
+      </View>
+      <View className="flex-1">
+        <Text
+          className={cn(
+            "font-semibold",
+            danger ? "text-card-danger" : "text-card-title",
+          )}
+        >
+          {label}
+        </Text>
+        <Text className="text-xs text-card-title">{description}</Text>
+      </View>
+    </Pressable>
   );
 }

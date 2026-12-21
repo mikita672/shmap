@@ -9,9 +9,10 @@ module.exports = {
       colors: {
         background: "hsl(var(--background))",
         surface: "hsl(var(--surface))",
-        brand: {
-          DEFAULT: "hsl(var(--brand))",
-          foreground: "hsl(var(--brand-foreground))",
+        brand: "hsl(var(--brand))",
+        badge: {
+          DEFAULT: "hsl(var(--badge))",
+          foreground: "hsl(var(--badge-foreground))",
         },
         favorite: "hsl(var(--favorite))",
         "on-surface": "hsl(var(--on-surface))",
@@ -34,6 +35,7 @@ module.exports = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        error: "hsl(var(--error))",
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
@@ -67,7 +69,10 @@ module.exports = {
         "tab-bubble": "hsl(var(--tab-bubble))",
         "tab-icon": "hsl(var(--tab-icon))",
         "tab-icon-active": "hsl(var(--tab-icon-active))",
-        "app-bar": "hsl(var(--app-bar))",
+        "app-bar": {
+          DEFAULT: "hsl(var(--app-bar))",
+          foreground: "hsl(var(--app-bar-foreground))",
+        },
         "chat-list": {
           DEFAULT: "hsl(var(--chat-list))",
           foreground: "hsl(var(--chat-list-foreground))",
@@ -91,6 +96,7 @@ module.exports = {
           DEFAULT: "hsl(var(--map-pin))",
           foreground: "hsl(var(--map-pin-foreground))",
         },
+        "map-selected-pin": "hsl(var(--map-selected-pin))",
         searchbar: "hsl(var(--searchbar))",
         "searchbar-placeholder": "hsl(var(--searchbar-placeholder))",
         avatar: {

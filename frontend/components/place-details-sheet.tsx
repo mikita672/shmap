@@ -84,12 +84,12 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <Ionicons
         name="alert-circle-outline"
         size={36}
-        className="text-destructive"
+        className="text-card-danger"
       />
       <Text className="text-on-surface-muted text-sm text-center">
         Could not load place details.{"\n"}Check your connection and try again.
       </Text>
-      <Button variant="outline" testID="place-retry" onPress={onRetry}>
+      <Button variant="surface-outline" testID="place-retry" onPress={onRetry}>
         <Text>Retry</Text>
       </Button>
     </View>

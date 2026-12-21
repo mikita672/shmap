@@ -14,6 +14,7 @@ export interface RouteMapPlaceholderProps {
   height: number;
   showIcon?: boolean;
   className?: string;
+  iconClassName?: string;
 }
 
 export function RouteMapPlaceholder({
@@ -21,6 +22,7 @@ export function RouteMapPlaceholder({
   height,
   showIcon = false,
   className,
+  iconClassName = "text-on-surface-muted",
 }: RouteMapPlaceholderProps) {
   return (
     <View
@@ -34,7 +36,7 @@ export function RouteMapPlaceholder({
         <Ionicons
           name="map-outline"
           size={ICON_SIZE}
-          className="text-on-surface-muted"
+          className={iconClassName}
         />
       ) : null}
     </View>
@@ -46,6 +48,7 @@ export interface RouteMapPreviewProps {
   width: number;
   height: number;
   className?: string;
+  iconClassName?: string;
 }
 
 export function RouteMapPreview({
@@ -53,6 +56,7 @@ export function RouteMapPreview({
   width,
   height,
   className,
+  iconClassName,
 }: RouteMapPreviewProps) {
   const { data: uri, isError } = useStaticRouteMap({ route, width, height });
 
@@ -63,6 +67,7 @@ export function RouteMapPreview({
         height={height}
         showIcon={isError}
         className={className}
+        iconClassName={iconClassName}
       />
     );
   }

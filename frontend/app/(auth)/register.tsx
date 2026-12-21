@@ -209,11 +209,11 @@ export default function RegisterScreen() {
                   editable={!isDisabled}
                   className={cn(
                     "h-14 sm:h-14 rounded-full px-5",
-                    fieldErrors.firstname && "border-destructive border-2",
+                    fieldErrors.firstname && "border-error border-2",
                   )}
                 />
                 {fieldErrors.firstname && (
-                  <Text className="text-destructive text-xs mt-1 px-5">
+                  <Text className="text-error text-xs mt-1 px-5">
                     {fieldErrors.firstname}
                   </Text>
                 )}
@@ -234,11 +234,11 @@ export default function RegisterScreen() {
                   editable={!isDisabled}
                   className={cn(
                     "h-14 sm:h-14 rounded-full px-5",
-                    fieldErrors.lastname && "border-destructive border-2",
+                    fieldErrors.lastname && "border-error border-2",
                   )}
                 />
                 {fieldErrors.lastname && (
-                  <Text className="text-destructive text-xs mt-1 px-5">
+                  <Text className="text-error text-xs mt-1 px-5">
                     {fieldErrors.lastname}
                   </Text>
                 )}
@@ -261,11 +261,11 @@ export default function RegisterScreen() {
                 editable={!isDisabled}
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
-                  fieldErrors.username && "border-destructive border-2",
+                  fieldErrors.username && "border-error border-2",
                 )}
               />
               {fieldErrors.username && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {fieldErrors.username}
                 </Text>
               )}
@@ -288,11 +288,11 @@ export default function RegisterScreen() {
                 editable={!isDisabled}
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
-                  fieldErrors.email && "border-destructive border-2",
+                  fieldErrors.email && "border-error border-2",
                 )}
               />
               {fieldErrors.email && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {fieldErrors.email}
                 </Text>
               )}
@@ -340,9 +340,9 @@ export default function RegisterScreen() {
                 disabled={isDisabled || !canSubmit}
               >
                 {registerMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator className="text-primary-foreground" />
                 ) : (
-                  <Text className="text-secondary font-semibold text-lg">
+                  <Text className="text-primary-foreground font-semibold text-lg">
                     Register
                   </Text>
                 )}
@@ -355,7 +355,7 @@ export default function RegisterScreen() {
                 disabled={isDisabled}
               >
                 {isGooglePending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator className="text-secondary-foreground" />
                 ) : (
                   <Image
                     source={require("@/assets/images/google-logo.png")}

@@ -70,9 +70,7 @@ export function CategoryChip({
         {label}
       </Text>
       {count !== undefined && (
-        <Text
-          className={cn("text-xs font-medium leading-4 opacity-70", content)}
-        >
+        <Text className={cn("text-xs font-medium leading-4", content)}>
           {count}
         </Text>
       )}
