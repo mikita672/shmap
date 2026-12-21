@@ -15,11 +15,11 @@ export function Badge({ count, className }: BadgeProps) {
   return (
     <View
       className={cn(
-        "h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5",
+        "h-5 min-w-5 items-center justify-center rounded-full bg-badge px-1.5",
         className,
       )}
     >
-      <Text className="text-xs font-medium leading-4 tracking-[0.5px] text-brand-foreground">
+      <Text className="text-xs font-medium leading-4 tracking-[0.5px] text-badge-foreground">
         {count > MAX_COUNT ? `${MAX_COUNT}+` : count}
       </Text>
     </View>

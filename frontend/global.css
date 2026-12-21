@@ -29,8 +29,9 @@
 
     /* Logo / wordmark — Alloy Orange */
     --brand: 25.82 72.69% 44.51%;
-    /* Text on the brand color (badge count) — Cornsilk */
-    --brand-foreground: 52 93% 93%;
+    /* Unread counter — Dark Orange with a Cornsilk count, 5.3:1 */
+    --badge: 25.82 72.69% 36%;
+    --badge-foreground: 52 93% 93%;
     /* Filled favorite star — Alloy Orange */
     --favorite: 25.82 72.69% 44.51%;
 
@@ -112,7 +113,7 @@
     --bubble-out-foreground: 52 93% 93%; /* Cornsilk */
     --bubble-out-muted: 43 81% 88%; /* Lemon Meringue — time */
     --bubble-sender: 25.82 72.69% 44.51%; /* Alloy Orange — sender name */
-    --map-pin: 25.82 72.69% 44.51%; /* Alloy Orange #C4661F — pin on map previews */
+    --map-pin: 25.82 72.69% 36%; /* Dark Orange #9F5319 — numbered route pins */
     --map-pin-foreground: 52 93% 93%; /* Cornsilk #FEFAE0 — number and ring on route pins */
     --map-selected-pin: 0 72% 51%; /* Red — selected place on the map */
     --picker-ring: 30 34% 58%; /* Camel #B99470 — picker checkbox ring */
@@ -151,8 +152,9 @@
 
     /* Logo / wordmark — Alloy Orange */
     --brand: 25.82 72.69% 44.51%;
-    /* Text on the brand color (badge count) — Cornsilk */
-    --brand-foreground: 52 93% 93%;
+    /* Unread counter — Dark Orange with a Cornsilk count, 5.3:1 */
+    --badge: 25.82 72.69% 36%;
+    --badge-foreground: 52 93% 93%;
     /* Filled favorite star — Lemon Meringue */
     --favorite: 43 81% 88%;
 
@@ -235,7 +237,7 @@
     --bubble-out-foreground: 22.74 65.52% 12%; /* Deep Russet */
     --bubble-out-muted: 22.74 65.52% 18%; /* Dark Russet — time */
     --bubble-sender: 74 22% 70%; /* Light Laurel — sender name */
-    --map-pin: 25.82 72.69% 44.51%; /* Alloy Orange #C4661F — pin on map previews */
+    --map-pin: 25.82 72.69% 36%; /* Dark Orange #9F5319 — numbered route pins */
     --map-pin-foreground: 52 93% 93%; /* Cornsilk #FEFAE0 — number and ring on route pins */
     --map-selected-pin: 0 72% 55%; /* Red — selected place on the map */
     --picker-ring: 74 22% 62%; /* Laurel Green #A9B388 — picker checkbox ring */

@@ -9,9 +9,10 @@ module.exports = {
       colors: {
         background: "hsl(var(--background))",
         surface: "hsl(var(--surface))",
-        brand: {
-          DEFAULT: "hsl(var(--brand))",
-          foreground: "hsl(var(--brand-foreground))",
+        brand: "hsl(var(--brand))",
+        badge: {
+          DEFAULT: "hsl(var(--badge))",
+          foreground: "hsl(var(--badge-foreground))",
         },
         favorite: "hsl(var(--favorite))",
         "on-surface": "hsl(var(--on-surface))",

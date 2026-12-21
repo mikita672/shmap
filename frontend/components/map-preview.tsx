@@ -53,7 +53,7 @@ export function MapPreview({
           <MaterialIcons
             name="location-on"
             size={pinSize}
-            className="absolute text-map-pin"
+            className="absolute text-brand"
             style={{
               top: height / 2 - pinSize * PIN_TIP,
               left: width / 2 - pinSize / 2,
