@@ -69,6 +69,7 @@ export function PlaceMessageCard({
         width={MAP_WIDTH}
         height={MAP_HEIGHT}
         className="rounded-[14px]"
+        iconClassName={muted}
       />
       <View className="gap-0.5 px-2 pb-0.5 pt-2">
         <Text

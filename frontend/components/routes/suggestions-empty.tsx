@@ -16,7 +16,7 @@ export function SuggestionsEmpty({
       <MaterialIcons
         name="auto-awesome"
         size={28}
-        className="text-brand dark:text-on-surface"
+        className="text-route-icon"
       />
       <Text className="text-center text-base font-medium leading-5 text-on-surface">
         {title}

@@ -86,8 +86,8 @@ function CategoryBadge({
   const icon = iconForCategory(osmKey, osmValue);
   return (
     <View className="flex-row items-center gap-1.5 bg-primary/10 rounded-full px-3 py-1 self-start">
-      <Ionicons name={icon} size={13} className="text-primary" />
-      <Text className="text-primary text-xs font-semibold">{label}</Text>
+      <Ionicons name={icon} size={13} className="text-on-surface" />
+      <Text className="text-on-surface text-xs font-semibold">{label}</Text>
     </View>
   );
 }
@@ -111,7 +111,7 @@ export function PlaceCategoryIcon({ place }: { place: PlaceDetails }) {
       <Ionicons
         name={iconForCategory(place.osmKey, place.osmValue)}
         size={20}
-        className="text-primary"
+        className="text-on-surface"
       />
     </View>
   );

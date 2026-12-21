@@ -15,6 +15,7 @@ export function PlaceSummary({ place }: { place: ChatPlace }) {
         height={THUMBNAIL_SIZE}
         pinSize={28}
         className="rounded-full"
+        iconClassName="text-action-foreground"
       />
       <View className="flex-1">
         <Text

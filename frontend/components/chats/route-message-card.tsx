@@ -103,6 +103,7 @@ export function RouteMessageCard({
             width={MAP_WIDTH}
             height={MAP_HEIGHT}
             className="rounded-[14px]"
+            iconClassName={muted}
           />
         ) : null
       ) : rest.state === "deleted" ? null : (
@@ -111,6 +112,7 @@ export function RouteMessageCard({
           height={MAP_HEIGHT}
           showIcon={rest.state === "error"}
           className="rounded-[14px]"
+          iconClassName={muted}
         />
       )}
       <View className="gap-0.5 px-2 pb-0.5 pt-2">

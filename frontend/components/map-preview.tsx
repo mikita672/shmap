@@ -15,6 +15,7 @@ export interface MapPreviewProps {
   height: number;
   pinSize?: number;
   className?: string;
+  iconClassName?: string;
 }
 
 export function MapPreview({
@@ -24,6 +25,7 @@ export function MapPreview({
   height,
   pinSize = 36,
   className,
+  iconClassName = "text-on-surface-muted",
 }: MapPreviewProps) {
   const { data: uri, isError } = useStaticMap({
     latitude,
@@ -62,11 +64,7 @@ export function MapPreview({
           <MapImageCredit />
         </>
       ) : isError ? (
-        <Ionicons
-          name="map-outline"
-          size={pinSize}
-          className="text-on-surface-muted"
-        />
+        <Ionicons name="map-outline" size={pinSize} className={iconClassName} />
       ) : null}
     </View>
   );
