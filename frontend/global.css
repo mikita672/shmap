@@ -9,10 +9,10 @@
     /* Page / screen background — Laurel Green */
     --background: 74 22% 62%;
 
-    /* Heading / page foreground text — Cornsilk */
-    --foreground: 52 93% 93%;
-    /* Screen title + subtitle — Cornsilk */
-    --heading: 52 93% 93%;
+    /* Default text on the page — Dark Russet #4C2710, 5.9:1 */
+    --foreground: 22.74 65.52% 18%;
+    /* Screen title + subtitle — Dark Russet */
+    --heading: 22.74 65.52% 18%;
 
     /* Input / card surface — Cornsilk */
     --surface: 52 93% 93%;
@@ -22,8 +22,8 @@
     /* Text on primary button — Dark Olive Green */
     --primary-foreground: 93.1 15.03% 37.84%;
 
-    /* Secondary elements (secondary buttons, body text) — Dark Olive Green */
-    --secondary: 93.1 15.03% 37.84%;
+    /* Secondary elements (secondary buttons, body text) — Darker Olive #374130, 4.8:1 on the page */
+    --secondary: 93 15% 22%;
     /* Text on secondary button — Cornsilk */
     --secondary-foreground: 52 93% 93%;
 
@@ -45,7 +45,7 @@
     --accent-foreground: 52 93% 93%;
 
     --muted: 93.1 15.03% 37.84%;
-    --muted-foreground: 30 34% 55%;
+    --muted-foreground: 93 15% 22%;
 
     /* Error / danger states */
     --destructive: 0 72% 51%;
@@ -87,7 +87,7 @@
 
     /* Profile action buttons */
     --action: 43 81% 88%; /* Lemon Meringue — pill background */
-    --action-foreground: 22.74 65.52% 28.43%; /* Russet — pill label */
+    --action-foreground: 22.74 65.52% 18%; /* Dark Russet — pill label */
     --action-accent: 30 34% 58%; /* Camel — QR button background */
     --action-accent-foreground: 43 81% 88%; /* Lemon Meringue — QR icon */
     --action-chip: 30 34% 58%; /* Camel — selected theme pill, settings icon chip */
