@@ -43,7 +43,6 @@ export function PlaceMessageCard({
         "rounded-[18px]",
         isMine ? "rounded-br-md bg-bubble-out" : "rounded-bl-md bg-bubble-in",
         isPending && "opacity-60",
-        isFailed && "opacity-80",
       )}
     >
       {senderName ? (

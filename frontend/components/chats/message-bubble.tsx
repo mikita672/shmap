@@ -30,7 +30,6 @@ export function MessageBubble({
         "max-w-[288px] gap-0.5 rounded-[18px] px-3 pb-1.5 pt-2",
         isMine ? "rounded-br-md bg-bubble-out" : "rounded-bl-md bg-bubble-in",
         isPending && "opacity-60",
-        isFailed && "opacity-80",
       )}
     >
       {senderName ? (
