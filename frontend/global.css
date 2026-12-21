@@ -187,7 +187,7 @@
     --card-danger: 22.74 65.52% 12%; /* Deep Russet — destructive menu item (bold) */
     --card-divider: 22.74 65.52% 28.43%; /* Russet — menu divider, used at 40% */
     --level-chip: 22.74 65.52% 28.43%; /* Russet — earned level circle on the Camel popup */
-    --level-chip-foreground: 30 34% 58%; /* Camel — level number on it */
+    --level-chip-foreground: 30 34% 75%; /* Light Camel — level number on it */
     --qr-tile: 43 81% 88%; /* Lemon Meringue */
     --qr-code: 22.74 65.52% 28.43%; /* Russet */
     --popover: 30 34% 58%;
@@ -199,13 +199,13 @@
 
     /* Avatar */
     --avatar: 22.74 65.52% 28.43%; /* Russet */
-    --avatar-foreground: 30 34% 58%; /* Camel */
+    --avatar-foreground: 30 34% 75%; /* Light Camel */
     --avatar-surface: 30 34% 58%; /* Camel — avatar on a row/card */
     --avatar-surface-foreground: 22.74 65.52% 18%; /* Dark Russet */
 
     /* Profile action buttons */
     --action: 22.74 65.52% 28.43%; /* Russet — pill background */
-    --action-foreground: 30 34% 58%; /* Camel — pill label */
+    --action-foreground: 30 34% 75%; /* Light Camel — pill label, 4.8:1 on Russet */
     --action-accent: 30 34% 58%; /* Camel — QR button background */
     --action-accent-foreground: 22.74 65.52% 18%; /* Dark Russet — QR icon */
     --action-chip: 30 34% 58%; /* Camel — selected theme pill, settings icon chip */
