@@ -38,14 +38,14 @@ export function ChatsTopBar({
             autoCorrect={false}
             placeholder="Search chats"
             testID="chats-search-input"
-            className="h-full flex-1 py-0 text-lg text-heading placeholder:text-heading/60"
+            className="h-full flex-1 py-0 text-lg text-app-bar-foreground placeholder:text-secondary"
           />
         </View>
       ) : (
         <View className="h-16 flex-row items-center pl-5 pr-2">
           <Text
             role="heading"
-            className="flex-1 text-[22px] leading-7 text-heading"
+            className="flex-1 text-[22px] leading-7 text-app-bar-foreground"
           >
             Chats
           </Text>
@@ -92,7 +92,11 @@ function TopBarIconButton({
         !onPress && "opacity-50",
       )}
     >
-      <MaterialIcons name={icon} size={24} className="text-heading" />
+      <MaterialIcons
+        name={icon}
+        size={24}
+        className="text-app-bar-foreground"
+      />
     </Pressable>
   );
 }

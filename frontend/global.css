@@ -96,6 +96,7 @@
 
     /* Chats */
     --app-bar: 74 22% 62%; /* Laurel Green — Chats top bar */
+    --app-bar-foreground: 22.74 65.52% 18%; /* Dark Russet — title, search text and icons on it */
     --chat-list: 43 81% 88%; /* Lemon Meringue — Chats list sheet */
     --chat-list-foreground: 22.74 65.52% 28.43%; /* Russet — chat names, empty state */
     --chat-list-divider: 36 46% 75%; /* Camel at 45% over the list sheet */
@@ -218,6 +219,7 @@
 
     /* Chats */
     --app-bar: 22.74 65.52% 28.43%; /* Russet — Chats top bar */
+    --app-bar-foreground: 30 34% 75%; /* Light Camel — title, search text and icons on it */
     --chat-list: 93 15% 18%; /* Deep Olive — Chats list sheet */
     --chat-list-foreground: 43 81% 88%; /* Lemon Meringue — chat names, empty state */
     --chat-list-divider: 81 13% 26%; /* Lemon Meringue at 12% over the list sheet */

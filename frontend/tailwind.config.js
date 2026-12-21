@@ -68,7 +68,10 @@ module.exports = {
         "tab-bubble": "hsl(var(--tab-bubble))",
         "tab-icon": "hsl(var(--tab-icon))",
         "tab-icon-active": "hsl(var(--tab-icon-active))",
-        "app-bar": "hsl(var(--app-bar))",
+        "app-bar": {
+          DEFAULT: "hsl(var(--app-bar))",
+          foreground: "hsl(var(--app-bar-foreground))",
+        },
         "chat-list": {
           DEFAULT: "hsl(var(--chat-list))",
           foreground: "hsl(var(--chat-list-foreground))",
