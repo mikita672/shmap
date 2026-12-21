@@ -1,5 +1,7 @@
 package com.mdzvtt.shmap.user;
 
+import com.mdzvtt.shmap.validation.ControlCharacters;
+
 public final class UserNames {
     public static final int MAX_LENGTH = 50;
 
@@ -7,7 +9,7 @@ public final class UserNames {
     }
 
     public static String stripAndCap(String name) {
-        String stripped = name.strip();
+        String stripped = ControlCharacters.cleanLine(name).strip();
         if (stripped.length() <= MAX_LENGTH) {
             return stripped;
         }
