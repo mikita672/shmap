@@ -1,6 +1,7 @@
 package com.mdzvtt.shmap.place.dto;
 
 import com.mdzvtt.shmap.place.PlaceSnapshot;
+import com.mdzvtt.shmap.validation.ControlCharacters;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -23,22 +24,22 @@ public record PlaceRequest(
         @NotNull(message = "Longitude is required") @DecimalMin(value = "-180", message = "Longitude must be between -180 and 180") @DecimalMax(value = "180", message = "Longitude must be between -180 and 180") Double longitude) {
 
     public PlaceRequest {
-        osmId = stripToNull(osmId);
-        name = name == null ? null : name.strip();
-        address = stripToNull(address);
-        osmKey = stripToNull(osmKey);
-        osmValue = stripToNull(osmValue);
+        osmId = cleanToNull(osmId);
+        name = name == null ? null : ControlCharacters.cleanLine(name).strip();
+        address = cleanToNull(address);
+        osmKey = cleanToNull(osmKey);
+        osmValue = cleanToNull(osmValue);
     }
 
     public PlaceSnapshot toSnapshot() {
         return new PlaceSnapshot(osmId, name, address, osmKey, osmValue, latitude, longitude);
     }
 
-    private static String stripToNull(String value) {
+    private static String cleanToNull(String value) {
         if (value == null) {
             return null;
         }
-        String stripped = value.strip();
-        return stripped.isEmpty() ? null : stripped;
+        String cleaned = ControlCharacters.cleanLine(value).strip();
+        return cleaned.isEmpty() ? null : cleaned;
     }
 }
