@@ -174,6 +174,7 @@ export function RouteActionsMenu({
           </View>
 
           <TextField
+            surface="card"
             testID="route-rename-name"
             label="Name"
             value={name}

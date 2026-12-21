@@ -40,6 +40,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
         </View>
 
         <TextField
+          surface="card"
           testID="ask-note"
           label="Note (optional)"
           placeholder="e.g. cheap, good for kids, rainy day"
