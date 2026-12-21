@@ -13,7 +13,7 @@ public record UpdateProfileRequest(
 
         @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters") @Pattern(regexp = "^[a-z0-9_.-]+$", message = "Username can only contain letters, numbers, underscores, dots, or hyphens") String username,
 
-        @Size(max = 160, message = "Bio must be at most 160 characters") String bio,
+        @Size(max = 160, message = "Bio must be at most 160 characters") @NoControlCharacters(multiline = true, message = "Bio contains characters that aren't allowed") String bio,
 
         Boolean privateAccount,
 

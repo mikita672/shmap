@@ -15,6 +15,8 @@ import java.lang.annotation.Target;
         ElementType.TYPE_USE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NoControlCharacters {
+    boolean multiline() default false;
+
     String message() default "Contains characters that aren't allowed";
 
     Class<?>[] groups() default {};
