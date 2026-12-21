@@ -1,0 +1,39 @@
+appId: com.mdzvtt.shmap
+name: A photo from the gallery is cropped and uploaded as the avatar
+tags:
+  - profile
+  - avatar
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.viewer = output.api.register("watcher")}
+- evalScript: ${output.me = output.api.register("avatar")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-profile.yaml
+- tapOn:
+    id: profile-avatar
+- extendedWaitUntil:
+    visible:
+      id: avatar-sheet
+    timeout: 5000
+- tapOn:
+    id: avatar-sheet
+- assertVisible:
+    id: avatar-cancel
+- assertNotVisible:
+    id: avatar-remove
+- tapOn:
+    id: avatar-cancel
+- assertNotVisible:
+    id: avatar-sheet
+- runFlow:
+    file: ../../subflows/upload-avatar.yaml
+    env:
+      AVATAR: profile-avatar-edit
+- evalScript: ${output.url = output.api.call("GET", output.api.BACKEND + "/profiles/" + output.me.username, output.viewer.token).user.avatarUrl}
+- assertTrue: ${output.url && output.url.indexOf("shmap-e2e") >= 0}
+- assertTrue: ${output.api.status("GET", output.url.replace("10.0.2.2", "localhost")) === 200}

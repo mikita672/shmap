@@ -1,0 +1,77 @@
+appId: com.mdzvtt.shmap
+name: Register checks every field before and after submitting
+tags:
+  - auth
+  - register
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- runFlow: ../../subflows/open-register.yaml
+- assertVisible:
+    id: register-submit
+    enabled: false
+- tapOn:
+    id: register-first-name
+- assertVisible:
+    id: register-first-name
+    focused: true
+- tapOn:
+    id: register-dismiss-keyboard
+    point: "50%,5%"
+- assertVisible:
+    id: register-first-name
+    focused: false
+- runFlow:
+    file: ../../subflows/fill-register.yaml
+    env:
+      FIRST: "   "
+      LAST: "Turing"
+      USERNAME: "a b!"
+      EMAIL: "not-an-email"
+      PASSWORD: "short"
+      CONFIRM: "shorter"
+- assertVisible: "Passwords do not match"
+- assertVisible:
+    id: register-submit
+    enabled: false
+- tapOn:
+    id: register-confirm-password
+    point: "95%,50%"
+- eraseText: 20
+- inputText: "short"
+- hideKeyboard
+- assertNotVisible: "Passwords do not match"
+- assertVisible:
+    id: register-submit
+    enabled: false
+- tapOn:
+    id: register-first-name
+    point: "95%,50%"
+- eraseText: 10
+- inputText: "Alan"
+- hideKeyboard
+- tapOn:
+    id: register-submit
+    enabled: true
+- assertVisible: "Password must be between 8 and 72 characters"
+- tapOn:
+    id: register-password
+    point: "95%,50%"
+- eraseText: 20
+- inputText: "Passw0rd!e2e"
+- hideKeyboard
+- assertNotVisible: "Password must be between 8 and 72 characters"
+- tapOn:
+    id: register-confirm-password
+    point: "95%,50%"
+- eraseText: 20
+- inputText: "Passw0rd!e2e"
+- hideKeyboard
+- tapOn:
+    id: register-submit
+- extendedWaitUntil:
+    visible: "Username can only contain letters, numbers, underscores, dots, or hyphens"
+    timeout: 20000
+- assertVisible: "Please provide a valid email address"
+- assertVisible:
+    id: screen-register

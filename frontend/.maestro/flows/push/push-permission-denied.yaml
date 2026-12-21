@@ -1,0 +1,51 @@
+appId: com.mdzvtt.shmap
+name: With notifications denied the app still works after login, and the backend sends no push for a friend's message
+tags:
+  - push
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("pushoff")}
+- evalScript: ${output.pal = output.api.register("pushoffpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.chat = output.api.direct(output.pal, output.me)}
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+      notifications: deny
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${output.me.email}
+- tapOn:
+    id: login-password
+- inputText: ${output.me.password}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible: Allow shmap to send you notifications\?
+    timeout: 30000
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000
+- evalScript: ${output.text = "Muted check " + output.me.username}
+- evalScript: ${output.api.message(output.pal, output.chat.id, output.text)}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.chat.id}
+- extendedWaitUntil:
+    visible: ${output.text}
+    timeout: 10000
+- evalScript: ${output.api.pause()}
+- evalScript: ${output.api.pause()}
+- evalScript: ${output.api.pause()}
+- assertTrue: ${output.api.pushes(output.text).length == 0}

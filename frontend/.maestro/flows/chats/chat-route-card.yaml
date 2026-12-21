@@ -1,0 +1,51 @@
+appId: com.mdzvtt.shmap
+name: A route card in the chat opens the route and says when the route was deleted
+tags:
+  - chats
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("cardviewer")}
+- evalScript: ${output.pal = output.api.register("cardpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: ${output.walk = output.api.route(output.pal, output.dm.id, "Card walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Card start", 50.0617, 19.9373)}
+- evalScript: ${output.card = output.api.routeMessage(output.pal, output.dm.id, output.walk.id)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.dm.id}
+- extendedWaitUntil:
+    visible:
+      id: message-route-${output.card.id}
+    timeout: 10000
+- assertVisible: .*1 stop.*
+- tapOn:
+    id: message-route-${output.card.id}
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chat
+    timeout: 10000
+- assertVisible: Card walk
+- assertVisible: Card start
+- back
+- evalScript: ${output.api.call("DELETE", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token)}
+- back
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.dm.id}
+- extendedWaitUntil:
+    visible: This route was deleted
+    timeout: 15000
+- assertNotVisible:
+    id: message-route-${output.card.id}
+- assertNotVisible:
+    id: route-bar

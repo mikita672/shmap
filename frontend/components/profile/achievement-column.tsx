@@ -8,17 +8,20 @@ export interface AchievementColumnProps {
   series: AchievementSeriesView;
   onPress?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function AchievementColumn({
   series,
   onPress,
   className,
+  testID,
 }: AchievementColumnProps) {
   const locked = series.state === "locked";
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole="button"

@@ -79,6 +79,7 @@ export function MessageRow({
             accessibilityRole="button"
             accessibilityLabel={`Open ${sender.firstName} ${sender.lastName}'s profile`}
             hitSlop={4}
+            testID={`message-avatar-${message.id}`}
             className="active:opacity-80"
           >
             <Avatar uri={sender.avatarUrl} size={AVATAR_SIZE} tone="surface" />
@@ -94,6 +95,8 @@ export function MessageRow({
           isMine={isMine}
           senderName={senderName}
           onSenderPress={handleSenderPress}
+          testID={`message-route-${message.id}`}
+          senderTestID={`message-sender-${message.id}`}
         />
       ) : message.type === "PLACE" ? (
         <Pressable
@@ -101,6 +104,7 @@ export function MessageRow({
           onLongPress={handlePlaceLongPress}
           accessibilityRole="button"
           accessibilityHint="Opens the place on the map"
+          testID={`message-place-${message.id}`}
           accessibilityActions={
             handlePlaceLongPress
               ? [
@@ -124,6 +128,7 @@ export function MessageRow({
             isMine={isMine}
             senderName={senderName}
             onSenderPress={handleSenderPress}
+            senderTestID={`message-sender-${message.id}`}
           />
         </Pressable>
       ) : (
@@ -133,6 +138,7 @@ export function MessageRow({
           isMine={isMine}
           senderName={senderName}
           onSenderPress={handleSenderPress}
+          senderTestID={`message-sender-${message.id}`}
         />
       )}
     </View>

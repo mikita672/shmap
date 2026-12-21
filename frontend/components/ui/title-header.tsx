@@ -16,7 +16,12 @@ export function TitleHeader({ title, onBack }: TitleHeaderProps) {
       className="h-[52px] flex-row items-center gap-1 pl-2 pr-6"
       style={{ marginTop: Math.max(insets.top + 8, 48) }}
     >
-      <BackButton className="relative" iconSize={40} onPress={onBack} />
+      <BackButton
+        testID="title-header-back"
+        className="relative"
+        iconSize={40}
+        onPress={onBack}
+      />
       <Text
         role="heading"
         numberOfLines={1}

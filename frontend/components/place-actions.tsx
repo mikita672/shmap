@@ -48,6 +48,7 @@ export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
     <Button
       variant="outline"
       className="flex-1 gap-2"
+      testID="place-copy"
       onPress={() => copyPlace(place)}
       accessibilityLabel="Copy place info"
     >
@@ -62,6 +63,7 @@ export function SharePlaceButton({ place }: { place: PlaceDetails }) {
     <Button
       variant="outline"
       className="flex-1 gap-2"
+      testID="place-share"
       onPress={() => sharePlace(place)}
       accessibilityLabel="Share place"
     >
@@ -79,16 +81,19 @@ export interface SendPlaceButtonProps {
   label?: string;
   disabled?: boolean;
   onPress: () => void;
+  testID?: string;
 }
 
 export function SendPlaceButton({
   label = "Send",
   disabled,
   onPress,
+  testID,
 }: SendPlaceButtonProps) {
   return (
     <Button
       className="flex-1 gap-2"
+      testID={testID}
       disabled={disabled}
       onPress={onPress}
       accessibilityLabel={label}

@@ -1,5 +1,6 @@
 import { act, waitFor } from "@testing-library/react-native";
 import type { QueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
 import { toast } from "sonner-native";
 
 import {
@@ -45,6 +46,13 @@ import {
 import { createTestQueryClient, renderHookWithProviders } from "@/test/utils";
 
 jest.mock("@/lib/api/routes");
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+
+let uuid = 0;
+beforeEach(() => {
+  uuid = 0;
+  jest.mocked(Crypto.randomUUID).mockImplementation(() => `client-${++uuid}`);
+});
 
 const ROUTE_ID = 300;
 const CHAT_ID = 50;
@@ -128,7 +136,10 @@ describe("useCreateRoute", () => {
 
     await run(() => result.current.mutateAsync({ name: "Evening walk" }));
 
-    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, { name: "Evening walk" });
+    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, {
+      name: "Evening walk",
+      clientId: "client-1",
+    });
     expect(queryClient.getQueryData(["routes", 301])).toEqual(created);
     expect(isInvalidated(queryClient, CHAT_ROUTES_KEY)).toBe(true);
   });
@@ -174,7 +185,11 @@ describe("useCreateRouteWithPlace", () => {
       });
     });
 
-    expect(addRouteStop).toHaveBeenCalledWith(301, PLACE);
+    expect(createRoute).toHaveBeenCalledWith(CHAT_ID, {
+      name: "Trip",
+      clientId: "client-1",
+    });
+    expect(addRouteStop).toHaveBeenCalledWith(301, PLACE, "client-2");
     expect(outcome).toEqual({ route: withPlace, outcome: { status: "added" } });
     expect(queryClient.getQueryData(["routes", 301])).toEqual(withPlace);
     expect(isInvalidated(queryClient, ["routes", 301])).toBe(false);
@@ -588,7 +603,7 @@ describe("server-confirmed route edits", () => {
       useEdit: () => useAddStop(ROUTE_ID),
       variables: PLACE,
       api: addRouteStop,
-      apiArgs: [ROUTE_ID, PLACE],
+      apiArgs: [ROUTE_ID, PLACE, "client-1"],
       marksViewsStale: false,
       reloadsOnError: true,
       fallback: "Couldn't add the place",
@@ -702,7 +717,7 @@ describe("server-confirmed route edits", () => {
     });
 
     await waitFor(() =>
-      expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE),
+      expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE, "client-1"),
     );
   });
 });
@@ -785,5 +800,146 @@ describe("useSetInterests", () => {
     await waitFor(() => expect(result.current.error).toBe(error));
     expect(toast.error).not.toHaveBeenCalled();
     expect(routeIn(queryClient)).toEqual(cachedRoute());
+  });
+});
+
+describe("clientId across retries", () => {
+  const sentRouteKeys = () =>
+    jest.mocked(createRoute).mock.calls.map(([, body]) => body.clientId);
+  const sentStopKeys = () =>
+    jest.mocked(addRouteStop).mock.calls.map(([, , clientId]) => clientId);
+
+  describe("useCreateRoute", () => {
+    it("resends the same key when the same route is retried after a failure", async () => {
+      jest
+        .mocked(createRoute)
+        .mockRejectedValueOnce(networkError())
+        .mockResolvedValueOnce(axiosResponse(cachedRoute({ id: 301 })));
+      const { result } = await renderHookWithProviders(() =>
+        useCreateRoute(CHAT_ID),
+      );
+
+      await run(() =>
+        result.current.mutateAsync({ name: "Walk" }).catch(() => {}),
+      );
+      await run(() => result.current.mutateAsync({ name: "Walk" }));
+
+      expect(sentRouteKeys()).toEqual(["client-1", "client-1"]);
+    });
+
+    it("sends a new key when the form changed before the retry", async () => {
+      jest.mocked(createRoute).mockRejectedValue(networkError());
+      const { result } = await renderHookWithProviders(() =>
+        useCreateRoute(CHAT_ID),
+      );
+
+      await run(() =>
+        result.current.mutateAsync({ name: "Walk" }).catch(() => {}),
+      );
+      await run(() =>
+        result.current.mutateAsync({ name: "Evening walk" }).catch(() => {}),
+      );
+
+      expect(sentRouteKeys()).toEqual(["client-1", "client-2"]);
+    });
+
+    it("sends a new key for the same route after a success", async () => {
+      jest
+        .mocked(createRoute)
+        .mockResolvedValue(axiosResponse(cachedRoute({ id: 301 })));
+      const { result } = await renderHookWithProviders(() =>
+        useCreateRoute(CHAT_ID),
+      );
+
+      await run(() => result.current.mutateAsync({ name: "Walk" }));
+      await run(() => result.current.mutateAsync({ name: "Walk" }));
+
+      expect(sentRouteKeys()).toEqual(["client-1", "client-2"]);
+    });
+  });
+
+  describe("useAddStop", () => {
+    it("resends the same key when the same place is retried after a failure", async () => {
+      jest
+        .mocked(addRouteStop)
+        .mockRejectedValueOnce(networkError())
+        .mockResolvedValueOnce(axiosResponse(cachedRoute()));
+      const { result } = await renderHookWithProviders(
+        () => useAddStop(ROUTE_ID),
+        { queryClient: seededClient() },
+      );
+
+      await run(() => result.current.mutateAsync(PLACE).catch(() => {}));
+      await run(() => result.current.mutateAsync(PLACE));
+
+      expect(sentStopKeys()).toEqual(["client-1", "client-1"]);
+    });
+
+    it("sends a new key for another place", async () => {
+      jest.mocked(addRouteStop).mockRejectedValue(networkError());
+      const { result } = await renderHookWithProviders(
+        () => useAddStop(ROUTE_ID),
+        { queryClient: seededClient() },
+      );
+
+      await run(() => result.current.mutateAsync(PLACE).catch(() => {}));
+      await run(() =>
+        result.current
+          .mutateAsync(makePlace({ osmId: "N2", name: "Other" }))
+          .catch(() => {}),
+      );
+
+      expect(sentStopKeys()).toEqual(["client-1", "client-2"]);
+    });
+
+    it("sends a new key for the same place after a success", async () => {
+      jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(cachedRoute()));
+      const { result } = await renderHookWithProviders(
+        () => useAddStop(ROUTE_ID),
+        { queryClient: seededClient() },
+      );
+
+      await run(() => result.current.mutateAsync(PLACE));
+      await run(() => result.current.mutateAsync(PLACE));
+
+      expect(sentStopKeys()).toEqual(["client-1", "client-2"]);
+    });
+  });
+
+  describe("useCreateRouteWithPlace", () => {
+    it("keeps both keys when the create is retried after a failure", async () => {
+      const created = cachedRoute({ id: 301, stops: [] });
+      jest
+        .mocked(createRoute)
+        .mockRejectedValueOnce(networkError())
+        .mockResolvedValueOnce(axiosResponse(created));
+      jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(created));
+      const { result } = await renderHookWithProviders(() =>
+        useCreateRouteWithPlace(CHAT_ID),
+      );
+      const variables = { route: { name: "Trip" }, place: PLACE };
+
+      await run(() => result.current.mutateAsync(variables).catch(() => {}));
+      await run(() => result.current.mutateAsync(variables));
+
+      expect(sentRouteKeys()).toEqual(["client-1", "client-1"]);
+      expect(sentStopKeys()).toEqual(["client-2"]);
+    });
+
+    it("sends new keys for both after a success", async () => {
+      const created = cachedRoute({ id: 301, stops: [] });
+      jest.mocked(createRoute).mockResolvedValue(axiosResponse(created));
+      jest.mocked(addRouteStop).mockResolvedValue(axiosResponse(created));
+      const { result } = await renderHookWithProviders(() =>
+        useCreateRouteWithPlace(CHAT_ID),
+      );
+      const variables = { route: { name: "Trip" }, place: PLACE };
+
+      await run(() => result.current.mutateAsync(variables));
+      await run(() => result.current.mutateAsync(variables));
+
+      expect(sentRouteKeys()).toEqual(["client-1", "client-3"]);
+      expect(sentStopKeys()).toEqual(["client-2", "client-4"]);
+    });
   });
 });

@@ -49,6 +49,14 @@ describe("routes API", () => {
       data: makeRoute(),
     },
     {
+      name: "createRoute with a clientId",
+      call: () => createRoute(7, { name: "Old town", clientId: "key-1" }),
+      method: "POST",
+      path: "/api/v1/chats/7/routes",
+      body: { name: "Old town", clientId: "key-1" },
+      data: makeRoute(),
+    },
+    {
       name: "getRoute",
       call: () => getRoute(30),
       method: "GET",
@@ -78,6 +86,14 @@ describe("routes API", () => {
       method: "POST",
       path: "/api/v1/routes/30/stops",
       body: { place: makePlace() },
+      data: makeRoute(),
+    },
+    {
+      name: "addRouteStop with a clientId",
+      call: () => addRouteStop(30, makePlace(), "key-1"),
+      method: "POST",
+      path: "/api/v1/routes/30/stops",
+      body: { place: makePlace(), clientId: "key-1" },
       data: makeRoute(),
     },
     {

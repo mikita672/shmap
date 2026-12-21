@@ -1,0 +1,64 @@
+appId: com.mdzvtt.shmap
+name: With the backend down, the feed's next page and the group picker show Retry, which loads them once it's back
+tags:
+  - outage
+  - friends
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downfeed")}
+- evalScript: ${output.friend = output.api.register("downfeedrunner")}
+- evalScript: ${output.other = output.api.register("downfeedmate")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.api.befriend(output.me, output.other)}
+- evalScript: ${output.api.befriend(output.friend, output.other)}
+- evalScript: ${output.picker = output.api.group(output.me, "Picker group", [output.other])}
+- evalScript: ${output.chat = output.api.group(output.friend, "Many walks", [output.other])}
+- evalScript: '${output.walks = Array.from({length: 21}, function (_, i) { return output.api.finishedRoute(output.friend, output.chat.id, "Walk " + (i < 9 ? "0" : "") + (i + 1), [output.friend], "FRIENDS") })}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walks[20].id}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- scrollUntilVisible:
+    element:
+      id: feed-load-more-retry
+    direction: DOWN
+    timeout: 90000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: feed-load-more-retry
+    retryTapIfNoChange: false
+- scrollUntilVisible:
+    element: Walk 01
+    direction: DOWN
+    timeout: 30000
+- assertNotVisible:
+    id: feed-load-more-retry
+- openLink: shmap://new-group
+- extendedWaitUntil:
+    visible:
+      id: friend-picker-${output.other.username}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://add-to-group/${output.friend.id}
+- extendedWaitUntil:
+    visible:
+      id: group-picker-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: group-picker-retry
+- extendedWaitUntil:
+    visible:
+      id: group-picker-${output.picker.id}
+    timeout: 15000

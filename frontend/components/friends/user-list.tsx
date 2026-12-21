@@ -8,12 +8,14 @@ export interface UserListProps {
   users: UserSummaryResponse[];
   emptyTitle: string;
   emptyDescription: string;
+  testID?: string;
 }
 
 export function UserList({
   users,
   emptyTitle,
   emptyDescription,
+  testID,
 }: UserListProps) {
   const openProfile = useOpenProfile();
 
@@ -29,6 +31,7 @@ export function UserList({
           avatarUrl={user.avatarUrl}
           verified={user.verified}
           onPress={() => openProfile(user)}
+          testID={testID && `${testID}-${user.username}`}
         />
       )}
       ListEmptyComponent={

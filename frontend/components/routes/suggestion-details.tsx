@@ -45,6 +45,7 @@ export function SuggestionDetails({
           className="h-8 w-8 shrink-0"
           onPress={onClose}
           accessibilityLabel="Back to suggestions"
+          testID="suggestion-back"
         >
           <Ionicons name="close" size={18} className="text-on-surface-muted" />
         </Button>
@@ -76,6 +77,7 @@ export function SuggestionDetails({
         <>
           <View className="h-px bg-on-surface-muted/25" />
           <AddPlaceButton
+            testID="suggestion-add"
             label={isAdding ? "Adding…" : "Add to route"}
             isFull={isFull}
             disabled={isAdding}

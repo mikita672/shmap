@@ -1,0 +1,38 @@
+appId: com.mdzvtt.shmap
+name: The logout dialog can be dismissed without logging out
+tags:
+  - settings
+  - logout
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("stayer")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-settings.yaml
+- tapOn:
+    id: settings-logout
+- extendedWaitUntil:
+    visible:
+      id: logout-dialog
+    timeout: 5000
+- tapOn:
+    id: logout-cancel
+- assertNotVisible:
+    id: logout-dialog
+- tapOn:
+    id: settings-logout
+- extendedWaitUntil:
+    visible:
+      id: logout-dialog
+    timeout: 5000
+- tapOn:
+    id: logout-dialog-backdrop
+    point: "50%,5%"
+- assertNotVisible:
+    id: logout-dialog
+- assertVisible:
+    id: screen-settings

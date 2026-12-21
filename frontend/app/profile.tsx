@@ -70,7 +70,7 @@ export default function ProfileScreen() {
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your profile")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button testID="profile-retry" onPress={() => refetch()}>
           <Text>Retry</Text>
         </Button>
       </View>
@@ -87,8 +87,9 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-profile" className="flex-1 bg-background">
       <BackButton
+        testID="profile-back"
         className="absolute left-6 z-10"
         style={{ top: Math.max(insets.top + 8, 48) }}
       />
@@ -101,6 +102,7 @@ export default function ProfileScreen() {
         }}
       >
         <EditableAvatar
+          testID="profile-avatar"
           uri={profile.avatarUrl}
           isLoading={avatar.isPending}
           onEdit={() => setAvatarSheetVisible(true)}
@@ -116,6 +118,7 @@ export default function ProfileScreen() {
 
         {publicProfile ? (
           <ProfileStats
+            testID="profile-stats"
             className="mx-6 mt-6"
             stats={buildProfileStats({
               routesCount: publicProfile.routesCount,
@@ -130,6 +133,7 @@ export default function ProfileScreen() {
         ) : statsError ? (
           <View className="mx-6 mt-6">
             <LoadError
+              testID="profile-stats-retry"
               message={getErrorMessage(statsError, "Couldn't load your stats")}
               onRetry={() => refetchStats()}
             />
@@ -144,6 +148,7 @@ export default function ProfileScreen() {
         ) : achievementsError ? (
           <View className="mx-6 mt-3">
             <LoadError
+              testID="profile-achievements-retry"
               message={getErrorMessage(
                 achievementsError,
                 "Couldn't load your achievements",

@@ -4,18 +4,25 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { getOpenChatId } from "@/lib/open-chat";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
+import { normalizeUsername } from "@/lib/user-identifiers";
+import { isValidUsername } from "@/lib/validation/profile";
 
 export const MESSAGES_CHANNEL_ID = "messages";
+export const FRIENDS_CHANNEL_ID = "friends";
 
 const PERMISSION_ASKED_KEY = "notification-permission-asked";
 
-async function ensureMessagesChannel() {
+async function ensureChannels() {
   if (Platform.OS !== "android") {
     return;
   }
   await Notifications.setNotificationChannelAsync(MESSAGES_CHANNEL_ID, {
     name: "Messages",
     importance: Notifications.AndroidImportance.HIGH,
+  });
+  await Notifications.setNotificationChannelAsync(FRIENDS_CHANNEL_ID, {
+    name: "Friends",
+    importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
 
@@ -45,7 +52,7 @@ async function ensurePermission() {
 export async function getExpoPushToken(
   devicePushToken?: Notifications.DevicePushToken,
 ) {
-  await ensureMessagesChannel();
+  await ensureChannels();
   if (!(await ensurePermission())) {
     return null;
   }
@@ -64,31 +71,48 @@ export async function getExpoPushToken(
   return data;
 }
 
-export type PushData = {
-  type: "chat.message" | "chat.added";
-  chatId: number;
-};
+export type PushData =
+  | { type: "chat.message" | "chat.added"; chatId: number }
+  | { type: "friend.request" }
+  | { type: "friend.accepted"; username: string };
 
 export function parsePushData(data: unknown): PushData | null {
   if (typeof data !== "object" || data === null) {
     return null;
   }
-  const { type, chatId } = data as Record<string, unknown>;
-  if (type !== "chat.message" && type !== "chat.added") {
-    return null;
+  const { type, chatId, username } = data as Record<string, unknown>;
+  switch (type) {
+    case "chat.message":
+    case "chat.added": {
+      const id = Number(chatId);
+      return Number.isInteger(id) && id > 0 ? { type, chatId: id } : null;
+    }
+    case "friend.request":
+      return { type };
+    case "friend.accepted": {
+      if (typeof username !== "string") {
+        return null;
+      }
+      const normalized = normalizeUsername(username);
+      return isValidUsername(normalized)
+        ? { type, username: normalized }
+        : null;
+    }
+    default:
+      return null;
   }
-  const id = Number(chatId);
-  if (!Number.isInteger(id) || id <= 0) {
-    return null;
-  }
-  return { type, chatId: id };
+}
+
+function getPushChatId(data: unknown): number | null {
+  const push = parsePushData(data);
+  return push !== null && "chatId" in push ? push.chatId : null;
 }
 
 export function setUpNotificationHandler() {
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
-      const data = parsePushData(notification.request.content.data);
-      const isOpenChat = data !== null && data.chatId === getOpenChatId();
+      const chatId = getPushChatId(notification.request.content.data);
+      const isOpenChat = chatId !== null && chatId === getOpenChatId();
       return {
         shouldShowBanner: false,
         shouldShowList: !isOpenChat,
@@ -105,7 +129,7 @@ export async function dismissChatNotifications(chatId: number) {
     presented
       .filter(
         (notification) =>
-          parsePushData(notification.request.content.data)?.chatId === chatId,
+          getPushChatId(notification.request.content.data) === chatId,
       )
       .map((notification) =>
         Notifications.dismissNotificationAsync(notification.request.identifier),

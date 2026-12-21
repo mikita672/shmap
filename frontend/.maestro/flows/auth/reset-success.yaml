@@ -1,0 +1,50 @@
+appId: com.mdzvtt.shmap
+name: The emailed code resets the password, the old one stops working and the new one logs in
+tags:
+  - auth
+  - reset
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("reset")}
+- runFlow: ../../subflows/open-reset.yaml
+- runFlow:
+    file: ../../subflows/request-reset-code.yaml
+    env:
+      EMAIL: ${" " + output.user.email.toUpperCase()}
+- assertVisible: ${"Enter the 6-digit code sent to " + output.user.email}
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.api.otp(output.user.email)}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000
+- tapOn:
+    id: reset-new-password
+- inputText: "N3w-passw0rd"
+- hideKeyboard
+- tapOn:
+    id: reset-confirm-password
+- inputText: "N3w-passw0rd"
+- hideKeyboard
+- tapOn:
+    id: reset-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 20000
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/auth/authenticate", null, {email: output.user.email, password: output.user.password}) === 401}'
+- tapOn:
+    id: login-email
+- inputText: ${output.user.email}
+- tapOn:
+    id: login-password
+- inputText: "N3w-passw0rd"
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000

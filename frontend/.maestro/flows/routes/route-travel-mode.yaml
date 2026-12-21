@@ -1,0 +1,38 @@
+appId: com.mdzvtt.shmap
+name: Switching the travel mode to driving saves it for the route
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("moder")}
+- evalScript: ${output.pal = output.api.register("moderpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Path group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Two stops")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Cloth Hall", 50.0617, 19.9373)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- extendedWaitUntil:
+    visible: .*Walking
+    timeout: 15000
+- tapOn:
+    id: route-mode-driving
+- extendedWaitUntil:
+    visible: .*Driving
+    timeout: 15000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).travelMode == "DRIVING"}
+- tapOn:
+    id: route-mode-walking
+- extendedWaitUntil:
+    visible: .*Walking
+    timeout: 15000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).travelMode == "WALKING"}

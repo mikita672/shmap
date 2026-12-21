@@ -1,0 +1,44 @@
+appId: com.mdzvtt.shmap
+name: Blocking a friend from the chat menu confirms first, shows a toast and ends the friendship
+tags:
+  - friends
+  - menu
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("chatblocker")}
+- evalScript: ${output.pal = output.api.register("rude")}
+- evalScript: ${output.api.rename(output.pal, "Adam", "Rude")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- tapOn:
+    id: chat-header-more
+- extendedWaitUntil:
+    visible:
+      id: friend-menu
+    timeout: 5000
+- tapOn:
+    id: friend-menu-block
+- extendedWaitUntil:
+    visible:
+      id: friend-block-dialog
+    timeout: 5000
+- assertVisible: Block Adam?
+- assertVisible: .*This also removes Adam from your friends.*
+- tapOn:
+    id: friend-block-confirm
+- extendedWaitUntil:
+    visible: Adam blocked
+    timeout: 10000
+- assertNotVisible:
+    id: friend-block-dialog
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friends", output.pal.token).length === 0}'
+- assertTrue: '${output.api.status("POST", output.api.BACKEND + "/friend-requests", output.pal.token, {receiverId: output.me.id}) >= 400}'

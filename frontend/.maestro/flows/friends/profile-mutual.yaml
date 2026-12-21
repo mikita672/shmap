@@ -1,0 +1,88 @@
+appId: com.mdzvtt.shmap
+name: A profile shows mutual friends and verified ticks, refreshes, and the list opens each mutual friend
+tags:
+  - friends
+  - user-profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("curious")}
+- evalScript: ${output.target = output.api.register("target")}
+- evalScript: ${output.one = output.api.register("common")}
+- evalScript: ${output.two = output.api.register("shared")}
+- evalScript: ${output.api.verify(output.target.username)}
+- evalScript: ${output.api.verify(output.one.username)}
+- evalScript: ${output.api.befriend(output.me, output.one)}
+- evalScript: ${output.api.befriend(output.me, output.two)}
+- evalScript: ${output.api.befriend(output.target, output.one)}
+- evalScript: ${output.api.befriend(output.target, output.two)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.target.username}
+- extendedWaitUntil:
+    visible:
+      id: user-profile-mutual
+    timeout: 10000
+- assertVisible: 2 mutual friends
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: user-profile-refresh
+- extendedWaitUntil:
+    visible: 2 mutual friends
+    timeout: 10000
+- tapOn:
+    id: user-profile-verified
+- extendedWaitUntil:
+    visible:
+      id: verified-popup
+    timeout: 5000
+- tapOn:
+    id: verified-popup-close
+- extendedWaitUntil:
+    notVisible:
+      id: verified-popup
+    timeout: 5000
+- tapOn:
+    id: user-profile-mutual
+- extendedWaitUntil:
+    visible:
+      id: screen-mutual-friends-tabs
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: mutual-friends-${output.one.username}
+    timeout: 10000
+- assertVisible:
+    id: mutual-friends-${output.two.username}
+- tapOn:
+    id: mutual-friends-${output.one.username}-verified
+- extendedWaitUntil:
+    visible:
+      id: verified-popup
+    timeout: 5000
+- tapOn:
+    id: verified-popup-close
+- extendedWaitUntil:
+    notVisible:
+      id: verified-popup
+    timeout: 5000
+- tapOn:
+    id: mutual-friends-${output.one.username}
+    point: 10%,50%
+- extendedWaitUntil:
+    visible: "@${output.one.username}"
+    timeout: 10000
+- assertNotVisible:
+    id: screen-mutual-friends-tabs
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-mutual-friends-tabs
+    timeout: 10000

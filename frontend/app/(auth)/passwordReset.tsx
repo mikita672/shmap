@@ -6,15 +6,14 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
-  ScrollView,
 } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { router, useFocusEffect } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
+import { PasswordInput } from "@/components/ui/password-input";
 import { BackButton } from "@/components/ui/back-button";
 import { forgotPassword, verifyOtp, resetPassword } from "@/lib/api/auth";
 import { extractApiError } from "@/lib/utils/error";
@@ -154,17 +153,14 @@ export default function PasswordResetScreen() {
   );
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton onPress={handleBack} />
+    <View testID="screen-password-reset" className="flex-1 bg-background">
+      <FormScrollView>
+        <TouchableWithoutFeedback
+          testID="reset-dismiss-keyboard"
+          onPress={Keyboard.dismiss}
+        >
+          <View className="flex-1 justify-center items-center p-6">
+            <BackButton testID="reset-back" onPress={handleBack} />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
@@ -190,6 +186,7 @@ export default function PasswordResetScreen() {
                   {apiError.message}
                 </Text>
                 <Button
+                  testID="reset-request-new-code"
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
                   onPress={handleRequestNewCode}
@@ -208,6 +205,7 @@ export default function PasswordResetScreen() {
                   {apiError.message}
                 </Text>
                 <Button
+                  testID="reset-resend-expired"
                   variant="outline"
                   className="rounded-full h-[44px] px-6 mt-1"
                   onPress={handleRequestNewCode}
@@ -226,6 +224,7 @@ export default function PasswordResetScreen() {
                   textContentType="emailAddress"
                   autoComplete="email"
                   autoCapitalize="none"
+                  testID="reset-email"
                   placeholder="Email"
                   value={email}
                   onChangeText={(text) => {
@@ -234,18 +233,20 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-7",
                     apiError?.fieldErrors?.email &&
                       "border-destructive border-2",
                   )}
                 />
                 {apiError?.fieldErrors?.email && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-7">
                     {apiError.fieldErrors.email}
                   </Text>
                 )}
                 <Button
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  testID="reset-send-code"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={!normalizedEmail || isPending}
                   onPress={() =>
                     forgotMutation.mutate(
@@ -269,6 +270,7 @@ export default function PasswordResetScreen() {
               <View className="w-full">
                 <Input
                   keyboardType="numeric"
+                  testID="reset-code"
                   placeholder="6-digit code"
                   maxLength={6}
                   value={otp}
@@ -278,7 +280,7 @@ export default function PasswordResetScreen() {
                   }}
                   editable={!isPending && !isMaxAttempts}
                   className={cn(
-                    "rounded-full h-[60px] text-center text-xl tracking-widest",
+                    "h-14 sm:h-14 rounded-full text-center text-xl tracking-widest",
                     (isInvalidOtp || apiError?.fieldErrors?.otp) &&
                       "border-destructive border-2",
                   )}
@@ -291,7 +293,9 @@ export default function PasswordResetScreen() {
                   </Text>
                 )}
                 <Button
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  testID="reset-verify"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={otp.length < 6 || isPending || isMaxAttempts}
                   onPress={() =>
                     verifyMutation.mutate(
@@ -315,6 +319,7 @@ export default function PasswordResetScreen() {
                       {"Didn't receive a code? "}
                     </Text>
                     <Button
+                      testID="reset-resend"
                       variant="ghost"
                       className="px-1 h-auto active:bg-transparent"
                       disabled={forgotMutation.isPending}
@@ -331,9 +336,10 @@ export default function PasswordResetScreen() {
 
             {step === "newPassword" && (
               <View className="w-full">
-                <Input
+                <PasswordInput
+                  testID="reset-new-password"
+                  containerClassName="mb-4"
                   textContentType="newPassword"
-                  secureTextEntry
                   placeholder="New password"
                   value={newPassword}
                   onChangeText={(text) => {
@@ -342,38 +348,26 @@ export default function PasswordResetScreen() {
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
-                  className={cn(
-                    "mb-4 rounded-full h-[60px]",
-                    shownPasswordError && "border-destructive border-2",
-                  )}
+                  error={shownPasswordError}
                 />
-                {shownPasswordError && (
-                  <Text className="text-destructive text-xs -mt-3 mb-3 ml-4">
-                    {shownPasswordError}
-                  </Text>
-                )}
-                <Input
+                <PasswordInput
+                  testID="reset-confirm-password"
                   textContentType="newPassword"
-                  secureTextEntry
-                  placeholder="Confirm new password"
+                  placeholder="Confirm password"
                   value={confirmPassword}
                   onChangeText={(text) => {
                     setConfirmPassword(text);
                     if (resetMutation.error) resetMutation.reset();
                   }}
                   editable={!isPending}
-                  className={cn(
-                    "rounded-full h-[60px]",
-                    passwordsMismatch && "border-destructive border-2",
-                  )}
+                  error={
+                    passwordsMismatch ? "Passwords do not match" : undefined
+                  }
                 />
-                {passwordsMismatch && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
-                    Passwords do not match
-                  </Text>
-                )}
                 <Button
-                  className="w-full mt-4 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                  testID="reset-submit"
+                  size="xl"
+                  className="w-full mt-4 bg-primary active:bg-primary/80"
                   disabled={
                     !normalizedEmail ||
                     !newPassword ||
@@ -395,7 +389,7 @@ export default function PasswordResetScreen() {
             )}
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }

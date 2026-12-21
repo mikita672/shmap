@@ -58,7 +58,7 @@ export function FriendsList({
         <Text className="text-center">
           {getErrorMessage(error, "Couldn't load your friends")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="friends-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -91,6 +91,7 @@ export function FriendsList({
       <SearchField
         className="mx-6 mt-4"
         placeholder="Search friends"
+        testID="friends-search"
         value={query}
         onChangeText={setQuery}
       />
@@ -105,6 +106,7 @@ export function FriendsList({
               avatarUrl={user.avatarUrl}
               selected={selectedIds.has(user.id) ? "on" : "off"}
               onPress={() => onToggle(user.id)}
+              testID={`friends-pick-${user.username}`}
             />
           ) : (
             <FriendRow
@@ -120,6 +122,7 @@ export function FriendsList({
               onMore={() =>
                 menu.open({ user, isFriend: true, favorite, muted })
               }
+              testID={`friend-${user.username}`}
             />
           )
         }
@@ -128,7 +131,11 @@ export function FriendsList({
             title={section.title}
             action={
               !selectedIds && section.key === selectSectionKey
-                ? { label: "Select", onPress: onStartSelect }
+                ? {
+                    label: "Select",
+                    onPress: onStartSelect,
+                    testID: "friends-select",
+                  }
                 : undefined
             }
             className="pb-2 pt-4"
@@ -142,6 +149,7 @@ export function FriendsList({
             refreshing={isRefetchingByUser}
             onRefresh={refetchByUser}
             className="bg-action text-secondary"
+            testID="friends-refresh"
           />
         }
         ItemSeparatorComponent={RowGap}

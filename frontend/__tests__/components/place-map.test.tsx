@@ -86,7 +86,7 @@ async function renderMap(props: Props = {}) {
   return view;
 }
 
-const map = () => screen.getByTestId("maplibre.Map");
+const map = () => screen.getByTestId("map-view");
 const camera = () => screen.queryByTestId("maplibre.Camera");
 /** How the camera follows the user: "default", "heading" or undefined (not following). */
 const tracking = () => camera()!.props.trackUserLocation;
@@ -148,7 +148,7 @@ describe("PlaceMap", () => {
       );
       await renderWithProviders(<PlaceMap />);
 
-      expect(screen.queryByTestId("maplibre.Map")).toBeNull();
+      expect(screen.queryByTestId("map-view")).toBeNull();
       expect(
         screen.container.queryAll((node) => node.type === "ActivityIndicator"),
       ).toHaveLength(1);

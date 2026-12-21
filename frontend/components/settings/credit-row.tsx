@@ -20,6 +20,7 @@ export function CreditRow({ credit }: CreditRowProps) {
 
   return (
     <Pressable
+      testID={`credit-${credit.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
       onPress={handlePress}
       accessibilityRole="link"
       accessibilityHint="Opens the license page"

@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.jayway.jsonpath.JsonPath;
 import com.mdzvtt.shmap.ai.ChatCompletionsApi;
-import com.mdzvtt.shmap.auth.passwordreset.EmailService;
+import com.mdzvtt.shmap.auth.passwordreset.OtpEmailSender;
 import com.mdzvtt.shmap.directions.openrouteservice.OpenRouteServiceApi;
 import com.mdzvtt.shmap.directions.openrouteservice.OrsDirectionsResponse;
 import com.mdzvtt.shmap.place.photon.PhotonApi;
@@ -76,7 +76,7 @@ public abstract class IntegrationTest {
     @MockitoBean
     protected S3Client s3Client;
     @MockitoBean
-    protected EmailService emailService;
+    protected OtpEmailSender otpEmailSender;
 
     @Autowired
     protected MockMvc mvc;

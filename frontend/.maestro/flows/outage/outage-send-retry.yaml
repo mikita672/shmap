@@ -1,0 +1,54 @@
+appId: com.mdzvtt.shmap
+name: A message sent while the backend is down shows Not sent, and tapping it sends it once, after the backend is back
+tags:
+  - outage
+  - chats
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downsender")}
+- evalScript: ${output.pal = output.api.register("downsenderpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.talk = output.api.group(output.pal, "Retry group", [output.me])}
+- evalScript: ${output.api.message(output.pal, output.talk.id, "Anyone around?")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.talk.id}
+- extendedWaitUntil:
+    visible: Anyone around\?
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: composer-input
+- inputText: Sent after the outage
+- tapOn:
+    id: composer-send
+- extendedWaitUntil:
+    visible: Not sent · Tap to retry
+    timeout: 30000
+- assertVisible:
+    id: message-outgoing
+    enabled: true
+- assertTrue: '${!output.api.call("GET", output.api.BACKEND + "/chats/" + output.talk.id + "/messages", output.pal.token).some(function (m) { return m.text === "Sent after the outage" })}'
+- evalScript: ${output.api.resetFaults()}
+- hideKeyboard
+- tapOn:
+    id: message-outgoing
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    notVisible: Not sent · Tap to retry
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible:
+      id: message-outgoing
+    timeout: 20000
+- assertVisible: Sent after the outage
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats/" + output.talk.id + "/messages", output.pal.token).filter(function (m) { return m.text === "Sent after the outage" }).length === 1}'

@@ -63,6 +63,7 @@ export function NewRouteForm({
       <View className="w-full gap-4 pb-6">
         <TextField
           label="Name"
+          testID="new-route-name"
           value={name}
           onChangeText={setName}
           maxLength={MAX_NAME_LENGTH}
@@ -73,6 +74,7 @@ export function NewRouteForm({
         />
         <TextField
           label="Message (optional)"
+          testID="new-route-message"
           value={message}
           onChangeText={setMessage}
           maxLength={MAX_MESSAGE_LENGTH}
@@ -86,6 +88,7 @@ export function NewRouteForm({
             Travel mode
           </Text>
           <TravelModeSwitch
+            testID="new-route-mode"
             value={travelMode}
             onValueChange={isPending ? undefined : setTravelMode}
           />
@@ -96,6 +99,7 @@ export function NewRouteForm({
         <Button
           size="xl"
           className="w-full"
+          testID="new-route-submit"
           disabled={!trimmedName || isPending}
           onPress={handleSubmit}
         >
@@ -107,6 +111,7 @@ export function NewRouteForm({
           variant="secondary"
           size="xl"
           className="w-full"
+          testID="new-route-cancel"
           disabled={isPending}
           onPress={onCancel}
         >

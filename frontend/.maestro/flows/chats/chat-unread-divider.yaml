@@ -1,0 +1,44 @@
+appId: com.mdzvtt.shmap
+name: Opening a chat with unread messages shows the Unread messages divider above the first unread one
+tags:
+  - chats
+  - unread
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("catchup")}
+- evalScript: ${output.pal = output.api.register("chatty")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: ${output.api.message(output.me, output.dm.id, "Read already")}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "New one")}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Another new one")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- tapOn:
+    id: chat-row-${output.dm.id}
+- extendedWaitUntil:
+    visible: Unread messages
+    timeout: 10000
+- assertVisible:
+    text: Unread messages
+    below: Read already
+- assertVisible:
+    text: Unread messages
+    above: New one
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000
+- assertNotVisible: 2 unread messages
+- tapOn:
+    id: chat-row-${output.dm.id}
+- extendedWaitUntil:
+    visible: Another new one
+    timeout: 10000
+- assertNotVisible: Unread messages

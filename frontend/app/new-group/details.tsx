@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, Platform, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerRow } from "@/components/chats/picker-row";
@@ -56,8 +56,9 @@ export default function NewGroupDetailsScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior="padding"
       className="flex-1 bg-background"
+      testID="screen-new-group-details"
     >
       <TitleHeader title="New group" />
 
@@ -76,6 +77,7 @@ export default function NewGroupDetailsScreen() {
 
             <TextField
               label="Group name"
+              testID="new-group-name"
               maxLength={50}
               value={groupName}
               onChangeText={setGroupName}
@@ -102,7 +104,12 @@ export default function NewGroupDetailsScreen() {
       />
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
-        <Button size="xl" disabled={!canCreate} onPress={handleCreate}>
+        <Button
+          size="xl"
+          disabled={!canCreate}
+          onPress={handleCreate}
+          testID="new-group-create"
+        >
           <Text className="text-2xl">
             {createGroup.isPending ? "Creating…" : "Create group"}
           </Text>

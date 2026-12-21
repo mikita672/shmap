@@ -1,0 +1,61 @@
+appId: com.mdzvtt.shmap
+name: Attach > Send place picks a place on the map and sends it to the chat as a place card
+tags:
+  - chats
+  - places
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("placer")}
+- evalScript: ${output.pal = output.api.register("placepal")}
+- evalScript: ${output.api.rename(output.pal, "Magda", "Placepal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- tapOn:
+    id: composer-attach
+- extendedWaitUntil:
+    visible:
+      id: attach-send-place
+    timeout: 5000
+- assertVisible:
+    id: attach-start-route
+- tapOn:
+    id: attach-send-place
+- extendedWaitUntil:
+    visible:
+      id: screen-pick-place
+    timeout: 10000
+- tapOn:
+    id: map-view
+    point: "50%,60%"
+- extendedWaitUntil:
+    visible: Floriańska 24
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: pick-place-send
+    timeout: 10000
+- assertVisible: Send to Magda
+- tapOn:
+    id: pick-place-send
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 10000
+- extendedWaitUntil:
+    visible: Floriańska 24
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: message-outgoing
+    timeout: 15000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats/" + output.dm.id + "/messages", output.pal.token).some(function (m) { return m.type === "PLACE" && m.place.name === "Floriańska 24" })}'

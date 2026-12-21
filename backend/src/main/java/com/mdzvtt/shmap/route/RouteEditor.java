@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -21,8 +22,8 @@ public class RouteEditor {
         return routeService.getRoute(userId, routeId);
     }
 
-    public RouteResponse addStop(Integer userId, Long routeId, PlaceSnapshot place) {
-        routeService.addStop(userId, routeId, place).ifPresent(request -> buildPath(routeId, request));
+    public RouteResponse addStop(Integer userId, Long routeId, PlaceSnapshot place, UUID clientId) {
+        routeService.addStop(userId, routeId, place, clientId).ifPresent(request -> buildPath(routeId, request));
         return routeService.getRoute(userId, routeId);
     }
 

@@ -15,15 +15,17 @@ export interface DoneCardProps {
   completion: RouteCompletionResponse;
   myId?: number;
   onPress?: () => void;
+  testID?: string;
 }
 
-export function DoneCard({ completion, myId, onPress }: DoneCardProps) {
+export function DoneCard({ completion, myId, onPress, testID }: DoneCardProps) {
   const { line, note } = formatVisibility(completion);
   const limited = note !== null;
   const people = completion.participants.slice(0, MAX_AVATARS);
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}

@@ -90,8 +90,13 @@ export function ChangeAvatarSheet({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable className="flex-1 bg-black/60 justify-end" onPress={onClose}>
+      <Pressable
+        testID="avatar-sheet-backdrop"
+        className="flex-1 bg-black/60 justify-end"
+        onPress={onClose}
+      >
         <Pressable
+          testID="avatar-sheet"
           className="bg-surface rounded-t-3xl p-6 pb-10 border-t border-border/50 gap-4"
           onPress={(e) => e.stopPropagation()}
         >
@@ -107,6 +112,7 @@ export function ChangeAvatarSheet({
 
           <View className="gap-2">
             <Pressable
+              testID="avatar-library"
               className="flex-row items-center p-3.5 rounded-2xl bg-muted/40 active:bg-muted"
               onPress={handlePickFromLibrary}
             >
@@ -128,6 +134,7 @@ export function ChangeAvatarSheet({
             </Pressable>
 
             <Pressable
+              testID="avatar-camera"
               className="flex-row items-center p-3.5 rounded-2xl bg-muted/40 active:bg-muted"
               onPress={handleTakePhoto}
             >
@@ -150,6 +157,7 @@ export function ChangeAvatarSheet({
 
             {hasCurrentAvatar && (
               <Pressable
+                testID="avatar-remove"
                 className="flex-row items-center p-3.5 rounded-2xl bg-destructive/10 active:bg-destructive/20"
                 onPress={handleRemove}
               >
@@ -173,6 +181,7 @@ export function ChangeAvatarSheet({
           </View>
 
           <Pressable
+            testID="avatar-cancel"
             className="p-3.5 rounded-2xl bg-muted/60 active:bg-muted items-center mt-1"
             onPress={onClose}
           >

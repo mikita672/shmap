@@ -86,7 +86,7 @@ export default function DoneRouteScreen() {
 
   if (!route) {
     return (
-      <View className="flex-1 bg-background">
+      <View testID="screen-route-done" className="flex-1 bg-background">
         <TitleHeader title="Mark as done" />
         {isPending ? (
           <View className="flex-1 items-center justify-center">
@@ -104,7 +104,7 @@ export default function DoneRouteScreen() {
             <Text className="text-center">
               {getErrorMessage(error, "Couldn't load this route")}
             </Text>
-            <Button onPress={() => refetch()}>
+            <Button testID="route-done-retry" onPress={() => refetch()}>
               <Text>Retry</Text>
             </Button>
           </View>
@@ -114,11 +114,12 @@ export default function DoneRouteScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-route-done" className="flex-1 bg-background">
       <TitleHeader title={isEditing ? "Edit details" : "Mark as done"} />
 
       <ScrollView contentContainerClassName="gap-4 px-6 pt-4">
         <DateRow
+          testID="route-done-date"
           value={date}
           onChange={setDateOverride}
           disabled={complete.isPending}
@@ -133,6 +134,7 @@ export default function DoneRouteScreen() {
             {candidates.map((candidate) => (
               <PickerRow
                 key={candidate.id}
+                testID={`route-done-participant-${candidate.id}`}
                 name={candidate.name}
                 subtitle={candidate.subtitle}
                 avatarUrl={candidate.avatarUrl}
@@ -148,6 +150,7 @@ export default function DoneRouteScreen() {
           {VISIBILITY_OPTIONS.map((option) => (
             <VisibilityOption
               key={option.value}
+              testID={`route-done-${option.value.toLowerCase()}`}
               title={option.title}
               description={option.description}
               selected={visibility === option.value}
@@ -163,6 +166,7 @@ export default function DoneRouteScreen() {
 
       <View className="px-6 pt-4" style={{ paddingBottom: insets.bottom + 24 }}>
         <Button
+          testID="route-done-submit"
           size="xl"
           disabled={participantIds.length === 0 || complete.isPending}
           onPress={handleSubmit}

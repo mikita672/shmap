@@ -1,0 +1,23 @@
+appId: com.mdzvtt.shmap
+name: Login accepts the email in capitals and with spaces around it
+tags:
+  - auth
+  - login
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("login")}
+- runFlow: ../../subflows/launch-signed-out.yaml
+- tapOn:
+    id: login-email
+- inputText: ${"  " + output.user.email.toUpperCase() + " "}
+- tapOn:
+    id: login-password
+- inputText: ${output.user.password}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000

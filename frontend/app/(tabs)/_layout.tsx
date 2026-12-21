@@ -27,6 +27,7 @@ export default function TabsLayout() {
         name="map"
         options={{
           title: "Map",
+          tabBarButtonTestID: "tab-map",
           tabBarIcon: ({ size, focused, color }) => (
             <Ionicons
               name={focused ? "map" : "map-outline"}
@@ -40,6 +41,7 @@ export default function TabsLayout() {
         name="chats"
         options={{
           title: "Chats",
+          tabBarButtonTestID: "tab-chats",
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
           tabBarAccessibilityLabel:
             unreadCount > 0
@@ -58,6 +60,7 @@ export default function TabsLayout() {
         name="friends"
         options={{
           title: "Friends",
+          tabBarButtonTestID: "tab-friends",
           tabBarIcon: ({ size, focused, color }) => (
             <Ionicons
               name={focused ? "people" : "people-outline"}

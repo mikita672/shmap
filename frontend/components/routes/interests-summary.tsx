@@ -35,6 +35,7 @@ export function InterestsSummary({
         </Text>
         {onEdit && (
           <Pressable
+            testID="interests-edit"
             onPress={onEdit}
             accessibilityRole="button"
             accessibilityLabel="Edit my interests"

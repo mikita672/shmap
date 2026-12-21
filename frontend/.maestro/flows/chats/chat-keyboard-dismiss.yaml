@@ -1,0 +1,51 @@
+appId: com.mdzvtt.shmap
+name: Tapping the messages or scrolling them hides the keyboard
+tags:
+  - chats
+  - keyboard
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("typist")}
+- evalScript: ${output.pal = output.api.register("kbpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: '${for (var i = 1; i <= 30; i++) { output.api.message(output.pal, output.dm.id, "Line " + i) }}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- extendedWaitUntil:
+    visible: Line 30
+    timeout: 10000
+- tapOn:
+    id: composer-input
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/keyboard_holder"
+    timeout: 5000
+- tapOn:
+    text: Line 30
+- extendedWaitUntil:
+    notVisible:
+      id: ".*:id/keyboard_holder"
+    timeout: 5000
+- tapOn:
+    id: composer-input
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/keyboard_holder"
+    timeout: 5000
+- swipe:
+    from:
+      text: Line 30
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible:
+      id: ".*:id/keyboard_holder"
+    timeout: 5000

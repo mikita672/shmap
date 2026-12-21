@@ -11,12 +11,14 @@ export interface ScrollToBottomButtonProps {
   visible: boolean;
   badge: number;
   onPress: () => void;
+  testID?: string;
 }
 
 export function ScrollToBottomButton({
   visible,
   badge,
   onPress,
+  testID,
 }: ScrollToBottomButtonProps) {
   const insets = useSafeAreaInsets();
 
@@ -34,6 +36,7 @@ export function ScrollToBottomButton({
             badge={badge}
             className="shadow-sm shadow-black/20 elevation-3"
             onPress={onPress}
+            testID={testID}
           />
         </Animated.View>
       )}

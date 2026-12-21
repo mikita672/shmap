@@ -5,10 +5,7 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
-  ScrollView,
 } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
@@ -20,6 +17,8 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loginUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/utils/error";
@@ -142,16 +141,13 @@ export default function LoginScreen() {
   const isPending = loginMutation.isPending || isGooglePending;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View className="flex-1 justify-center items-center bg-background p-6">
+    <View testID="screen-login" className="flex-1 bg-background">
+      <FormScrollView>
+        <TouchableWithoutFeedback
+          testID="login-dismiss-keyboard"
+          onPress={Keyboard.dismiss}
+        >
+          <View className="flex-1 justify-center items-center p-6">
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
             </Text>
@@ -162,6 +158,7 @@ export default function LoginScreen() {
 
             <View className="w-full mb-4">
               <Input
+                testID="login-email"
                 keyboardType="email-address"
                 textContentType="emailAddress"
                 autoComplete="email"
@@ -171,44 +168,36 @@ export default function LoginScreen() {
                 onChangeText={handleEmailChange}
                 editable={!isPending}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   (isInvalidCredentials || emailFieldError) &&
                     "border-destructive border-2",
                 )}
               />
               {emailFieldError && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {emailFieldError}
                 </Text>
               )}
             </View>
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="password"
-                secureTextEntry
-                autoComplete="password"
-                placeholder="Password"
-                value={password}
-                onChangeText={handlePasswordChange}
-                editable={!isPending}
-                className={cn(
-                  "rounded-full h-[60px]",
-                  (isInvalidCredentials || passwordFieldError) &&
-                    "border-destructive border-2",
-                )}
-              />
-              {passwordFieldError && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
-                  {passwordFieldError}
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="login-password"
+              containerClassName="mb-4"
+              textContentType="password"
+              autoComplete="password"
+              placeholder="Password"
+              value={password}
+              onChangeText={handlePasswordChange}
+              editable={!isPending}
+              invalid={isInvalidCredentials}
+              error={passwordFieldError}
+            />
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
-                className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                testID="login-submit"
+                size="xl"
+                className="flex-1 bg-primary active:bg-primary/80"
                 onPress={() => {
                   googleLoginMutation.reset();
                   loginMutation.reset();
@@ -228,9 +217,11 @@ export default function LoginScreen() {
                 )}
               </Button>
               <Button
+                testID="login-google"
                 onPress={handleGoogleSignIn}
                 disabled={isPending || !isGoogleConfigured}
-                className="bg-secondary active:bg-secondary/80 rounded-full h-[60px] w-[60px] justify-center items-center"
+                size="icon-xl"
+                className="bg-secondary active:bg-secondary/80"
               >
                 {isGooglePending ? (
                   <ActivityIndicator color="#000" />
@@ -248,6 +239,7 @@ export default function LoginScreen() {
               <Text className="text-secondary text-sm">You can also </Text>
               <Link href="/register" asChild>
                 <Button
+                  testID="login-register-link"
                   variant="ghost"
                   className="px-1 h-auto active:bg-transparent"
                 >
@@ -259,6 +251,7 @@ export default function LoginScreen() {
               <Text className="text-secondary text-sm"> or </Text>
               <Link href="/passwordReset" asChild>
                 <Button
+                  testID="login-reset-link"
                   variant="ghost"
                   className="px-1 h-auto active:bg-transparent"
                 >
@@ -270,7 +263,7 @@ export default function LoginScreen() {
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }

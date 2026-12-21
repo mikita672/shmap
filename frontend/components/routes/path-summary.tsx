@@ -87,6 +87,7 @@ export function PathSummary({
           {onRetry && (
             <Pressable
               onPress={onRetry}
+              testID="path-retry"
               accessibilityRole="button"
               hitSlop={8}
               className="flex-row items-center gap-1 pt-0.5 active:opacity-60"

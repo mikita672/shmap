@@ -6,8 +6,8 @@ import Animated, {
 import { Link } from "expo-router";
 import { Text } from "@/components/ui/text";
 
-const CREDIT_HEIGHT = 18;
-const SHEET_GAP = 6;
+export const CREDIT_HEIGHT = 18;
+export const SHEET_GAP = 6;
 const ROUTE_CREDIT =
   "© openrouteservice.org · © OpenStreetMap · © OpenMapTiles";
 
@@ -28,6 +28,7 @@ export function RouteCredit({ sheetPosition }: RouteCreditProps) {
         <Pressable
           hitSlop={8}
           accessibilityRole="link"
+          testID="route-credit"
           accessibilityLabel={`Map data ${ROUTE_CREDIT}`}
           accessibilityHint="Opens map data and licenses"
           className="h-[18px] justify-center rounded-md bg-black/45 px-1.5 active:bg-black/60"

@@ -1,0 +1,80 @@
+appId: com.mdzvtt.shmap
+name: With the backend down, a route, its done details and the add-to-route picker show Retry, which loads them once it's back
+tags:
+  - outage
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downroutes")}
+- evalScript: ${output.pal = output.api.register("downroutespal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Outage trip", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Retry walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.loop = output.api.route(output.pal, output.trip.id, "Done loop")}
+- evalScript: ${output.api.stop(output.pal, output.loop.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.loop.id, "Cloth Hall", 50.0617, 19.9373)}
+- evalScript: ${output.spot = output.api.group(output.pal, "Spot group", [output.me])}
+- evalScript: ${output.picked = output.api.route(output.pal, output.spot.id, "Picker walk")}
+- evalScript: '${output.placeLink = "shmap://chat/" + output.spot.id + "/place?place=" + encodeURIComponent(JSON.stringify({ name: "Wawel Castle", latitude: 50.0541, longitude: 19.9354 }))}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- evalScript: ${output.api.offline()}
+- openLink: shmap://route/${output.walk.id}
+- extendedWaitUntil:
+    visible:
+      id: route-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: route-retry
+- extendedWaitUntil:
+    visible:
+      id: route-add-place
+    timeout: 15000
+- assertVisible: Retry walk
+- evalScript: ${output.api.offline()}
+- openLink: shmap://route/${output.loop.id}/done
+- extendedWaitUntil:
+    visible:
+      id: route-done-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: route-done-retry
+- extendedWaitUntil:
+    visible:
+      id: route-done-date
+    timeout: 15000
+- openLink: shmap://chat/${output.spot.id}/add-members
+- extendedWaitUntil:
+    visible:
+      id: screen-add-members
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: ${output.placeLink}
+- extendedWaitUntil:
+    visible:
+      id: place-add-to-route
+    timeout: 15000
+- tapOn:
+    id: place-add-to-route
+- extendedWaitUntil:
+    visible:
+      id: add-to-route-retry
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/retry-while-down.yaml
+    env:
+      ID: add-to-route-retry
+- extendedWaitUntil:
+    visible: Picker walk
+    timeout: 15000

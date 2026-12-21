@@ -10,6 +10,7 @@ export interface AddPlaceButtonProps {
   disabled?: boolean;
   onPress?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function AddPlaceButton({
@@ -18,11 +19,13 @@ export function AddPlaceButton({
   disabled = false,
   onPress,
   className,
+  testID,
 }: AddPlaceButtonProps) {
   const isDisabled = disabled || isFull || !onPress;
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"

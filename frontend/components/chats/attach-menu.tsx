@@ -25,6 +25,7 @@ export function AttachMenu({ onSendPlace, onStartRoute }: AttachMenuProps) {
           icon="add"
           size="md"
           accessibilityLabel="Attach"
+          testID="composer-attach"
           disabled={disabled}
         />
       </DropdownMenuPrimitive.Trigger>
@@ -47,11 +48,13 @@ export function AttachMenu({ onSendPlace, onStartRoute }: AttachMenuProps) {
               icon="location-on"
               label="Send place"
               onPress={onSendPlace}
+              testID="attach-send-place"
             />
             <AttachMenuItem
               icon="route"
               label="Start shared route"
               onPress={onStartRoute}
+              testID="attach-start-route"
             />
           </DropdownMenuPrimitive.Content>
         </DropdownMenuPrimitive.Overlay>
@@ -64,13 +67,15 @@ interface AttachMenuItemProps {
   icon: MaterialIconName;
   label: string;
   onPress?: () => void;
+  testID?: string;
 }
 
-function AttachMenuItem({ icon, label, onPress }: AttachMenuItemProps) {
+function AttachMenuItem({ icon, label, onPress, testID }: AttachMenuItemProps) {
   return (
     <DropdownMenuPrimitive.Item
       onPress={onPress}
       disabled={!onPress}
+      testID={testID}
       className={cn(
         "h-[52px] flex-row items-center gap-4 px-5 active:opacity-60",
         !onPress && "opacity-50",

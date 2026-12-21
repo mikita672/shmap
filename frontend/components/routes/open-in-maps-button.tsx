@@ -8,12 +8,14 @@ export interface OpenInMapsButtonProps {
   stopCount: number;
   onPress?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function OpenInMapsButton({
   stopCount,
   onPress,
   className,
+  testID,
 }: OpenInMapsButtonProps) {
   const extraStops = stopCount - MAX_ROUTE_STOPS;
   const isTooLong = extraStops > 0;
@@ -23,6 +25,7 @@ export function OpenInMapsButton({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
       className={cn(

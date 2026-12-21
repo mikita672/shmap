@@ -16,6 +16,7 @@ export interface RouteBarProps {
   onPress: () => void;
   onOpenList?: () => void;
   className?: string;
+  testID?: string;
 }
 
 export function RouteBar({
@@ -24,6 +25,7 @@ export function RouteBar({
   onPress,
   onOpenList,
   className,
+  testID,
 }: RouteBarProps) {
   const meta = joinMeta(
     formatStopCount(route.stopCount),
@@ -36,6 +38,7 @@ export function RouteBar({
       accessibilityRole="button"
       accessibilityLabel={`Open route ${route.name}`}
       onPress={onPress}
+      testID={testID}
       className={cn(
         "flex-row items-center gap-3 bg-route py-2 pl-4 pr-3 shadow-sm shadow-black/10 elevation-2 active:opacity-90",
         className,
@@ -64,6 +67,7 @@ export function RouteBar({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="All routes in this chat"
+          testID={testID ? `${testID}-list` : undefined}
           hitSlop={4}
           disabled={!onOpenList}
           onPress={onOpenList}

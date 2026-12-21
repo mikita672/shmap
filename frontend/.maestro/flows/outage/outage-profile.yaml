@@ -1,0 +1,138 @@
+appId: com.mdzvtt.shmap
+name: With the backend down, a friend's profile and its lists, my stats and achievements and the blocked list show Retry, which loads them once it's back
+tags:
+  - outage
+  - profile
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("downprofile")}
+- evalScript: ${output.pal = output.api.register("downprofilepal")}
+- evalScript: ${output.mutual = output.api.register("downmutual")}
+- evalScript: ${output.blocky = output.api.register("downblocky")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.me, output.mutual)}
+- evalScript: ${output.api.befriend(output.pal, output.mutual)}
+- evalScript: ${output.api.block(output.me, output.blocky)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Profile trip", [output.mutual])}
+- evalScript: ${output.walk = output.api.finishedRoute(output.pal, output.trip.id, "Profile walk", [output.pal], "FRIENDS")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- evalScript: ${output.api.offline()}
+- openLink:
+    link: https://shmap.dev/u/${output.pal.username}
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: user-profile-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- evalScript: ${output.api.slow(4000)}
+- tapOn:
+    id: user-profile-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: user-profile-mutual
+    timeout: 20000
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: user-profile-mutual
+- extendedWaitUntil:
+    visible:
+      id: mutual-friends-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: mutual-friends-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: mutual-friends-${output.mutual.username}
+    timeout: 15000
+- back
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: user-profile-stats-friends
+- extendedWaitUntil:
+    visible:
+      id: profile-friends-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: profile-friends-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: profile-friends-${output.mutual.username}
+    timeout: 15000
+- back
+- evalScript: ${output.api.offline()}
+- tapOn:
+    id: user-profile-stats-routes
+- extendedWaitUntil:
+    visible:
+      id: profile-routes-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: profile-routes-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: profile-routes-route-${output.walk.id}
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://profile
+- extendedWaitUntil:
+    visible:
+      id: profile-stats-retry
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: profile-achievements-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: profile-stats-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    notVisible:
+      id: profile-stats-retry
+    timeout: 15000
+- tapOn:
+    id: profile-achievements-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    notVisible:
+      id: profile-achievements-retry
+    timeout: 15000
+- evalScript: ${output.api.offline()}
+- openLink: shmap://blocked-users
+- extendedWaitUntil:
+    visible:
+      id: blocked-users-retry
+    timeout: 20000
+- evalScript: ${output.api.resetFaults()}
+- tapOn:
+    id: blocked-users-retry
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: blocked-${output.blocky.username}
+    timeout: 15000
+- assertVisible:
+    id: blocked-users-list
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: blocked-users-refresh
+- extendedWaitUntil:
+    visible:
+      id: blocked-${output.blocky.username}
+    timeout: 15000

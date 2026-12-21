@@ -41,11 +41,12 @@ export function StopList({
           trailing={
             canReorder ? (
               <Sortable.Handle>
-                <StopDragHandle />
+                <StopDragHandle testID={`stop-${item.id}-handle`} />
               </Sortable.Handle>
             ) : undefined
           }
           onPress={onSelectStop ? () => onSelectStop(item.id) : undefined}
+          testID={`stop-${item.id}`}
         />
       </SortableStop>
     ),

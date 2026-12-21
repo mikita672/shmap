@@ -1,0 +1,34 @@
+appId: com.mdzvtt.shmap
+name: A new friendship shows in the hub's activity and opens that friend's profile
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("noticer")}
+- evalScript: ${output.friend = output.api.register("newpal")}
+- evalScript: ${output.api.befriend(output.friend, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- tapOn:
+    id: hub-tabs-requests
+- extendedWaitUntil:
+    visible:
+      id: activity-${output.friend.username}
+    timeout: 10000
+- assertVisible: .*is now your friend.*
+- tapOn:
+    id: activity-${output.friend.username}
+- extendedWaitUntil:
+    visible: "@${output.friend.username}"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-friends-hub
+    timeout: 10000

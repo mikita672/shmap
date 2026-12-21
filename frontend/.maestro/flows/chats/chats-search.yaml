@@ -1,0 +1,61 @@
+appId: com.mdzvtt.shmap
+name: Searching chats filters by name, says when nothing matches and closes back to the full list
+tags:
+  - chats
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("searcher")}
+- evalScript: ${output.pal = output.api.register("findme")}
+- evalScript: ${output.api.rename(output.pal, "Łucja", "Findme")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.me, output.pal)}
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Hi")}
+- evalScript: ${output.trip = output.api.group(output.me, "Mountain plans", [output.pal])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- extendedWaitUntil:
+    visible:
+      id: chat-row-${output.trip.id}
+    timeout: 10000
+- tapOn:
+    id: chats-search-open
+- extendedWaitUntil:
+    visible:
+      id: chats-search-input
+    timeout: 5000
+- inputText: lucja
+- extendedWaitUntil:
+    notVisible:
+      id: chat-row-${output.trip.id}
+    timeout: 5000
+- assertVisible:
+    id: chat-row-${output.dm.id}
+- eraseText: 10
+- inputText: mountain
+- extendedWaitUntil:
+    notVisible:
+      id: chat-row-${output.dm.id}
+    timeout: 5000
+- assertVisible:
+    id: chat-row-${output.trip.id}
+- eraseText: 10
+- inputText: nothing here
+- extendedWaitUntil:
+    visible: No chats found
+    timeout: 5000
+- hideKeyboard
+- tapOn:
+    id: chats-search-close
+- extendedWaitUntil:
+    visible:
+      id: chat-row-${output.dm.id}
+    timeout: 5000
+- assertVisible:
+    id: chat-row-${output.trip.id}
+- assertNotVisible:
+    id: chats-search-input

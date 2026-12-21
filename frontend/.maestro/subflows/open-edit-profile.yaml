@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-profile.yaml
+- tapOn:
+    id: profile-edit
+- extendedWaitUntil:
+    visible:
+      id: screen-edit-profile
+    timeout: 10000

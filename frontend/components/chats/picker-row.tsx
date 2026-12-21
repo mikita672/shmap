@@ -13,6 +13,7 @@ export interface PickerRowProps {
   showCheck?: boolean;
   group?: boolean;
   onPress?: () => void;
+  testID?: string;
 }
 
 export function PickerRow({
@@ -23,12 +24,14 @@ export function PickerRow({
   showCheck = true,
   group = false,
   onPress,
+  testID,
 }: PickerRowProps) {
   const isMember = selected === "member";
   const isChecked = selected === "on" || isMember;
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={isMember || !onPress}
       accessibilityRole={

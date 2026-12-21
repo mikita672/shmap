@@ -1,5 +1,4 @@
 import React from "react";
-import { Platform } from "react-native";
 import {
   act,
   fireEvent,
@@ -84,8 +83,7 @@ function logInButton() {
 
 /** The Google button shows only the Google logo (or a spinner), so it has no text. */
 function googleButton() {
-  const [, google] = screen.getAllByRole("button");
-  return google;
+  return screen.getByTestId("login-google");
 }
 
 async function fillForm(email = "  Jan@Example.COM ", password = "secret123") {
@@ -164,12 +162,12 @@ describe("LoginScreen form", () => {
     await fillForm();
     await fireEvent.press(logInButton());
 
-    const [submit, google] = screen.getAllByRole("button");
+    const submit = screen.getByTestId("login-submit");
     await waitFor(() =>
       expect(within(submit).queryByText("Log In")).not.toBeOnTheScreen(),
     );
     expect(submit).toBeDisabled();
-    expect(google).toBeDisabled();
+    expect(googleButton()).toBeDisabled();
     expect(emailInput()).not.toBeEnabled();
     expect(passwordInput()).not.toBeEnabled();
 
@@ -177,7 +175,7 @@ describe("LoginScreen form", () => {
 
     await waitFor(() =>
       expect(
-        within(screen.getAllByRole("button")[0]).getByText("Log In"),
+        within(screen.getByTestId("login-submit")).getByText("Log In"),
       ).toBeOnTheScreen(),
     );
     expect(emailInput()).toBeEnabled();
@@ -223,7 +221,7 @@ describe("LoginScreen form", () => {
     // The request is in flight: the spinner replaces the label.
     await waitFor(() =>
       expect(
-        within(screen.getAllByRole("button")[0]).queryByText("Log In"),
+        within(screen.getByTestId("login-submit")).queryByText("Log In"),
       ).not.toBeOnTheScreen(),
     );
     await act(async () => retry.reject(invalid()));
@@ -303,20 +301,17 @@ describe("LoginScreen form", () => {
     expect(router.push).toHaveBeenCalledWith("/passwordReset");
   });
 
-  it.each([
-    { os: "ios", behavior: "padding" },
-    { os: "android", behavior: "height" },
-  ] as const)(
-    "avoids the keyboard with $behavior on $os",
-    async ({ os, behavior }) => {
-      jest.replaceProperty(Platform, "OS", os);
+  it("puts the form in a keyboard-aware scroll view", async () => {
+    await renderWithProviders(<LoginScreen />);
 
-      const view = await renderWithProviders(<LoginScreen />);
-
-      // The screen's top element is the KeyboardAvoidingView.
-      expect(view.root).toHaveProp("behavior", behavior);
-    },
-  );
+    // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView with its props.
+    const [formScrollView] = screen.container.queryAll(
+      (node) => node.props.bottomOffset === 100,
+    );
+    expect(formScrollView).toContainElement(
+      screen.getByTestId("login-password"),
+    );
+  });
 });
 
 describe("LoginScreen Google sign-in", () => {

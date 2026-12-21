@@ -23,7 +23,7 @@ export default function FriendsFeedScreen() {
   const headerTop = Math.max(insets.top + 8, 48);
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-friends" className="flex-1 bg-background">
       <View
         className="flex-row items-center justify-between px-6"
         style={{ marginTop: headerTop }}
@@ -39,6 +39,7 @@ export default function FriendsFeedScreen() {
           size="lg"
           badge={requestCount}
           accessibilityLabel={friendsButtonLabel(requestCount)}
+          testID="friends-hub"
           onPress={() => router.push("/friends/hub")}
         />
       </View>
@@ -62,6 +63,7 @@ function FeedBody() {
       empty={<FeedEmpty />}
       onAuthorPress={openProfile}
       listRef={listRef}
+      testID="feed"
     />
   );
 }
@@ -76,6 +78,7 @@ function FeedEmpty() {
   if (!friends) {
     return (
       <LoadError
+        testID="feed-friends-retry"
         message={getErrorMessage(error, "Couldn't load your friends")}
         onRetry={() => refetch()}
       />

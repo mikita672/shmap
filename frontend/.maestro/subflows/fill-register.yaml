@@ -1,0 +1,25 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: register-first-name
+- inputText: ${FIRST}
+- tapOn:
+    id: register-last-name
+- inputText: ${LAST}
+- hideKeyboard
+- tapOn:
+    id: register-username
+- inputText: ${USERNAME}
+- hideKeyboard
+- tapOn:
+    id: register-email
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: register-confirm-password
+- inputText: ${CONFIRM}
+- hideKeyboard

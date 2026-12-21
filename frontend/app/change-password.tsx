@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { Platform, ScrollView, View, type TextInput } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
+import { View, type TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -8,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Text } from "@/components/ui/text";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,7 +22,6 @@ import {
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, signOut } = useAuth();
-  const backButtonTop = Math.max(insets.top + 8, 48);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -92,17 +91,17 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-background"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow justify-center px-6"
-        contentContainerStyle={{
-          paddingTop: backButtonTop + 56,
-          paddingBottom: insets.bottom + 24,
-        }}
-        keyboardShouldPersistTaps="handled"
+    <View testID="screen-change-password" className="flex-1 bg-background">
+      <View
+        className="flex-row px-6 pb-1"
+        style={{ paddingTop: Math.max(insets.top + 8, 48) }}
+      >
+        <BackButton testID="change-password-back" className="relative" />
+      </View>
+
+      <FormScrollView
+        contentContainerClassName="justify-center px-6"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
         <View className="items-center mb-16">
           <Text className="text-heading text-4xl leading-[44px] tracking-[0.5px] text-center">
@@ -115,6 +114,7 @@ export default function ChangePasswordScreen() {
 
         <View className="gap-3">
           <PasswordInput
+            testID="change-password-current"
             placeholder="Current password"
             autoComplete="current-password"
             value={currentPassword}
@@ -129,6 +129,7 @@ export default function ChangePasswordScreen() {
           />
           <PasswordInput
             ref={newPasswordRef}
+            testID="change-password-new"
             placeholder="New password"
             autoComplete="new-password"
             value={newPassword}
@@ -143,7 +144,8 @@ export default function ChangePasswordScreen() {
           />
           <PasswordInput
             ref={confirmPasswordRef}
-            placeholder="Confirm new password"
+            testID="change-password-confirm"
+            placeholder="Confirm password"
             autoComplete="new-password"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
@@ -156,6 +158,7 @@ export default function ChangePasswordScreen() {
         <Button
           size="xl"
           className="mt-5"
+          testID="change-password-submit"
           disabled={!isFormFilled || changePasswordMutation.isPending}
           onPress={handleSubmit}
         >
@@ -171,6 +174,7 @@ export default function ChangePasswordScreen() {
           <Button
             variant="ghost"
             className="h-auto px-0 py-0 active:bg-transparent"
+            testID="change-password-reset"
             onPress={() =>
               signOut({ redirectTo: "/passwordReset" }).catch(() =>
                 toast.error("Couldn't log out. Please try again."),
@@ -182,9 +186,7 @@ export default function ChangePasswordScreen() {
             </Text>
           </Button>
         </View>
-      </ScrollView>
-
-      <BackButton className="absolute left-6" style={{ top: backButtonTop }} />
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }

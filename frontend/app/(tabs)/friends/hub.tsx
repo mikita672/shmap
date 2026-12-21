@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { BackHandler, View } from "react-native";
 import * as Haptics from "expo-haptics";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useMutationState } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 import { FriendsList } from "@/components/friends/friends-list";
@@ -26,7 +26,8 @@ type HubTab = "friends" | "requests";
 const MAX_GROUP_PICKS = 50;
 
 export default function FriendsHubScreen() {
-  const [tab, setTab] = useState<HubTab>("friends");
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const tab: HubTab = params.tab === "requests" ? "requests" : "friends";
   const [selectedIds, setSelectedIds] = useState<Set<number> | null>(null);
   const [selectStartedAt, setSelectStartedAt] = useState<number | null>(null);
   const createdAt = useMutationState({
@@ -35,11 +36,12 @@ export default function FriendsHubScreen() {
   });
   const lastCreatedAt = createdAt.at(-1);
 
-  if (
+  const isGroupCreated =
     selectStartedAt !== null &&
     lastCreatedAt !== undefined &&
-    lastCreatedAt > selectStartedAt
-  ) {
+    lastCreatedAt > selectStartedAt;
+
+  if (selectedIds !== null && (tab !== "friends" || isGroupCreated)) {
     setSelectedIds(null);
     setSelectStartedAt(null);
   }
@@ -96,9 +98,13 @@ export default function FriendsHubScreen() {
   ];
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-friends-hub" className="flex-1 bg-background">
       {selectedIds ? (
-        <SelectionHeader count={picked.length} onClose={stopSelecting} />
+        <SelectionHeader
+          count={picked.length}
+          onClose={stopSelecting}
+          testID="hub-selection-close"
+        />
       ) : (
         <ScreenHeader title="Friends" />
       )}
@@ -107,16 +113,15 @@ export default function FriendsHubScreen() {
         <SegmentedControl
           segments={segments}
           value={tab}
-          onValueChange={(next) => {
-            setTab(next);
-            if (next !== "friends") stopSelecting();
-          }}
+          onValueChange={(next) => router.setParams({ tab: next })}
           className="flex-1"
+          testID="hub-tabs"
         />
         <RoundButton
           icon="add"
           size="md"
           accessibilityLabel="Add friends"
+          testID="hub-add"
           onPress={() => router.push("/friends/add")}
         />
       </View>
@@ -139,6 +144,7 @@ export default function FriendsHubScreen() {
           <Button
             size="xl"
             disabled={picked.length === 0}
+            testID="hub-create-group"
             onPress={() =>
               router.push({
                 pathname: "/new-group/details",

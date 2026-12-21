@@ -1,0 +1,50 @@
+appId: com.mdzvtt.shmap
+name: "A friend's finished route opened from the feed is read-only: no menu, no editing and no details to change"
+tags:
+  - routes
+  - friends
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("outsider")}
+- evalScript: ${output.pal = output.api.register("outsiderpal")}
+- evalScript: ${output.other = output.api.register("outsiderother")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.pal, output.other)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Closed group", [output.other])}
+- evalScript: ${output.walk = output.api.finishedRoute(output.pal, output.trip.id, "Friends walk", [output.pal, output.other], "FRIENDS")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walk.id}
+    timeout: 15000
+- tapOn:
+    id: feed-route-${output.walk.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: route-done-card
+    timeout: 10000
+- assertNotVisible:
+    id: route-more
+- assertNotVisible:
+    id: route-add-place
+- assertVisible:
+    id: route-mode-driving
+    enabled: false
+- assertNotVisible:
+    id: route-suggestions
+- tapOn:
+    id: route-done-card
+- assertNotVisible:
+    id: screen-route-done
+- assertVisible:
+    id: screen-route

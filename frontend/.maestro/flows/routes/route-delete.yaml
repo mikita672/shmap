@@ -1,0 +1,91 @@
+appId: com.mdzvtt.shmap
+name: Deleting a route asks first, the empty routes list it leaves behind starts a new route
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("deleter")}
+- evalScript: ${output.pal = output.api.register("deleterpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Delete group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Short walk")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-delete
+    timeout: 10000
+- tapOn:
+    id: route-menu-delete
+- extendedWaitUntil:
+    visible:
+      id: route-delete
+    timeout: 10000
+- assertVisible: Delete Short walk\?
+- tapOn:
+    id: route-delete-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: route-delete-dialog
+    timeout: 10000
+- assertVisible:
+    id: screen-route
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-all-routes
+    timeout: 10000
+- tapOn:
+    id: route-menu-all-routes
+- extendedWaitUntil:
+    visible:
+      id: route-row-${output.walk.id}
+    timeout: 10000
+- tapOn:
+    id: route-row-${output.walk.id}
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 10000
+- tapOn:
+    id: route-more
+- extendedWaitUntil:
+    visible:
+      id: route-menu-delete
+    timeout: 10000
+- tapOn:
+    id: route-menu-delete
+- extendedWaitUntil:
+    visible:
+      id: route-delete-confirm
+    timeout: 10000
+- tapOn:
+    id: route-delete-confirm
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-routes
+    timeout: 15000
+- assertTrue: ${output.api.status("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token) == 404}
+- extendedWaitUntil:
+    visible:
+      id: routes-empty-new
+    timeout: 10000
+- assertNotVisible:
+    id: route-row-${output.walk.id}
+- tapOn:
+    id: routes-empty-new
+- extendedWaitUntil:
+    visible:
+      id: new-route-popup
+    timeout: 10000

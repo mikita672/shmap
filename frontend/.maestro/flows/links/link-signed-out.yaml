@@ -1,0 +1,30 @@
+appId: com.mdzvtt.shmap
+name: A profile link opened while signed out waits for the login and then opens the profile
+tags:
+  - links
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("latecomer")}
+- evalScript: ${output.target = output.api.register("waitedfor")}
+- runFlow: ../../subflows/launch-signed-out.yaml
+- openLink:
+    link: https://shmap.dev/u/${output.target.username}
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 15000
+- tapOn:
+    id: login-email
+- inputText: ${output.me.email}
+- tapOn:
+    id: login-password
+- inputText: ${output.me.password}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible: "@${output.target.username}"
+    timeout: 30000
+- assertVisible: E2e Waitedfor

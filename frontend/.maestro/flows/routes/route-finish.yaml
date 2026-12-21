@@ -1,0 +1,76 @@
+appId: com.mdzvtt.shmap
+name: Mark as done saves the date, participants and visibility, and the route shows in a friend's feed
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("finisher")}
+- evalScript: ${output.pal = output.api.register("finishpal")}
+- evalScript: ${output.viewer = output.api.register("feedviewer")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.api.befriend(output.me, output.viewer)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Finish group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Old town loop")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Cloth Hall", 50.0617, 19.9373)}
+- evalScript: ${output.yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)}
+- evalScript: ${output.pickYesterday = output.yesterday.getMonth() == new Date().getMonth()}
+- evalScript: "${output.picked = output.pickYesterday ? output.yesterday : new Date()}"
+- evalScript: ${output.finishedOn = [output.picked.getFullYear(), String(output.picked.getMonth() + 1).padStart(2, "0"), String(output.picked.getDate()).padStart(2, "0")].join("-")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-more
+- tapOn:
+    id: route-menu-done
+- extendedWaitUntil:
+    visible:
+      id: screen-route-done
+    timeout: 10000
+- tapOn:
+    id: route-done-date
+- extendedWaitUntil:
+    visible:
+      id: android:id/button1
+    timeout: 10000
+- runFlow:
+    when:
+      true: ${output.pickYesterday}
+    commands:
+      - tapOn: ${String(output.yesterday.getDate())}
+- tapOn:
+    id: android:id/button1
+- extendedWaitUntil:
+    visible:
+      id: route-done-participant-${output.pal.id}
+    timeout: 10000
+- tapOn:
+    id: route-done-participant-${output.pal.id}
+- assertVisible: 1 selected
+- tapOn:
+    id: route-done-everyone
+- assertVisible:
+    id: route-done-everyone
+    checked: true
+- tapOn:
+    id: route-done-submit
+- extendedWaitUntil:
+    visible:
+      id: route-done-card
+    timeout: 15000
+- assertNotVisible:
+    id: route-add-place
+- evalScript: ${output.done = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).completion}
+- assertTrue: ${output.done.finishedOn == output.finishedOn}
+- assertTrue: ${output.done.visibility == "EVERYONE"}
+- assertTrue: ${output.done.participants.length == 1 && output.done.participants[0].id == output.me.id}
+- evalScript: ${output.feed = output.api.call("GET", output.api.BACKEND + "/feed", output.viewer.token).routes}
+- assertTrue: ${output.feed.some(function (item) { return item.id == output.walk.id })}

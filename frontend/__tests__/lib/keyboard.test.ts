@@ -8,20 +8,28 @@ jest.mock("nativewind", () => ({
 }));
 
 describe("lib/keyboard", () => {
-  it("re-exports the keyboard controller's KeyboardAvoidingView with className mapped to style", () => {
+  it("re-exports the keyboard controller's components with their class names mapped to styles", () => {
     jest.isolateModules(() => {
       const { cssInterop } =
         require("nativewind") as typeof import("nativewind");
       const controller =
         require("react-native-keyboard-controller") as typeof import("react-native-keyboard-controller");
-      const { KeyboardAvoidingView } =
+      const { KeyboardAvoidingView, KeyboardAwareScrollView } =
         require("@/lib/keyboard") as typeof import("@/lib/keyboard");
 
       expect(KeyboardAvoidingView).toBe(controller.KeyboardAvoidingView);
-      expect(cssInterop).toHaveBeenCalledTimes(1);
+      expect(KeyboardAwareScrollView).toBe(controller.KeyboardAwareScrollView);
+      expect(cssInterop).toHaveBeenCalledTimes(2);
       expect(cssInterop).toHaveBeenCalledWith(controller.KeyboardAvoidingView, {
         className: "style",
       });
+      expect(cssInterop).toHaveBeenCalledWith(
+        controller.KeyboardAwareScrollView,
+        {
+          className: "style",
+          contentContainerClassName: "contentContainerStyle",
+        },
+      );
     });
   });
 });

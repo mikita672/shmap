@@ -10,16 +10,21 @@ type PasswordInputProps = Omit<
   "secureTextEntry"
 > & {
   error?: string;
+  invalid?: boolean;
   containerClassName?: string;
 };
 
 function PasswordInput({
   error,
+  invalid = false,
   className,
   containerClassName,
+  testID,
   ...props
 }: PasswordInputProps) {
   const [isVisible, setIsVisible] = React.useState(false);
+  const isInvalid = invalid || Boolean(error);
+  const isLocked = props.editable === false;
 
   return (
     <View className={cn("w-full gap-1.5", containerClassName)}>
@@ -28,20 +33,26 @@ function PasswordInput({
           secureTextEntry={!isVisible}
           autoCapitalize="none"
           autoCorrect={false}
-          aria-invalid={Boolean(error)}
+          testID={testID}
+          aria-invalid={isInvalid}
           className={cn(
             "h-14 rounded-full pl-7 pr-14 sm:h-14",
-            error && "border-destructive border-2",
+            isInvalid && "border-destructive border-2",
             className,
           )}
           {...props}
         />
         <Pressable
+          testID={testID ? `${testID}-toggle` : undefined}
           onPress={() => setIsVisible((visible) => !visible)}
+          disabled={isLocked}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={isVisible ? "Hide password" : "Show password"}
-          className="absolute right-4 active:opacity-60"
+          className={cn(
+            "absolute right-4 active:opacity-60",
+            isLocked && "opacity-50",
+          )}
         >
           <MaterialIcons
             name={isVisible ? "visibility-off" : "visibility"}

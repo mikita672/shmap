@@ -36,6 +36,21 @@ describe("SettingsRow", () => {
 
       expect(screen.getByText("OpenStreetMap and more")).toBeOnTheScreen();
     });
+
+    it("forwards its testID to the row", async () => {
+      await renderWithProviders(
+        <SettingsRow
+          icon="lock"
+          label="Change password"
+          onPress={jest.fn()}
+          testID="settings-change-password"
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: /Change password/ }),
+      ).toHaveProp("testID", "settings-change-password");
+    });
   });
 
   describe("switch row", () => {
@@ -124,6 +139,23 @@ describe("SettingsRow", () => {
       await act(async () => {});
 
       expect(onValueChange).toHaveBeenCalledWith(true);
+    });
+
+    it("forwards its testID to the row", async () => {
+      await renderWithProviders(
+        <SettingsRow
+          variant="switch"
+          icon="lock"
+          label="Private account"
+          value
+          onValueChange={jest.fn()}
+          testID="settings-private-account"
+        />,
+      );
+
+      expect(
+        screen.getByRole("switch", { name: /Private account/ }),
+      ).toHaveProp("testID", "settings-private-account");
     });
 
     it("cannot be toggled while disabled", async () => {

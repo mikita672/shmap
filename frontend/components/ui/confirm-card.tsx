@@ -13,6 +13,7 @@ export interface ConfirmCardProps {
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  testID?: string;
 }
 
 export function ConfirmCard({
@@ -25,9 +26,10 @@ export function ConfirmCard({
   destructive = true,
   onConfirm,
   onCancel,
+  testID,
 }: ConfirmCardProps) {
   return (
-    <View className="items-center px-6 pt-8 pb-6">
+    <View testID={testID} className="items-center px-6 pt-8 pb-6">
       <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
         <MaterialIcons
           name={icon}
@@ -49,6 +51,7 @@ export function ConfirmCard({
           size="xl"
           className="w-full"
           disabled={isPending}
+          testID={testID ? `${testID}-confirm` : undefined}
           onPress={onConfirm}
         >
           {destructive && (
@@ -63,6 +66,7 @@ export function ConfirmCard({
           size="xl"
           className="w-full"
           disabled={isPending}
+          testID={testID ? `${testID}-cancel` : undefined}
           onPress={onCancel}
         >
           <Text>Cancel</Text>

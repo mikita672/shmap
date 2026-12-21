@@ -1,0 +1,31 @@
+appId: com.mdzvtt.shmap
+name: The map shows the device location and can turn back to north
+tags:
+  - map
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- setLocation:
+    latitude: 50.0614
+    longitude: 19.9366
+- evalScript: ${output.user = output.api.register("locate")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- extendedWaitUntil:
+    visible:
+      id: map-my-location
+    timeout: 15000
+- tapOn:
+    id: map-my-location
+- extendedWaitUntil:
+    visible:
+      id: map-my-location
+      enabled: true
+    timeout: 15000
+- tapOn:
+    id: map-compass
+- assertVisible:
+    id: map-compass

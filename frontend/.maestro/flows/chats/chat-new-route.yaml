@@ -1,0 +1,78 @@
+appId: com.mdzvtt.shmap
+name: Attach > Start shared route names a route, picks a travel mode and opens its empty map
+tags:
+  - chats
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("planner")}
+- evalScript: ${output.pal = output.api.register("rider")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-direct-chat.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- tapOn:
+    id: composer-attach
+- tapOn:
+    id: attach-start-route
+- extendedWaitUntil:
+    visible:
+      id: new-route-popup
+    timeout: 5000
+- tapOn:
+    id: new-route-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: new-route-popup
+    timeout: 5000
+- tapOn:
+    id: composer-attach
+- tapOn:
+    id: attach-start-route
+- extendedWaitUntil:
+    visible:
+      id: new-route-name
+    timeout: 5000
+- assertVisible:
+    id: new-route-submit
+    enabled: false
+- tapOn:
+    id: new-route-name
+- inputText: Sunday ride
+- tapOn:
+    id: new-route-message
+- inputText: Join me
+- hideKeyboard
+- assertVisible:
+    id: new-route-mode-walking
+    selected: true
+- tapOn:
+    id: new-route-mode-driving
+- assertVisible:
+    id: new-route-mode-driving
+    selected: true
+- tapOn:
+    id: new-route-submit
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chat
+    timeout: 15000
+- extendedWaitUntil:
+    visible: Sunday ride
+    timeout: 10000
+- evalScript: ${output.created = output.api.call("GET", output.api.BACKEND + "/chats/" + output.dm.id + "/routes", output.pal.token)[0]}
+- assertTrue: ${output.created.name === "Sunday ride" && output.created.travelMode === "DRIVING"}
+- back
+- extendedWaitUntil:
+    visible:
+      id: route-bar
+    timeout: 10000
+- assertVisible: Join me

@@ -1,0 +1,72 @@
+appId: com.mdzvtt.shmap
+name: Selecting friends in the hub starts a group with them, and the selection can be cancelled
+tags:
+  - friends
+  - hub
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("organizer")}
+- evalScript: ${output.one = output.api.register("first")}
+- evalScript: ${output.two = output.api.register("second")}
+- evalScript: ${output.api.befriend(output.me, output.one)}
+- evalScript: ${output.api.befriend(output.me, output.two)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-hub.yaml
+- extendedWaitUntil:
+    visible:
+      id: friends-select
+    timeout: 10000
+- tapOn:
+    id: friends-select
+- extendedWaitUntil:
+    visible: 0 selected
+    timeout: 5000
+- assertVisible:
+    id: hub-create-group
+    enabled: false
+- tapOn:
+    id: hub-selection-close
+- extendedWaitUntil:
+    notVisible: 0 selected
+    timeout: 5000
+- longPressOn:
+    id: friend-${output.one.username}
+- extendedWaitUntil:
+    visible: 1 selected
+    timeout: 5000
+- tapOn:
+    id: friends-pick-${output.two.username}
+- extendedWaitUntil:
+    visible: Create group · 2
+    timeout: 5000
+- tapOn:
+    id: friends-pick-${output.one.username}
+- extendedWaitUntil:
+    visible: Create group · 1
+    timeout: 5000
+- tapOn:
+    id: friends-pick-${output.one.username}
+- tapOn:
+    id: hub-create-group
+- extendedWaitUntil:
+    notVisible:
+      id: screen-friends-hub
+    timeout: 10000
+- assertVisible: New group
+- assertVisible: E2e First
+- assertVisible: E2e Second
+- back
+- extendedWaitUntil:
+    visible: 2 selected
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    notVisible: 2 selected
+    timeout: 5000
+- assertVisible:
+    id: friends-select

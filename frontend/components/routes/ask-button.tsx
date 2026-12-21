@@ -10,6 +10,7 @@ export interface AskButtonProps {
   isAsking?: boolean;
   isFull?: boolean;
   className?: string;
+  testID?: string;
 }
 
 export function AskButton({
@@ -18,6 +19,7 @@ export function AskButton({
   isAsking = false,
   isFull = false,
   className,
+  testID,
 }: AskButtonProps) {
   const isDisabled = isAsking || isFull;
   const label = isAsking
@@ -30,6 +32,7 @@ export function AskButton({
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"

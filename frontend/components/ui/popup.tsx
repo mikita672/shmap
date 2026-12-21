@@ -10,10 +10,17 @@ export interface PopupProps {
   visible: boolean;
   onClose: () => void;
   className?: string;
+  testID?: string;
   children: ReactNode;
 }
 
-export function Popup({ visible, onClose, className, children }: PopupProps) {
+export function Popup({
+  visible,
+  onClose,
+  className,
+  testID,
+  children,
+}: PopupProps) {
   return (
     <Modal
       visible={visible}
@@ -25,6 +32,7 @@ export function Popup({ visible, onClose, className, children }: PopupProps) {
     >
       <View className="flex-1">
         <Pressable
+          testID={testID ? `${testID}-backdrop` : undefined}
           className="absolute inset-0 bg-black/60"
           onPress={onClose}
           accessible={false}
@@ -37,6 +45,7 @@ export function Popup({ visible, onClose, className, children }: PopupProps) {
           className="flex-1 items-center justify-center px-6"
         >
           <Animated.View
+            testID={testID}
             accessibilityViewIsModal
             layout={CARD_LAYOUT}
             className={cn(

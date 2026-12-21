@@ -1,0 +1,98 @@
+name: shmap-e2e
+
+services:
+  postgres:
+    image: postgres:18.4
+    environment:
+      POSTGRES_USER: shmap
+      POSTGRES_PASSWORD: shmap
+      POSTGRES_DB: shmap_e2e
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shmap -d shmap_e2e"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8.10
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  s3mock:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: shmap-e2e
+    ports:
+      - "127.0.0.1:9010:9090"
+
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    ports:
+      - "127.0.0.1:8095:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    network_mode: host
+    command: ["-host=127.0.0.1", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./toxiproxy.json:/config/toxiproxy.json:ro
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "list"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build: ../../../backend
+    network_mode: host
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3mock:
+        condition: service_started
+      wiremock:
+        condition: service_started
+    environment:
+      SERVER_PORT: "8090"
+      SPRING_PROFILES_ACTIVE: e2e
+      DB_URL: jdbc:postgresql://localhost:5433/shmap_e2e
+      DB_USER: shmap
+      DB_PASSWORD: shmap
+      REDIS_URL: redis://localhost:6380
+      JWT_SECRET: ZTJlLW9ubHktand0LXNlY3JldC1ub3QtZm9yLXByb2Q=
+      RESEND_API_KEY: re_e2e_dummy
+      AI_BASE_URL: http://localhost:8095/ai
+      AI_MODEL: e2e-model
+      AI_API_KEY: e2e-dummy
+      ORS_API_KEY: e2e-dummy
+      CHIBIGEO_API_KEY: e2e-dummy
+      PHOTON_BASE_URL: http://localhost:8095/photon
+      SPRING_HTTP_SERVICECLIENT_OPENROUTESERVICE_BASEURL: http://localhost:8095/ors
+      SPRING_HTTP_SERVICECLIENT_EXPO_BASEURL: http://localhost:8095/expo
+      GOOGLE_CLIENT_ID: e2e-dummy.apps.googleusercontent.com
+      STORAGE_ENDPOINT: http://localhost:9010
+      STORAGE_BUCKET: shmap-e2e
+      STORAGE_ACCESS_KEY_ID: e2e
+      STORAGE_SECRET_ACCESS_KEY: e2e
+      STORAGE_PUBLIC_BASE_URL: http://localhost:9010/shmap-e2e
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/8090 && printf 'GET /v3/api-docs HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 20s

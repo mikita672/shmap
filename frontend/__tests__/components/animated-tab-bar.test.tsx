@@ -306,37 +306,18 @@ describe("AnimatedTabBar", () => {
     expect(screen.getByTestId("icon-chats")).toBeOnTheScreen();
   });
 
-  it("passes the legacy tabBarTestID option to the tab button", async () => {
+  it("passes the tabBarButtonTestID option to the tab button", async () => {
     const { props } = buildProps(
-      [{ ...MAP, options: { ...MAP.options, tabBarTestID: "map-tab" } }, CHATS],
+      [
+        { ...MAP, options: { ...MAP.options, tabBarButtonTestID: "map-tab" } },
+        CHATS,
+      ],
       0,
     );
     await renderWithProviders(<AnimatedTabBar {...props} />);
 
     expect(screen.getByTestId("map-tab")).toHaveTextContent(/Map/);
   });
-
-  // Actual: React Navigation 7 names this option `tabBarButtonTestID`, but the bar reads
-  // `(options as any).tabBarTestID` (the v6 name), so the v7 option is ignored.
-  // Expected: the tab button gets the testID from `tabBarButtonTestID`.
-  it.failing(
-    "[BUG SCRUM-185] passes the tabBarButtonTestID option to the tab button",
-    async () => {
-      const { props } = buildProps(
-        [
-          {
-            ...MAP,
-            options: { ...MAP.options, tabBarButtonTestID: "map-tab" },
-          },
-          CHATS,
-        ],
-        0,
-      );
-      await renderWithProviders(<AnimatedTabBar {...props} />);
-
-      expect(screen.getByTestId("map-tab")).toBeOnTheScreen();
-    },
-  );
 
   it("draws the sliding bubble once the bar has been measured", async () => {
     const { props } = buildProps([MAP, CHATS, FRIENDS], 1);

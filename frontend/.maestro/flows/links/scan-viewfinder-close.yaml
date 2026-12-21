@@ -1,0 +1,30 @@
+appId: com.mdzvtt.shmap
+name: With camera access the scanner shows the viewfinder and closes back to Add friends
+tags:
+  - links
+  - scan
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("scanner")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-add-friends.yaml
+- tapOn:
+    id: add-scan
+- extendedWaitUntil:
+    visible:
+      id: screen-scan
+    timeout: 10000
+- assertVisible: Point at a Shmap QR code
+- assertNotVisible:
+    id: screen-scan-denied
+- tapOn:
+    id: scan-close
+- extendedWaitUntil:
+    visible:
+      id: screen-add-friends
+    timeout: 10000

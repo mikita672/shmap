@@ -28,8 +28,15 @@ export const updateRoute = (routeId: number, data: UpdateRouteRequest) =>
 export const deleteRoute = (routeId: number) =>
   apiClient.delete<void>(`/api/v1/routes/${routeId}`);
 
-export const addRouteStop = (routeId: number, place: ChatPlace) =>
-  apiClient.post<RouteResponse>(`/api/v1/routes/${routeId}/stops`, { place });
+export const addRouteStop = (
+  routeId: number,
+  place: ChatPlace,
+  clientId?: string,
+) =>
+  apiClient.post<RouteResponse>(`/api/v1/routes/${routeId}/stops`, {
+    place,
+    clientId,
+  });
 
 export const removeRouteStop = (routeId: number, stopId: number) =>
   apiClient.delete<RouteResponse>(`/api/v1/routes/${routeId}/stops/${stopId}`);

@@ -9,6 +9,7 @@ export interface ChatsEmptyProps {
   actionLabel?: string;
   actionIcon?: MaterialIconName;
   onAction?: () => void;
+  testID?: string;
 }
 
 export function ChatsEmpty({
@@ -17,6 +18,7 @@ export function ChatsEmpty({
   actionLabel = "New group",
   actionIcon = "group-add",
   onAction,
+  testID,
 }: ChatsEmptyProps) {
   return (
     <View className="flex-1 items-center justify-center px-12">
@@ -31,6 +33,7 @@ export function ChatsEmpty({
           onPress={onAction}
           disabled={!onAction}
           accessibilityRole="button"
+          testID={testID}
           className={cn(
             "flex-row items-center gap-2 px-3 py-2.5 active:opacity-60",
             !onAction && "opacity-50",

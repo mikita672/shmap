@@ -1,0 +1,17 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow:
+    file: open-chat-row.yaml
+    env:
+      CHAT_ID: ${CHAT_ID}
+- extendedWaitUntil:
+    visible:
+      id: route-bar
+    timeout: 10000
+- tapOn:
+    id: route-bar
+    point: 30%,50%
+- extendedWaitUntil:
+    visible:
+      id: screen-route
+    timeout: 10000

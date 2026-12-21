@@ -1,0 +1,91 @@
+appId: com.mdzvtt.shmap
+name: The chat's routes list splits planned and done routes, opens them and starts a new one
+tags:
+  - chats
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("listviewer")}
+- evalScript: ${output.pal = output.api.register("listpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "List group", [output.me])}
+- evalScript: ${output.plan = output.api.route(output.pal, output.trip.id, "Future walk")}
+- evalScript: '${output.done = output.api.finishedRoute(output.pal, output.trip.id, "Past walk", [output.pal, output.me], "FRIENDS")}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: chat-header
+- extendedWaitUntil:
+    visible:
+      id: chat-info-routes
+    timeout: 10000
+- tapOn:
+    id: chat-info-routes
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-routes
+    timeout: 10000
+- assertVisible:
+    id: chat-routes-list
+- extendedWaitUntil:
+    visible:
+      id: route-row-${output.plan.id}
+    timeout: 10000
+- assertVisible: Planned · 1
+- assertVisible: Done · 1
+- assertVisible:
+    id: route-row-${output.done.id}
+- assertVisible:
+    text: Future walk
+    above: Past walk
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: routes-refresh
+- extendedWaitUntil:
+    visible:
+      id: route-row-${output.done.id}
+    timeout: 10000
+- tapOn:
+    id: route-row-${output.done.id}
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chat-routes
+    timeout: 10000
+- assertVisible: Past walk
+- back
+- tapOn:
+    id: chat-routes-new
+- extendedWaitUntil:
+    visible:
+      id: new-route-name
+    timeout: 5000
+- tapOn:
+    id: new-route-name
+- inputText: From the list
+- hideKeyboard
+- tapOn:
+    id: new-route-submit
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chat-routes
+    timeout: 15000
+- assertVisible: From the list
+- back
+- extendedWaitUntil:
+    visible: Planned · 2
+    timeout: 10000
+- tapOn:
+    id: title-header-back
+- extendedWaitUntil:
+    visible:
+      id: screen-chat-info
+    timeout: 10000

@@ -42,7 +42,7 @@ export default function GroupInfoScreen() {
         <Text className="text-center text-chat-list-foreground">
           {getErrorMessage(error, "Couldn't load chat info")}
         </Text>
-        <Button onPress={() => refetch()}>
+        <Button onPress={() => refetch()} testID="chat-info-retry">
           <Text>Retry</Text>
         </Button>
       </View>
@@ -83,6 +83,7 @@ export default function GroupInfoScreen() {
 
   return (
     <View
+      testID="screen-chat-info"
       className="flex-1 bg-background"
       style={{ paddingBottom: insets.bottom }}
     >
@@ -117,6 +118,7 @@ export default function GroupInfoScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Routes in this chat"
+                testID="chat-info-routes"
                 className="mb-4 h-16 flex-row items-center gap-3 rounded-full bg-action pl-2 pr-5 active:opacity-80"
                 onPress={() =>
                   router.push({
@@ -158,6 +160,7 @@ export default function GroupInfoScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Add friends"
+              testID="chat-info-add-members"
               className="mb-2 h-16 flex-row items-center gap-3 rounded-full bg-action pl-2 pr-5 active:opacity-80"
               onPress={() =>
                 router.push({
@@ -186,6 +189,7 @@ export default function GroupInfoScreen() {
             avatarUrl={item.avatarUrl}
             showCheck={false}
             onPress={item.onPress}
+            testID={`chat-info-member-${item.id}`}
           />
         )}
       />
@@ -199,6 +203,7 @@ export default function GroupInfoScreen() {
             variant="destructive"
             size="xl"
             onPress={() => setLeaveConfirmVisible(true)}
+            testID="chat-info-leave"
           >
             <MaterialIcons name="logout" size={24} className="text-white" />
             <Text className="font-medium">Leave group</Text>
@@ -207,6 +212,7 @@ export default function GroupInfoScreen() {
       )}
 
       <Popup
+        testID="leave-dialog"
         visible={leaveConfirmVisible}
         onClose={() => {
           if (!leaveChat.isPending) setLeaveConfirmVisible(false);
@@ -217,6 +223,7 @@ export default function GroupInfoScreen() {
           title={`Leave ${chat.name}?`}
           message="You'll stop getting its messages. A friend in the group can add you back."
           confirmLabel="Leave"
+          testID="leave"
           pendingLabel="Leaving…"
           isPending={leaveChat.isPending}
           onConfirm={handleLeaveConfirm}

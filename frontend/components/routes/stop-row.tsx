@@ -12,6 +12,7 @@ export interface StopRowProps {
   lineBelow: boolean;
   trailing?: ReactNode;
   onPress?: () => void;
+  testID?: string;
 }
 
 export function StopRow({
@@ -22,11 +23,13 @@ export function StopRow({
   lineBelow,
   trailing,
   onPress,
+  testID,
 }: StopRowProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`Stop ${number}: ${name}`}
       className="h-16 flex-row items-center gap-3 active:opacity-80"
@@ -61,9 +64,10 @@ export function StopRow({
   );
 }
 
-export function StopDragHandle() {
+export function StopDragHandle({ testID }: { testID?: string }) {
   return (
     <View
+      testID={testID}
       accessibilityLabel="Drag to reorder"
       className="h-10 w-10 items-center justify-center"
     >

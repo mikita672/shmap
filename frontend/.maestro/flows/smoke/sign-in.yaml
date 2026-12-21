@@ -1,0 +1,15 @@
+appId: com.mdzvtt.shmap
+name: A registered user signs in and lands on the map
+tags:
+  - smoke
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("signin")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- assertVisible:
+    id: screen-map

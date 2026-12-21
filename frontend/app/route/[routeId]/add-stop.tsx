@@ -16,12 +16,10 @@ export default function AddStopScreen() {
   const isFull = (route?.stops.length ?? 0) >= MAX_ROUTE_STOPS;
 
   const handleAdd = (place: PlaceDetails) => {
-    addStop.mutate(toChatPlace(place), {
+    const added = toChatPlace(place);
+    addStop.mutate(added, {
       onSuccess: (updated) => {
-        const added = updated.stops.at(-1)?.place;
-        if (added) {
-          setRouteFocus(updated.id, [added.longitude, added.latitude]);
-        }
+        setRouteFocus(updated.id, [added.longitude, added.latitude]);
         router.back();
       },
     });
@@ -29,10 +27,12 @@ export default function AddStopScreen() {
 
   return (
     <PlaceMap
+      testID="screen-add-stop"
       leading="back"
       sheetOpensExpanded
       renderActions={(place) => (
         <AddPlaceButton
+          testID="add-stop-submit"
           className="flex-1"
           label={
             addStop.isPending

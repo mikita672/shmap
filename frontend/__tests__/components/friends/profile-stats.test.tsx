@@ -7,9 +7,9 @@ describe("ProfileStats", () => {
     await render(
       <ProfileStats
         stats={[
-          { value: "4", label: "routes" },
-          { value: "12.5 km", label: "distance" },
-          { value: "1", label: "friend" },
+          { key: "routes", value: "4", label: "routes" },
+          { key: "distance", value: "12.5 km", label: "distance" },
+          { key: "friends", value: "1", label: "friend" },
         ]}
       />,
     );
@@ -26,8 +26,8 @@ describe("ProfileStats", () => {
     await render(
       <ProfileStats
         stats={[
-          { value: "4", label: "routes", onPress: onRoutes },
-          { value: "3", label: "friends" },
+          { key: "routes", value: "4", label: "routes", onPress: onRoutes },
+          { key: "friends", value: "3", label: "friends" },
         ]}
       />,
     );
@@ -35,6 +35,21 @@ describe("ProfileStats", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
     await fireEvent.press(screen.getByRole("button", { name: /routes/ }));
     expect(onRoutes).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives each stat a testID built from the list's testID and the stat key", async () => {
+    await render(
+      <ProfileStats
+        testID="stats"
+        stats={[
+          { key: "routes", value: "4", label: "routes" },
+          { key: "friends", value: "3", label: "friends" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId("stats-routes")).toHaveTextContent(/4/);
+    expect(screen.getByTestId("stats-friends")).toHaveTextContent(/3/);
   });
 
   it("renders nothing but the container for an empty list", async () => {

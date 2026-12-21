@@ -1,0 +1,61 @@
+appId: com.mdzvtt.shmap
+name: Back on each reset step goes one step back, keeping the email
+tags:
+  - auth
+  - reset
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("resetback")}
+- runFlow: ../../subflows/open-reset.yaml
+- tapOn:
+    id: reset-back
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000
+- tapOn:
+    id: login-reset-link
+- extendedWaitUntil:
+    visible:
+      id: screen-password-reset
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/request-reset-code.yaml
+    env:
+      EMAIL: ${output.user.email}
+- back
+- extendedWaitUntil:
+    visible: "Enter your e-mail to receive a one-time code"
+    timeout: 10000
+- assertVisible:
+    id: reset-email
+    text: ${output.user.email}
+- tapOn:
+    id: reset-send-code
+- extendedWaitUntil:
+    visible:
+      id: reset-code
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/enter-reset-code.yaml
+    env:
+      CODE: ${output.api.otp(output.user.email)}
+- extendedWaitUntil:
+    visible: "New password must be at least 8 characters"
+    timeout: 20000
+- tapOn:
+    id: reset-back
+- extendedWaitUntil:
+    visible: ${"Enter the 6-digit code sent to " + output.user.email}
+    timeout: 10000
+- tapOn:
+    id: reset-back
+- extendedWaitUntil:
+    visible: "Enter your e-mail to receive a one-time code"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-login
+    timeout: 10000

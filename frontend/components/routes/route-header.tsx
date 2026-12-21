@@ -27,6 +27,7 @@ export function RouteHeader({ name, chatTitle, onMore }: RouteHeaderProps) {
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel="Go back"
+        testID="route-back"
         className={BUTTON_CLASS}
       >
         <MaterialIcons
@@ -59,6 +60,7 @@ export function RouteHeader({ name, chatTitle, onMore }: RouteHeaderProps) {
           onPress={onMore}
           accessibilityRole="button"
           accessibilityLabel="Route options"
+          testID="route-more"
           className={BUTTON_CLASS}
         >
           <MaterialIcons

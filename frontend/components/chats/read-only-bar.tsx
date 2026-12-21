@@ -45,6 +45,7 @@ export function ReadOnlyBar({
             label="Add friend"
             disabled={disabled}
             onPress={() => send.mutate(profile.user.id)}
+            testID="read-only-add"
           />
         );
       case "REQUESTED":
@@ -55,6 +56,7 @@ export function ReadOnlyBar({
             disabled={disabled}
             accessibilityHint="Cancels your friend request"
             onPress={() => cancel.mutate(profile.requestId)}
+            testID="read-only-requested"
           />
         );
       case "INCOMING":
@@ -64,6 +66,7 @@ export function ReadOnlyBar({
             label="Accept"
             disabled={disabled}
             onPress={() => accept.mutate(profile.requestId)}
+            testID="read-only-accept"
           />
         );
       case "FRIENDS":
@@ -77,7 +80,10 @@ export function ReadOnlyBar({
   const pill = renderPill();
 
   return (
-    <View className={cn("bg-background px-[26px] pb-3 pt-2", className)}>
+    <View
+      testID="read-only-bar"
+      className={cn("bg-background px-[26px] pb-3 pt-2", className)}
+    >
       <View className="items-center gap-3 rounded-[28px] bg-action px-6 py-4">
         <View className="items-center gap-1">
           <Text className="text-center text-base font-medium leading-6 text-action-foreground">

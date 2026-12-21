@@ -11,6 +11,7 @@ import {
   profileRoutesQueryOptions,
   useProfileRoutes,
 } from "@/hooks/useProfileRoutes";
+import { useProfileScope } from "@/hooks/useProfileScope";
 import {
   pickNewestAnswers,
   publicProfileQueryOptions,
@@ -21,6 +22,7 @@ import { isErrorCode } from "@/lib/utils/error";
 
 export function ProfileRoutesScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
+  const scope = useProfileScope();
   const profileQuery = usePublicProfile(username);
   const profile = profileQuery.data;
   const queryClient = useQueryClient();
@@ -42,13 +44,17 @@ export function ProfileRoutesScreen() {
   const note = getNote(answers.profile, answers.listError);
 
   return (
-    <View className="flex-1 bg-background">
+    <View
+      testID={`screen-profile-routes-${scope}`}
+      className="flex-1 bg-background"
+    >
       <ScreenHeader title={title} />
 
       {note ? (
         <ProfileListNote username={username}>{note}</ProfileListNote>
       ) : (
         <RouteCardList
+          testID="profile-routes"
           query={query}
           queryKey={queryKey}
           errorMessage="Couldn't load routes"

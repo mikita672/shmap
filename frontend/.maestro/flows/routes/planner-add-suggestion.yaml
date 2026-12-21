@@ -1,0 +1,65 @@
+appId: com.mdzvtt.shmap
+name: "Suggestions are added from their card and from their details, until all of them are on the route"
+tags:
+  - routes
+  - planner
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+onFlowComplete:
+  - evalScript: ${output.api.resetFaults()}
+---
+- evalScript: ${output.me = output.api.register("adder")}
+- evalScript: ${output.pal = output.api.register("adderpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Planner group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Planner walk")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.interests(output.pal, output.walk.id, ["LANDMARKS", "PARKS"])}
+- evalScript: ${output.found = output.api.suggest(output.pal, output.walk.id).suggestions}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-suggestions
+- extendedWaitUntil:
+    visible:
+      id: suggestions-close
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.found[0].id}-add
+    timeout: 10000
+- tapOn:
+    id: suggestion-${output.found[0].id}-add
+- extendedWaitUntil:
+    notVisible:
+      id: suggestion-${output.found[0].id}
+    timeout: 15000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops.length == 2}
+- tapOn:
+    id: suggestion-${output.found[1].id}
+- extendedWaitUntil:
+    visible:
+      id: suggestion-add
+    timeout: 10000
+- tapOn:
+    id: suggestion-add
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.found[2].id}
+    timeout: 15000
+- assertNotVisible:
+    id: suggestion-${output.found[1].id}
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops.length == 3}
+- tapOn:
+    id: suggestion-${output.found[2].id}-add
+- extendedWaitUntil:
+    visible: All suggestions added
+    timeout: 15000
+- assertTrue: ${output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops.length == 4}

@@ -6,9 +6,14 @@ import { MaterialIcons } from "@/lib/icons";
 export interface SelectionHeaderProps {
   count: number;
   onClose: () => void;
+  testID?: string;
 }
 
-export function SelectionHeader({ count, onClose }: SelectionHeaderProps) {
+export function SelectionHeader({
+  count,
+  onClose,
+  testID,
+}: SelectionHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -20,6 +25,7 @@ export function SelectionHeader({ count, onClose }: SelectionHeaderProps) {
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel="Cancel selection"
+        testID={testID}
         className="h-10 w-10 items-center justify-center active:opacity-50"
       >
         <MaterialIcons name="close" size={32} className="text-secondary" />

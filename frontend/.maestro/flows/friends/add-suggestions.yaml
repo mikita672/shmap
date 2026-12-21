@@ -1,0 +1,64 @@
+appId: com.mdzvtt.shmap
+name: Friends of friends are suggested, and a suggestion can be requested, cancelled or dismissed
+tags:
+  - friends
+  - add
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("social")}
+- evalScript: ${output.bridge = output.api.register("bridge")}
+- evalScript: ${output.wanted = output.api.register("wanted")}
+- evalScript: ${output.skipped = output.api.register("skipped")}
+- evalScript: ${output.api.befriend(output.me, output.bridge)}
+- evalScript: ${output.api.befriend(output.bridge, output.wanted)}
+- evalScript: ${output.api.befriend(output.bridge, output.skipped)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-add-friends.yaml
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.wanted.username}-add
+    timeout: 10000
+- assertVisible: Suggestions
+- assertVisible:
+    id: suggestion-${output.skipped.username}-dismiss
+- tapOn:
+    id: suggestion-${output.wanted.username}-add
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.wanted.username}-cancel
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.wanted.token).length === 1}'
+- tapOn:
+    id: suggestion-${output.wanted.username}-cancel
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.wanted.username}-add
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/friend-requests/incoming", output.wanted.token).length === 0}'
+- tapOn:
+    id: suggestion-${output.skipped.username}-dismiss
+- extendedWaitUntil:
+    notVisible:
+      id: suggestion-${output.skipped.username}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/pull-to-refresh.yaml
+    env:
+      ID: suggestions-refresh
+- extendedWaitUntil:
+    visible:
+      id: suggestion-${output.wanted.username}
+    timeout: 10000
+- assertNotVisible:
+    id: suggestion-${output.skipped.username}
+- tapOn:
+    id: suggestion-${output.wanted.username}
+- extendedWaitUntil:
+    visible: "@${output.wanted.username}"
+    timeout: 10000
+- back

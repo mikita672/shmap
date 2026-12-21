@@ -1,0 +1,37 @@
+appId: com.mdzvtt.shmap
+name: With no chats the tab explains how to start one and New group opens the group screen
+tags:
+  - chats
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("quiet")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- extendedWaitUntil:
+    visible: No chats yet
+    timeout: 10000
+- tapOn:
+    id: chats-empty-new-group
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chats
+    timeout: 10000
+- assertVisible: New group
+- back
+- tapOn:
+    id: chats-new-group
+- extendedWaitUntil:
+    notVisible:
+      id: screen-chats
+    timeout: 10000
+- assertVisible: New group
+- back
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000

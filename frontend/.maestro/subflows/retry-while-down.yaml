@@ -1,0 +1,6 @@
+appId: com.mdzvtt.shmap
+---
+- tapOn:
+    id: ${ID}
+    retryTapIfNoChange: false
+- evalScript: ${output.api.resetFaults()}

@@ -29,6 +29,7 @@ export function SearchResultRow({ result }: SearchResultRowProps) {
       Keyboard.dismiss();
       router.push(getProfileHref(user.username));
     },
+    testID: `result-${user.username}`,
   };
 
   switch (result.relationship) {

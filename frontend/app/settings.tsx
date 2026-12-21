@@ -46,7 +46,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View testID="screen-settings" className="flex-1 bg-background">
       <ScreenHeader title="Settings" />
 
       <ScrollView
@@ -61,6 +61,7 @@ export default function SettingsScreen() {
           <SettingsSection title="Privacy">
             <SettingsRow
               variant="switch"
+              testID="settings-private-account"
               icon="lock-person"
               label="Private account"
               subtitle="Only friends see your full profile"
@@ -72,6 +73,7 @@ export default function SettingsScreen() {
             />
             <SettingsRow
               variant="switch"
+              testID="settings-hide-friends"
               icon="visibility-off"
               label="Hide friends list"
               subtitle="Only you can see your friends"
@@ -82,6 +84,7 @@ export default function SettingsScreen() {
               disabled={!profile}
             />
             <SettingsRow
+              testID="settings-blocked-users"
               icon="block"
               label="Blocked users"
               onPress={() => router.push("/blocked-users")}
@@ -90,6 +93,7 @@ export default function SettingsScreen() {
 
           <SettingsSection title="Account">
             <SettingsRow
+              testID="settings-change-password"
               icon="lock"
               label="Change password"
               onPress={() => router.push("/change-password")}
@@ -98,6 +102,7 @@ export default function SettingsScreen() {
 
           <SettingsSection title="About">
             <SettingsRow
+              testID="settings-map-data"
               icon="info-outline"
               label="Map data & licenses"
               onPress={() => router.push("/map-data")}
@@ -106,7 +111,10 @@ export default function SettingsScreen() {
         </View>
 
         <View style={{ paddingBottom: insets.bottom + 24 }}>
-          <LogoutButton onPress={() => setLogoutDialogVisible(true)} />
+          <LogoutButton
+            testID="settings-logout"
+            onPress={() => setLogoutDialogVisible(true)}
+          />
         </View>
       </ScrollView>
 

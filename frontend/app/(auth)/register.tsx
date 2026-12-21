@@ -5,10 +5,7 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
-  ScrollView,
 } from "react-native";
-import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
@@ -20,6 +17,8 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormScrollView } from "@/components/ui/form-scroll-view";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
@@ -177,17 +176,14 @@ export default function RegisterScreen() {
   const isDisabled = registerMutation.isPending || isGooglePending;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View className="flex-1 justify-center items-center bg-background p-6">
-            <BackButton />
+    <View testID="screen-register" className="flex-1 bg-background">
+      <FormScrollView>
+        <TouchableWithoutFeedback
+          testID="register-dismiss-keyboard"
+          onPress={Keyboard.dismiss}
+        >
+          <View className="flex-1 justify-center items-center p-6">
+            <BackButton testID="register-back" />
 
             <Text className="absolute top-16 right-8 text-brand font-black text-xl tracking-widest">
               SHMAP
@@ -202,6 +198,7 @@ export default function RegisterScreen() {
                 <Input
                   textContentType="givenName"
                   autoComplete="given-name"
+                  testID="register-first-name"
                   placeholder="First name"
                   maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={firstname}
@@ -211,12 +208,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.firstname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.firstname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.firstname}
                   </Text>
                 )}
@@ -226,6 +223,7 @@ export default function RegisterScreen() {
                 <Input
                   textContentType="familyName"
                   autoComplete="family-name"
+                  testID="register-last-name"
                   placeholder="Last name"
                   maxLength={PROFILE_LIMITS.nameMaxLength}
                   value={lastname}
@@ -235,12 +233,12 @@ export default function RegisterScreen() {
                   }}
                   editable={!isDisabled}
                   className={cn(
-                    "rounded-full h-[60px]",
+                    "h-14 sm:h-14 rounded-full px-5",
                     fieldErrors.lastname && "border-destructive border-2",
                   )}
                 />
                 {fieldErrors.lastname && (
-                  <Text className="text-destructive text-xs mt-1 ml-4">
+                  <Text className="text-destructive text-xs mt-1 px-5">
                     {fieldErrors.lastname}
                   </Text>
                 )}
@@ -253,6 +251,7 @@ export default function RegisterScreen() {
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect={false}
+                testID="register-username"
                 placeholder="Username"
                 value={username}
                 onChangeText={(t) => {
@@ -261,12 +260,12 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.username && "border-destructive border-2",
                 )}
               />
               {fieldErrors.username && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.username}
                 </Text>
               )}
@@ -278,6 +277,7 @@ export default function RegisterScreen() {
                 textContentType="emailAddress"
                 autoComplete="email"
                 autoCapitalize="none"
+                testID="register-email"
                 placeholder="Email"
                 maxLength={PROFILE_LIMITS.emailMaxLength}
                 value={email}
@@ -287,71 +287,55 @@ export default function RegisterScreen() {
                 }}
                 editable={!isDisabled}
                 className={cn(
-                  "rounded-full h-[60px]",
+                  "h-14 sm:h-14 rounded-full px-7",
                   fieldErrors.email && "border-destructive border-2",
                 )}
               />
               {fieldErrors.email && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
+                <Text className="text-destructive text-xs mt-1 px-7">
                   {fieldErrors.email}
                 </Text>
               )}
             </View>
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                placeholder="Password"
-                value={password}
-                onChangeText={(t) => {
-                  setPassword(t);
-                  setPasswordError(undefined);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "rounded-full h-[60px]",
-                  shownPasswordError && "border-destructive border-2",
-                )}
-              />
-              {shownPasswordError && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
-                  {shownPasswordError}
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Password"
+              value={password}
+              onChangeText={(t) => {
+                setPassword(t);
+                setPasswordError(undefined);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={shownPasswordError}
+            />
 
-            <View className="w-full mb-4">
-              <Input
-                keyboardType="default"
-                textContentType="newPassword"
-                secureTextEntry
-                autoComplete="new-password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChangeText={(t) => {
-                  setConfirmPassword(t);
-                  clearErrors();
-                }}
-                editable={!isDisabled}
-                className={cn(
-                  "rounded-full h-[60px]",
-                  confirmPasswordMismatch && "border-destructive border-2",
-                )}
-              />
-              {confirmPasswordMismatch && (
-                <Text className="text-destructive text-xs mt-1 ml-4">
-                  Passwords do not match
-                </Text>
-              )}
-            </View>
+            <PasswordInput
+              testID="register-confirm-password"
+              containerClassName="mb-4"
+              textContentType="newPassword"
+              autoComplete="new-password"
+              placeholder="Confirm password"
+              value={confirmPassword}
+              onChangeText={(t) => {
+                setConfirmPassword(t);
+                clearErrors();
+              }}
+              editable={!isDisabled}
+              error={
+                confirmPasswordMismatch ? "Passwords do not match" : undefined
+              }
+            />
 
             <View className="flex-row items-center w-full mt-4 gap-4">
               <Button
-                className="flex-1 bg-primary active:bg-primary/80 rounded-full h-[60px]"
+                testID="register-submit"
+                size="xl"
+                className="flex-1 bg-primary active:bg-primary/80"
                 onPress={handleRegister}
                 disabled={isDisabled || !canSubmit}
               >
@@ -364,7 +348,9 @@ export default function RegisterScreen() {
                 )}
               </Button>
               <Button
-                className="bg-secondary active:bg-secondary/80 rounded-full h-[60px] w-[60px] justify-center items-center"
+                testID="register-google"
+                size="icon-xl"
+                className="bg-secondary active:bg-secondary/80"
                 onPress={handleGoogleSignIn}
                 disabled={isDisabled}
               >
@@ -386,6 +372,7 @@ export default function RegisterScreen() {
               </Text>
               <Link href="/login" asChild>
                 <Button
+                  testID="register-login-link"
                   variant="ghost"
                   className="px-1 h-auto active:bg-transparent"
                 >
@@ -397,7 +384,7 @@ export default function RegisterScreen() {
             </View>
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </View>
   );
 }

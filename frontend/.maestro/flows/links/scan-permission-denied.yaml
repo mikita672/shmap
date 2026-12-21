@@ -1,0 +1,44 @@
+appId: com.mdzvtt.shmap
+name: Without camera access the scanner explains why and offers to ask again
+tags:
+  - links
+  - scan
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("nocamera")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- launchApp:
+    permissions:
+      camera: deny
+- extendedWaitUntil:
+    visible:
+      id: screen-map
+    timeout: 30000
+- runFlow: ../../subflows/open-add-friends.yaml
+- tapOn:
+    id: add-scan
+- runFlow: ../../subflows/deny-camera-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-scan-denied
+    timeout: 10000
+- assertVisible: Camera access needed
+- assertVisible: Allow camera access in Settings to scan Shmap QR codes.
+- tapOn:
+    id: scan-allow
+- runFlow: ../../subflows/deny-camera-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-scan-denied
+    timeout: 10000
+- tapOn:
+    id: scan-close
+- extendedWaitUntil:
+    visible:
+      id: screen-add-friends
+    timeout: 10000

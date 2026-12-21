@@ -1,0 +1,53 @@
+appId: com.mdzvtt.shmap
+name: Leaving a group asks to confirm, can be cancelled, and removes the group from the chats list
+tags:
+  - chats
+  - groups
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("leaver")}
+- evalScript: ${output.pal = output.api.register("stayer")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Goodbye group", [output.me])}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-chat-row.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: chat-header
+- extendedWaitUntil:
+    visible:
+      id: chat-info-leave
+    timeout: 10000
+- tapOn:
+    id: chat-info-leave
+- extendedWaitUntil:
+    visible:
+      id: leave-dialog
+    timeout: 5000
+- assertVisible: Leave Goodbye group?
+- tapOn:
+    id: leave-cancel
+- extendedWaitUntil:
+    notVisible:
+      id: leave-dialog
+    timeout: 5000
+- tapOn:
+    id: chat-info-leave
+- tapOn:
+    id: leave-confirm
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible:
+      id: chat-row-${output.trip.id}
+    timeout: 10000
+- assertTrue: '${output.api.call("GET", output.api.BACKEND + "/chats/" + output.trip.id, output.pal.token).members.length === 0}'

@@ -8,16 +8,19 @@ import type { BlockedUserResponse } from "@/lib/types/api";
 export interface BlockedUsersListProps {
   blockedUsers: BlockedUserResponse[];
   onRefresh: () => Promise<unknown>;
+  testID?: string;
 }
 
 export function BlockedUsersList({
   blockedUsers,
   onRefresh,
+  testID,
 }: BlockedUsersListProps) {
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(onRefresh);
 
   return (
     <FlatList
+      testID={testID}
       data={blockedUsers}
       keyExtractor={({ user }) => String(user.id)}
       renderItem={({ item }) => <BlockedUserRow blocked={item} />}
@@ -32,6 +35,7 @@ export function BlockedUsersList({
         <RefreshControl
           refreshing={isRefetchingByUser}
           onRefresh={refetchByUser}
+          testID="blocked-users-refresh"
           className="bg-action text-secondary"
         />
       }

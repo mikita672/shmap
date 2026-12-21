@@ -12,6 +12,7 @@ export interface SuggestionCardProps {
   isAdding?: boolean;
   addDisabled?: boolean;
   className?: string;
+  testID?: string;
 }
 
 export function SuggestionCard({
@@ -21,6 +22,7 @@ export function SuggestionCard({
   isAdding = false,
   addDisabled = false,
   className,
+  testID,
 }: SuggestionCardProps) {
   const { place, category, reason } = suggestion;
   const { label, icon } = PLACE_CATEGORY_INFO[category];
@@ -28,6 +30,7 @@ export function SuggestionCard({
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
@@ -60,6 +63,7 @@ export function SuggestionCard({
 
       {onAdd && (
         <Pressable
+          testID={testID ? `${testID}-add` : undefined}
           onPress={onAdd}
           disabled={isAdding || addDisabled}
           accessibilityRole="button"

@@ -143,6 +143,7 @@ export function SuggestionsView({
           className="h-8 w-8 shrink-0"
           onPress={onClose}
           accessibilityLabel="Close suggestions"
+          testID="suggestions-close"
         >
           <Ionicons name="close" size={18} className="text-on-surface-muted" />
         </Button>
@@ -157,6 +158,7 @@ export function SuggestionsView({
       {canEditPlan && (
         <View className="gap-1.5">
           <AskButton
+            testID="planner-ask"
             variant={nobodyPicked ? "pick" : "ask"}
             isAsking={isAsking || isLocating}
             isFull={isFull}
@@ -198,6 +200,7 @@ export function SuggestionsView({
             {suggestions.suggestions.map((suggestion) => (
               <SuggestionCard
                 key={suggestion.id}
+                testID={`suggestion-${suggestion.id}`}
                 suggestion={suggestion}
                 onPress={() => onSelectSuggestion(suggestion.id)}
                 onAdd={canEditPlan ? () => handleAdd(suggestion) : undefined}

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { screen, userEvent } from "@testing-library/react-native";
 
 import { Popup } from "@/components/ui/popup";
 import { Text } from "@/components/ui/text";
@@ -78,5 +78,19 @@ describe("Popup", () => {
     );
 
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("puts its testID on the card and a -backdrop one on the backdrop", async () => {
+    const onClose = jest.fn();
+    await renderWithProviders(
+      <Popup visible onClose={onClose} testID="friend-menu">
+        <Text>Card content</Text>
+      </Popup>,
+    );
+
+    expect(screen.getByTestId("friend-menu")).toHaveTextContent("Card content");
+    await userEvent.setup().press(screen.getByTestId("friend-menu-backdrop"));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

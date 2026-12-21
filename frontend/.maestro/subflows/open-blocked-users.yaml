@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-settings.yaml
+- tapOn:
+    id: settings-blocked-users
+- extendedWaitUntil:
+    visible:
+      id: screen-blocked-users
+    timeout: 10000

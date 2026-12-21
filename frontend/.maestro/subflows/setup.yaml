@@ -1,0 +1,4 @@
+appId: com.mdzvtt.shmap
+---
+- runScript: ../scripts/api.js
+- evalScript: ${output.api.resetFaults()}

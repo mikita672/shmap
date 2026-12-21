@@ -1,0 +1,55 @@
+appId: com.mdzvtt.shmap
+name: Scrolling up a long chat shows a jump-down button that counts new messages below
+tags:
+  - chats
+  - messages
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("scrollup")}
+- evalScript: ${output.pal = output.api.register("flooder")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.dm = output.api.direct(output.pal, output.me)}
+- evalScript: '${for (var i = 1; i <= 60; i++) { output.api.message(i % 2 ? output.pal : output.me, output.dm.id, "Message " + i) }}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-chats.yaml
+- tapOn:
+    id: chat-row-${output.dm.id}
+- extendedWaitUntil:
+    visible: Message 60
+    timeout: 10000
+- assertNotVisible:
+    id: chat-scroll-to-bottom
+- scrollUntilVisible:
+    element: Message 20
+    direction: UP
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: chat-scroll-to-bottom
+    timeout: 5000
+- evalScript: ${output.api.message(output.pal, output.dm.id, "Fresh news")}
+- extendedWaitUntil:
+    visible:
+      text: "1"
+      childOf:
+        id: chat-scroll-to-bottom
+    timeout: 15000
+- assertNotVisible: Fresh news
+- tapOn:
+    id: chat-scroll-to-bottom
+- extendedWaitUntil:
+    visible: Fresh news
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: chat-scroll-to-bottom
+    timeout: 5000
+- scrollUntilVisible:
+    element: Message 1
+    direction: UP
+    timeout: 60000

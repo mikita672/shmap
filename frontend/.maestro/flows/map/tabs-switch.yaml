@@ -1,0 +1,34 @@
+appId: com.mdzvtt.shmap
+name: The tab bar switches between the map, chats and friends
+tags:
+  - map
+  - tabs
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.user = output.api.register("tabs")}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.user.email}
+      PASSWORD: ${output.user.password}
+- assertVisible:
+    id: map-layers
+- tapOn:
+    id: tab-chats
+- extendedWaitUntil:
+    visible:
+      id: screen-chats
+    timeout: 10000
+- tapOn:
+    id: tab-friends
+- extendedWaitUntil:
+    visible:
+      id: screen-friends
+    timeout: 10000
+- tapOn:
+    id: tab-map
+- extendedWaitUntil:
+    visible:
+      id: search-input
+    timeout: 10000

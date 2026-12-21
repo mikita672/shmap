@@ -1,0 +1,9 @@
+appId: com.mdzvtt.shmap
+---
+- runFlow: open-hub.yaml
+- tapOn:
+    id: hub-add
+- extendedWaitUntil:
+    visible:
+      id: screen-add-friends
+    timeout: 10000

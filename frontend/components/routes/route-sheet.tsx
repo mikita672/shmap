@@ -102,6 +102,7 @@ export function RouteSheet({
                 <Button
                   variant="destructive"
                   className="h-11 flex-1 gap-2 rounded-xl"
+                  testID="stop-remove"
                   onPress={() => onRemoveStop(selectedStop.id)}
                 >
                   <MaterialIcons
@@ -118,6 +119,7 @@ export function RouteSheet({
           <>
             {route.completion && (
               <DoneCard
+                testID="route-done-card"
                 completion={route.completion}
                 myId={profile?.id}
                 onPress={route.canEdit ? onEditCompletion : undefined}
@@ -133,6 +135,7 @@ export function RouteSheet({
                 />
               </View>
               <TravelModeSwitch
+                testID="route-mode"
                 value={route.travelMode}
                 onValueChange={onTravelModeChange}
               />
@@ -155,6 +158,7 @@ export function RouteSheet({
               <View className="flex-row flex-wrap gap-3">
                 {onAddPlace && (
                   <AddPlaceButton
+                    testID="route-add-place"
                     label="Add place"
                     isFull={isFull}
                     onPress={onAddPlace}
@@ -163,6 +167,7 @@ export function RouteSheet({
                 )}
                 {onOpenSuggestions && (
                   <SuggestionsButton
+                    testID="route-suggestions"
                     onPress={onOpenSuggestions}
                     count={suggestionCount}
                     className="min-w-[45%] shrink grow"
@@ -172,6 +177,7 @@ export function RouteSheet({
             )}
             {route.stops.length > 0 && (
               <OpenInMapsButton
+                testID="route-open-in-maps"
                 stopCount={route.stops.length}
                 onPress={onOpenInMaps}
               />

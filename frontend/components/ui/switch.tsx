@@ -27,14 +27,21 @@ export interface SwitchProps {
   value: boolean;
   onValueChange?: (value: boolean) => void;
   disabled?: boolean;
+  testID?: string;
 }
 
-export function Switch({ value, onValueChange, disabled }: SwitchProps) {
+export function Switch({
+  value,
+  onValueChange,
+  disabled,
+  testID,
+}: SwitchProps) {
   const { isDark } = useTheme();
   const colors = SWITCH_COLORS[isDark ? "dark" : "light"];
 
   return (
     <RNSwitch
+      testID={testID}
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}

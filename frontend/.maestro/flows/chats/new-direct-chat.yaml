@@ -1,0 +1,34 @@
+appId: com.mdzvtt.shmap
+name: Message on a friend's profile starts a new direct chat with them
+tags:
+  - chats
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("starter")}
+- evalScript: ${output.pal = output.api.register("newchat")}
+- evalScript: ${output.api.rename(output.pal, "Hania", "Newchat")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-user-profile.yaml
+    env:
+      USERNAME: ${output.pal.username}
+- extendedWaitUntil:
+    visible:
+      id: friend-actions-message
+    timeout: 10000
+- tapOn:
+    id: friend-actions-message
+- extendedWaitUntil:
+    visible:
+      id: screen-chat
+    timeout: 15000
+- assertVisible: Hania Newchat
+- back
+- runFlow: ../../subflows/open-chats.yaml
+- assertNotVisible: Hania Newchat

@@ -1,0 +1,36 @@
+appId: com.mdzvtt.shmap
+name: Scrolling to the end of the feed loads the next page of routes
+tags:
+  - friends
+  - feed
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("scroller")}
+- evalScript: ${output.friend = output.api.register("runner")}
+- evalScript: ${output.other = output.api.register("mate")}
+- evalScript: ${output.api.befriend(output.me, output.friend)}
+- evalScript: ${output.api.befriend(output.friend, output.other)}
+- evalScript: ${output.chat = output.api.group(output.friend, "Many walks", [output.other])}
+- evalScript: '${output.walks = Array.from({length: 21}, function (_, i) { return output.api.finishedRoute(output.friend, output.chat.id, "Walk " + (i < 9 ? "0" : "") + (i + 1), [output.friend], "FRIENDS") })}'
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow: ../../subflows/open-friends.yaml
+- extendedWaitUntil:
+    visible:
+      id: feed-route-${output.walks[20].id}
+    timeout: 15000
+- assertVisible: Walk 21
+- scrollUntilVisible:
+    element:
+      id: feed-route-${output.walks[0].id}
+    direction: DOWN
+    timeout: 90000
+- scrollUntilVisible:
+    element: Walk 01
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible: Couldn't load more routes
