@@ -8,6 +8,10 @@ import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { logoutUser } from "@/lib/api/auth";
 import { apiClient } from "@/lib/api/client";
+import {
+  getRouteProgress,
+  saveRouteProgress,
+} from "@/lib/storage/route-progress";
 import { AuthContext, AuthProvider } from "@/providers/AuthProvider";
 import { axiosResponse, makeAuthResponse } from "@/test/fixtures";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
@@ -148,6 +152,7 @@ describe("AuthProvider signOut", () => {
       tokenDuringLogout = secureStoreValues.get("access_token");
       return axiosResponse(null);
     });
+    await saveRouteProgress(300, [401]);
     const { result } = await renderAuth();
     result.current.queryClient.setQueryData(["profile"], { id: 1 });
 
@@ -162,6 +167,7 @@ describe("AuthProvider signOut", () => {
     expect(
       result.current.queryClient.getQueryData(["profile"]),
     ).toBeUndefined();
+    await expect(getRouteProgress(300)).resolves.toBeNull();
     expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(
       1,
     );
@@ -245,6 +251,7 @@ describe("AuthProvider and the API client", () => {
         });
       },
     );
+    await saveRouteProgress(300, []);
     const { result } = await renderAuth();
     result.current.queryClient.setQueryData(["chats"], []);
     expect(result.current.auth.isAuthenticated).toBe(true);
@@ -257,6 +264,7 @@ describe("AuthProvider and the API client", () => {
 
     expect(result.current.auth.isAuthenticated).toBe(false);
     expect(result.current.queryClient.getQueryData(["chats"])).toBeUndefined();
+    await expect(getRouteProgress(300)).resolves.toBeNull();
     expect(Notifications.clearLastNotificationResponse).toHaveBeenCalled();
     // Signing out because of an expired session does not call the logout endpoint.
     expect(logoutUser).not.toHaveBeenCalled();

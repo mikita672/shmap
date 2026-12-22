@@ -22,6 +22,7 @@ import {
   REFRESH_TOKEN_KEY,
 } from "@/lib/api/client";
 import { logoutUser } from "@/lib/api/auth";
+import { clearRouteProgress } from "@/lib/storage/route-progress";
 import type { AuthenticationResponse } from "@/lib/types/api";
 
 interface SignOutOptions {
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearSession = useCallback(async () => {
     await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
     await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+    await clearRouteProgress();
     queryClient.clear();
     Notifications.clearLastNotificationResponse();
     Notifications.dismissAllNotificationsAsync().catch(console.warn);
