@@ -16,6 +16,7 @@ import {
   useRenameRoute,
   useReopenRoute,
 } from "@/hooks/useRouteMutations";
+import { cleanLine } from "@/lib/clean-text";
 import { MaterialIcons } from "@/lib/icons";
 import {
   MIN_STOPS_TO_FINISH,
@@ -57,7 +58,7 @@ export function RouteActionsMenu({
   const [now] = useState(() => Date.now());
   const [step, setStep] = useState<MenuStep>("menu");
   const [name, setName] = useState(route.name);
-  const trimmedName = name.trim();
+  const cleanedName = cleanLine(name);
   const creator = route.createdBy
     ? route.createdBy.id === profile?.id
       ? "you"
@@ -86,12 +87,12 @@ export function RouteActionsMenu({
   };
 
   const handleSave = () => {
-    if (!trimmedName || rename.isPending) return;
-    if (trimmedName === route.name) {
+    if (!cleanedName || rename.isPending) return;
+    if (cleanedName === route.name) {
       onClose();
       return;
     }
-    rename.mutate(trimmedName, { onSuccess: onClose });
+    rename.mutate(cleanedName, { onSuccess: onClose });
   };
 
   if (step === "delete") {
@@ -192,7 +193,7 @@ export function RouteActionsMenu({
             <Button
               size="xl"
               className="w-full"
-              disabled={!trimmedName || rename.isPending}
+              disabled={!cleanedName || rename.isPending}
               onPress={handleSave}
               testID="route-rename-save"
             >

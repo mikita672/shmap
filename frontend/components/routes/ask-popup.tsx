@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { cleanText } from "@/lib/clean-text";
 import { MaterialIcons } from "@/lib/icons";
 import type { ChatResponse } from "@/lib/types/api";
 
@@ -56,7 +57,7 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
           <Button
             size="xl"
             className="w-full"
-            onPress={() => onSuggest(note.trim())}
+            onPress={() => onSuggest(cleanText(note))}
             testID="ask-submit"
           >
             <Text className="text-2xl">Suggest</Text>

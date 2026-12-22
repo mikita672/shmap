@@ -1,3 +1,6 @@
+import { cleanLine, cleanText } from "@/lib/clean-text";
+import { normalizeEmail } from "@/lib/user-identifiers";
+
 export interface EditableProfile {
   firstName: string;
   lastName: string;
@@ -28,6 +31,14 @@ export function isValidUsername(value: string): boolean {
     USERNAME_PATTERN.test(value)
   );
 }
+
+const cleaners: Record<ProfileTextField, (value: string) => string> = {
+  firstName: cleanLine,
+  lastName: cleanLine,
+  username: (value) => value.trim(),
+  email: normalizeEmail,
+  bio: cleanText,
+};
 
 const validators: Record<
   ProfileTextField,
@@ -66,11 +77,18 @@ const validators: Record<
   },
 };
 
+export function cleanProfileField(
+  field: ProfileTextField,
+  value: string,
+): string {
+  return cleaners[field](value);
+}
+
 export function validateProfileField(
   field: ProfileTextField,
   value: string,
 ): string | undefined {
-  return validators[field](value.trim());
+  return validators[field](cleanProfileField(field, value));
 }
 
 export function validateProfile(values: EditableProfile): ProfileFieldErrors {

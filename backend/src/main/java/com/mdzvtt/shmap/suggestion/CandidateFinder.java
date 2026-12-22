@@ -6,6 +6,7 @@ import com.mdzvtt.shmap.place.PlaceSnapshot;
 import com.mdzvtt.shmap.place.photon.PhotonApi;
 import com.mdzvtt.shmap.place.photon.PhotonLimits;
 import com.mdzvtt.shmap.place.photon.PhotonResponse;
+import com.mdzvtt.shmap.validation.ControlCharacters;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.retry.RetryListener;
@@ -126,7 +127,8 @@ public class CandidateFinder {
 
     private static PlaceSnapshot toPlace(PhotonResponse.Feature feature) {
         PhotonResponse.Properties properties = feature.properties();
-        if (properties == null || isBlank(properties.name()) || feature.geometry() == null
+        if (properties == null || ControlCharacters.cleanLineToNull(properties.name()) == null
+                || feature.geometry() == null
                 || feature.geometry().coordinates() == null || feature.geometry().coordinates().size() < 2) {
             return null;
         }
@@ -146,24 +148,19 @@ public class CandidateFinder {
 
     private static String address(PhotonResponse.Properties properties) {
         String street = Stream.of(properties.street(), properties.housenumber())
-                .filter(part -> !isBlank(part))
+                .map(ControlCharacters::cleanLineToNull)
+                .filter(Objects::nonNull)
                 .collect(Collectors.joining(" "));
         String address = Stream.of(street, properties.city())
-                .filter(part -> !isBlank(part))
+                .map(ControlCharacters::cleanLineToNull)
+                .filter(Objects::nonNull)
                 .collect(Collectors.joining(", "));
         return address.isEmpty() ? null : address;
     }
 
     private static String limit(String value, int max) {
-        if (isBlank(value)) {
-            return null;
-        }
-        String stripped = value.strip();
-        return stripped.length() > max ? stripped.substring(0, max) : stripped;
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
+        String cleaned = ControlCharacters.cleanLineToNull(value);
+        return cleaned == null || cleaned.length() <= max ? cleaned : cleaned.substring(0, max);
     }
 
     private record Found(PlaceSnapshot place, PlaceCategory category) {
