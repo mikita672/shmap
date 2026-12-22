@@ -1,16 +1,11 @@
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
-import { MAP_APP_NAMES, type MapApp } from "@/lib/map-apps";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<MapApp, MaterialIconName> = {
-  google: "location-on",
-  apple: "navigation",
-};
-
 export interface MapAppRowProps {
-  app: MapApp;
+  icon: MaterialIconName;
+  name: string;
   meta: string;
   disabled?: boolean;
   onPress: () => void;
@@ -18,14 +13,13 @@ export interface MapAppRowProps {
 }
 
 export function MapAppRow({
-  app,
+  icon,
+  name,
   meta,
   disabled = false,
   onPress,
   testID,
 }: MapAppRowProps) {
-  const name = MAP_APP_NAMES[app];
-
   return (
     <Pressable
       testID={testID}
@@ -42,11 +36,7 @@ export function MapAppRow({
           disabled && "opacity-50",
         )}
       >
-        <MaterialIcons
-          name={ICONS[app]}
-          size={24}
-          className="text-route-icon"
-        />
+        <MaterialIcons name={icon} size={24} className="text-route-icon" />
       </View>
 
       <View className="min-w-0 flex-1">

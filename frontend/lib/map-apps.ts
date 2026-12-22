@@ -10,6 +10,7 @@ import {
   getStopGeoUrl,
   getStopNavigationUrl,
 } from "@/lib/map-link";
+import { MAX_ROUTE_STOPS } from "@/lib/route-format";
 import type { ChatPlace, RouteResponse, TravelMode } from "@/lib/types/api";
 
 const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
@@ -60,9 +61,16 @@ async function getRouteApps(): Promise<MapApp[]> {
   return apps;
 }
 
-export function canTakeRoute(app: MapApp, route: RouteResponse) {
-  const keepsOnlyOneStop = app === "apple" && route.travelMode === "WALKING";
-  return !keepsOnlyOneStop || route.stops.length <= 1;
+export function getUnavailableReason(
+  app: MapApp,
+  { stops, travelMode }: RouteResponse,
+) {
+  if (stops.length > MAX_ROUTE_STOPS) return `Up to ${MAX_ROUTE_STOPS} stops`;
+
+  const keepsOnlyOneStop = app === "apple" && travelMode === "WALKING";
+  return keepsOnlyOneStop && stops.length > 1
+    ? "Unavailable in walking mode"
+    : null;
 }
 
 export async function openRouteInMaps(route: RouteResponse, app: MapApp) {

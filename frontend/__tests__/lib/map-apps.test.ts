@@ -2,8 +2,8 @@ import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
 
 import {
-  canTakeRoute,
   getMapSupport,
+  getUnavailableReason,
   openRouteInMaps,
   openStopInMaps,
   type MapApp,
@@ -197,20 +197,25 @@ describe("openStopInMaps on iPhone", () => {
   });
 });
 
-describe("canTakeRoute", () => {
-  it.each<[MapApp, TravelMode, number, boolean]>([
-    ["google", "WALKING", 10, true],
-    ["google", "DRIVING", 10, true],
-    ["apple", "DRIVING", 10, true],
-    ["apple", "WALKING", 1, true],
-    ["apple", "WALKING", 2, false],
-    ["apple", "WALKING", 10, false],
+describe("getUnavailableReason", () => {
+  it.each<[MapApp, TravelMode, number, string | null]>([
+    ["google", "WALKING", 10, null],
+    ["google", "DRIVING", 10, null],
+    ["google", "WALKING", 11, "Up to 10 stops"],
+    ["apple", "DRIVING", 10, null],
+    ["apple", "DRIVING", 11, "Up to 10 stops"],
+    ["apple", "WALKING", 1, null],
+    ["apple", "WALKING", 2, "Unavailable in walking mode"],
+    ["apple", "WALKING", 10, "Unavailable in walking mode"],
+    ["apple", "WALKING", 11, "Up to 10 stops"],
   ])("%s, %s, %i stops: %s", (app, travelMode, stopCount, expected) => {
     const stops = Array.from({ length: stopCount }, (_, index) =>
       makeRouteStop({ id: index + 1 }),
     );
 
-    expect(canTakeRoute(app, makeRoute({ travelMode, stops }))).toBe(expected);
+    expect(getUnavailableReason(app, makeRoute({ travelMode, stops }))).toBe(
+      expected,
+    );
   });
 });
 
