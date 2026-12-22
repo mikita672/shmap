@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSharedValue } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ReadOnlyBar } from "@/components/chats/read-only-bar";
+import { OpenInMapsPopup } from "@/components/routes/open-in-maps-popup";
 import {
   RouteActionsMenu,
   hasRouteActions,
@@ -19,6 +20,7 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
+import { useMapApps } from "@/hooks/useMapApps";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -29,7 +31,7 @@ import {
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps } from "@/lib/open-route-in-maps";
+import { openRouteInMaps } from "@/lib/map-apps";
 import { AuthErrorCode } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
@@ -40,6 +42,7 @@ export default function RouteScreen() {
   const sheetPosition = useSharedValue(height);
   const [selectedStopId, setSelectedStopId] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMapsPopupOpen, setIsMapsPopupOpen] = useState(false);
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [fitKey, setFitKey] = useState(0);
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<
@@ -59,6 +62,7 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
+  const { data: mapApps = [] } = useMapApps();
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -71,6 +75,7 @@ export default function RouteScreen() {
 
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
+    const canOpenInMaps = route.stops.length > 0 && mapApps.length > 0;
 
     return (
       <View testID="screen-route" className="flex-1 bg-background">
@@ -135,7 +140,9 @@ export default function RouteScreen() {
               params: { routeId: String(route.id) },
             })
           }
-          onOpenInMaps={() => openRouteInMaps(route)}
+          onOpenInMaps={
+            canOpenInMaps ? () => setIsMapsPopupOpen(true) : undefined
+          }
           suggestionCount={suggestions?.suggestions.length}
           onOpenSuggestions={
             route.member
@@ -183,6 +190,16 @@ export default function RouteScreen() {
           visible={isMenuOpen}
           onClose={() => setIsMenuOpen(false)}
           onDeleted={() => router.back()}
+        />
+        <OpenInMapsPopup
+          route={route}
+          apps={mapApps}
+          visible={isMapsPopupOpen && canOpenInMaps}
+          onSelect={(app) => {
+            setIsMapsPopupOpen(false);
+            void openRouteInMaps(route, app);
+          }}
+          onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>
     );

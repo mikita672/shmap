@@ -1,4 +1,7 @@
-import { getGoogleMapsDirectionsUrl } from "@/lib/map-link";
+import {
+  getAppleMapsDirectionsUrl,
+  getGoogleMapsDirectionsUrl,
+} from "@/lib/map-link";
 import { makePlace, makeRouteStop } from "@/test/fixtures";
 
 function stop(latitude: number, longitude: number) {
@@ -61,5 +64,34 @@ describe("getGoogleMapsDirectionsUrl", () => {
     getGoogleMapsDirectionsUrl(stops, "WALKING");
 
     expect(stops).toEqual(copy);
+  });
+});
+
+describe("getAppleMapsDirectionsUrl", () => {
+  it("returns null for a route without stops", () => {
+    expect(getAppleMapsDirectionsUrl([], "DRIVING")).toBeNull();
+  });
+
+  it("leads to a single stop from the current location", () => {
+    expect(getAppleMapsDirectionsUrl([stop(52.2297, 21.0122)], "WALKING")).toBe(
+      "https://maps.apple.com/directions?destination=52.2297%2C21.0122&mode=walking",
+    );
+  });
+
+  it("repeats the waypoint parameter for every stop before the last one, in order", () => {
+    const url = getAppleMapsDirectionsUrl(
+      [stop(52.1, 21.1), stop(52.2, 21.2), stop(52.3, 21.3)],
+      "DRIVING",
+    );
+
+    expect(params(url!)).toEqual({
+      base: "https://maps.apple.com/directions",
+      entries: [
+        "destination=52.3%2C21.3",
+        "waypoint=52.1%2C21.1",
+        "waypoint=52.2%2C21.2",
+        "mode=driving",
+      ],
+    });
   });
 });

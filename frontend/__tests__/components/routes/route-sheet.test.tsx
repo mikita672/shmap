@@ -127,7 +127,9 @@ describe("RouteSheet", () => {
   });
 
   it("shows an empty route without stop list or map apps button", async () => {
-    await renderSheet(makeRoute({ stops: [], path: makeEmptyPath() }));
+    await renderSheet(makeRoute({ stops: [], path: makeEmptyPath() }), {
+      onOpenInMaps: jest.fn(),
+    });
 
     expect(screen.getByText("No stops yet")).toBeOnTheScreen();
     expect(
@@ -176,6 +178,17 @@ describe("RouteSheet", () => {
     expect(onOpenSuggestions).toHaveBeenCalledTimes(1);
     expect(onOpenInMaps).toHaveBeenCalledTimes(1);
     expect(onTravelModeChange).toHaveBeenCalledWith("DRIVING");
+  });
+
+  it("hides the map apps button when the route cannot be opened in one", async () => {
+    await renderSheet(makeRoute({ stops }));
+
+    expect(
+      screen.getByRole("button", { name: "Stop 1: Palace of Culture" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Open in maps/ }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows only the add button when suggestions are not offered", async () => {

@@ -15,8 +15,10 @@ import Index from "@/app/index";
 import AuthLayout from "@/app/(auth)/_layout";
 import { useAuth } from "@/hooks/useAuth";
 import { logoutUser } from "@/lib/api/auth";
+import { getMapApps } from "@/lib/map-apps";
 
 jest.mock("@/lib/api/auth");
+jest.mock("@/lib/map-apps");
 
 function Probe({ label }: { label: string }) {
   const pathname = usePathname();
@@ -124,6 +126,7 @@ beforeEach(() => {
     expires: "never",
   });
   jest.mocked(logoutUser).mockResolvedValue(axiosResponse({}));
+  jest.mocked(getMapApps).mockResolvedValue(["google"]);
 });
 
 describe("app/_layout module setup", () => {
@@ -332,6 +335,19 @@ describe("RootLayout navigation", () => {
     } finally {
       await act(async () => colorScheme.set("system"));
     }
+  });
+});
+
+describe("RootLayout map apps", () => {
+  it("looks for map apps again once signing out clears the cache", async () => {
+    secureStoreValues.set("access_token", "stored-token");
+    await renderApp("/");
+    jest.mocked(getMapApps).mockClear();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
+    await act(async () => {});
+
+    expect(getMapApps).toHaveBeenCalledTimes(1);
   });
 });
 
