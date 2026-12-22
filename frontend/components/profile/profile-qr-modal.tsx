@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text";
 import { getProfileUrl } from "@/lib/profile-link";
 import { QRCode } from "@/lib/qr-code";
 import type { ProfileResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 const QR_SIZE = 208;
 
@@ -27,7 +28,7 @@ export function ProfileQrModal({
   onClose,
   profile,
 }: ProfileQrModalProps) {
-  const fullName = `${profile.firstName} ${profile.lastName}`;
+  const fullName = getFullName(profile);
   const profileUrl = getProfileUrl(profile.username);
 
   const handleCopyLink = async () => {

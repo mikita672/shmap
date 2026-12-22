@@ -80,7 +80,7 @@ describe("getParticipantCandidates", () => {
     });
 
     expect(getParticipantCandidates(me, [nameless], [])[1]).toMatchObject({
-      name: "ghost",
+      name: "@ghost",
       subtitle: "@ghost",
     });
   });

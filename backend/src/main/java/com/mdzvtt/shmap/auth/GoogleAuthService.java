@@ -38,11 +38,12 @@ public class GoogleAuthService {
     }
 
     private User register(GoogleIdentity identity) {
+        String username = generateUniqueUsername(identity.email());
         User newUser = User.builder()
-                .firstName(identity.firstName())
+                .firstName(identity.firstName().isEmpty() ? username : identity.firstName())
                 .lastName(identity.lastName())
                 .email(identity.email())
-                .username(generateUniqueUsername(identity.email()))
+                .username(username)
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .role(Role.USER)
                 .build();

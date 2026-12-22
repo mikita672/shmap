@@ -15,6 +15,7 @@ import { cleanLine } from "@/lib/clean-text";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { parseMemberIds } from "@/lib/member-ids";
 import { pickedFriends } from "@/lib/picked-friends";
+import { getFullName } from "@/lib/user-name";
 
 export default function NewGroupDetailsScreen() {
   const insets = useSafeAreaInsets();
@@ -33,13 +34,13 @@ export default function NewGroupDetailsScreen() {
   const members = [
     {
       id: me?.id ?? 0,
-      name: me ? `${me.firstName} ${me.lastName}`.trim() || me.username : "You",
+      name: me ? getFullName(me) : "You",
       subtitle: "you",
       avatarUrl: me?.avatarUrl,
     },
     ...picked.map((friend) => ({
       id: friend.user.id,
-      name: `${friend.user.firstName} ${friend.user.lastName}`.trim(),
+      name: getFullName(friend.user),
       subtitle: `@${friend.user.username}`,
       avatarUrl: friend.user.avatarUrl,
     })),

@@ -184,7 +184,7 @@ describe("useEditProfileForm", () => {
   it("shows server field errors (mapped to form fields) over client errors", async () => {
     const { result } = await renderForm();
     await act(() => result.current.setField("username", "anna"));
-    await act(() => result.current.setField("lastName", ""));
+    await act(() => result.current.setField("lastName", "a".repeat(51)));
     await act(() => result.current.markTouched("lastName"));
 
     await act(() =>

@@ -19,6 +19,7 @@ import {
 } from "@/hooks/useFriendMutations";
 import { shareProfile } from "@/lib/profile-link";
 import type { UserSummaryResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface FriendActionsPerson {
   user: UserSummaryResponse;
@@ -45,7 +46,7 @@ export function FriendActionsMenu({
   onBlocked,
 }: FriendActionsMenuProps) {
   const { user } = person;
-  const fullName = `${user.firstName} ${user.lastName}`;
+  const fullName = getFullName(user);
   const setFavorite = useSetFavorite();
   const setMuted = useSetMuted();
   const remove = useRemoveFriend();

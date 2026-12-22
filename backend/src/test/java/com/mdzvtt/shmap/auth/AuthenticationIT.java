@@ -79,7 +79,7 @@ class AuthenticationIT extends IntegrationTest {
                     .andExpect(jsonPath("$.status").value(400))
                     .andExpect(jsonPath("$.path").value("/api/v1/auth/register"))
                     .andExpect(jsonPath("$.fieldErrors.firstname").value("First name is required"))
-                    .andExpect(jsonPath("$.fieldErrors.lastname").value("Last name is required"))
+                    .andExpect(jsonPath("$.fieldErrors.lastname").doesNotExist())
                     .andExpect(jsonPath("$.fieldErrors.username").value("Username is required"))
                     .andExpect(jsonPath("$.fieldErrors.email").value("Email is required"))
                     .andExpect(jsonPath("$.fieldErrors.password").value("Password is required"));
@@ -92,7 +92,7 @@ class AuthenticationIT extends IntegrationTest {
                     "email", username + "@test.shmap", "password", PASSWORD))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.fieldErrors.firstname").value("First name is required"))
-                    .andExpect(jsonPath("$.fieldErrors.lastname").value("Last name is required"));
+                    .andExpect(jsonPath("$.fieldErrors.lastname").doesNotExist());
         }
 
         @Test

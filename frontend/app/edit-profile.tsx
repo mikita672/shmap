@@ -171,6 +171,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
               error={errors.lastName}
               onChangeText={(text) => setField("lastName", text)}
               onBlur={() => markTouched("lastName")}
+              placeholder="Optional"
               maxLength={PROFILE_LIMITS.nameMaxLength}
               autoComplete="family-name"
               autoCapitalize="words"

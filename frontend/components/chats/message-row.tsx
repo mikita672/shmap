@@ -11,6 +11,7 @@ import type {
   ChatPlace,
   UserSummaryResponse,
 } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 
 const AVATAR_SIZE = 32;
@@ -47,9 +48,7 @@ export function MessageRow({
   const { sender } = message;
   const time = formatMessageTime(message.createdAt);
   const senderName =
-    showAuthor && isFirstInRun
-      ? `${sender.firstName} ${sender.lastName}`
-      : undefined;
+    showAuthor && isFirstInRun ? getFullName(sender) : undefined;
   const handleSenderPress = onSenderPress
     ? () => onSenderPress(sender)
     : undefined;
@@ -77,7 +76,7 @@ export function MessageRow({
             onPress={handleSenderPress}
             disabled={!handleSenderPress}
             accessibilityRole="button"
-            accessibilityLabel={`Open ${sender.firstName} ${sender.lastName}'s profile`}
+            accessibilityLabel={`Open ${getFullName(sender)}'s profile`}
             hitSlop={4}
             testID={`message-avatar-${message.id}`}
             className="active:opacity-80"

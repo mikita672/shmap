@@ -50,7 +50,6 @@ const validators: Record<
       return `First name must be at most ${PROFILE_LIMITS.nameMaxLength} characters`;
   },
   lastName: (value) => {
-    if (!value) return "Last name is required";
     if (value.length > PROFILE_LIMITS.nameMaxLength)
       return `Last name must be at most ${PROFILE_LIMITS.nameMaxLength} characters`;
   },

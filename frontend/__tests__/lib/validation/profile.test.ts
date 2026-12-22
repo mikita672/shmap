@@ -50,7 +50,7 @@ describe("validateProfileField", () => {
     ["firstName", "a".repeat(51), "First name must be at most 50 characters"],
     ["firstName", ` ${"a".repeat(50)} `, undefined],
     ["firstName", "Żaneta", undefined],
-    ["lastName", "", "Last name is required"],
+    ["lastName", "", undefined],
     ["lastName", "a".repeat(51), "Last name must be at most 50 characters"],
     ["lastName", "a".repeat(50), undefined],
     ["username", "", "Username is required"],

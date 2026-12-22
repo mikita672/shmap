@@ -19,6 +19,7 @@ import org.springframework.util.StringUtils;
 import com.mdzvtt.shmap.exception.GoogleAuthException;
 import com.mdzvtt.shmap.user.UserIdentifiers;
 import com.mdzvtt.shmap.user.UserNames;
+import com.mdzvtt.shmap.validation.ControlCharacters;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 
@@ -73,21 +74,19 @@ public class GoogleIdTokens {
 
     private GoogleIdentity toIdentity(Jwt jwt) {
         String email = UserIdentifiers.normalizeEmail(jwt.getClaimAsString("email"));
-        String firstName = jwt.getClaimAsString("given_name");
-        String lastName = Objects.requireNonNullElse(jwt.getClaimAsString("family_name"), "");
+        String firstName = nameClaim(jwt, "given_name");
+        String lastName = nameClaim(jwt, "family_name");
 
-        if (firstName == null) {
-            String name = jwt.getClaimAsString("name");
-            if (name != null) {
-                String[] parts = name.split(" ", 2);
-                firstName = parts[0];
-                lastName = parts.length > 1 ? parts[1] : "";
-            } else {
-                firstName = "";
-                lastName = "";
-            }
+        if (firstName.isEmpty()) {
+            String[] parts = nameClaim(jwt, "name").split(" ", 2);
+            firstName = parts[0];
+            lastName = parts.length > 1 ? parts[1] : "";
         }
 
         return new GoogleIdentity(email, UserNames.stripAndCap(firstName), UserNames.stripAndCap(lastName));
+    }
+
+    private String nameClaim(Jwt jwt, String claim) {
+        return Objects.requireNonNullElse(ControlCharacters.cleanLineToNull(jwt.getClaimAsString(claim)), "");
     }
 }

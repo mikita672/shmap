@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 public record RegisterRequest(
         @NotBlank(message = "First name is required") @Size(max = UserNames.MAX_LENGTH, message = "First name must be at most {max} characters") @NoControlCharacters(message = "First name contains characters that aren't allowed") String firstname,
 
-        @NotBlank(message = "Last name is required") @Size(max = UserNames.MAX_LENGTH, message = "Last name must be at most {max} characters") @NoControlCharacters(message = "Last name contains characters that aren't allowed") String lastname,
+        @Size(max = UserNames.MAX_LENGTH, message = "Last name must be at most {max} characters") @NoControlCharacters(message = "Last name contains characters that aren't allowed") String lastname,
 
         @NotBlank(message = "Username is required") @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters") @Pattern(regexp = "^[a-z0-9_.-]+$", message = "Username can only contain letters, numbers, underscores, dots, or hyphens") String username,
 
@@ -22,7 +22,7 @@ public record RegisterRequest(
 
     public RegisterRequest {
         firstname = firstname == null ? null : firstname.strip();
-        lastname = lastname == null ? null : lastname.strip();
+        lastname = lastname == null ? "" : lastname.strip();
         username = UserIdentifiers.normalizeUsername(username);
         email = UserIdentifiers.normalizeEmail(email);
     }

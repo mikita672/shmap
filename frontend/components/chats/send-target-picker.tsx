@@ -11,6 +11,7 @@ import { matchesChatSearch } from "@/lib/chat-search";
 import { matchesFriendSearch } from "@/lib/friend-search";
 import { sendTargetKey, type SendTarget } from "@/lib/send-target";
 import type { ChatSummaryResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 type GroupChatSummary = Extract<ChatSummaryResponse, { type: "GROUP" }>;
@@ -80,7 +81,7 @@ export function SendTargetPicker({
     .filter((friend) => matchesFriendSearch(friend, query))
     .map((friend) => ({
       target: { kind: "friend", userId: friend.user.id },
-      name: `${friend.user.firstName} ${friend.user.lastName}`.trim(),
+      name: getFullName(friend.user),
       subtitle: `@${friend.user.username}`,
       avatarUrl: friend.user.avatarUrl,
     }));

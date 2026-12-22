@@ -8,6 +8,7 @@ import { Text } from "@/components/ui/text";
 import { useFriends } from "@/hooks/useFriends";
 import { matchesFriendSearch } from "@/lib/friend-search";
 import { pickedFriends } from "@/lib/picked-friends";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export interface FriendPickerProps {
@@ -108,8 +109,7 @@ export function FriendPicker({
           const isMember = Boolean(members?.has(friend.user.id));
           const isSelected = selectedIds.has(friend.user.id);
           const selected = isMember ? "member" : isSelected ? "on" : "off";
-          const name =
-            `${friend.user.firstName} ${friend.user.lastName}`.trim();
+          const name = getFullName(friend.user);
           const subtitle = isMember
             ? "Already in the group"
             : `@${friend.user.username}`;

@@ -208,7 +208,6 @@ describe("EditProfileScreen form", () => {
 
   it.each([
     ["First name", "", "First name is required"],
-    ["Last name", "", "Last name is required"],
     ["Username", "j", "Username must be between 3 and 30 characters"],
     ["Email", "jan@", "Please provide a valid email address"],
   ])(

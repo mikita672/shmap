@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 public record UpdateProfileRequest(
         @Pattern(regexp = ".*\\S.*", flags = Pattern.Flag.DOTALL, message = "First name is required") @Size(max = UserNames.MAX_LENGTH, message = "First name must be at most {max} characters") @NoControlCharacters(message = "First name contains characters that aren't allowed") String firstName,
 
-        @Pattern(regexp = ".*\\S.*", flags = Pattern.Flag.DOTALL, message = "Last name is required") @Size(max = UserNames.MAX_LENGTH, message = "Last name must be at most {max} characters") @NoControlCharacters(message = "Last name contains characters that aren't allowed") String lastName,
+        @Size(max = UserNames.MAX_LENGTH, message = "Last name must be at most {max} characters") @NoControlCharacters(message = "Last name contains characters that aren't allowed") String lastName,
 
         @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters") @Pattern(regexp = "^[a-z0-9_.-]+$", message = "Username can only contain letters, numbers, underscores, dots, or hyphens") String username,
 

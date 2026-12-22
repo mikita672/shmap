@@ -33,6 +33,7 @@ import {
   getProfileFriendsHref,
   getProfileRoutesHref,
 } from "@/lib/profile-link";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export function UserProfileScreen() {
@@ -75,7 +76,7 @@ export function UserProfileScreen() {
         {profile && (
           <RoundButton
             icon="more-vert"
-            accessibilityLabel={`More actions for ${profile.user.firstName} ${profile.user.lastName}`}
+            accessibilityLabel={`More actions for ${getFullName(profile.user)}`}
             testID="user-profile-more"
             onPress={() =>
               menu.open({
@@ -128,7 +129,7 @@ export function UserProfileScreen() {
             <View className="items-center gap-1 self-stretch">
               <View className="flex-row items-center justify-center gap-2 self-stretch">
                 <Text className="shrink text-center text-[28px] leading-9 tracking-[0.5px] text-action-foreground">
-                  {profile.user.firstName} {profile.user.lastName}
+                  {getFullName(profile.user)}
                 </Text>
                 {profile.user.verified && (
                   <VerifiedTick
@@ -220,7 +221,7 @@ export function UserProfileScreen() {
       {profile?.user.verified && (
         <VerifiedPopup
           visible={verifiedPopupVisible}
-          fullName={`${profile.user.firstName} ${profile.user.lastName}`}
+          fullName={getFullName(profile.user)}
           onClose={() => setVerifiedPopupVisible(false)}
         />
       )}

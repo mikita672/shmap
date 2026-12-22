@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text";
 import { toPlaceDetails } from "@/lib/chat-place";
 import { formatDayLabel, formatMessageTime } from "@/lib/chat-time";
 import type { RouteStopResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface StopDetailsProps {
   stop: RouteStopResponse;
@@ -50,7 +51,7 @@ export function StopDetails({
                 numberOfLines={1}
                 className="text-sm font-medium leading-5 text-on-surface"
               >
-                Added by {addedBy.firstName} {addedBy.lastName}
+                Added by {getFullName(addedBy)}
               </Text>
               <Text className="text-[13px] leading-[18px] text-on-surface-muted">
                 {formatDayLabel(stop.addedAt, now)},{" "}
