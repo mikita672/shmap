@@ -4,6 +4,7 @@ import { TravelModeSwitch } from "@/components/routes/travel-mode-switch";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { cleanLine, cleanText } from "@/lib/clean-text";
 import { MaterialIcons } from "@/lib/icons";
 import type { CreateRouteRequest, TravelMode } from "@/lib/types/api";
 
@@ -30,14 +31,14 @@ export function NewRouteForm({
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [travelMode, setTravelMode] = useState<TravelMode>("WALKING");
-  const trimmedName = name.trim();
+  const cleanedName = cleanLine(name);
 
   const handleSubmit = () => {
-    if (!trimmedName || isPending) return;
+    if (!cleanedName || isPending) return;
     onSubmit({
-      name: trimmedName,
+      name: cleanedName,
       travelMode,
-      message: message.trim() || undefined,
+      message: cleanText(message) || undefined,
     });
   };
 
@@ -102,7 +103,7 @@ export function NewRouteForm({
           size="xl"
           className="w-full"
           testID="new-route-submit"
-          disabled={!trimmedName || isPending}
+          disabled={!cleanedName || isPending}
           onPress={handleSubmit}
         >
           <Text className="text-2xl">
