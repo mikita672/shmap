@@ -29,7 +29,7 @@ import {
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps } from "@/lib/open-route-in-maps";
+import { openRouteInMaps } from "@/lib/map-apps";
 import { AuthErrorCode } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 

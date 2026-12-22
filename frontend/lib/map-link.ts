@@ -1,6 +1,6 @@
 import type { RouteStopResponse, TravelMode } from "@/lib/types/api";
 
-const GOOGLE_MAPS_DIRECTIONS_URL = "https://www.google.com/maps/dir/";
+export const GOOGLE_MAPS_DIRECTIONS_URL = "https://www.google.com/maps/dir/";
 const APPLE_MAPS_DIRECTIONS_URL = "https://maps.apple.com/directions";
 
 const TRAVEL_MODES: Record<TravelMode, string> = {

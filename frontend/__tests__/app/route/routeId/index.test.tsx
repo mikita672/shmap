@@ -17,7 +17,7 @@ import {
   updateRoute,
 } from "@/lib/api/routes";
 import { getMe } from "@/lib/api/users";
-import { openRouteInMaps } from "@/lib/open-route-in-maps";
+import { openRouteInMaps } from "@/lib/map-apps";
 import type {
   ChatResponse,
   RouteResponse,
@@ -48,7 +48,7 @@ jest.mock("@/lib/api/routes");
 jest.mock("@/lib/api/chats");
 jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/profiles");
-jest.mock("@/lib/open-route-in-maps");
+jest.mock("@/lib/map-apps");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
