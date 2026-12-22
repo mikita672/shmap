@@ -1,0 +1,66 @@
+import { cleanLine } from "@/lib/clean-text";
+import type { RouteResponse, RouteStopResponse } from "@/lib/types/api";
+
+const GPX_NAMESPACE = "http://www.topografix.com/GPX/1/1";
+const MAP_DATA_OWNER = "OpenStreetMap contributors";
+const MAP_DATA_LICENSE_URL = "https://www.openstreetmap.org/copyright";
+const COORDINATE_DECIMALS = 6;
+
+const HALF_CHARACTER =
+  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const NOT_A_CHARACTER = /[\uFFFE\uFFFF]/g;
+const XML_SPECIAL_CHARACTER = /[&<>"']/g;
+const XML_ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&apos;",
+};
+
+export function buildGpx({ name, stops }: RouteResponse) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<gpx version="1.1" creator="Shmap" xmlns="${GPX_NAMESPACE}">`,
+    ...buildMetadata(name),
+    ...stops.flatMap(buildWaypoint),
+    "</gpx>",
+    "",
+  ].join("\n");
+}
+
+function buildMetadata(routeName: string) {
+  return [
+    "  <metadata>",
+    `    <name>${toXmlText(routeName)}</name>`,
+    `    <desc>Map data © ${MAP_DATA_OWNER}</desc>`,
+    `    <copyright author="${MAP_DATA_OWNER}">`,
+    `      <license>${MAP_DATA_LICENSE_URL}</license>`,
+    "    </copyright>",
+    "  </metadata>",
+  ];
+}
+
+function buildWaypoint({ place }: RouteStopResponse, index: number) {
+  const address = toXmlText(place.address ?? "");
+  return [
+    `  <wpt ${formatPosition(place.latitude, place.longitude)}>`,
+    `    <name>${toXmlText(`${index + 1}. ${place.name}`)}</name>`,
+    ...(address ? [`    <desc>${address}</desc>`] : []),
+    "  </wpt>",
+  ];
+}
+
+function formatPosition(latitude: number, longitude: number) {
+  const lat = latitude.toFixed(COORDINATE_DECIMALS);
+  const lon = longitude.toFixed(COORDINATE_DECIMALS);
+  return `lat="${lat}" lon="${lon}"`;
+}
+
+function toXmlText(text: string) {
+  const allowed = text.replace(HALF_CHARACTER, "").replace(NOT_A_CHARACTER, "");
+  return cleanLine(allowed).replace(
+    XML_SPECIAL_CHARACTER,
+    (character) => XML_ENTITIES[character],
+  );
+}
