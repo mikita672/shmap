@@ -2,7 +2,9 @@ import { buildGpx } from "@/lib/gpx";
 import type { ChatPlace } from "@/lib/types/api";
 import {
   FIXED_DATE,
+  makeEmptyPath,
   makePlace,
+  makeReadyPath,
   makeRoute,
   makeRouteStop,
   makeUser,
@@ -54,6 +56,46 @@ describe("buildGpx", () => {
 `,
     );
   });
+
+  it("adds a ready path as a track after the stops, with its credit", () => {
+    const gpx = buildGpx(
+      makeRoute({
+        name: "Bars & parks",
+        path: makeReadyPath(),
+        stops: [stop({ name: "Barbican" })],
+      }),
+    );
+
+    expect(gpx).toContain(
+      "    <desc>© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</desc>\n",
+    );
+    expect(gpx).toContain(
+      `  </wpt>
+  <trk>
+    <name>Bars &amp; parks</name>
+    <src>© openrouteservice.org by HeiGIT</src>
+    <trkseg>
+      <trkpt lat="52.229700" lon="21.012200"/>
+      <trkpt lat="52.231900" lon="21.006700"/>
+    </trkseg>
+  </trk>
+</gpx>
+`,
+    );
+  });
+
+  it.each(["NONE", "PENDING", "NO_ROUTE", "UNAVAILABLE"] as const)(
+    "leaves out the track and its credit while the path is %s",
+    (status) => {
+      const gpx = buildGpx(
+        makeRoute({ path: makeEmptyPath(status), stops: [stop()] }),
+      );
+
+      expect(gpx).toContain("<wpt ");
+      expect(gpx).not.toContain("<trk");
+      expect(gpx).not.toContain("openrouteservice");
+    },
+  );
 
   it("numbers every stop in order, also beyond 10", () => {
     const names = Array.from({ length: 12 }, (_, index) => `Place ${index}`);
@@ -117,6 +159,7 @@ describe("buildGpx", () => {
     const gpx = buildGpx(
       makeRoute({
         createdBy: anna,
+        path: makeReadyPath(),
         stops: [makeRouteStop({ addedBy: anna, addedAt: FIXED_DATE })],
       }),
     );

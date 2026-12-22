@@ -1,9 +1,12 @@
 import { cleanLine } from "@/lib/clean-text";
+import { decodePath } from "@/lib/polyline";
 import type { RouteResponse, RouteStopResponse } from "@/lib/types/api";
 
 const GPX_NAMESPACE = "http://www.topografix.com/GPX/1/1";
 const MAP_DATA_OWNER = "OpenStreetMap contributors";
 const MAP_DATA_LICENSE_URL = "https://www.openstreetmap.org/copyright";
+const MAP_DATA_CREDIT = `Map data © ${MAP_DATA_OWNER}`;
+const PATH_CREDIT = "© openrouteservice.org by HeiGIT";
 const COORDINATE_DECIMALS = 6;
 
 const HALF_CHARACTER =
@@ -18,22 +21,27 @@ const XML_ENTITIES: Record<string, string> = {
   "'": "&apos;",
 };
 
-export function buildGpx({ name, stops }: RouteResponse) {
+export function buildGpx({ name, stops, path }: RouteResponse) {
+  const hasPath = path.status === "READY";
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<gpx version="1.1" creator="Shmap" xmlns="${GPX_NAMESPACE}">`,
-    ...buildMetadata(name),
+    ...buildMetadata(name, hasPath),
     ...stops.flatMap(buildWaypoint),
+    ...(hasPath ? buildTrack(name, path.polyline) : []),
     "</gpx>",
     "",
   ].join("\n");
 }
 
-function buildMetadata(routeName: string) {
+function buildMetadata(routeName: string, hasPath: boolean) {
+  const credit = hasPath
+    ? `${PATH_CREDIT} | ${MAP_DATA_CREDIT}`
+    : MAP_DATA_CREDIT;
   return [
     "  <metadata>",
     `    <name>${toXmlText(routeName)}</name>`,
-    `    <desc>Map data © ${MAP_DATA_OWNER}</desc>`,
+    `    <desc>${credit}</desc>`,
     `    <copyright author="${MAP_DATA_OWNER}">`,
     `      <license>${MAP_DATA_LICENSE_URL}</license>`,
     "    </copyright>",
@@ -48,6 +56,22 @@ function buildWaypoint({ place }: RouteStopResponse, index: number) {
     `    <name>${toXmlText(`${index + 1}. ${place.name}`)}</name>`,
     ...(address ? [`    <desc>${address}</desc>`] : []),
     "  </wpt>",
+  ];
+}
+
+function buildTrack(routeName: string, polyline: string) {
+  const points = decodePath(polyline).coordinates;
+  return [
+    "  <trk>",
+    `    <name>${toXmlText(routeName)}</name>`,
+    `    <src>${PATH_CREDIT}</src>`,
+    "    <trkseg>",
+    ...points.map(
+      ([longitude, latitude]) =>
+        `      <trkpt ${formatPosition(latitude, longitude)}/>`,
+    ),
+    "    </trkseg>",
+    "  </trk>",
   ];
 }
 
