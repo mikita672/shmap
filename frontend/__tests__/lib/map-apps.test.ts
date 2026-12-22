@@ -5,6 +5,7 @@ import {
   canTakeRoute,
   getMapSupport,
   openRouteInMaps,
+  openStopInMaps,
   type MapApp,
 } from "@/lib/map-apps";
 import type { TravelMode } from "@/lib/types/api";
@@ -107,6 +108,92 @@ describe("openRouteInMaps on iPhone", () => {
     await expect(openRouteInMaps(route, app)).resolves.toBeUndefined();
 
     expect(toast.error).toHaveBeenCalledWith(message);
+  });
+});
+
+describe("openStopInMaps on Android", () => {
+  const place = makePlace({
+    name: "Bar & Grill",
+    latitude: 52.1,
+    longitude: 21.1,
+  });
+
+  it("lets the system offer every app that shows places", async () => {
+    mockMapApps = makeMapAppsModule();
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([
+      ["geo:0,0?q=52.1,21.1(Bar%20%2B%20Grill)"],
+    ]);
+    expect(mockMapApps.open).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("tells when no app could be opened", async () => {
+    openURL.mockRejectedValue(new Error("no activity"));
+
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBeUndefined();
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't open a map app");
+  });
+});
+
+describe("openStopInMaps on iPhone", () => {
+  const place = makePlace({ latitude: 52.1, longitude: 21.1 });
+  const navigationUrl = "geo-navigation:///directions?destination=52.1%2C21.1";
+  const appleMapsUrl =
+    "https://maps.apple.com/directions?destination=52.1%2C21.1&mode=walking";
+
+  function mockIphone(version: string, { hasNavigationApp = false } = {}) {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest.spyOn(Platform, "Version", "get").mockReturnValue(version as never);
+    jest
+      .spyOn(Linking, "canOpenURL")
+      .mockImplementation(
+        async (url) => hasNavigationApp && url === "geo-navigation://",
+      );
+  }
+
+  it("opens the default navigation app", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([[navigationUrl]]);
+  });
+
+  it("falls back to Apple Maps when the navigation app doesn't open", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+    openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([[navigationUrl], [appleMapsUrl]]);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["26.0", appleMapsUrl],
+    ["18.4", appleMapsUrl],
+    ["18.3.2", "https://maps.apple.com/?daddr=52.1%2C21.1&dirflg=w"],
+  ])("opens Apple Maps with the link iOS %s knows", async (version, url) => {
+    mockIphone(version);
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([[url]]);
+  });
+
+  it("tells when no app could be opened", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+    openURL.mockRejectedValue(new Error("Unable to open URL"));
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL).toHaveBeenCalledTimes(2);
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith("Couldn't open a map app");
   });
 });
 

@@ -31,7 +31,7 @@ import {
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps } from "@/lib/map-apps";
+import { openRouteInMaps, openStopInMaps } from "@/lib/map-apps";
 import { AuthErrorCode } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
@@ -100,6 +100,11 @@ export default function RouteScreen() {
           animatedPosition={sheetPosition}
           selectedStopId={selectedStopId}
           onSelectStop={setSelectedStopId}
+          onNavigateToStop={
+            mapSupport?.canOpenStop
+              ? (stop) => void openStopInMaps(stop.place, route.travelMode)
+              : undefined
+          }
           onRemoveStop={
             canEditPlan
               ? (stopId) => {

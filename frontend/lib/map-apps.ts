@@ -5,13 +5,18 @@ import {
   GOOGLE_MAPS_DIRECTIONS_URL,
   getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
+  getOlderStopAppleMapsUrl,
+  getStopAppleMapsUrl,
+  getStopGeoUrl,
+  getStopNavigationUrl,
 } from "@/lib/map-link";
-import type { RouteResponse } from "@/lib/types/api";
+import type { ChatPlace, RouteResponse, TravelMode } from "@/lib/types/api";
 
 const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
 const GOOGLE_MAPS_SCHEME = "comgooglemaps://";
 const APPLE_MAPS_SCHEME = "maps://";
 const GEO_SCHEME = "geo:0,0";
+const NAVIGATION_SCHEME = "geo-navigation://";
 
 export type MapApp = "google" | "apple";
 
@@ -72,6 +77,33 @@ export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
     }
   } catch {
     toast.error(`Couldn't open ${MAP_APP_NAMES[app]}`);
+  }
+}
+
+export async function openStopInMaps(place: ChatPlace, travelMode: TravelMode) {
+  for (const url of await getStopUrls(place, travelMode)) {
+    if (await openUrl(url)) return;
+  }
+  toast.error("Couldn't open a map app");
+}
+
+async function getStopUrls(place: ChatPlace, travelMode: TravelMode) {
+  if (Platform.OS === "android") return [getStopGeoUrl(place)];
+
+  const appleMapsUrl = supportsAppleMapsDirections()
+    ? getStopAppleMapsUrl(place, travelMode)
+    : getOlderStopAppleMapsUrl(place, travelMode);
+  return (await canOpenScheme(NAVIGATION_SCHEME))
+    ? [getStopNavigationUrl(place), appleMapsUrl]
+    : [appleMapsUrl];
+}
+
+async function openUrl(url: string) {
+  try {
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
   }
 }
 

@@ -59,6 +59,16 @@ export function getStopNavigationUrl(place: ChatPlace) {
 }
 
 export function getStopAppleMapsUrl(place: ChatPlace, travelMode: TravelMode) {
+  return buildUrl(APPLE_MAPS_DIRECTIONS_URL, [
+    ["destination", getPoint(place)],
+    ["mode", TRAVEL_MODES[travelMode]],
+  ]);
+}
+
+export function getOlderStopAppleMapsUrl(
+  place: ChatPlace,
+  travelMode: TravelMode,
+) {
   return buildUrl(OLDER_APPLE_MAPS_URL, [
     ["daddr", getPoint(place)],
     ["dirflg", OLDER_APPLE_TRAVEL_MODES[travelMode]],

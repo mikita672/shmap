@@ -310,11 +310,26 @@ describe("RouteSheet", () => {
     expect(
       screen.queryByRole("button", { name: /Remove/ }),
     ).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Navigate/ }),
+    ).not.toBeOnTheScreen();
     // Closing without a select handler is a no-op.
     await fireEvent.press(
       screen.getByRole("button", { name: "Dismiss place details" }),
     );
     expect(screen.getByText("Palace of Culture")).toBeOnTheScreen();
+  });
+
+  it("navigates to the selected stop", async () => {
+    const onNavigateToStop = jest.fn();
+    await renderSheet(makeRoute({ stops }), {
+      selectedStopId: 402,
+      onNavigateToStop,
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: /Navigate/ }));
+
+    expect(onNavigateToStop).toHaveBeenCalledWith(stops[1]);
   });
 
   it("falls back to the route view for a stop that is gone", async () => {

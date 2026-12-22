@@ -1,6 +1,7 @@
 import {
   getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
+  getOlderStopAppleMapsUrl,
   getStopAppleMapsUrl,
   getStopGeoUrl,
   getStopNavigationUrl,
@@ -155,10 +156,19 @@ describe("getStopAppleMapsUrl", () => {
   const place = makePlace({ latitude: 52.2319, longitude: 21.0067 });
 
   it.each([
+    ["WALKING", "walking"],
+    ["DRIVING", "driving"],
+  ] as const)("leads to the place when the route is %s", (mode, value) => {
+    expect(getStopAppleMapsUrl(place, mode)).toBe(
+      `https://maps.apple.com/directions?destination=52.2319%2C21.0067&mode=${value}`,
+    );
+  });
+
+  it.each([
     ["WALKING", "w"],
     ["DRIVING", "d"],
-  ] as const)("leads to the place when the route is %s", (mode, flag) => {
-    expect(getStopAppleMapsUrl(place, mode)).toBe(
+  ] as const)("has an older form when the route is %s", (mode, flag) => {
+    expect(getOlderStopAppleMapsUrl(place, mode)).toBe(
       `https://maps.apple.com/?daddr=52.2319%2C21.0067&dirflg=${flag}`,
     );
   });

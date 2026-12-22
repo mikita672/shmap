@@ -22,7 +22,11 @@ import { Text } from "@/components/ui/text";
 import { useProfile } from "@/hooks/useProfile";
 import { MaterialIcons } from "@/lib/icons";
 import { MAX_ROUTE_STOPS } from "@/lib/route-format";
-import type { RouteResponse, TravelMode } from "@/lib/types/api";
+import type {
+  RouteResponse,
+  RouteStopResponse,
+  TravelMode,
+} from "@/lib/types/api";
 
 const COLLAPSED_HEIGHT = 108;
 const MAX_SHARE = 0.6;
@@ -37,6 +41,7 @@ export interface RouteSheetProps {
   onEditCompletion?: () => void;
   selectedStopId?: number | null;
   onSelectStop?: (stopId: number | null) => void;
+  onNavigateToStop?: (stop: RouteStopResponse) => void;
   onRemoveStop?: (stopId: number) => void;
   onReorderStops?: (stopIds: number[]) => void;
   onOpenSuggestions?: () => void;
@@ -55,6 +60,7 @@ export function RouteSheet({
   onEditCompletion,
   selectedStopId,
   onSelectStop,
+  onNavigateToStop,
   onRemoveStop,
   onReorderStops,
   onOpenSuggestions,
@@ -97,6 +103,11 @@ export function RouteSheet({
             stop={selectedStop}
             number={selectedIndex + 1}
             onClose={() => onSelectStop?.(null)}
+            onNavigate={
+              onNavigateToStop
+                ? () => onNavigateToStop(selectedStop)
+                : undefined
+            }
             removeAction={
               onRemoveStop ? (
                 <Button

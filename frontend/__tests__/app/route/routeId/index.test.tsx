@@ -18,7 +18,12 @@ import {
   updateRoute,
 } from "@/lib/api/routes";
 import { getMe } from "@/lib/api/users";
-import { getMapSupport, openRouteInMaps, type MapApp } from "@/lib/map-apps";
+import {
+  getMapSupport,
+  openRouteInMaps,
+  openStopInMaps,
+  type MapApp,
+} from "@/lib/map-apps";
 import type {
   ChatResponse,
   RouteResponse,
@@ -53,6 +58,7 @@ jest.mock("@/lib/map-apps", () => ({
   ...jest.requireActual("@/lib/map-apps"),
   getMapSupport: jest.fn(),
   openRouteInMaps: jest.fn(),
+  openStopInMaps: jest.fn(),
 }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -152,6 +158,7 @@ interface Seed {
   chat?: ChatResponse;
   suggestions?: RouteSuggestionsResponse | null;
   routeApps?: MapApp[];
+  canOpenStop?: boolean;
 }
 
 function renderScreen({
@@ -159,9 +166,10 @@ function renderScreen({
   chat: seededChat = chat,
   suggestions = suggestionSet,
   routeApps = ["google"],
+  canOpenStop = true,
 }: Seed = {}) {
   const queryClient = createTestQueryClient();
-  const mapSupport = { routeApps, canOpenStop: true };
+  const mapSupport = { routeApps, canOpenStop };
   queryClient.setQueryData(["map-support"], mapSupport);
   jest.mocked(getMapSupport).mockResolvedValue(mapSupport);
   queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
@@ -373,6 +381,40 @@ describe("RouteScreen", () => {
 
       expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
       expect(openRouteInMaps).not.toHaveBeenCalled();
+    });
+
+    it("navigates to one stop, also on a finished route that can't be edited", async () => {
+      const finishedRoute = {
+        ...route,
+        canEdit: false,
+        completion: makeCompletion(),
+      };
+      await renderScreen({ route: finishedRoute, routeApps: [] });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Stop 1: Palace of Culture" }),
+      );
+      await fireEvent.press(screen.getByRole("button", { name: /Navigate/ }));
+
+      expect(openStopInMaps).toHaveBeenCalledWith(
+        route.stops[0].place,
+        route.travelMode,
+      );
+      expect(
+        screen.getByRole("button", { name: "Dismiss place details" }),
+      ).toBeOnTheScreen();
+    });
+
+    it("offers no navigation when no app can open a stop", async () => {
+      await renderScreen({ canOpenStop: false });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Stop 1: Palace of Culture" }),
+      );
+
+      expect(
+        screen.queryByRole("button", { name: /Navigate/ }),
+      ).not.toBeOnTheScreen();
     });
 
     it("offers map apps only while one is installed", async () => {
