@@ -336,15 +336,16 @@ describe("RootLayout navigation", () => {
 });
 
 describe("RootLayout toaster", () => {
-  it("stretches the toast positioner over the screen so toasts stay in the accessibility tree", async () => {
+  it("shows toasts below the header and keeps them in the accessibility tree", async () => {
     const toaster = jest.spyOn(sonner, "Toaster");
 
     await renderApp("/");
 
     expect(toaster.mock.lastCall?.[0]).toEqual(
       expect.objectContaining({
-        position: "bottom-center",
-        positionerStyle: { top: 0 },
+        position: "top-center",
+        offset: 112,
+        positionerStyle: { bottom: 0 },
       }),
     );
   });

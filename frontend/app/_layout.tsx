@@ -16,8 +16,8 @@ import { PortalHost } from "@rn-primitives/portal";
 import { LogBox, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { Toaster } from "sonner-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AppToaster } from "@/components/ui/app-toaster";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatEvents } from "@/hooks/useChatEvents";
 import { useNotificationTap } from "@/hooks/useNotificationTap";
@@ -100,7 +100,7 @@ function RootNavigator() {
         </Stack>
         <StatusBar style={isDark ? "light" : "dark"} />
         <PortalHost />
-        <Toaster position="bottom-center" positionerStyle={{ top: 0 }} />
+        <AppToaster />
       </NavigationThemeProvider>
     </View>
   );
