@@ -1,12 +1,9 @@
 import { File } from "expo-file-system";
-import { ResultCode, startActivityAsync } from "expo-intent-launcher";
 import { toast } from "sonner-native";
 import { buildGpx, getGpxFileName } from "@/lib/gpx";
 import type { RouteResponse } from "@/lib/types/api";
+import MapApps from "@/modules/map-apps/src/MapAppsModule";
 
-const CREATE_DOCUMENT_ACTION = "android.intent.action.CREATE_DOCUMENT";
-const OPENABLE_CATEGORY = "android.intent.category.OPENABLE";
-const FILE_NAME_EXTRA = "android.intent.extra.TITLE";
 const GPX_MIME_TYPE = "application/gpx+xml";
 
 let isSaving = false;
@@ -29,15 +26,8 @@ export async function saveGpx(route: RouteResponse) {
 }
 
 async function createDocument(fileName: string) {
-  const { resultCode, data } = await startActivityAsync(
-    CREATE_DOCUMENT_ACTION,
-    {
-      category: OPENABLE_CATEGORY,
-      type: GPX_MIME_TYPE,
-      extra: { [FILE_NAME_EXTRA]: fileName },
-    },
-  );
-  return resultCode === ResultCode.Success ? data : null;
+  if (!MapApps) throw new Error("This build can't open the save screen");
+  return MapApps.createDocument(fileName, GPX_MIME_TYPE);
 }
 
 function writeDocument(uri: string, text: string) {

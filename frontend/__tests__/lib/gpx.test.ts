@@ -1,4 +1,3 @@
-import { startActivityAsync } from "expo-intent-launcher";
 import { toast } from "sonner-native";
 
 import { buildGpx, getGpxFileName } from "@/lib/gpx";
@@ -15,9 +14,12 @@ import {
 } from "@/test/fixtures";
 
 // Native modules: the system save screen, and files at the address it returns.
-jest.mock("expo-intent-launcher", () => ({
-  ResultCode: { Success: -1, Canceled: 0 },
-  startActivityAsync: jest.fn(),
+let mockMapApps: { createDocument: jest.Mock } | null = null;
+jest.mock("@/modules/map-apps/src/MapAppsModule", () => ({
+  __esModule: true,
+  get default() {
+    return mockMapApps;
+  },
 }));
 const mockWrite = jest.fn();
 const mockDelete = jest.fn();
@@ -210,33 +212,27 @@ describe("getGpxFileName", () => {
 });
 
 describe("saveGpx on Android", () => {
-  const URI = "content://com.android.externalstorage.documents/document/1";
+  const URI = "content://com.android.providers.downloads.documents/document/1";
   const route = makeRoute({
     name: "Łódź walk",
     path: makeReadyPath(),
     stops: [stop()],
   });
+  let createDocument: jest.Mock;
 
   beforeEach(() => {
-    jest
-      .mocked(startActivityAsync)
-      .mockResolvedValue({ resultCode: -1, data: URI });
+    createDocument = jest.fn().mockResolvedValue(URI);
+    mockMapApps = { createDocument };
   });
 
   it("writes the route to the file the user chose", async () => {
     await saveGpx(route);
 
-    expect(startActivityAsync).toHaveBeenCalledWith(
-      "android.intent.action.CREATE_DOCUMENT",
-      {
-        category: "android.intent.category.OPENABLE",
-        type: "application/gpx+xml",
-        extra: {
-          "android.intent.extra.TITLE": expect.stringMatching(
-            /^shmap_export_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.gpx$/,
-          ),
-        },
-      },
+    expect(createDocument).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^shmap_export_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.gpx$/,
+      ),
+      "application/gpx+xml",
     );
     expect(mockWrite).toHaveBeenCalledTimes(1);
     expect(mockWrite).toHaveBeenCalledWith(URI, buildGpx(route));
@@ -245,7 +241,7 @@ describe("saveGpx on Android", () => {
   });
 
   it("does nothing when the user cancels", async () => {
-    jest.mocked(startActivityAsync).mockResolvedValue({ resultCode: 0 });
+    createDocument.mockResolvedValue(null);
 
     await saveGpx(route);
 
@@ -280,9 +276,7 @@ describe("saveGpx on Android", () => {
   });
 
   it("reports when the save screen doesn't open, and works the next time", async () => {
-    jest
-      .mocked(startActivityAsync)
-      .mockRejectedValueOnce(new Error("no activity found"));
+    createDocument.mockRejectedValueOnce(new Error("no activity found"));
 
     await saveGpx(route);
     expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
@@ -291,9 +285,17 @@ describe("saveGpx on Android", () => {
     expect(mockWrite).toHaveBeenCalledTimes(1);
   });
 
+  it("reports when the build has no native module", async () => {
+    mockMapApps = null;
+
+    await saveGpx(route);
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+  });
+
   it("ignores a second tap while the save screen is open", async () => {
-    let answer!: (result: { resultCode: number; data: string }) => void;
-    jest.mocked(startActivityAsync).mockReturnValue(
+    let answer!: (uri: string) => void;
+    createDocument.mockReturnValue(
       new Promise((resolve) => {
         answer = resolve;
       }),
@@ -301,9 +303,9 @@ describe("saveGpx on Android", () => {
 
     const first = saveGpx(route);
     await saveGpx(route);
-    expect(startActivityAsync).toHaveBeenCalledTimes(1);
+    expect(createDocument).toHaveBeenCalledTimes(1);
 
-    answer({ resultCode: -1, data: URI });
+    answer(URI);
     await first;
     expect(mockWrite).toHaveBeenCalledTimes(1);
   });
