@@ -19,6 +19,7 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
+import { useMapApps } from "@/hooks/useMapApps";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -59,6 +60,7 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
+  const { data: mapApps } = useMapApps();
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -135,7 +137,9 @@ export default function RouteScreen() {
               params: { routeId: String(route.id) },
             })
           }
-          onOpenInMaps={() => openRouteInMaps(route)}
+          onOpenInMaps={
+            mapApps?.length ? () => openRouteInMaps(route) : undefined
+          }
           suggestionCount={suggestions?.suggestions.length}
           onOpenSuggestions={
             route.member

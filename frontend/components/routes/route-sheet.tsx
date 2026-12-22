@@ -175,7 +175,7 @@ export function RouteSheet({
                 )}
               </View>
             )}
-            {route.stops.length > 0 && (
+            {route.stops.length > 0 && onOpenInMaps && (
               <OpenInMapsButton
                 testID="route-open-in-maps"
                 stopCount={route.stops.length}
