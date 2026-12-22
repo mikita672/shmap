@@ -12,6 +12,7 @@ export function AppToaster() {
       position="top-center"
       offset={Math.max(insets.top + SPACE_FOR_HEADER, MIN_TOP)}
       positionerStyle={{ bottom: 0 }}
+      visibleToasts={1}
     />
   );
 }
