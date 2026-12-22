@@ -561,9 +561,8 @@ class SuggestionIT extends IntegrationTest {
 
     /**
      * Long Photon names (over 200 characters) and long model reasons (over 200) are
-     * cut by UTF-16 units. A cut that
-     * falls inside an emoji keeps only half of it, which reaches the client as a
-     * lone surrogate and PostgreSQL as "?". Fails today: SCRUM-177.
+     * cut by UTF-16 units, but never inside an emoji. Half an emoji would reach the
+     * client as a lone surrogate and PostgreSQL as "?".
      */
     @Nested
     class Truncation {
