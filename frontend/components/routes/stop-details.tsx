@@ -70,7 +70,7 @@ export function StopDetails({
 
       {onNavigate && (
         <Button
-          className="h-11 rounded-xl"
+          className="h-auto min-h-11 rounded-xl"
           testID="stop-navigate"
           onPress={onNavigate}
         >
@@ -83,7 +83,7 @@ export function StopDetails({
         </Button>
       )}
 
-      <View className="flex-row gap-3">
+      <View className="flex-row flex-wrap gap-3">
         {removeAction}
         <CopyPlaceButton place={place} />
         <SharePlaceButton place={place} />

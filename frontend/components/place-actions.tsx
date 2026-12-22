@@ -47,7 +47,7 @@ export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
       variant="surface-outline"
-      className="flex-1 gap-2"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID="place-copy"
       onPress={() => copyPlace(place)}
       accessibilityLabel="Copy place info"
@@ -62,7 +62,7 @@ export function SharePlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
       variant="surface-outline"
-      className="flex-1 gap-2"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID="place-share"
       onPress={() => sharePlace(place)}
       accessibilityLabel="Share place"
@@ -92,7 +92,7 @@ export function SendPlaceButton({
 }: SendPlaceButtonProps) {
   return (
     <Button
-      className="flex-1 gap-2"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID={testID}
       disabled={disabled}
       onPress={onPress}

@@ -112,7 +112,7 @@ export function RouteSheet({
               onRemoveStop ? (
                 <Button
                   variant="destructive"
-                  className="h-11 flex-1 gap-2 rounded-xl"
+                  className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
                   testID="stop-remove"
                   onPress={() => onRemoveStop(selectedStop.id)}
                 >
