@@ -22,6 +22,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
+import { cleanLine } from "@/lib/clean-text";
 import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
 import { normalizeEmail } from "@/lib/user-identifiers";
@@ -40,8 +41,8 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
 
-  const trimmedFirstname = firstname.trim();
-  const trimmedLastname = lastname.trim();
+  const cleanedFirstname = cleanLine(firstname);
+  const cleanedLastname = cleanLine(lastname);
   const normalizedEmail = normalizeEmail(email);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
@@ -125,8 +126,8 @@ export default function RegisterScreen() {
   const passwordsMatch = password === confirmPassword;
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
-    trimmedFirstname &&
-    trimmedLastname &&
+    cleanedFirstname &&
+    cleanedLastname &&
     username &&
     normalizedEmail &&
     password &&
@@ -163,8 +164,8 @@ export default function RegisterScreen() {
       return;
     }
     registerMutation.mutate({
-      firstname: trimmedFirstname,
-      lastname: trimmedLastname,
+      firstname: cleanedFirstname,
+      lastname: cleanedLastname,
       username,
       email: normalizedEmail,
       password,
