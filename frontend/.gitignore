@@ -53,6 +53,7 @@ app-example
 
 # local Expo modules: Gradle output
 modules/*/android/build/
+modules/*/android/.gradle/
 
 
 # maestro e2e report
