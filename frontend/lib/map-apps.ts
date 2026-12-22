@@ -1,9 +1,9 @@
 import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
-import AppChooser from "@/modules/app-chooser/src/AppChooserModule";
 import MapApps from "@/modules/map-apps/src/MapAppsModule";
 import {
   GOOGLE_MAPS_DIRECTIONS_URL,
+  getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
 } from "@/lib/map-link";
 import type { RouteResponse } from "@/lib/types/api";
@@ -17,6 +17,11 @@ export type MapApp = "google" | "apple";
 export const MAP_APP_NAMES: Record<MapApp, string> = {
   google: "Google Maps",
   apple: "Apple Maps",
+};
+
+const DIRECTIONS_URLS = {
+  google: getGoogleMapsDirectionsUrl,
+  apple: getAppleMapsDirectionsUrl,
 };
 
 export async function getMapApps(): Promise<MapApp[]> {
@@ -41,18 +46,18 @@ export function canTakeRoute(app: MapApp, route: RouteResponse) {
   return !keepsOnlyOneStop || route.stops.length <= 1;
 }
 
-export async function openRouteInMaps(route: RouteResponse) {
-  const url = getGoogleMapsDirectionsUrl(route.stops, route.travelMode);
+export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
+  const url = DIRECTIONS_URLS[app](route.stops, route.travelMode);
   if (!url) return;
 
   try {
-    if (AppChooser) {
-      await AppChooser.openWithChooser(url, "Open route with");
+    if (MapApps) {
+      await MapApps.open(url, GOOGLE_MAPS_PACKAGE);
     } else {
       await Linking.openURL(url);
     }
   } catch {
-    toast.error("Couldn't open map apps");
+    toast.error(`Couldn't open ${MAP_APP_NAMES[app]}`);
   }
 }
 

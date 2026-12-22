@@ -10,15 +10,8 @@ import {
 import type { TravelMode } from "@/lib/types/api";
 import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
 
-// The local native modules exist only in the Android build (null elsewhere).
-let mockAppChooser: { openWithChooser: jest.Mock } | null = null;
-jest.mock("@/modules/app-chooser/src/AppChooserModule", () => ({
-  __esModule: true,
-  get default() {
-    return mockAppChooser;
-  },
-}));
-let mockMapApps: { canOpen: jest.Mock } | null = null;
+// The local native module exists only in the Android build (null elsewhere).
+let mockMapApps: { canOpen: jest.Mock; open: jest.Mock } | null = null;
 jest.mock("@/modules/map-apps/src/MapAppsModule", () => ({
   __esModule: true,
   get default() {
@@ -39,67 +32,81 @@ const route = makeRoute({
     }),
   ],
 });
-const directionsUrl =
+const googleUrl =
   "https://www.google.com/maps/dir/?api=1&destination=52.2%2C21.2&travelmode=walking" +
   "&dir_action=navigate&waypoints=52.1%2C21.1";
+
+const appleUrl =
+  "https://maps.apple.com/directions?destination=52.2%2C21.2&waypoint=52.1%2C21.1" +
+  "&mode=walking";
+
+function makeMapAppsModule({ canOpen = true } = {}) {
+  return {
+    canOpen: jest.fn().mockReturnValue(canOpen),
+    open: jest.fn().mockResolvedValue(undefined),
+  };
+}
 
 let openURL: jest.SpyInstance;
 
 beforeEach(() => {
-  mockAppChooser = null;
   mockMapApps = null;
   openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
 });
 
-describe("openRouteInMaps", () => {
-  it("opens the Google Maps directions through the app chooser when it exists", async () => {
-    mockAppChooser = {
-      openWithChooser: jest.fn().mockResolvedValue(undefined),
-    };
+describe("openRouteInMaps on Android", () => {
+  it("opens the route in the Google Maps app itself", async () => {
+    mockMapApps = makeMapAppsModule();
 
-    await openRouteInMaps(route);
+    await openRouteInMaps(route, "google");
 
-    expect(mockAppChooser.openWithChooser).toHaveBeenCalledWith(
-      directionsUrl,
-      "Open route with",
+    expect(mockMapApps.open).toHaveBeenCalledWith(
+      googleUrl,
+      "com.google.android.apps.maps",
     );
     expect(openURL).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("opens the directions link directly without the app chooser", async () => {
-    await openRouteInMaps(route);
-
-    expect(openURL).toHaveBeenCalledWith(directionsUrl);
-    expect(toast.error).not.toHaveBeenCalled();
-  });
-
   it("does nothing for a route without stops", async () => {
-    mockAppChooser = { openWithChooser: jest.fn() };
+    mockMapApps = makeMapAppsModule();
 
-    await openRouteInMaps(makeRoute({ stops: [] }));
+    await openRouteInMaps(makeRoute({ stops: [] }), "google");
 
-    expect(mockAppChooser.openWithChooser).not.toHaveBeenCalled();
-    expect(openURL).not.toHaveBeenCalled();
+    expect(mockMapApps.open).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("shows an error toast when the app chooser fails", async () => {
-    mockAppChooser = {
-      openWithChooser: jest.fn().mockRejectedValue(new Error("no activity")),
-    };
+  it("names the app that couldn't be opened", async () => {
+    mockMapApps = makeMapAppsModule();
+    mockMapApps.open.mockRejectedValue(new Error("no activity"));
 
-    await expect(openRouteInMaps(route)).resolves.toBeUndefined();
+    await expect(openRouteInMaps(route, "google")).resolves.toBeUndefined();
 
-    expect(toast.error).toHaveBeenCalledWith("Couldn't open map apps");
+    expect(toast.error).toHaveBeenCalledWith("Couldn't open Google Maps");
+  });
+});
+
+describe("openRouteInMaps on iPhone", () => {
+  it.each<[MapApp, string]>([
+    ["google", googleUrl],
+    ["apple", appleUrl],
+  ])("opens the %s link", async (app, url) => {
+    await openRouteInMaps(route, app);
+
+    expect(openURL).toHaveBeenCalledWith(url);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("shows an error toast when no app can open the link", async () => {
-    openURL.mockRejectedValueOnce(new Error("No app can handle this URL"));
+  it.each<[MapApp, string]>([
+    ["google", "Couldn't open Google Maps"],
+    ["apple", "Couldn't open Apple Maps"],
+  ])("names the app when %s can't be opened", async (app, message) => {
+    openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
 
-    await expect(openRouteInMaps(route)).resolves.toBeUndefined();
+    await expect(openRouteInMaps(route, app)).resolves.toBeUndefined();
 
-    expect(toast.error).toHaveBeenCalledWith("Couldn't open map apps");
+    expect(toast.error).toHaveBeenCalledWith(message);
   });
 });
 
@@ -122,7 +129,7 @@ describe("canTakeRoute", () => {
 
 describe("getMapApps on Android", () => {
   it("lists Google Maps when the app can open its links", async () => {
-    mockMapApps = { canOpen: jest.fn().mockReturnValue(true) };
+    mockMapApps = makeMapAppsModule();
 
     await expect(getMapApps()).resolves.toEqual(["google"]);
 
@@ -133,7 +140,7 @@ describe("getMapApps on Android", () => {
   });
 
   it("lists nothing when Google Maps is missing", async () => {
-    mockMapApps = { canOpen: jest.fn().mockReturnValue(false) };
+    mockMapApps = makeMapAppsModule({ canOpen: false });
 
     await expect(getMapApps()).resolves.toEqual([]);
   });

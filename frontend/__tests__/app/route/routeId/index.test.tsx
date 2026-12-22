@@ -49,7 +49,11 @@ jest.mock("@/lib/api/routes");
 jest.mock("@/lib/api/chats");
 jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/profiles");
-jest.mock("@/lib/map-apps");
+jest.mock("@/lib/map-apps", () => ({
+  ...jest.requireActual("@/lib/map-apps"),
+  getMapApps: jest.fn(),
+  openRouteInMaps: jest.fn(),
+}));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
@@ -314,14 +318,54 @@ describe("RouteScreen", () => {
       );
     });
 
-    it("opens the route in map apps", async () => {
+    it("opens the route in the chosen map app and closes the popup", async () => {
+      await renderScreen({ mapApps: ["google", "apple"] });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      expect(openRouteInMaps).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", {
+          name: "Apple Maps, Unavailable in walking mode",
+        }),
+      ).toBeDisabled();
+      await fireEvent.press(
+        screen.getByRole("button", {
+          name: "Google Maps, Whole route · 2 stops",
+        }),
+      );
+
+      expect(openRouteInMaps).toHaveBeenCalledWith(route, "google");
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+    });
+
+    it("opens a driving route in Apple Maps", async () => {
+      const drivingRoute = { ...route, travelMode: "DRIVING" as const };
+      await renderScreen({ route: drivingRoute, mapApps: ["google", "apple"] });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", {
+          name: "Apple Maps, Whole route · 2 stops",
+        }),
+      );
+
+      expect(openRouteInMaps).toHaveBeenCalledWith(drivingRoute, "apple");
+    });
+
+    it("closes the map apps popup without opening an app", async () => {
       await renderScreen();
 
       await fireEvent.press(
         screen.getByRole("button", { name: /Open in maps/ }),
       );
+      await fireEvent.press(screen.getByRole("button", { name: "Close" }));
 
-      expect(openRouteInMaps).toHaveBeenCalledWith(route);
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+      expect(openRouteInMaps).not.toHaveBeenCalled();
     });
 
     it("offers map apps only while one is installed", async () => {
