@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BottomSheet, {
@@ -22,7 +22,11 @@ import { Text } from "@/components/ui/text";
 import { useProfile } from "@/hooks/useProfile";
 import { MaterialIcons } from "@/lib/icons";
 import { MAX_ROUTE_STOPS } from "@/lib/route-format";
-import type { RouteResponse, TravelMode } from "@/lib/types/api";
+import type {
+  RouteResponse,
+  RouteStopResponse,
+  TravelMode,
+} from "@/lib/types/api";
 
 const COLLAPSED_HEIGHT = 108;
 const MAX_SHARE = 0.6;
@@ -37,11 +41,13 @@ export interface RouteSheetProps {
   onEditCompletion?: () => void;
   selectedStopId?: number | null;
   onSelectStop?: (stopId: number | null) => void;
+  onNavigateToStop?: (stop: RouteStopResponse) => void;
   onRemoveStop?: (stopId: number) => void;
   onReorderStops?: (stopIds: number[]) => void;
   onOpenSuggestions?: () => void;
   suggestionCount?: number;
   suggestionsView?: ReactNode;
+  nextStopCard?: ReactNode;
   notice?: ReactNode;
 }
 
@@ -55,11 +61,13 @@ export function RouteSheet({
   onEditCompletion,
   selectedStopId,
   onSelectStop,
+  onNavigateToStop,
   onRemoveStop,
   onReorderStops,
   onOpenSuggestions,
   suggestionCount,
   suggestionsView,
+  nextStopCard,
   notice,
 }: RouteSheetProps) {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -71,6 +79,11 @@ export function RouteSheet({
     (stop) => stop.id === selectedStopId,
   );
   const selectedStop = route.stops[selectedIndex];
+  const hasNextStopCard = Boolean(nextStopCard);
+
+  useEffect(() => {
+    if (hasNextStopCard) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [hasNextStopCard, scrollRef]);
 
   return (
     <BottomSheet
@@ -97,11 +110,16 @@ export function RouteSheet({
             stop={selectedStop}
             number={selectedIndex + 1}
             onClose={() => onSelectStop?.(null)}
+            onNavigate={
+              onNavigateToStop
+                ? () => onNavigateToStop(selectedStop)
+                : undefined
+            }
             removeAction={
               onRemoveStop ? (
                 <Button
                   variant="destructive"
-                  className="h-11 flex-1 gap-2 rounded-xl"
+                  className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
                   testID="stop-remove"
                   onPress={() => onRemoveStop(selectedStop.id)}
                 >
@@ -117,6 +135,7 @@ export function RouteSheet({
           />
         ) : (
           <>
+            {nextStopCard}
             {route.completion && (
               <DoneCard
                 testID="route-done-card"
@@ -178,7 +197,6 @@ export function RouteSheet({
             {route.stops.length > 0 && onOpenInMaps && (
               <OpenInMapsButton
                 testID="route-open-in-maps"
-                stopCount={route.stops.length}
                 onPress={onOpenInMaps}
               />
             )}

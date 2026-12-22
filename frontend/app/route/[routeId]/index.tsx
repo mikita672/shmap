@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSharedValue } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ReadOnlyBar } from "@/components/chats/read-only-bar";
+import { NextStopCard } from "@/components/routes/next-stop-card";
 import { OpenInMapsPopup } from "@/components/routes/open-in-maps-popup";
 import {
   RouteActionsMenu,
@@ -20,7 +21,8 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
-import { useMapApps } from "@/hooks/useMapApps";
+import { useMapSupport } from "@/hooks/useMapSupport";
+import { useNearStop } from "@/hooks/useNearStop";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -28,11 +30,14 @@ import {
   useRetryPath,
   useSetTravelMode,
 } from "@/hooks/useRouteMutations";
+import { endRouteProgress, useRouteProgress } from "@/hooks/useRouteProgress";
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps } from "@/lib/map-apps";
-import { AuthErrorCode } from "@/lib/types/api";
+import { openRouteInMaps, openStopInMaps } from "@/lib/map-apps";
+import { MIN_STOPS_TO_FINISH } from "@/lib/route-format";
+import { getNextStop } from "@/lib/route-progress";
+import { AuthErrorCode, type RouteStopResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export default function RouteScreen() {
@@ -62,20 +67,58 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
-  const { data: mapApps = [] } = useMapApps();
+  const { data: mapSupport } = useMapSupport();
+  const routeApps = mapSupport?.routeApps ?? [];
+  const canOpenStop = mapSupport?.canOpenStop === true;
+  const { passedStopIds, start, passStop, end } = useRouteProgress(
+    Number(routeId),
+  );
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
   const isDeleted = isErrorCode(error, AuthErrorCode.ROUTE_NOT_FOUND);
+  const nextStop =
+    route && !isDeleted && passedStopIds
+      ? getNextStop(route.stops, passedStopIds)
+      : null;
+  const isNearNextStop = useNearStop(nextStop?.stop);
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (isDeleted) void removeRouteFromFeed(queryClient, Number(routeId));
+    if (!isDeleted) return;
+    void removeRouteFromFeed(queryClient, Number(routeId));
+    endRouteProgress(queryClient, Number(routeId));
   }, [isDeleted, queryClient, routeId]);
 
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
-    const canOpenInMaps = route.stops.length > 0 && mapApps.length > 0;
+    const canFinish = canEditPlan && route.stops.length >= MIN_STOPS_TO_FINISH;
+    const canOpenInMaps =
+      route.stops.length > 0 && (routeApps.length > 0 || canOpenStop);
+    const isAfterLastStop = passedStopIds !== null && !nextStop;
+
+    const openStop = (stop: RouteStopResponse) =>
+      openStopInMaps(stop.place, route.travelMode);
+
+    const goStopByStop = async () => {
+      setIsMapsPopupOpen(false);
+      const isOpened = await openStop(nextStop?.stop ?? route.stops[0]);
+      if (isOpened && !nextStop) start();
+    };
+
+    const leaveStop = () => {
+      if (!passedStopIds || !nextStop) return;
+      const stopId = nextStop.stop.id;
+      const isLast = !getNextStop(route.stops, [...passedStopIds, stopId]);
+      if (isLast && !canFinish) end();
+      else passStop(stopId);
+    };
+
+    const openDone = () =>
+      router.push({
+        pathname: "/route/[routeId]/done",
+        params: { routeId: String(route.id) },
+      });
 
     return (
       <View testID="screen-route" className="flex-1 bg-background">
@@ -99,6 +142,25 @@ export default function RouteScreen() {
           animatedPosition={sheetPosition}
           selectedStopId={selectedStopId}
           onSelectStop={setSelectedStopId}
+          onNavigateToStop={canOpenStop ? openStop : undefined}
+          nextStopCard={
+            nextStop || (isAfterLastStop && canFinish) ? (
+              <NextStopCard
+                nextStop={nextStop}
+                stopCount={route.stops.length}
+                isNearby={isNearNextStop}
+                onNavigate={
+                  nextStop && canOpenStop
+                    ? () => openStop(nextStop.stop)
+                    : undefined
+                }
+                onArrive={leaveStop}
+                onSkip={leaveStop}
+                onFinish={openDone}
+                onEnd={end}
+              />
+            ) : undefined
+          }
           onRemoveStop={
             canEditPlan
               ? (stopId) => {
@@ -134,12 +196,7 @@ export default function RouteScreen() {
             canEditPlan ? (mode) => setTravelMode.mutate(mode) : undefined
           }
           onRetryPath={route.member ? () => retryPath.mutate() : undefined}
-          onEditCompletion={() =>
-            router.push({
-              pathname: "/route/[routeId]/done",
-              params: { routeId: String(route.id) },
-            })
-          }
+          onEditCompletion={openDone}
           onOpenInMaps={
             canOpenInMaps ? () => setIsMapsPopupOpen(true) : undefined
           }
@@ -189,16 +246,21 @@ export default function RouteScreen() {
           chat={chat}
           visible={isMenuOpen}
           onClose={() => setIsMenuOpen(false)}
-          onDeleted={() => router.back()}
+          onDeleted={() => {
+            end();
+            router.back();
+          }}
         />
         <OpenInMapsPopup
           route={route}
-          apps={mapApps}
+          apps={routeApps}
+          nextStop={nextStop}
           visible={isMapsPopupOpen && canOpenInMaps}
           onSelect={(app) => {
             setIsMapsPopupOpen(false);
             void openRouteInMaps(route, app);
           }}
+          onStopByStop={canOpenStop ? goStopByStop : undefined}
           onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>

@@ -82,6 +82,7 @@ The `e2e` profile adds test hooks under `/api/e2e` that are never active in prod
 - `open-*`: get to a screen by tapping through the app, for example `open-chat-row` (env `CHAT_ID`), `open-route` and `open-route-card` (env `CHAT_ID`, `MESSAGE_ID`).
 - `retry-while-down` (env `ID`): taps a Retry button while the API is still down, then brings it back. When the API comes back, the live-events stream reconnects and reloads chats and routes by itself. A Retry tap made after that point can land on whatever replaced the button.
 - `pull-to-refresh` (env `ID`): pulls a list down from its refresh control's id. The swipe takes 1.5 s, because Maestro's default 400 ms swipe sometimes ends before Android's refresh threshold and nothing refreshes.
+- `back-from-map-app`: waits until a map app or Android's "Open with" list covers the route, then goes back to the route.
 - `relaunch-offline`: restarts the app with the API down, to reach the errors shown on a cold start.
 - `upload-avatar`, `clear-field`, `deny-camera-dialog`, `enter-reset-code`, `request-reset-code`, `fill-change-password`, `expand-place-sheet`: shared steps for single screens.
 

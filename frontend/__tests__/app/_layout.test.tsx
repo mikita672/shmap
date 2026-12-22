@@ -15,7 +15,7 @@ import Index from "@/app/index";
 import AuthLayout from "@/app/(auth)/_layout";
 import { useAuth } from "@/hooks/useAuth";
 import { logoutUser } from "@/lib/api/auth";
-import { getMapApps } from "@/lib/map-apps";
+import { getMapSupport } from "@/lib/map-apps";
 
 jest.mock("@/lib/api/auth");
 jest.mock("@/lib/map-apps");
@@ -126,7 +126,10 @@ beforeEach(() => {
     expires: "never",
   });
   jest.mocked(logoutUser).mockResolvedValue(axiosResponse({}));
-  jest.mocked(getMapApps).mockResolvedValue(["google"]);
+  jest.mocked(getMapSupport).mockResolvedValue({
+    routeApps: ["google"],
+    canOpenStop: true,
+  });
 });
 
 describe("app/_layout module setup", () => {
@@ -342,12 +345,12 @@ describe("RootLayout map apps", () => {
   it("looks for map apps again once signing out clears the cache", async () => {
     secureStoreValues.set("access_token", "stored-token");
     await renderApp("/");
-    jest.mocked(getMapApps).mockClear();
+    jest.mocked(getMapSupport).mockClear();
 
     await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
     await act(async () => {});
 
-    expect(getMapApps).toHaveBeenCalledTimes(1);
+    expect(getMapSupport).toHaveBeenCalledTimes(1);
   });
 });
 

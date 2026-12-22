@@ -3,24 +3,38 @@ import { MapAppRow } from "@/components/routes/map-app-row";
 import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
 import { Text } from "@/components/ui/text";
-import { MaterialIcons } from "@/lib/icons";
-import { canTakeRoute, type MapApp } from "@/lib/map-apps";
-import { formatStopCount } from "@/lib/route-format";
+import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
+import {
+  getUnavailableReason,
+  MAP_APP_NAMES,
+  type MapApp,
+} from "@/lib/map-apps";
+import { formatStopCount, formatStopPosition } from "@/lib/route-format";
+import type { NextStop } from "@/lib/route-progress";
 import type { RouteResponse } from "@/lib/types/api";
+
+const APP_ICONS: Record<MapApp, MaterialIconName> = {
+  google: "location-on",
+  apple: "navigation",
+};
 
 export interface OpenInMapsPopupProps {
   route: RouteResponse;
   apps: MapApp[];
+  nextStop: NextStop | null;
   visible: boolean;
   onSelect: (app: MapApp) => void;
+  onStopByStop?: () => void;
   onClose: () => void;
 }
 
 export function OpenInMapsPopup({
   route,
   apps,
+  nextStop,
   visible,
   onSelect,
+  onStopByStop,
   onClose,
 }: OpenInMapsPopupProps) {
   return (
@@ -45,22 +59,35 @@ export function OpenInMapsPopup({
 
       <View className="gap-2 py-4">
         {apps.map((app) => {
-          const isAvailable = canTakeRoute(app, route);
+          const unavailableReason = getUnavailableReason(app, route);
           return (
             <MapAppRow
               key={app}
               testID={`map-app-${app}`}
-              app={app}
+              icon={APP_ICONS[app]}
+              name={MAP_APP_NAMES[app]}
               meta={
-                isAvailable
-                  ? `Whole route · ${formatStopCount(route.stops.length)}`
-                  : "Unavailable in walking mode"
+                unavailableReason ??
+                `Whole route · ${formatStopCount(route.stops.length)}`
               }
-              disabled={!isAvailable}
+              disabled={unavailableReason !== null}
               onPress={() => onSelect(app)}
             />
           );
         })}
+        {onStopByStop && (
+          <MapAppRow
+            testID="map-app-stops"
+            icon="format-list-numbered"
+            name="Stop by stop"
+            meta={
+              nextStop
+                ? `Next: ${formatStopPosition(nextStop.number, route.stops.length)}`
+                : "Works with any map app"
+            }
+            onPress={onStopByStop}
+          />
+        )}
       </View>
 
       <Button

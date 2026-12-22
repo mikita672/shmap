@@ -123,7 +123,7 @@ function PlaceContent({
 
       {renderPrimaryAction?.(place)}
 
-      <View className="flex-row gap-3">{renderActions(place)}</View>
+      <View className="flex-row flex-wrap gap-3">{renderActions(place)}</View>
     </View>
   );
 }

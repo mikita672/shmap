@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerRow } from "@/components/chats/picker-row";
 import { DateRow } from "@/components/routes/date-row";
@@ -15,6 +15,7 @@ import { chatQueryOptions } from "@/hooks/useChat";
 import { useProfile } from "@/hooks/useProfile";
 import { useRoute } from "@/hooks/useRoute";
 import { useCompleteRoute } from "@/hooks/useRouteMutations";
+import { endRouteProgress } from "@/hooks/useRouteProgress";
 import { toLocalDateString } from "@/lib/local-date";
 import { getParticipantCandidates } from "@/lib/route-participants";
 import { VISIBILITY_OPTIONS } from "@/lib/route-format";
@@ -32,6 +33,7 @@ export default function DoneRouteScreen() {
   });
   const { data: me } = useProfile();
   const complete = useCompleteRoute(numericRouteId);
+  const queryClient = useQueryClient();
   const completion = route?.completion ?? null;
   const isEditing = completion !== null;
   const [today] = useState(() => toLocalDateString(new Date()));
@@ -80,7 +82,12 @@ export default function DoneRouteScreen() {
     if (participantIds.length === 0 || complete.isPending) return;
     complete.mutate(
       { finishedOn: date, participantIds, visibility },
-      { onSuccess: () => router.back() },
+      {
+        onSuccess: () => {
+          if (!isEditing) endRouteProgress(queryClient, numericRouteId);
+          router.back();
+        },
+      },
     );
   };
 

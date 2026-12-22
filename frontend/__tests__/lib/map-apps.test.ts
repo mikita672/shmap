@@ -2,9 +2,10 @@ import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
 
 import {
-  canTakeRoute,
-  getMapApps,
+  getMapSupport,
+  getUnavailableReason,
   openRouteInMaps,
+  openStopInMaps,
   type MapApp,
 } from "@/lib/map-apps";
 import type { TravelMode } from "@/lib/types/api";
@@ -110,28 +111,127 @@ describe("openRouteInMaps on iPhone", () => {
   });
 });
 
-describe("canTakeRoute", () => {
-  it.each<[MapApp, TravelMode, number, boolean]>([
-    ["google", "WALKING", 10, true],
-    ["google", "DRIVING", 10, true],
-    ["apple", "DRIVING", 10, true],
-    ["apple", "WALKING", 1, true],
-    ["apple", "WALKING", 2, false],
-    ["apple", "WALKING", 10, false],
+describe("openStopInMaps on Android", () => {
+  const place = makePlace({
+    name: "Bar & Grill",
+    latitude: 52.1,
+    longitude: 21.1,
+  });
+
+  it("lets the system offer every app that shows places", async () => {
+    mockMapApps = makeMapAppsModule();
+
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(true);
+
+    expect(openURL.mock.calls).toEqual([
+      ["geo:0,0?q=52.1,21.1(Bar%20%2B%20Grill)"],
+    ]);
+    expect(mockMapApps.open).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("tells when no app could be opened", async () => {
+    openURL.mockRejectedValue(new Error("no activity"));
+
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(false);
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't open a map app");
+  });
+});
+
+describe("openStopInMaps on iPhone", () => {
+  const place = makePlace({ latitude: 52.1, longitude: 21.1 });
+  const navigationUrl = "geo-navigation:///directions?destination=52.1%2C21.1";
+  const appleMapsUrl =
+    "https://maps.apple.com/directions?destination=52.1%2C21.1&mode=walking";
+
+  function mockIphone(version: string, { hasNavigationApp = false } = {}) {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest.spyOn(Platform, "Version", "get").mockReturnValue(version as never);
+    jest
+      .spyOn(Linking, "canOpenURL")
+      .mockImplementation(
+        async (url) => hasNavigationApp && url === "geo-navigation://",
+      );
+  }
+
+  it("opens the default navigation app", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([[navigationUrl]]);
+  });
+
+  it("falls back to Apple Maps when the navigation app doesn't open", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+    openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
+
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(true);
+
+    expect(openURL.mock.calls).toEqual([[navigationUrl], [appleMapsUrl]]);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["26.0", appleMapsUrl],
+    ["18.4", appleMapsUrl],
+    ["18.3.2", "https://maps.apple.com/?daddr=52.1%2C21.1&dirflg=w"],
+  ])("opens Apple Maps with the link iOS %s knows", async (version, url) => {
+    mockIphone(version);
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL.mock.calls).toEqual([[url]]);
+  });
+
+  it("tells when no app could be opened", async () => {
+    mockIphone("26.0", { hasNavigationApp: true });
+    openURL.mockRejectedValue(new Error("Unable to open URL"));
+
+    await openStopInMaps(place, "WALKING");
+
+    expect(openURL).toHaveBeenCalledTimes(2);
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith("Couldn't open a map app");
+  });
+});
+
+describe("getUnavailableReason", () => {
+  it.each<[MapApp, TravelMode, number, string | null]>([
+    ["google", "WALKING", 10, null],
+    ["google", "DRIVING", 10, null],
+    ["google", "WALKING", 11, "Up to 10 stops"],
+    ["apple", "DRIVING", 10, null],
+    ["apple", "DRIVING", 11, "Up to 10 stops"],
+    ["apple", "WALKING", 1, null],
+    ["apple", "WALKING", 2, "Unavailable in walking mode"],
+    ["apple", "WALKING", 10, "Unavailable in walking mode"],
+    ["apple", "WALKING", 11, "Up to 10 stops"],
   ])("%s, %s, %i stops: %s", (app, travelMode, stopCount, expected) => {
     const stops = Array.from({ length: stopCount }, (_, index) =>
       makeRouteStop({ id: index + 1 }),
     );
 
-    expect(canTakeRoute(app, makeRoute({ travelMode, stops }))).toBe(expected);
+    expect(getUnavailableReason(app, makeRoute({ travelMode, stops }))).toBe(
+      expected,
+    );
   });
 });
 
-describe("getMapApps on Android", () => {
+describe("getMapSupport on Android", () => {
+  let canOpenURL: jest.SpyInstance;
+
+  beforeEach(() => {
+    canOpenURL = jest.spyOn(Linking, "canOpenURL").mockResolvedValue(true);
+  });
+
   it("lists Google Maps when the app can open its links", async () => {
     mockMapApps = makeMapAppsModule();
 
-    await expect(getMapApps()).resolves.toEqual(["google"]);
+    await expect(getMapSupport()).resolves.toMatchObject({
+      routeApps: ["google"],
+    });
 
     expect(mockMapApps.canOpen).toHaveBeenCalledWith(
       "https://www.google.com/maps/dir/",
@@ -142,15 +242,42 @@ describe("getMapApps on Android", () => {
   it("lists nothing when Google Maps is missing", async () => {
     mockMapApps = makeMapAppsModule({ canOpen: false });
 
-    await expect(getMapApps()).resolves.toEqual([]);
+    await expect(getMapSupport()).resolves.toMatchObject({ routeApps: [] });
   });
 
   it("lists nothing without the native module", async () => {
-    await expect(getMapApps()).resolves.toEqual([]);
+    await expect(getMapSupport()).resolves.toMatchObject({ routeApps: [] });
+  });
+
+  it("can open a stop with another map app when Google Maps is missing", async () => {
+    mockMapApps = makeMapAppsModule({ canOpen: false });
+
+    await expect(getMapSupport()).resolves.toEqual({
+      routeApps: [],
+      canOpenStop: true,
+    });
+
+    expect(canOpenURL).toHaveBeenCalledWith("geo:0,0");
+  });
+
+  it("can't open a stop when no app handles geo links", async () => {
+    canOpenURL.mockResolvedValue(false);
+
+    await expect(getMapSupport()).resolves.toMatchObject({
+      canOpenStop: false,
+    });
+  });
+
+  it("treats a failed check as no app for a stop", async () => {
+    canOpenURL.mockRejectedValue(new Error("Could not check"));
+
+    await expect(getMapSupport()).resolves.toMatchObject({
+      canOpenStop: false,
+    });
   });
 });
 
-describe("getMapApps on iPhone", () => {
+describe("getMapSupport on iPhone", () => {
   function mockIphone(version: string, installed: string[]) {
     jest.replaceProperty(Platform, "OS", "ios");
     jest.spyOn(Platform, "Version", "get").mockReturnValue(version as never);
@@ -164,7 +291,9 @@ describe("getMapApps on iPhone", () => {
     async (version) => {
       mockIphone(version, ["comgooglemaps://", "maps://"]);
 
-      await expect(getMapApps()).resolves.toEqual(["google", "apple"]);
+      await expect(getMapSupport()).resolves.toMatchObject({
+        routeApps: ["google", "apple"],
+      });
     },
   );
 
@@ -173,18 +302,25 @@ describe("getMapApps on iPhone", () => {
     async (version) => {
       mockIphone(version, ["comgooglemaps://", "maps://"]);
 
-      await expect(getMapApps()).resolves.toEqual(["google"]);
+      await expect(getMapSupport()).resolves.toMatchObject({
+        routeApps: ["google"],
+      });
     },
   );
 
   it("lists only the installed app", async () => {
     mockIphone("26.0", ["maps://"]);
-    await expect(getMapApps()).resolves.toEqual(["apple"]);
+    await expect(getMapSupport()).resolves.toMatchObject({
+      routeApps: ["apple"],
+    });
   });
 
-  it("lists nothing when both apps are missing", async () => {
+  it("can still open a stop when both apps are missing", async () => {
     mockIphone("26.0", []);
-    await expect(getMapApps()).resolves.toEqual([]);
+    await expect(getMapSupport()).resolves.toEqual({
+      routeApps: [],
+      canOpenStop: true,
+    });
   });
 
   it("treats a failed check as a missing app", async () => {
@@ -193,6 +329,8 @@ describe("getMapApps on iPhone", () => {
       return true;
     });
 
-    await expect(getMapApps()).resolves.toEqual(["apple"]);
+    await expect(getMapSupport()).resolves.toMatchObject({
+      routeApps: ["apple"],
+    });
   });
 });

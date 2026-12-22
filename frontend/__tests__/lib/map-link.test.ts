@@ -1,6 +1,10 @@
 import {
   getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
+  getOlderStopAppleMapsUrl,
+  getStopAppleMapsUrl,
+  getStopGeoUrl,
+  getStopNavigationUrl,
 } from "@/lib/map-link";
 import { makePlace, makeRouteStop } from "@/test/fixtures";
 
@@ -93,5 +97,79 @@ describe("getAppleMapsDirectionsUrl", () => {
         "mode=driving",
       ],
     });
+  });
+});
+
+describe("getStopGeoUrl", () => {
+  function geoUrl(name: string) {
+    return getStopGeoUrl(
+      makePlace({ name, latitude: 52.2319, longitude: 21.0067 }),
+    );
+  }
+
+  it("points at the place and labels it with its name", () => {
+    expect(geoUrl("Zachęta")).toBe("geo:0,0?q=52.2319,21.0067(Zach%C4%99ta)");
+  });
+
+  it("encodes spaces and Polish letters in the name", () => {
+    expect(geoUrl("Plac Żelaznej Bramy")).toBe(
+      "geo:0,0?q=52.2319,21.0067(Plac%20%C5%BBelaznej%20Bramy)",
+    );
+  });
+
+  it("replaces every & with +, because Mapy searches for the text otherwise", () => {
+    expect(geoUrl("Bar & Grill & Co")).toBe(
+      "geo:0,0?q=52.2319,21.0067(Bar%20%2B%20Grill%20%2B%20Co)",
+    );
+  });
+
+  it("encodes brackets in the name, so only the label's own brackets stay", () => {
+    expect(geoUrl("Hala (stara) (B)")).toBe(
+      "geo:0,0?q=52.2319,21.0067(Hala%20%28stara%29%20%28B%29)",
+    );
+  });
+
+  it("keeps negative coordinates", () => {
+    expect(
+      getStopGeoUrl(
+        makePlace({
+          name: "Opera",
+          latitude: -33.8568,
+          longitude: -151.2153,
+        }),
+      ),
+    ).toBe("geo:0,0?q=-33.8568,-151.2153(Opera)");
+  });
+});
+
+describe("getStopNavigationUrl", () => {
+  it("leads to the place's coordinates", () => {
+    expect(
+      getStopNavigationUrl(
+        makePlace({ latitude: 52.2319, longitude: 21.0067 }),
+      ),
+    ).toBe("geo-navigation:///directions?destination=52.2319%2C21.0067");
+  });
+});
+
+describe("getStopAppleMapsUrl", () => {
+  const place = makePlace({ latitude: 52.2319, longitude: 21.0067 });
+
+  it.each([
+    ["WALKING", "walking"],
+    ["DRIVING", "driving"],
+  ] as const)("leads to the place when the route is %s", (mode, value) => {
+    expect(getStopAppleMapsUrl(place, mode)).toBe(
+      `https://maps.apple.com/directions?destination=52.2319%2C21.0067&mode=${value}`,
+    );
+  });
+
+  it.each([
+    ["WALKING", "w"],
+    ["DRIVING", "d"],
+  ] as const)("has an older form when the route is %s", (mode, flag) => {
+    expect(getOlderStopAppleMapsUrl(place, mode)).toBe(
+      `https://maps.apple.com/?daddr=52.2319%2C21.0067&dirflg=${flag}`,
+    );
   });
 });

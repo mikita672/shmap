@@ -30,6 +30,8 @@ onFlowStart:
 - assertVisible:
     id: map-app-google
 - assertVisible: Whole route · 2 stops
+- assertVisible:
+    id: map-app-stops
 - assertNotVisible:
     id: map-app-apple
 - tapOn:
@@ -52,14 +54,6 @@ onFlowStart:
     timeout: 20000
 - assertNotVisible:
     id: screen-route
-- repeat:
-    times: 4
-    while:
-      notVisible:
-        id: screen-route
-    commands:
-      - back
-- assertVisible:
-    id: screen-route
+- runFlow: ../../subflows/back-from-map-app.yaml
 - assertNotVisible:
     id: open-in-maps-popup
