@@ -7,6 +7,7 @@ import com.mdzvtt.shmap.place.photon.PhotonApi;
 import com.mdzvtt.shmap.place.photon.PhotonLimits;
 import com.mdzvtt.shmap.place.photon.PhotonResponse;
 import com.mdzvtt.shmap.validation.ControlCharacters;
+import com.mdzvtt.shmap.validation.WholeCharacters;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.retry.RetryListener;
@@ -159,8 +160,7 @@ public class CandidateFinder {
     }
 
     private static String limit(String value, int max) {
-        String cleaned = ControlCharacters.cleanLineToNull(value);
-        return cleaned == null || cleaned.length() <= max ? cleaned : cleaned.substring(0, max);
+        return WholeCharacters.cut(ControlCharacters.cleanLineToNull(value), max);
     }
 
     private record Found(PlaceSnapshot place, PlaceCategory category) {
