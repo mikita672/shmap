@@ -131,19 +131,18 @@ afterEach(async () => {
 });
 
 describe("RegisterScreen form", () => {
-  it("enables Register only when every field is filled and the passwords match", async () => {
+  it("enables Register only when every required field is filled and the passwords match", async () => {
     await renderWithProviders(<RegisterScreen />);
 
     expect(screen.getByText("SHMAP")).toBeOnTheScreen();
     expect(buttons().register).toBeDisabled();
 
-    await fillForm();
+    await fillForm({ lastname: "" });
     expect(buttons().register).toBeEnabled();
   });
 
   it.each<[string, Partial<FormValues>]>([
     ["a blank first name", { firstname: "   " }],
-    ["a blank last name", { lastname: " " }],
     ["no username", { username: "" }],
     ["a blank email", { email: "  " }],
     ["no password", { password: "", confirmPassword: "" }],

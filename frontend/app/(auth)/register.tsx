@@ -127,7 +127,6 @@ export default function RegisterScreen() {
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
     cleanedFirstname &&
-    cleanedLastname &&
     username &&
     normalizedEmail &&
     password &&
@@ -238,11 +237,14 @@ export default function RegisterScreen() {
                     fieldErrors.lastname && "border-error border-2",
                   )}
                 />
-                {fieldErrors.lastname && (
-                  <Text className="text-error text-xs mt-1 px-5">
-                    {fieldErrors.lastname}
-                  </Text>
-                )}
+                <Text
+                  className={cn(
+                    "text-xs mt-1 px-5",
+                    fieldErrors.lastname ? "text-error" : "text-secondary",
+                  )}
+                >
+                  {fieldErrors.lastname ?? "Optional"}
+                </Text>
               </View>
             </View>
 
