@@ -25,6 +25,7 @@ export interface OpenInMapsPopupProps {
   visible: boolean;
   onSelect: (app: MapApp) => void;
   onStopByStop?: () => void;
+  stopByStopDisabled?: boolean;
   onClose: () => void;
 }
 
@@ -35,6 +36,7 @@ export function OpenInMapsPopup({
   visible,
   onSelect,
   onStopByStop,
+  stopByStopDisabled = false,
   onClose,
 }: OpenInMapsPopupProps) {
   return (
@@ -85,6 +87,7 @@ export function OpenInMapsPopup({
                 ? `Next: ${formatStopPosition(nextStop.number, route.stops.length)}`
                 : "Works with any map app"
             }
+            disabled={stopByStopDisabled}
             onPress={onStopByStop}
           />
         )}

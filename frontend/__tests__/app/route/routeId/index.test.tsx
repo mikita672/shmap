@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { AppState, Platform, type AppStateStatus } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GeolocationPosition } from "@maplibre/maplibre-react-native";
 import { focusManager } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -567,9 +568,11 @@ describe("RouteScreen", () => {
       await fireEvent.press(
         screen.getByRole("button", { name: /Open in maps/ }),
       );
-      await fireEvent.press(
-        screen.getByRole("button", { name: `Stop by stop, ${meta}` }),
-      );
+      const row = await screen.findByRole("button", {
+        name: `Stop by stop, ${meta}`,
+        disabled: false,
+      });
+      await fireEvent.press(row);
     }
 
     let passedMs = 0;
@@ -842,6 +845,40 @@ describe("RouteScreen", () => {
         expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen(),
       );
       await expect(getRouteProgress(300)).resolves.toBeNull();
+    });
+
+    it("waits for the saved progress before it can start", async () => {
+      await saveRouteProgress(300, [401]);
+      let finishRead!: (value: string) => void;
+      jest.mocked(AsyncStorage.getItem).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishRead = resolve;
+        }),
+      );
+      await renderScreen({ route: longRoute });
+      expect(AsyncStorage.getItem).toHaveBeenCalledWith(
+        "@shmap:route-progress/300",
+      );
+
+      await press(/Open in maps/);
+      expect(
+        screen.getByRole("button", { name: /^Stop by stop/ }),
+      ).toBeDisabled();
+      await press(/^Stop by stop/);
+      expect(openStopInMaps).not.toHaveBeenCalled();
+
+      await act(async () => finishRead("[401]"));
+      const row = await screen.findByRole("button", {
+        name: "Stop by stop, Next: stop 2 of 3",
+        disabled: false,
+      });
+      await fireEvent.press(row);
+
+      expect(openStopInMaps).toHaveBeenCalledWith(
+        threeStops[1].place,
+        "WALKING",
+      );
+      await expect(getRouteProgress(300)).resolves.toEqual([401]);
     });
 
     it("doesn't start when no map app opens", async () => {

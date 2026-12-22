@@ -70,9 +70,13 @@ export default function RouteScreen() {
   const { data: mapSupport } = useMapSupport();
   const routeApps = mapSupport?.routeApps ?? [];
   const canOpenStop = mapSupport?.canOpenStop === true;
-  const { passedStopIds, start, passStop, end } = useRouteProgress(
-    Number(routeId),
-  );
+  const {
+    passedStopIds,
+    isPending: isProgressPending,
+    start,
+    passStop,
+    end,
+  } = useRouteProgress(Number(routeId));
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -261,6 +265,7 @@ export default function RouteScreen() {
             void openRouteInMaps(route, app);
           }}
           onStopByStop={canOpenStop ? goStopByStop : undefined}
+          stopByStopDisabled={isProgressPending}
           onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>
