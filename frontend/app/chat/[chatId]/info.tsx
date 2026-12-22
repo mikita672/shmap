@@ -16,6 +16,7 @@ import { useOpenProfile } from "@/hooks/useOpenProfile";
 import { useProfile } from "@/hooks/useProfile";
 import { MaterialIcons } from "@/lib/icons";
 import { formatRoutesSummary } from "@/lib/route-format";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export default function GroupInfoScreen() {
@@ -55,14 +56,14 @@ export default function GroupInfoScreen() {
   const members = [
     {
       id: me?.id ?? 0,
-      name: me ? `${me.firstName} ${me.lastName}`.trim() || me.username : "You",
+      name: me ? getFullName(me) : "You",
       subtitle: "you",
       avatarUrl: me?.avatarUrl,
       onPress: me ? () => openProfile(me) : undefined,
     },
     ...otherMembers.map((member) => ({
       id: member.id,
-      name: `${member.firstName} ${member.lastName}`.trim() || member.username,
+      name: getFullName(member),
       subtitle: `@${member.username}`,
       avatarUrl: member.avatarUrl,
       onPress: () => openProfile(member),
