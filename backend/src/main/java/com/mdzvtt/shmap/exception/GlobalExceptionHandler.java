@@ -30,6 +30,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,7 +113,8 @@ public class GlobalExceptionHandler {
                 Map<String, String> fieldErrors = new HashMap<>();
                 for (ParameterValidationResult result : ex.getParameterValidationResults()) {
                         fieldErrors.putIfAbsent(result.getMethodParameter().getParameterName(),
-                                        result.getResolvableErrors().getFirst().getDefaultMessage());
+                                        Collections.min(result.getResolvableErrors(), ValidationErrorOrder.BY_RULE)
+                                                        .getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more parameters";
