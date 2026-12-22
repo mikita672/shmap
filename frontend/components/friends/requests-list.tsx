@@ -24,6 +24,7 @@ import type {
   FriendActivityType,
   FriendRequestResponse,
 } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 type RequestsRow =
@@ -161,7 +162,7 @@ function RequestsListRow({ row, now }: RequestsListRowProps) {
       const { user, type, createdAt } = row.activity;
       return (
         <ActivityItem
-          name={`${user.firstName} ${user.lastName}`}
+          name={getFullName(user)}
           action={ACTIVITY_ACTIONS[type]}
           time={formatTimeAgo(createdAt, now)}
           avatarUrl={user.avatarUrl}

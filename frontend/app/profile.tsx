@@ -30,6 +30,7 @@ import {
   getProfileRoutesHref,
   shareProfile,
 } from "@/lib/profile-link";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export default function ProfileScreen() {
@@ -177,7 +178,7 @@ export default function ProfileScreen() {
       {profile.verified && (
         <VerifiedPopup
           visible={verifiedPopupVisible}
-          fullName={`${profile.firstName} ${profile.lastName}`}
+          fullName={getFullName(profile)}
           onClose={() => setVerifiedPopupVisible(false)}
         />
       )}
