@@ -13,8 +13,9 @@ import com.mdzvtt.shmap.support.IntegrationTest;
 import com.mdzvtt.shmap.support.TestUser;
 
 /**
- * A value that breaks several constraints of one field gets one message in {@code fieldErrors}. The same request
- * must always get the same message, otherwise the app shows a different error each time. Fails today: SCRUM-178.
+ * A value that breaks several constraints of one field gets one message in
+ * {@code fieldErrors}: "required" first, then
+ * the length, then the format. The same request always gets the same message.
  */
 class ValidationMessagesIT extends IntegrationTest {
 
@@ -39,7 +40,8 @@ class ValidationMessagesIT extends IntegrationTest {
 
         Set<String> messages = messagesOf("token", () -> put(user, "/api/v1/push-tokens", json("token", "  ")));
 
-        assertThat(messages).as("distinct messages for the same request").hasSize(1);
+        assertThat(messages).as("distinct messages for the same request")
+                .containsExactly("Push token is required");
     }
 
     @Test
@@ -48,7 +50,8 @@ class ValidationMessagesIT extends IntegrationTest {
                 "firstname", "Anna", "lastname", "Nowak", "username", "", "email", unique("v") + "@test.shmap",
                 "password", PASSWORD)));
 
-        assertThat(messages).as("distinct messages for the same request").hasSize(1);
+        assertThat(messages).as("distinct messages for the same request")
+                .containsExactly("Username is required");
     }
 
     @Test
@@ -58,6 +61,7 @@ class ValidationMessagesIT extends IntegrationTest {
         Set<String> messages = messagesOf("username",
                 () -> patch(user, "/api/v1/users/me", json("username", "a!")));
 
-        assertThat(messages).as("distinct messages for the same request").hasSize(1);
+        assertThat(messages).as("distinct messages for the same request")
+                .containsExactly("Username must be between 3 and 30 characters");
     }
 }

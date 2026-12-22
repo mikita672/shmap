@@ -31,6 +31,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -77,8 +78,11 @@ public class GlobalExceptionHandler {
                                 ex.getBindingResult().getErrorCount());
 
                 Map<String, String> fieldErrors = new HashMap<>();
-                for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-                        fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
+                List<FieldError> orderedErrors = ex.getBindingResult().getFieldErrors().stream()
+                                .sorted(ValidationErrorOrder.BY_RULE)
+                                .toList();
+                for (FieldError fieldError : orderedErrors) {
+                        fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more fields";
