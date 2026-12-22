@@ -12,7 +12,11 @@
       "bundleIdentifier": "com.mdzvtt.shmap",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Shmap needs your location to show where you are on the map.",
-        "LSApplicationQueriesSchemes": ["comgooglemaps", "maps"]
+        "LSApplicationQueriesSchemes": [
+          "comgooglemaps",
+          "maps",
+          "geo-navigation"
+        ]
       }
     },
     "android": {

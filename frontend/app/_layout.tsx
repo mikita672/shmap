@@ -21,7 +21,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppToaster } from "@/components/ui/app-toaster";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatEvents } from "@/hooks/useChatEvents";
-import { mapAppsQueryOptions } from "@/hooks/useMapApps";
+import { mapSupportQueryOptions } from "@/hooks/useMapSupport";
 import { useNotificationTap } from "@/hooks/useNotificationTap";
 import { usePushRegistration } from "@/hooks/usePushRegistration";
 import { setUpNotificationHandler } from "@/lib/notifications";
@@ -54,7 +54,7 @@ function RootNavigator() {
   useChatEvents();
   usePushRegistration();
   useNotificationTap();
-  usePrefetchQuery(mapAppsQueryOptions);
+  usePrefetchQuery(mapSupportQueryOptions);
 
   if (isLoading) {
     return null;

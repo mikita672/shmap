@@ -11,8 +11,14 @@ import type { RouteResponse } from "@/lib/types/api";
 const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
 const GOOGLE_MAPS_SCHEME = "comgooglemaps://";
 const APPLE_MAPS_SCHEME = "maps://";
+const GEO_SCHEME = "geo:0,0";
 
 export type MapApp = "google" | "apple";
+
+export type MapSupport = {
+  routeApps: MapApp[];
+  canOpenStop: boolean;
+};
 
 export const MAP_APP_NAMES: Record<MapApp, string> = {
   google: "Google Maps",
@@ -24,7 +30,15 @@ const DIRECTIONS_URLS = {
   apple: getAppleMapsDirectionsUrl,
 };
 
-export async function getMapApps(): Promise<MapApp[]> {
+export async function getMapSupport(): Promise<MapSupport> {
+  const [routeApps, canOpenStop] = await Promise.all([
+    getRouteApps(),
+    Platform.OS === "ios" || canOpenScheme(GEO_SCHEME),
+  ]);
+  return { routeApps, canOpenStop };
+}
+
+async function getRouteApps(): Promise<MapApp[]> {
   if (Platform.OS === "android") {
     return MapApps?.canOpen(GOOGLE_MAPS_DIRECTIONS_URL, GOOGLE_MAPS_PACKAGE)
       ? ["google"]

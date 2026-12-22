@@ -18,7 +18,7 @@ import {
   updateRoute,
 } from "@/lib/api/routes";
 import { getMe } from "@/lib/api/users";
-import { getMapApps, openRouteInMaps, type MapApp } from "@/lib/map-apps";
+import { getMapSupport, openRouteInMaps, type MapApp } from "@/lib/map-apps";
 import type {
   ChatResponse,
   RouteResponse,
@@ -51,7 +51,7 @@ jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/profiles");
 jest.mock("@/lib/map-apps", () => ({
   ...jest.requireActual("@/lib/map-apps"),
-  getMapApps: jest.fn(),
+  getMapSupport: jest.fn(),
   openRouteInMaps: jest.fn(),
 }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -151,18 +151,19 @@ interface Seed {
   route?: RouteResponse;
   chat?: ChatResponse;
   suggestions?: RouteSuggestionsResponse | null;
-  mapApps?: MapApp[];
+  routeApps?: MapApp[];
 }
 
 function renderScreen({
   route: seededRoute = route,
   chat: seededChat = chat,
   suggestions = suggestionSet,
-  mapApps = ["google"],
+  routeApps = ["google"],
 }: Seed = {}) {
   const queryClient = createTestQueryClient();
-  queryClient.setQueryData(["map-apps"], mapApps);
-  jest.mocked(getMapApps).mockResolvedValue(mapApps);
+  const mapSupport = { routeApps, canOpenStop: true };
+  queryClient.setQueryData(["map-support"], mapSupport);
+  jest.mocked(getMapSupport).mockResolvedValue(mapSupport);
   queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
   queryClient.setQueryData(["routes", 300], seededRoute);
   jest.mocked(getRoute).mockResolvedValue(axiosResponse(seededRoute));
@@ -197,7 +198,10 @@ describe("RouteScreen", () => {
   beforeEach(() => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ routeId: "300" });
     jest.mocked(getPublicProfile).mockReturnValue(new Promise(() => {}));
-    jest.mocked(getMapApps).mockResolvedValue(["google"]);
+    jest.mocked(getMapSupport).mockResolvedValue({
+      routeApps: ["google"],
+      canOpenStop: true,
+    });
     mockGridProps.current = null;
   });
 
@@ -319,7 +323,7 @@ describe("RouteScreen", () => {
     });
 
     it("opens the route in the chosen map app and closes the popup", async () => {
-      await renderScreen({ mapApps: ["google", "apple"] });
+      await renderScreen({ routeApps: ["google", "apple"] });
 
       await fireEvent.press(
         screen.getByRole("button", { name: /Open in maps/ }),
@@ -342,7 +346,10 @@ describe("RouteScreen", () => {
 
     it("opens a driving route in Apple Maps", async () => {
       const drivingRoute = { ...route, travelMode: "DRIVING" as const };
-      await renderScreen({ route: drivingRoute, mapApps: ["google", "apple"] });
+      await renderScreen({
+        route: drivingRoute,
+        routeApps: ["google", "apple"],
+      });
 
       await fireEvent.press(
         screen.getByRole("button", { name: /Open in maps/ }),
@@ -369,18 +376,24 @@ describe("RouteScreen", () => {
     });
 
     it("offers map apps only while one is installed", async () => {
-      await renderScreen({ mapApps: [] });
+      await renderScreen({ routeApps: [] });
       expect(
         screen.queryByRole("button", { name: /Open in maps/ }),
       ).not.toBeOnTheScreen();
 
-      jest.mocked(getMapApps).mockResolvedValue(["google"]);
+      jest.mocked(getMapSupport).mockResolvedValue({
+        routeApps: ["google"],
+        canOpenStop: true,
+      });
       await returnToApp();
       expect(
         await screen.findByRole("button", { name: /Open in maps/ }),
       ).toBeOnTheScreen();
 
-      jest.mocked(getMapApps).mockResolvedValue([]);
+      jest.mocked(getMapSupport).mockResolvedValue({
+        routeApps: [],
+        canOpenStop: true,
+      });
       await returnToApp();
       await waitFor(() =>
         expect(

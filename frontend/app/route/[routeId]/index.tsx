@@ -20,7 +20,7 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
-import { useMapApps } from "@/hooks/useMapApps";
+import { useMapSupport } from "@/hooks/useMapSupport";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -62,7 +62,8 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
-  const { data: mapApps = [] } = useMapApps();
+  const { data: mapSupport } = useMapSupport();
+  const routeApps = mapSupport?.routeApps ?? [];
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -75,7 +76,7 @@ export default function RouteScreen() {
 
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
-    const canOpenInMaps = route.stops.length > 0 && mapApps.length > 0;
+    const canOpenInMaps = route.stops.length > 0 && routeApps.length > 0;
 
     return (
       <View testID="screen-route" className="flex-1 bg-background">
@@ -193,7 +194,7 @@ export default function RouteScreen() {
         />
         <OpenInMapsPopup
           route={route}
-          apps={mapApps}
+          apps={routeApps}
           visible={isMapsPopupOpen && canOpenInMaps}
           onSelect={(app) => {
             setIsMapsPopupOpen(false);
