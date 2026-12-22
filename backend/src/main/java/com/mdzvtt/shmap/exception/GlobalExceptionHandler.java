@@ -30,9 +30,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 @RestControllerAdvice
@@ -76,9 +78,12 @@ public class GlobalExceptionHandler {
                 log.warn("Validation failed for request to {}: {} error(s)", request.getRequestURI(),
                                 ex.getBindingResult().getErrorCount());
 
-                Map<String, String> fieldErrors = new HashMap<>();
-                for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-                        fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
+                Map<String, String> fieldErrors = new TreeMap<>();
+                List<FieldError> orderedErrors = ex.getBindingResult().getFieldErrors().stream()
+                                .sorted(ValidationErrorOrder.BY_RULE)
+                                .toList();
+                for (FieldError fieldError : orderedErrors) {
+                        fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more fields";
@@ -105,10 +110,11 @@ public class GlobalExceptionHandler {
                 log.warn("Parameter validation failed for request to {}: {} parameter(s)", request.getRequestURI(),
                                 ex.getParameterValidationResults().size());
 
-                Map<String, String> fieldErrors = new HashMap<>();
+                Map<String, String> fieldErrors = new TreeMap<>();
                 for (ParameterValidationResult result : ex.getParameterValidationResults()) {
                         fieldErrors.putIfAbsent(result.getMethodParameter().getParameterName(),
-                                        result.getResolvableErrors().getFirst().getDefaultMessage());
+                                        Collections.min(result.getResolvableErrors(), ValidationErrorOrder.BY_RULE)
+                                                        .getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more parameters";
