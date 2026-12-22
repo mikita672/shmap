@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Open in maps offers map apps in the system chooser, and back returns to the route
+name: Open in maps lists the installed map app, opens the route in it, and back returns to the route
 tags:
   - routes
 onFlowStart:
@@ -24,11 +24,42 @@ onFlowStart:
 - tapOn:
     id: route-open-in-maps
 - extendedWaitUntil:
-    visible: Maps
+    visible:
+      id: open-in-maps-popup
     timeout: 10000
-- back
+- assertVisible:
+    id: map-app-google
+- assertVisible: Whole route · 2 stops
+- assertNotVisible:
+    id: map-app-apple
+- tapOn:
+    id: open-in-maps-close
+- extendedWaitUntil:
+    notVisible:
+      id: open-in-maps-popup
+    timeout: 10000
+- tapOn:
+    id: route-open-in-maps
 - extendedWaitUntil:
     visible:
-      id: screen-route
+      id: map-app-google
     timeout: 10000
-- assertNotVisible: Maps
+- tapOn:
+    id: map-app-google
+- extendedWaitUntil:
+    visible:
+      id: com\.google\.android\.apps\.maps:id/.*
+    timeout: 20000
+- assertNotVisible:
+    id: screen-route
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: screen-route
+    commands:
+      - back
+- assertVisible:
+    id: screen-route
+- assertNotVisible:
+    id: open-in-maps-popup
