@@ -1,7 +1,13 @@
 import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
 
-import { getMapApps, openRouteInMaps } from "@/lib/map-apps";
+import {
+  canTakeRoute,
+  getMapApps,
+  openRouteInMaps,
+  type MapApp,
+} from "@/lib/map-apps";
+import type { TravelMode } from "@/lib/types/api";
 import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
 
 // The local native modules exist only in the Android build (null elsewhere).
@@ -94,6 +100,23 @@ describe("openRouteInMaps", () => {
     await expect(openRouteInMaps(route)).resolves.toBeUndefined();
 
     expect(toast.error).toHaveBeenCalledWith("Couldn't open map apps");
+  });
+});
+
+describe("canTakeRoute", () => {
+  it.each<[MapApp, TravelMode, number, boolean]>([
+    ["google", "WALKING", 10, true],
+    ["google", "DRIVING", 10, true],
+    ["apple", "DRIVING", 10, true],
+    ["apple", "WALKING", 1, true],
+    ["apple", "WALKING", 2, false],
+    ["apple", "WALKING", 10, false],
+  ])("%s, %s, %i stops: %s", (app, travelMode, stopCount, expected) => {
+    const stops = Array.from({ length: stopCount }, (_, index) =>
+      makeRouteStop({ id: index + 1 }),
+    );
+
+    expect(canTakeRoute(app, makeRoute({ travelMode, stops }))).toBe(expected);
   });
 });
 

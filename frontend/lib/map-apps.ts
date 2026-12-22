@@ -14,6 +14,11 @@ const APPLE_MAPS_SCHEME = "maps://";
 
 export type MapApp = "google" | "apple";
 
+export const MAP_APP_NAMES: Record<MapApp, string> = {
+  google: "Google Maps",
+  apple: "Apple Maps",
+};
+
 export async function getMapApps(): Promise<MapApp[]> {
   if (Platform.OS === "android") {
     return MapApps?.canOpen(GOOGLE_MAPS_DIRECTIONS_URL, GOOGLE_MAPS_PACKAGE)
@@ -29,6 +34,11 @@ export async function getMapApps(): Promise<MapApp[]> {
   if (hasGoogleMaps) apps.push("google");
   if (hasAppleMaps) apps.push("apple");
   return apps;
+}
+
+export function canTakeRoute(app: MapApp, route: RouteResponse) {
+  const keepsOnlyOneStop = app === "apple" && route.travelMode === "WALKING";
+  return !keepsOnlyOneStop || route.stops.length <= 1;
 }
 
 export async function openRouteInMaps(route: RouteResponse) {
