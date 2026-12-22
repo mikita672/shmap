@@ -1,4 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { AppState, Platform, type AppStateStatus } from "react-native";
+import type { GeolocationPosition } from "@maplibre/maplibre-react-native";
 import { focusManager } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import type { BottomSheetProps } from "@gorhom/bottom-sheet";
@@ -47,7 +49,11 @@ import {
   makeRouteStop,
   makeUser,
 } from "@/test/fixtures";
-import { cameraRefMethods } from "@/test/mocks/maplibre";
+import {
+  cameraRefMethods,
+  LocationManager,
+  mockPosition,
+} from "@/test/mocks/maplibre";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
 import {
   makeCompletion,
@@ -616,6 +622,133 @@ describe("RouteScreen", () => {
       await fireEvent.press(screen.getByRole("button", { name: "I'm here" }));
 
       await expect(getRouteProgress(300)).resolves.toEqual([401]);
+    });
+
+    describe("close to a stop", () => {
+      const METERS_PER_DEGREE = 111_195;
+      const NEXT_LABEL = "Next: stop 1 of 3, Palace of Culture";
+      const NEAR_LABEL =
+        "Looks like you're here, stop 1 of 3, Palace of Culture";
+
+      let listeners: ((position: GeolocationPosition) => void)[] = [];
+      beforeEach(() => {
+        listeners = [];
+        LocationManager.addListener.mockImplementation((listener) => {
+          listeners.push(listener);
+        });
+        LocationManager.removeListener.mockImplementation((listener) => {
+          listeners = listeners.filter((other) => other !== listener);
+        });
+      });
+
+      const makeReading = ({ meters = 0, accuracy = 5, age = 0 }) => {
+        const { latitude, longitude } = threeStops[0].place;
+        const position = mockPosition(
+          longitude,
+          latitude + meters / METERS_PER_DEGREE,
+        );
+        return {
+          coords: { ...position.coords, accuracy },
+          timestamp: Date.now() - age,
+        };
+      };
+
+      const sendReading = (reading: GeolocationPosition) =>
+        act(async () => listeners.forEach((listener) => listener(reading)));
+
+      async function renderFirstStop() {
+        await saveRouteProgress(300, []);
+        await renderScreen({ route: longRoute });
+        await screen.findByLabelText(NEXT_LABEL);
+      }
+
+      it("suggests the stop, but only I'm here moves on", async () => {
+        await renderFirstStop();
+
+        await sendReading(makeReading({ meters: 95 }));
+        expect(screen.getByLabelText(NEAR_LABEL)).toBeOnTheScreen();
+        await expect(getRouteProgress(300)).resolves.toEqual([]);
+
+        await press("I'm here");
+        expect(
+          await screen.findByLabelText("Next: stop 2 of 3, Old Town"),
+        ).toBeOnTheScreen();
+        await sendReading(makeReading({ meters: 95 }));
+        expect(
+          screen.getByLabelText("Next: stop 2 of 3, Old Town"),
+        ).toBeOnTheScreen();
+      });
+
+      it.each([
+        ["too far", { meters: 105 }],
+        ["not accurate enough", { accuracy: 101 }],
+        ["too old", { age: 61_000 }],
+      ])("ignores a reading that is %s", async (_label, reading) => {
+        await renderFirstStop();
+        await sendReading(makeReading({}));
+        expect(screen.getByLabelText(NEAR_LABEL)).toBeOnTheScreen();
+
+        await sendReading(makeReading(reading));
+
+        expect(screen.getByLabelText(NEXT_LABEL)).toBeOnTheScreen();
+      });
+
+      it("drops the suggestion when no new reading comes", async () => {
+        await renderFirstStop();
+
+        await sendReading(makeReading({ age: 59_000 }));
+        expect(screen.getByLabelText(NEAR_LABEL)).toBeOnTheScreen();
+
+        expect(
+          await screen.findByLabelText(NEXT_LABEL, {}, { timeout: 4000 }),
+        ).toBeOnTheScreen();
+      });
+
+      it("reads the last known position on return to the app", async () => {
+        const appStateListeners: ((status: AppStateStatus) => void)[] = [];
+        jest
+          .spyOn(AppState, "addEventListener")
+          .mockImplementation((_type, listener) => {
+            appStateListeners.push(listener);
+            return { remove: jest.fn() } as never;
+          });
+        const returnWith = (reading: GeolocationPosition) =>
+          act(async () => {
+            LocationManager.getCurrentPosition.mockResolvedValue(reading);
+            appStateListeners.forEach((listener) => listener("active"));
+          });
+        await renderFirstStop();
+
+        await returnWith(makeReading({ meters: 50 }));
+        expect(screen.getByLabelText(NEAR_LABEL)).toBeOnTheScreen();
+
+        await returnWith(makeReading({ meters: 300 }));
+        expect(screen.getByLabelText(NEXT_LABEL)).toBeOnTheScreen();
+      });
+
+      it("reads iPhone timestamps in seconds", async () => {
+        jest.replaceProperty(Platform, "OS", "ios");
+        await renderFirstStop();
+        const inSeconds = (reading: GeolocationPosition) => ({
+          ...reading,
+          timestamp: reading.timestamp / 1000,
+        });
+
+        await sendReading(inSeconds(makeReading({})));
+        expect(screen.getByLabelText(NEAR_LABEL)).toBeOnTheScreen();
+        await sendReading(inSeconds(makeReading({ age: 61_000 })));
+        expect(screen.getByLabelText(NEXT_LABEL)).toBeOnTheScreen();
+      });
+
+      it("listens only while a stop is next, without asking for permission", async () => {
+        await renderFirstStop();
+        expect(listeners).toHaveLength(1);
+
+        await press("End stop by stop");
+
+        await waitFor(() => expect(listeners).toHaveLength(0));
+        expect(LocationManager.requestPermissions).not.toHaveBeenCalled();
+      });
     });
 
     it("offers to finish the route after the last stop", async () => {

@@ -22,6 +22,7 @@ import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
 import { useMapSupport } from "@/hooks/useMapSupport";
+import { useNearStop } from "@/hooks/useNearStop";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -76,6 +77,11 @@ export default function RouteScreen() {
     retryPath.mutate(),
   );
   const isDeleted = isErrorCode(error, AuthErrorCode.ROUTE_NOT_FOUND);
+  const nextStop =
+    route && !isDeleted && passedStopIds
+      ? getNextStop(route.stops, passedStopIds)
+      : null;
+  const isNearNextStop = useNearStop(nextStop?.stop);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -89,7 +95,6 @@ export default function RouteScreen() {
     const canFinish = canEditPlan && route.stops.length >= MIN_STOPS_TO_FINISH;
     const canOpenInMaps =
       route.stops.length > 0 && (routeApps.length > 0 || canOpenStop);
-    const nextStop = passedStopIds && getNextStop(route.stops, passedStopIds);
     const isAfterLastStop = passedStopIds !== null && !nextStop;
 
     const openStop = (stop: RouteStopResponse) =>
@@ -143,6 +148,7 @@ export default function RouteScreen() {
               <NextStopCard
                 nextStop={nextStop}
                 stopCount={route.stops.length}
+                isNearby={isNearNextStop}
                 onNavigate={
                   nextStop && canOpenStop
                     ? () => openStop(nextStop.stop)
