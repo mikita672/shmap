@@ -1,7 +1,8 @@
+import { Platform, Share } from "react-native";
 import { toast } from "sonner-native";
 
 import { buildGpx, getGpxFileName } from "@/lib/gpx";
-import { saveGpx } from "@/lib/save-gpx";
+import { deleteSharedGpx, saveGpx } from "@/lib/save-gpx";
 import type { ChatPlace } from "@/lib/types/api";
 import {
   FIXED_DATE,
@@ -21,22 +22,53 @@ jest.mock("@/modules/map-apps/src/MapAppsModule", () => ({
     return mockMapApps;
   },
 }));
+const mockFiles = new Map<string, string>();
 const mockWrite = jest.fn();
 const mockDelete = jest.fn();
-jest.mock("expo-file-system", () => ({
-  File: class {
+jest.mock("expo-file-system", () => {
+  class Entry {
     uri: string;
-    constructor(uri: string) {
-      this.uri = uri;
+    constructor(...parts: string[]) {
+      this.uri = parts.join("/");
     }
-    write(text: string) {
-      mockWrite(this.uri, text);
-    }
-    delete() {
-      mockDelete(this.uri);
-    }
-  },
-}));
+  }
+  return {
+    Paths: { cache: "file:///cache" },
+    Directory: class extends Entry {
+      private getFiles() {
+        return [...mockFiles.keys()].filter((uri) =>
+          uri.startsWith(`${this.uri}/`),
+        );
+      }
+      get exists() {
+        return this.getFiles().length > 0;
+      }
+      delete() {
+        mockDelete(this.uri);
+        this.getFiles().forEach((uri) => mockFiles.delete(uri));
+      }
+    },
+    File: class extends Entry {
+      create() {
+        mockFiles.set(this.uri, "");
+      }
+      write(text: string) {
+        mockWrite(this.uri, text);
+        mockFiles.set(this.uri, text);
+      }
+      delete() {
+        mockDelete(this.uri);
+        mockFiles.delete(this.uri);
+      }
+    },
+  };
+});
+
+beforeEach(() => {
+  mockFiles.clear();
+  mockWrite.mockReset();
+  mockDelete.mockReset();
+});
 
 function stop(place: Partial<ChatPlace> = {}) {
   return makeRouteStop({ place: makePlace(place) });
@@ -282,7 +314,8 @@ describe("saveGpx on Android", () => {
     expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
 
     await saveGpx(route);
-    expect(mockWrite).toHaveBeenCalledTimes(1);
+    expect(mockFiles.get(URI)).toBe(buildGpx(route));
+    expect(toast.success).toHaveBeenCalledWith("GPX file saved");
   });
 
   it("reports when the build has no native module", async () => {
@@ -308,5 +341,111 @@ describe("saveGpx on Android", () => {
     answer(URI);
     await first;
     expect(mockWrite).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("saveGpx on iPhone", () => {
+  const route = makeRoute({ name: "Łódź walk", stops: [stop()] });
+  let share: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest.useFakeTimers({ now: new Date(2026, 11, 22, 22, 45, 30) });
+    share = jest
+      .spyOn(Share, "share")
+      .mockResolvedValue({ action: Share.sharedAction });
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it("shares a complete file, without a toast of our own", async () => {
+    let sharedText: string | undefined;
+    share.mockImplementation(async ({ url }) => {
+      sharedText = mockFiles.get(url);
+      return { action: Share.sharedAction };
+    });
+
+    await saveGpx(route);
+
+    expect(share).toHaveBeenCalledWith({
+      url: "file:///cache/gpx/shmap_export_2026-12-22_22-45-30.gpx",
+    });
+    expect(sharedText).toBe(buildGpx(route));
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does nothing more when the user cancels", async () => {
+    share.mockResolvedValue({ action: Share.dismissedAction });
+
+    await saveGpx(route);
+
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("keeps only the newest file", async () => {
+    await saveGpx(route);
+    jest.setSystemTime(new Date(2026, 11, 22, 22, 50, 0));
+    await saveGpx(route);
+
+    expect([...mockFiles.keys()]).toEqual([
+      "file:///cache/gpx/shmap_export_2026-12-22_22-50-00.gpx",
+    ]);
+  });
+
+  it("exports again even if the share sheet never answered", async () => {
+    share.mockReturnValueOnce(new Promise(() => {}));
+
+    void saveGpx(route);
+    await saveGpx(route);
+
+    expect(share).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports when the file can't be written", async () => {
+    mockWrite.mockImplementation(() => {
+      throw new Error("no space left");
+    });
+
+    await saveGpx(route);
+
+    expect(share).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+  });
+
+  it("reports when the share sheet doesn't open", async () => {
+    share.mockRejectedValue(new Error("no view controller"));
+
+    await saveGpx(route);
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+  });
+});
+
+describe("deleteSharedGpx", () => {
+  const OLD_FILE = "file:///cache/gpx/shmap_export_2026-12-22_22-45-30.gpx";
+
+  it("deletes the shared file and nothing else", () => {
+    mockFiles.set(OLD_FILE, "<gpx/>");
+    mockFiles.set("file:///cache/avatar.jpg", "image");
+
+    deleteSharedGpx();
+
+    expect([...mockFiles.keys()]).toEqual(["file:///cache/avatar.jpg"]);
+  });
+
+  it("does nothing when there is no shared file", () => {
+    deleteSharedGpx();
+
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it("doesn't throw when deleting fails", () => {
+    mockFiles.set(OLD_FILE, "<gpx/>");
+    mockDelete.mockImplementation(() => {
+      throw new Error("not allowed");
+    });
+
+    expect(() => deleteSharedGpx()).not.toThrow();
   });
 });

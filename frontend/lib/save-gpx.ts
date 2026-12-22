@@ -1,33 +1,62 @@
-import { File } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
+import { Platform, Share } from "react-native";
 import { toast } from "sonner-native";
 import { buildGpx, getGpxFileName } from "@/lib/gpx";
 import type { RouteResponse } from "@/lib/types/api";
 import MapApps from "@/modules/map-apps/src/MapAppsModule";
 
 const GPX_MIME_TYPE = "application/gpx+xml";
+const SHARED_FOLDER = "gpx";
 
-let isSaving = false;
+let isSaveScreenOpen = false;
 
 export async function saveGpx(route: RouteResponse) {
-  if (isSaving) return;
-  isSaving = true;
-
   try {
-    const uri = await createDocument(getGpxFileName(new Date()));
-    if (!uri) return;
+    const name = getGpxFileName(new Date());
+    const text = buildGpx(route);
 
-    writeDocument(uri, buildGpx(route));
-    toast.success("GPX file saved");
+    if (Platform.OS === "ios") {
+      await shareFile(name, text);
+    } else if (await saveDocument(name, text)) {
+      toast.success("GPX file saved");
+    }
   } catch {
     toast.error("Couldn't save the GPX file");
-  } finally {
-    isSaving = false;
   }
 }
 
-async function createDocument(fileName: string) {
+export function deleteSharedGpx() {
+  try {
+    const folder = new Directory(Paths.cache, SHARED_FOLDER);
+    if (folder.exists) folder.delete();
+  } catch {}
+}
+
+async function shareFile(name: string, text: string) {
+  deleteSharedGpx();
+  const file = new File(Paths.cache, SHARED_FOLDER, name);
+  file.create({ intermediates: true, overwrite: true });
+  file.write(text);
+  await Share.share({ url: file.uri });
+}
+
+async function saveDocument(name: string, text: string) {
+  if (isSaveScreenOpen) return false;
+  isSaveScreenOpen = true;
+
+  try {
+    const uri = await createDocument(name);
+    if (!uri) return false;
+    writeDocument(uri, text);
+    return true;
+  } finally {
+    isSaveScreenOpen = false;
+  }
+}
+
+async function createDocument(name: string) {
   if (!MapApps) throw new Error("This build can't open the save screen");
-  return MapApps.createDocument(fileName, GPX_MIME_TYPE);
+  return MapApps.createDocument(name, GPX_MIME_TYPE);
 }
 
 function writeDocument(uri: string, text: string) {
