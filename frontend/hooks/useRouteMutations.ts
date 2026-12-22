@@ -10,6 +10,7 @@ import { useClientId } from "@/hooks/useClientId";
 import { markFeedStale } from "@/hooks/useFeed";
 import { markProfilesStale } from "@/hooks/usePublicProfile";
 import { routeQueryOptions } from "@/hooks/useRoute";
+import { endRouteProgress } from "@/hooks/useRouteProgress";
 import {
   addRouteStop,
   createRoute,
@@ -227,7 +228,11 @@ export function useCompleteRoute(routeId: number) {
       const response = await completeRoute(routeId, data);
       return response.data;
     },
-    onSuccess: (route) => {
+    onMutate: () => ({
+      isEditing: Boolean(queryClient.getQueryData(queryKey)?.completion),
+    }),
+    onSuccess: (route, _variables, { isEditing }) => {
+      if (!isEditing) endRouteProgress(queryClient, routeId);
       queryClient.setQueryData(queryKey, route);
       invalidateChatRoutes(queryClient, route.chatId);
       markRouteViewsStale(queryClient);

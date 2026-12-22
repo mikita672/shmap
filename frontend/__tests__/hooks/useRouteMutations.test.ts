@@ -30,6 +30,11 @@ import {
   setRouteInterests,
   updateRoute,
 } from "@/lib/api/routes";
+import {
+  clearRouteProgress,
+  getRouteProgress,
+  saveRouteProgress,
+} from "@/lib/storage/route-progress";
 import type { RouteResponse } from "@/lib/types/api";
 import {
   axiosError,
@@ -44,6 +49,7 @@ import {
   networkError,
 } from "@/test/fixtures";
 import { createTestQueryClient, renderHookWithProviders } from "@/test/utils";
+import { makeCompletion } from "../components/routes/routes.helpers";
 
 jest.mock("@/lib/api/routes");
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
@@ -719,6 +725,69 @@ describe("server-confirmed route edits", () => {
     await waitFor(() =>
       expect(addRouteStop).toHaveBeenCalledWith(ROUTE_ID, PLACE, "client-1"),
     );
+  });
+});
+
+describe("useCompleteRoute and the stop by stop progress", () => {
+  const PROGRESS_KEY = ["route-progress", ROUTE_ID];
+  const finished = cachedRoute({ completion: makeCompletion() });
+
+  afterEach(() => clearRouteProgress());
+
+  /** Submits the details; the server answers only when `answer` runs. */
+  async function submit(route: RouteResponse) {
+    const reply = deferred<RouteReply>();
+    jest.mocked(completeRoute).mockReturnValue(reply.promise);
+    const queryClient = seededClient(route);
+    queryClient.setQueryData(PROGRESS_KEY, [1]);
+    await saveRouteProgress(ROUTE_ID, [1]);
+    const { result, unmount } = await renderHookWithProviders(
+      () => useCompleteRoute(ROUTE_ID),
+      { queryClient },
+    );
+    await act(() => {
+      result.current.mutate({
+        finishedOn: "2026-01-14",
+        participantIds: [1, 2],
+        visibility: "FRIENDS",
+      });
+    });
+    await waitFor(() => expect(completeRoute).toHaveBeenCalled());
+    const answer = () =>
+      run(async () => reply.resolve(axiosResponse(finished)));
+    return { queryClient, unmount, answer };
+  }
+
+  it("ends the progress when the screen closed before the answer", async () => {
+    const { queryClient, unmount, answer } = await submit(cachedRoute());
+
+    await unmount();
+    await answer();
+
+    expect(routeIn(queryClient)).toEqual(finished);
+    expect(queryClient.getQueryData(PROGRESS_KEY)).toBeNull();
+    await expect(getRouteProgress(ROUTE_ID)).resolves.toBeNull();
+  });
+
+  it("ends the progress when a live event brings the finished route first", async () => {
+    const { queryClient, answer } = await submit(cachedRoute());
+
+    await act(() => {
+      queryClient.setQueryData(ROUTE_KEY, finished);
+    });
+    await answer();
+
+    expect(queryClient.getQueryData(PROGRESS_KEY)).toBeNull();
+    await expect(getRouteProgress(ROUTE_ID)).resolves.toBeNull();
+  });
+
+  it("keeps the progress when the details of a finished route change", async () => {
+    const { queryClient, answer } = await submit(finished);
+
+    await answer();
+
+    expect(queryClient.getQueryData(PROGRESS_KEY)).toEqual([1]);
+    await expect(getRouteProgress(ROUTE_ID)).resolves.toEqual([1]);
   });
 });
 
