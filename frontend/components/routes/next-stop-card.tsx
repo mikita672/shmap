@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { View } from "react-native";
 import { RoutePin } from "@/components/routes/route-pin";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 const NEARBY_TEXT = "Looks like you're here";
 const LAST_TEXT = "That was the last stop";
 const PILL_CLASS_NAME = "min-w-[30%] shrink grow";
+const DOUBLE_TAP_MS = 500;
 
 export interface NextStopCardProps {
   nextStop: NextStop | null;
@@ -33,6 +35,15 @@ export function NextStopCard({
   onFinish,
   onEnd,
 }: NextStopCardProps) {
+  const lastTapAt = useRef(-DOUBLE_TAP_MS);
+
+  const handleTap = (action: () => void) => {
+    const now = performance.now();
+    if (now - lastTapAt.current < DOUBLE_TAP_MS) return;
+    lastTapAt.current = now;
+    action();
+  };
+
   return (
     <View
       testID="next-stop-card"
@@ -118,14 +129,14 @@ export function NextStopCard({
             label="I'm here"
             variant={isNearby ? "filled" : "tonal"}
             className={PILL_CLASS_NAME}
-            onPress={onArrive}
+            onPress={() => handleTap(onArrive)}
           />
           <PillButton
             testID="next-stop-skip"
             label="Skip"
             variant="tonal"
             className={PILL_CLASS_NAME}
-            onPress={onSkip}
+            onPress={() => handleTap(onSkip)}
           />
         </View>
       ) : (
@@ -133,7 +144,7 @@ export function NextStopCard({
           <PillButton
             testID="next-stop-done"
             label="Mark route as done"
-            onPress={onFinish}
+            onPress={() => handleTap(onFinish)}
           />
         )
       )}

@@ -261,7 +261,7 @@ describe("RouteScreen", () => {
       ).toBeOnTheScreen();
     });
 
-    it("drops a route deleted meanwhile from the feed", async () => {
+    it("drops a route deleted meanwhile from the feed and its progress", async () => {
       const queryClient = createTestQueryClient();
       queryClient.setQueryData(["routes", 300], route);
       queryClient.setQueryData(["feed"], {
@@ -283,11 +283,13 @@ describe("RouteScreen", () => {
         .mockRejectedValue(
           axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Gone" }),
         );
+      await saveRouteProgress(300, [401]);
       await renderWithProviders(<RouteScreen />, { queryClient });
 
       expect(
         await screen.findByText("This route isn't available"),
       ).toBeOnTheScreen();
+      await waitFor(() => expect(getRouteProgress(300)).resolves.toBeNull());
       await waitFor(() =>
         expect(
           queryClient
@@ -519,6 +521,7 @@ describe("RouteScreen", () => {
 
     it("opens the route options and goes back after deleting", async () => {
       jest.mocked(deleteRoute).mockResolvedValue(axiosResponse(undefined));
+      await saveRouteProgress(300, [401]);
       await renderScreen();
 
       await fireEvent.press(
@@ -532,6 +535,7 @@ describe("RouteScreen", () => {
       );
 
       await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+      await expect(getRouteProgress(300)).resolves.toBeNull();
     });
 
     it("closes the route options", async () => {
@@ -562,8 +566,17 @@ describe("RouteScreen", () => {
       );
     }
 
-    const press = (name: string | RegExp) =>
-      fireEvent.press(screen.getByRole("button", { name }));
+    let passedMs = 0;
+    beforeEach(() => {
+      jest
+        .spyOn(performance, "now")
+        .mockImplementation(() => Date.now() + passedMs);
+    });
+
+    const press = (name: string | RegExp) => {
+      passedMs += 1000;
+      return fireEvent.press(screen.getByRole("button", { name }));
+    };
 
     it("opens the first stop, then moves on with I'm here and Skip", async () => {
       await renderScreen({ route: longRoute });
@@ -591,12 +604,80 @@ describe("RouteScreen", () => {
       ).toBeOnTheScreen();
       await expect(getRouteProgress(300)).resolves.toEqual([401, 402]);
       expect(openStopInMaps).toHaveBeenCalledTimes(1);
+    });
+
+    it("moves on by one stop on a double tap", async () => {
+      await saveRouteProgress(300, []);
+      await renderScreen({ route: longRoute });
+      await screen.findByLabelText("Next: stop 1 of 3, Palace of Culture");
 
       await press("I'm here");
+      await screen.findByLabelText("Next: stop 2 of 3, Old Town");
+      await fireEvent.press(screen.getByRole("button", { name: "I'm here" }));
+
+      await expect(getRouteProgress(300)).resolves.toEqual([401]);
+    });
+
+    it("offers to finish the route after the last stop", async () => {
+      await saveRouteProgress(300, [401]);
+      await renderScreen();
+      await screen.findByLabelText("Next: stop 2 of 2, Old Town");
+
+      await press("I'm here");
+      expect(
+        await screen.findByLabelText("That was the last stop"),
+      ).toBeOnTheScreen();
+      await expect(getRouteProgress(300)).resolves.toEqual([401, 402]);
+      await press("Mark route as done");
+
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: "/route/[routeId]/done",
+        params: { routeId: "300" },
+      });
+    });
+
+    it.each<[string, Partial<RouteResponse>]>([
+      ["read-only", { canEdit: false }],
+      ["finished", { completion: makeCompletion() }],
+      ["one-stop", { stops: [stops[1]] }],
+    ])("ends after the last stop of a %s route", async (_label, changes) => {
+      await saveRouteProgress(300, [401]);
+      await renderScreen({ route: { ...route, ...changes } });
+      await screen.findByLabelText(/^Next: .*Old Town$/);
+
+      await press("Skip");
+
       await waitFor(() =>
         expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen(),
       );
       await expect(getRouteProgress(300)).resolves.toBeNull();
+    });
+
+    it("continues when a stop is added after the last one", async () => {
+      await saveRouteProgress(300, [401, 402]);
+      const { queryClient } = await renderScreen();
+      await screen.findByLabelText("That was the last stop");
+
+      await act(async () => {
+        queryClient.setQueryData(["routes", 300], longRoute);
+      });
+
+      expect(
+        await screen.findByLabelText("Next: stop 3 of 3, Barbican"),
+      ).toBeOnTheScreen();
+    });
+
+    it("starts again from the first stop after the last one", async () => {
+      await saveRouteProgress(300, [401, 402]);
+      await renderScreen();
+      await screen.findByLabelText("That was the last stop");
+
+      await chooseStopByStop();
+
+      expect(
+        await screen.findByLabelText("Next: stop 1 of 2, Palace of Culture"),
+      ).toBeOnTheScreen();
+      expect(openStopInMaps).toHaveBeenCalledWith(stops[0].place, "WALKING");
     });
 
     it("opens the current stop again without changing the progress", async () => {

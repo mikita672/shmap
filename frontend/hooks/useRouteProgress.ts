@@ -1,4 +1,9 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   getRouteProgress,
   removeRouteProgress,
@@ -14,27 +19,34 @@ function routeProgressQueryOptions(routeId: number) {
   });
 }
 
+function setRouteProgress(
+  queryClient: QueryClient,
+  routeId: number,
+  next: number[] | null,
+) {
+  const { queryKey } = routeProgressQueryOptions(routeId);
+  void queryClient.cancelQueries({ queryKey });
+  queryClient.setQueryData(queryKey, next);
+  void (next ? saveRouteProgress(routeId, next) : removeRouteProgress(routeId));
+}
+
+export function endRouteProgress(queryClient: QueryClient, routeId: number) {
+  setRouteProgress(queryClient, routeId, null);
+}
+
 export function useRouteProgress(routeId: number) {
   const queryClient = useQueryClient();
   const options = routeProgressQueryOptions(routeId);
-  const { queryKey } = options;
   const { data: passedStopIds = null } = useQuery(options);
-
-  function update(next: number[] | null) {
-    void queryClient.cancelQueries({ queryKey });
-    queryClient.setQueryData(queryKey, next);
-    void (next
-      ? saveRouteProgress(routeId, next)
-      : removeRouteProgress(routeId));
-  }
 
   return {
     passedStopIds,
-    start: () => update([]),
+    start: () => setRouteProgress(queryClient, routeId, []),
     passStop: (stopId: number) => {
-      const passed = queryClient.getQueryData(queryKey) ?? [];
-      if (!passed.includes(stopId)) update([...passed, stopId]);
+      const passed = queryClient.getQueryData(options.queryKey) ?? [];
+      if (passed.includes(stopId)) return;
+      setRouteProgress(queryClient, routeId, [...passed, stopId]);
     },
-    end: () => update(null),
+    end: () => endRouteProgress(queryClient, routeId),
   };
 }
