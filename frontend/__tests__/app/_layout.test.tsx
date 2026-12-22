@@ -344,7 +344,7 @@ describe("RootLayout toaster", () => {
     expect(toaster.mock.lastCall?.[0]).toEqual(
       expect.objectContaining({
         position: "top-center",
-        offset: 108,
+        offset: 112,
         positionerStyle: { bottom: 0 },
       }),
     );

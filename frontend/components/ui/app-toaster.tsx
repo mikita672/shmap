@@ -2,7 +2,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toaster } from "sonner-native";
 
 const SPACE_FOR_HEADER = 80;
-const MIN_TOP = 108;
+const MIN_TOP = 112;
 
 export function AppToaster() {
   const insets = useSafeAreaInsets();
