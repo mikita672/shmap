@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSharedValue } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ReadOnlyBar } from "@/components/chats/read-only-bar";
+import { NextStopCard } from "@/components/routes/next-stop-card";
 import { OpenInMapsPopup } from "@/components/routes/open-in-maps-popup";
 import {
   RouteActionsMenu,
@@ -28,11 +29,13 @@ import {
   useRetryPath,
   useSetTravelMode,
 } from "@/hooks/useRouteMutations";
+import { useRouteProgress } from "@/hooks/useRouteProgress";
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
 import { openRouteInMaps, openStopInMaps } from "@/lib/map-apps";
-import { AuthErrorCode } from "@/lib/types/api";
+import { getNextStop } from "@/lib/route-progress";
+import { AuthErrorCode, type RouteStopResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export default function RouteScreen() {
@@ -64,6 +67,10 @@ export default function RouteScreen() {
   );
   const { data: mapSupport } = useMapSupport();
   const routeApps = mapSupport?.routeApps ?? [];
+  const canOpenStop = mapSupport?.canOpenStop === true;
+  const { passedStopIds, start, passStop, end } = useRouteProgress(
+    Number(routeId),
+  );
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -76,7 +83,27 @@ export default function RouteScreen() {
 
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
-    const canOpenInMaps = route.stops.length > 0 && routeApps.length > 0;
+    const canOpenInMaps =
+      route.stops.length > 0 && (routeApps.length > 0 || canOpenStop);
+    const nextStop = passedStopIds && getNextStop(route.stops, passedStopIds);
+
+    const openStop = (stop: RouteStopResponse) =>
+      openStopInMaps(stop.place, route.travelMode);
+
+    const goStopByStop = async () => {
+      setIsMapsPopupOpen(false);
+      const isOpened = await openStop(nextStop?.stop ?? route.stops[0]);
+      if (isOpened && !nextStop) start();
+    };
+
+    const leaveStop = (stopId: number) => {
+      const isLast = !getNextStop(route.stops, [
+        ...(passedStopIds ?? []),
+        stopId,
+      ]);
+      if (isLast) end();
+      else passStop(stopId);
+    };
 
     return (
       <View testID="screen-route" className="flex-1 bg-background">
@@ -100,10 +127,20 @@ export default function RouteScreen() {
           animatedPosition={sheetPosition}
           selectedStopId={selectedStopId}
           onSelectStop={setSelectedStopId}
-          onNavigateToStop={
-            mapSupport?.canOpenStop
-              ? (stop) => void openStopInMaps(stop.place, route.travelMode)
-              : undefined
+          onNavigateToStop={canOpenStop ? openStop : undefined}
+          nextStopCard={
+            nextStop ? (
+              <NextStopCard
+                nextStop={nextStop}
+                stopCount={route.stops.length}
+                onNavigate={
+                  canOpenStop ? () => openStop(nextStop.stop) : undefined
+                }
+                onArrive={() => leaveStop(nextStop.stop.id)}
+                onSkip={() => leaveStop(nextStop.stop.id)}
+                onEnd={end}
+              />
+            ) : undefined
           }
           onRemoveStop={
             canEditPlan
@@ -200,11 +237,13 @@ export default function RouteScreen() {
         <OpenInMapsPopup
           route={route}
           apps={routeApps}
+          nextStop={nextStop}
           visible={isMapsPopupOpen && canOpenInMaps}
           onSelect={(app) => {
             setIsMapsPopupOpen(false);
             void openRouteInMaps(route, app);
           }}
+          onStopByStop={canOpenStop ? goStopByStop : undefined}
           onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>

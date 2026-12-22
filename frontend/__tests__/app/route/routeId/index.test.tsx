@@ -24,6 +24,11 @@ import {
   openStopInMaps,
   type MapApp,
 } from "@/lib/map-apps";
+import {
+  clearRouteProgress,
+  getRouteProgress,
+  saveRouteProgress,
+} from "@/lib/storage/route-progress";
 import type {
   ChatResponse,
   RouteResponse,
@@ -201,11 +206,15 @@ async function returnToApp() {
 }
 
 describe("RouteScreen", () => {
-  afterEach(() => focusManager.setFocused(undefined));
+  afterEach(async () => {
+    focusManager.setFocused(undefined);
+    await clearRouteProgress();
+  });
 
   beforeEach(() => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ routeId: "300" });
     jest.mocked(getPublicProfile).mockReturnValue(new Promise(() => {}));
+    jest.mocked(openStopInMaps).mockResolvedValue(true);
     jest.mocked(getMapSupport).mockResolvedValue({
       routeApps: ["google"],
       canOpenStop: true,
@@ -418,13 +427,13 @@ describe("RouteScreen", () => {
     });
 
     it("offers map apps only while one is installed", async () => {
-      await renderScreen({ routeApps: [] });
+      await renderScreen({ routeApps: [], canOpenStop: false });
       expect(
         screen.queryByRole("button", { name: /Open in maps/ }),
       ).not.toBeOnTheScreen();
 
       jest.mocked(getMapSupport).mockResolvedValue({
-        routeApps: ["google"],
+        routeApps: [],
         canOpenStop: true,
       });
       await returnToApp();
@@ -434,7 +443,7 @@ describe("RouteScreen", () => {
 
       jest.mocked(getMapSupport).mockResolvedValue({
         routeApps: [],
-        canOpenStop: true,
+        canOpenStop: false,
       });
       await returnToApp();
       await waitFor(() =>
@@ -534,6 +543,184 @@ describe("RouteScreen", () => {
       await fireEvent.press(screen.getByRole("button", { name: "Close" }));
 
       expect(screen.queryByRole("menuitem")).not.toBeOnTheScreen();
+    });
+  });
+
+  describe("stop by stop", () => {
+    const threeStops = [
+      ...stops,
+      makeRouteStop({ id: 403, place: makePlace({ name: "Barbican" }) }),
+    ];
+    const longRoute = { ...route, stops: threeStops };
+
+    async function chooseStopByStop(meta = "Works with any map app") {
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", { name: `Stop by stop, ${meta}` }),
+      );
+    }
+
+    const press = (name: string | RegExp) =>
+      fireEvent.press(screen.getByRole("button", { name }));
+
+    it("opens the first stop, then moves on with I'm here and Skip", async () => {
+      await renderScreen({ route: longRoute });
+      expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen();
+
+      await chooseStopByStop();
+
+      expect(openStopInMaps).toHaveBeenCalledWith(
+        threeStops[0].place,
+        "WALKING",
+      );
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+      expect(
+        await screen.findByLabelText("Next: stop 1 of 3, Palace of Culture"),
+      ).toBeOnTheScreen();
+      expect(openStopInMaps).toHaveBeenCalledTimes(1);
+
+      await press("I'm here");
+      expect(
+        await screen.findByLabelText("Next: stop 2 of 3, Old Town"),
+      ).toBeOnTheScreen();
+      await press("Skip");
+      expect(
+        await screen.findByLabelText("Next: stop 3 of 3, Barbican"),
+      ).toBeOnTheScreen();
+      await expect(getRouteProgress(300)).resolves.toEqual([401, 402]);
+      expect(openStopInMaps).toHaveBeenCalledTimes(1);
+
+      await press("I'm here");
+      await waitFor(() =>
+        expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen(),
+      );
+      await expect(getRouteProgress(300)).resolves.toBeNull();
+    });
+
+    it("opens the current stop again without changing the progress", async () => {
+      await saveRouteProgress(300, [401]);
+      await renderScreen({ route: longRoute });
+      await screen.findByLabelText("Next: stop 2 of 3, Old Town");
+
+      await press("Navigate");
+      await chooseStopByStop("Next: stop 2 of 3");
+
+      expect(jest.mocked(openStopInMaps).mock.calls).toEqual([
+        [threeStops[1].place, "WALKING"],
+        [threeStops[1].place, "WALKING"],
+      ]);
+      expect(
+        screen.getByLabelText("Next: stop 2 of 3, Old Town"),
+      ).toBeOnTheScreen();
+      await expect(getRouteProgress(300)).resolves.toEqual([401]);
+    });
+
+    it("ends with the close button", async () => {
+      await saveRouteProgress(300, [401]);
+      await renderScreen();
+      await screen.findByTestId("next-stop-card");
+
+      await press("End stop by stop");
+
+      await waitFor(() =>
+        expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen(),
+      );
+      await expect(getRouteProgress(300)).resolves.toBeNull();
+    });
+
+    it("doesn't start when no map app opens", async () => {
+      jest.mocked(openStopInMaps).mockResolvedValue(false);
+      await renderScreen();
+
+      await chooseStopByStop();
+      await waitFor(() => expect(openStopInMaps).toHaveBeenCalled());
+
+      expect(screen.queryByTestId("next-stop-card")).not.toBeOnTheScreen();
+      await expect(getRouteProgress(300)).resolves.toBeNull();
+    });
+
+    it("follows changes other people make to the route", async () => {
+      await saveRouteProgress(300, [401]);
+      const { queryClient } = await renderScreen({ route: longRoute });
+      await screen.findByLabelText("Next: stop 2 of 3, Old Town");
+      const showStops = (next: RouteStopResponse[]) =>
+        act(async () => {
+          queryClient.setQueryData(["routes", 300], {
+            ...longRoute,
+            stops: next,
+          });
+        });
+      const [first, second, third] = threeStops;
+      const added = makeRouteStop({
+        id: 404,
+        place: makePlace({ name: "Citadel" }),
+      });
+
+      await showStops([third, first, second]);
+      expect(
+        await screen.findByLabelText("Next: stop 1 of 3, Barbican"),
+      ).toBeOnTheScreen();
+      await showStops([first, second]);
+      expect(
+        await screen.findByLabelText("Next: stop 2 of 2, Old Town"),
+      ).toBeOnTheScreen();
+      await showStops([added, first, second]);
+      expect(
+        await screen.findByLabelText("Next: stop 1 of 3, Citadel"),
+      ).toBeOnTheScreen();
+    });
+
+    it("works on a finished route that can't be edited, without Google Maps", async () => {
+      await renderScreen({
+        route: { ...route, canEdit: false, completion: makeCompletion() },
+        routeApps: [],
+      });
+
+      await chooseStopByStop();
+
+      expect(
+        await screen.findByLabelText("Next: stop 1 of 2, Palace of Culture"),
+      ).toBeOnTheScreen();
+    });
+
+    it("is the only way to open a route with more than 10 stops", async () => {
+      const twelveStops = Array.from({ length: 12 }, (_, index) =>
+        makeRouteStop({
+          id: 500 + index,
+          place: makePlace({ name: `Place ${index + 1}` }),
+        }),
+      );
+      await saveRouteProgress(
+        300,
+        twelveStops.slice(0, 10).map(({ id }) => id),
+      );
+      await renderScreen({ route: { ...route, stops: twelveStops } });
+      await screen.findByLabelText("Next: stop 11 of 12, Place 11");
+
+      await press(/Open in maps/);
+
+      expect(
+        screen.getByRole("button", { name: "Google Maps, Up to 10 stops" }),
+      ).toBeDisabled();
+      expect(
+        screen.getByRole("button", {
+          name: "Stop by stop, Next: stop 11 of 12",
+        }),
+      ).toBeEnabled();
+    });
+
+    it("keeps the card without Navigate when no app can open a stop", async () => {
+      await saveRouteProgress(300, []);
+      await renderScreen({ canOpenStop: false });
+      await screen.findByTestId("next-stop-card");
+
+      expect(
+        screen.queryByRole("button", { name: "Navigate" }),
+      ).not.toBeOnTheScreen();
+      await press(/Open in maps/);
+      expect(screen.queryByTestId("map-app-stops")).not.toBeOnTheScreen();
     });
   });
 

@@ -27,6 +27,10 @@ export function formatStopCount(count: number) {
   return count === 1 ? "1 stop" : `${count} stops`;
 }
 
+export function formatStopPosition(number: number, stopCount: number) {
+  return `stop ${number} of ${stopCount}`;
+}
+
 export function formatDistance(meters: number) {
   const roundedMeters = Math.round(meters / 10) * 10;
   if (roundedMeters < 1000) return `${roundedMeters} m`;

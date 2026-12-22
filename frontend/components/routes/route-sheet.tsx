@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BottomSheet, {
@@ -47,6 +47,7 @@ export interface RouteSheetProps {
   onOpenSuggestions?: () => void;
   suggestionCount?: number;
   suggestionsView?: ReactNode;
+  nextStopCard?: ReactNode;
   notice?: ReactNode;
 }
 
@@ -66,6 +67,7 @@ export function RouteSheet({
   onOpenSuggestions,
   suggestionCount,
   suggestionsView,
+  nextStopCard,
   notice,
 }: RouteSheetProps) {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -77,6 +79,11 @@ export function RouteSheet({
     (stop) => stop.id === selectedStopId,
   );
   const selectedStop = route.stops[selectedIndex];
+  const hasNextStopCard = Boolean(nextStopCard);
+
+  useEffect(() => {
+    if (hasNextStopCard) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [hasNextStopCard, scrollRef]);
 
   return (
     <BottomSheet
@@ -128,6 +135,7 @@ export function RouteSheet({
           />
         ) : (
           <>
+            {nextStopCard}
             {route.completion && (
               <DoneCard
                 testID="route-done-card"
@@ -189,7 +197,6 @@ export function RouteSheet({
             {route.stops.length > 0 && onOpenInMaps && (
               <OpenInMapsButton
                 testID="route-open-in-maps"
-                stopCount={route.stops.length}
                 onPress={onOpenInMaps}
               />
             )}

@@ -121,7 +121,7 @@ describe("openStopInMaps on Android", () => {
   it("lets the system offer every app that shows places", async () => {
     mockMapApps = makeMapAppsModule();
 
-    await openStopInMaps(place, "WALKING");
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(true);
 
     expect(openURL.mock.calls).toEqual([
       ["geo:0,0?q=52.1,21.1(Bar%20%2B%20Grill)"],
@@ -133,7 +133,7 @@ describe("openStopInMaps on Android", () => {
   it("tells when no app could be opened", async () => {
     openURL.mockRejectedValue(new Error("no activity"));
 
-    await expect(openStopInMaps(place, "WALKING")).resolves.toBeUndefined();
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(false);
 
     expect(toast.error).toHaveBeenCalledWith("Couldn't open a map app");
   });
@@ -167,7 +167,7 @@ describe("openStopInMaps on iPhone", () => {
     mockIphone("26.0", { hasNavigationApp: true });
     openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
 
-    await openStopInMaps(place, "WALKING");
+    await expect(openStopInMaps(place, "WALKING")).resolves.toBe(true);
 
     expect(openURL.mock.calls).toEqual([[navigationUrl], [appleMapsUrl]]);
     expect(toast.error).not.toHaveBeenCalled();

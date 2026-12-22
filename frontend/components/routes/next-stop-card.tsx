@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PillButton } from "@/components/ui/pill-button";
 import { Text } from "@/components/ui/text";
 import { MaterialIcons } from "@/lib/icons";
+import { formatStopPosition } from "@/lib/route-format";
 import type { NextStop } from "@/lib/route-progress";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +65,7 @@ export function NextStopCard({
                   </View>
                 ) : (
                   <Text className="text-[13px] leading-4 text-secondary">
-                    {`Next: stop ${nextStop.number} of ${stopCount}`}
+                    Next: {formatStopPosition(nextStop.number, stopCount)}
                   </Text>
                 )}
                 <Text
@@ -147,7 +148,7 @@ function getLabel(
 ) {
   if (!nextStop) return LAST_TEXT;
 
-  const position = `stop ${nextStop.number} of ${stopCount}`;
+  const position = formatStopPosition(nextStop.number, stopCount);
   const status = isNearby ? `${NEARBY_TEXT}, ${position}` : `Next: ${position}`;
   return `${status}, ${nextStop.stop.place.name}`;
 }

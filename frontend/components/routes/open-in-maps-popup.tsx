@@ -9,7 +9,8 @@ import {
   MAP_APP_NAMES,
   type MapApp,
 } from "@/lib/map-apps";
-import { formatStopCount } from "@/lib/route-format";
+import { formatStopCount, formatStopPosition } from "@/lib/route-format";
+import type { NextStop } from "@/lib/route-progress";
 import type { RouteResponse } from "@/lib/types/api";
 
 const APP_ICONS: Record<MapApp, MaterialIconName> = {
@@ -20,16 +21,20 @@ const APP_ICONS: Record<MapApp, MaterialIconName> = {
 export interface OpenInMapsPopupProps {
   route: RouteResponse;
   apps: MapApp[];
+  nextStop: NextStop | null;
   visible: boolean;
   onSelect: (app: MapApp) => void;
+  onStopByStop?: () => void;
   onClose: () => void;
 }
 
 export function OpenInMapsPopup({
   route,
   apps,
+  nextStop,
   visible,
   onSelect,
+  onStopByStop,
   onClose,
 }: OpenInMapsPopupProps) {
   return (
@@ -70,6 +75,19 @@ export function OpenInMapsPopup({
             />
           );
         })}
+        {onStopByStop && (
+          <MapAppRow
+            testID="map-app-stops"
+            icon="format-list-numbered"
+            name="Stop by stop"
+            meta={
+              nextStop
+                ? `Next: ${formatStopPosition(nextStop.number, route.stops.length)}`
+                : "Works with any map app"
+            }
+            onPress={onStopByStop}
+          />
+        )}
       </View>
 
       <Button

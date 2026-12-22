@@ -252,6 +252,27 @@ describe("RouteSheet", () => {
     expect(screen.queryByLabelText("Drag to reorder")).not.toBeOnTheScreen();
   });
 
+  it("shows the next stop above the finished card, only in the route view", async () => {
+    const route = makeRoute({ stops, completion: makeCompletion() });
+    const nextStopCard = <Text testID="next">Next stop</Text>;
+    const { rerender } = await renderSheet(route, { nextStopCard });
+
+    const cards = screen.getAllByTestId(/^(next|route-done-card)$/);
+    expect(cards.map(({ props }) => props.testID)).toEqual([
+      "next",
+      "route-done-card",
+    ]);
+
+    await rerender(
+      <Harness
+        route={route}
+        nextStopCard={nextStopCard}
+        selectedStopId={401}
+      />,
+    );
+    expect(screen.queryByTestId("next")).not.toBeOnTheScreen();
+  });
+
   it("shows the finished card, editable by editors", async () => {
     const onEditCompletion = jest.fn();
     await renderSheet(

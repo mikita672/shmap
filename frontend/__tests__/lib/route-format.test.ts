@@ -13,6 +13,7 @@ import {
   formatRouteUpdated,
   formatRoutesSummary,
   formatStopCount,
+  formatStopPosition,
   formatStopSubtitle,
   formatTotalDistance,
   formatVisibility,
@@ -60,6 +61,12 @@ const ewa = makeUser({
   firstName: "Ewa",
   lastName: "Lis",
   username: "ewa",
+});
+
+describe("formatStopPosition", () => {
+  it("tells which stop it is and how many there are", () => {
+    expect(formatStopPosition(3, 6)).toBe("stop 3 of 6");
+  });
 });
 
 describe("constants", () => {

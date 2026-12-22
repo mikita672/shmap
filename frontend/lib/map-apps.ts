@@ -90,9 +90,10 @@ export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
 
 export async function openStopInMaps(place: ChatPlace, travelMode: TravelMode) {
   for (const url of await getStopUrls(place, travelMode)) {
-    if (await openUrl(url)) return;
+    if (await openUrl(url)) return true;
   }
   toast.error("Couldn't open a map app");
+  return false;
 }
 
 async function getStopUrls(place: ChatPlace, travelMode: TravelMode) {
