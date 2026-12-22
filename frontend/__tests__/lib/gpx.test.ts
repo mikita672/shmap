@@ -1,4 +1,8 @@
-import { buildGpx } from "@/lib/gpx";
+import { startActivityAsync } from "expo-intent-launcher";
+import { toast } from "sonner-native";
+
+import { buildGpx, getGpxFileName } from "@/lib/gpx";
+import { saveGpx } from "@/lib/save-gpx";
 import type { ChatPlace } from "@/lib/types/api";
 import {
   FIXED_DATE,
@@ -9,6 +13,28 @@ import {
   makeRouteStop,
   makeUser,
 } from "@/test/fixtures";
+
+// Native modules: the system save screen, and files at the address it returns.
+jest.mock("expo-intent-launcher", () => ({
+  ResultCode: { Success: -1, Canceled: 0 },
+  startActivityAsync: jest.fn(),
+}));
+const mockWrite = jest.fn();
+const mockDelete = jest.fn();
+jest.mock("expo-file-system", () => ({
+  File: class {
+    uri: string;
+    constructor(uri: string) {
+      this.uri = uri;
+    }
+    write(text: string) {
+      mockWrite(this.uri, text);
+    }
+    delete() {
+      mockDelete(this.uri);
+    }
+  },
+}));
 
 function stop(place: Partial<ChatPlace> = {}) {
   return makeRouteStop({ place: makePlace(place) });
@@ -166,5 +192,119 @@ describe("buildGpx", () => {
 
     expect(gpx).not.toMatch(/anna|Nowak/i);
     expect(gpx).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+});
+
+describe("getGpxFileName", () => {
+  it("uses the local date and time", () => {
+    expect(getGpxFileName(new Date(2026, 11, 22, 22, 45, 30))).toBe(
+      "shmap_export_2026-12-22_22-45-30.gpx",
+    );
+  });
+
+  it("pads every part to two digits", () => {
+    expect(getGpxFileName(new Date(2027, 0, 5, 7, 3, 9))).toBe(
+      "shmap_export_2027-01-05_07-03-09.gpx",
+    );
+  });
+});
+
+describe("saveGpx on Android", () => {
+  const URI = "content://com.android.externalstorage.documents/document/1";
+  const route = makeRoute({
+    name: "Łódź walk",
+    path: makeReadyPath(),
+    stops: [stop()],
+  });
+
+  beforeEach(() => {
+    jest
+      .mocked(startActivityAsync)
+      .mockResolvedValue({ resultCode: -1, data: URI });
+  });
+
+  it("writes the route to the file the user chose", async () => {
+    await saveGpx(route);
+
+    expect(startActivityAsync).toHaveBeenCalledWith(
+      "android.intent.action.CREATE_DOCUMENT",
+      {
+        category: "android.intent.category.OPENABLE",
+        type: "application/gpx+xml",
+        extra: {
+          "android.intent.extra.TITLE": expect.stringMatching(
+            /^shmap_export_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.gpx$/,
+          ),
+        },
+      },
+    );
+    expect(mockWrite).toHaveBeenCalledTimes(1);
+    expect(mockWrite).toHaveBeenCalledWith(URI, buildGpx(route));
+    expect(toast.success).toHaveBeenCalledWith("GPX file saved");
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the user cancels", async () => {
+    jest.mocked(startActivityAsync).mockResolvedValue({ resultCode: 0 });
+
+    await saveGpx(route);
+
+    expect(mockWrite).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("deletes the empty file when writing fails", async () => {
+    mockWrite.mockImplementation(() => {
+      throw new Error("no space left");
+    });
+
+    await saveGpx(route);
+
+    expect(mockDelete).toHaveBeenCalledWith(URI);
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("still reports the failure when the empty file can't be deleted", async () => {
+    mockWrite.mockImplementation(() => {
+      throw new Error("no space left");
+    });
+    mockDelete.mockImplementation(() => {
+      throw new Error("not allowed");
+    });
+
+    await saveGpx(route);
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+  });
+
+  it("reports when the save screen doesn't open, and works the next time", async () => {
+    jest
+      .mocked(startActivityAsync)
+      .mockRejectedValueOnce(new Error("no activity found"));
+
+    await saveGpx(route);
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save the GPX file");
+
+    await saveGpx(route);
+    expect(mockWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a second tap while the save screen is open", async () => {
+    let answer!: (result: { resultCode: number; data: string }) => void;
+    jest.mocked(startActivityAsync).mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+
+    const first = saveGpx(route);
+    await saveGpx(route);
+    expect(startActivityAsync).toHaveBeenCalledTimes(1);
+
+    answer({ resultCode: -1, data: URI });
+    await first;
+    expect(mockWrite).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,5 @@
 import { cleanLine } from "@/lib/clean-text";
+import { toLocalDateString } from "@/lib/local-date";
 import { decodePath } from "@/lib/polyline";
 import type { RouteResponse, RouteStopResponse } from "@/lib/types/api";
 
@@ -20,6 +21,13 @@ const XML_ENTITIES: Record<string, string> = {
   '"': "&quot;",
   "'": "&apos;",
 };
+
+export function getGpxFileName(date: Date) {
+  const time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+  return `shmap_export_${toLocalDateString(date)}_${time}.gpx`;
+}
 
 export function buildGpx({ name, stops, path }: RouteResponse) {
   const hasPath = path.status === "READY";
