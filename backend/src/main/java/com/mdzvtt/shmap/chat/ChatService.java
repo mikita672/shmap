@@ -16,6 +16,7 @@ import com.mdzvtt.shmap.friend.FriendshipRepository;
 import com.mdzvtt.shmap.place.PlaceSnapshot;
 import com.mdzvtt.shmap.place.dto.PlaceResponse;
 import com.mdzvtt.shmap.route.Route;
+import com.mdzvtt.shmap.route.RouteRepository;
 import com.mdzvtt.shmap.storage.StorageService;
 import com.mdzvtt.shmap.user.User;
 import com.mdzvtt.shmap.user.UserRepository;
@@ -46,6 +47,7 @@ public class ChatService {
     private final UserRepository userRepository;
     private final FriendshipRepository friendshipRepository;
     private final UserBlockRepository userBlockRepository;
+    private final RouteRepository routeRepository;
     private final StorageService storageService;
     private final ChatAccess chatAccess;
     private final ApplicationEventPublisher eventPublisher;
@@ -129,6 +131,8 @@ public class ChatService {
         chatMemberRepository.deleteByChatIdAndUserId(chatId, userId);
 
         if (!chatMemberRepository.existsByChatId(chatId)) {
+            routeRepository.lockByChatId(chatId);
+            routeRepository.deletePlannedByChatId(chatId);
             chatRepository.delete(chat);
         } else {
             eventPublisher.publishEvent(new ChatChanged(chatId, chatMemberRepository.findUserIdsByChatId(chatId)));
