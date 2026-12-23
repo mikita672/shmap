@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: Open in maps lists the installed map app, opens the route in it, and back returns to the route
+name: Open in maps lists the installed map app, opens the route in it, and saves the route as a GPX file
 tags:
   - routes
 onFlowStart:
@@ -32,6 +32,9 @@ onFlowStart:
 - assertVisible: Whole route · 2 stops
 - assertVisible:
     id: map-app-stops
+- assertVisible:
+    id: map-app-gpx
+- assertVisible: Stops and path · 2 stops
 - assertNotVisible:
     id: map-app-apple
 - tapOn:
@@ -57,3 +60,27 @@ onFlowStart:
 - runFlow: ../../subflows/back-from-map-app.yaml
 - assertNotVisible:
     id: open-in-maps-popup
+- tapOn:
+    id: route-open-in-maps
+- extendedWaitUntil:
+    visible:
+      id: map-app-gpx
+    timeout: 10000
+- tapOn:
+    id: map-app-gpx
+- extendedWaitUntil:
+    visible: shmap_export_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.gpx
+    timeout: 10000
+- assertNotVisible:
+    id: screen-route
+- tapOn:
+    id: android:id/button1
+- extendedWaitUntil:
+    visible: GPX file saved
+    timeout: 10000
+- assertVisible:
+    id: screen-route
+- extendedWaitUntil:
+    notVisible:
+      id: open-in-maps-popup
+    timeout: 10000
