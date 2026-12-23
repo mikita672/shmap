@@ -243,7 +243,7 @@ public class RouteService {
         if (route == null) {
             throw new RouteNotFoundException();
         }
-        if (!route.getChat().getId().equals(chatId)) {
+        if (route.getChat() == null || !route.getChat().getId().equals(chatId)) {
             throw new ClientIdReusedException();
         }
         return route;
@@ -261,9 +261,10 @@ public class RouteService {
     }
 
     public void announceChanged(Route route) {
-        Long chatId = route.getChat().getId();
-        eventPublisher.publishEvent(
-                new RouteChanged(chatId, route.getId(), chatMemberRepository.findUserIdsByChatId(chatId)));
+        Chat chat = route.getChat();
+        Long chatId = chat == null ? null : chat.getId();
+        Set<Integer> recipientIds = chat == null ? Set.of() : chatMemberRepository.findUserIdsByChatId(chatId);
+        eventPublisher.publishEvent(new RouteChanged(chatId, route.getId(), recipientIds));
     }
 
     private void announceDirectChat(Chat chat) {
