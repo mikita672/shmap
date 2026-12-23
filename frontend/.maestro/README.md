@@ -21,6 +21,8 @@ Maestro flows that drive the Android debug build on an emulator, against a separ
 
 Every flow starts with `clearState`, so after a run the dev session on the emulator is signed out.
 
+`routes/route-open-in-maps.yaml` saves a real file through Android's save screen, so each run leaves one `shmap_export_*.gpx` in the emulator's Downloads.
+
 A run passed if Maestro exits 0, or for a folder, if its summary shows `N/N Flows Passed`. Screenshots and logs of a failed flow are in `~/.maestro/tests/<date>/`.
 
 ## The e2e stack

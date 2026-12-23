@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { AppState, Platform, type AppStateStatus } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GeolocationPosition } from "@maplibre/maplibre-react-native";
 import { focusManager } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -26,6 +27,7 @@ import {
   openStopInMaps,
   type MapApp,
 } from "@/lib/map-apps";
+import { saveGpx } from "@/lib/save-gpx";
 import {
   clearRouteProgress,
   getRouteProgress,
@@ -45,6 +47,7 @@ import {
   makeFeedRoute,
   makePlace,
   makeProfile,
+  makeReadyPath,
   makeRoute,
   makeRouteStop,
   makeUser,
@@ -65,6 +68,7 @@ jest.mock("@/lib/api/routes");
 jest.mock("@/lib/api/chats");
 jest.mock("@/lib/api/users");
 jest.mock("@/lib/api/profiles");
+jest.mock("@/lib/save-gpx");
 jest.mock("@/lib/map-apps", () => ({
   ...jest.requireActual("@/lib/map-apps"),
   getMapSupport: jest.fn(),
@@ -434,32 +438,86 @@ describe("RouteScreen", () => {
       ).not.toBeOnTheScreen();
     });
 
-    it("offers map apps only while one is installed", async () => {
+    it("always shows the button, and only the rows depend on the apps", async () => {
       await renderScreen({ routeApps: [], canOpenStop: false });
-      expect(
-        screen.queryByRole("button", { name: /Open in maps/ }),
-      ).not.toBeOnTheScreen();
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      expect(screen.getByTestId("map-app-gpx")).toBeOnTheScreen();
+      expect(screen.queryByTestId("map-app-google")).not.toBeOnTheScreen();
+      expect(screen.queryByTestId("map-app-stops")).not.toBeOnTheScreen();
 
       jest.mocked(getMapSupport).mockResolvedValue({
-        routeApps: [],
+        routeApps: ["google"],
         canOpenStop: true,
       });
       await returnToApp();
-      expect(
-        await screen.findByRole("button", { name: /Open in maps/ }),
-      ).toBeOnTheScreen();
-
-      jest.mocked(getMapSupport).mockResolvedValue({
-        routeApps: [],
-        canOpenStop: false,
-      });
-      await returnToApp();
-      await waitFor(() =>
-        expect(
-          screen.queryByRole("button", { name: /Open in maps/ }),
-        ).not.toBeOnTheScreen(),
-      );
+      expect(await screen.findByTestId("map-app-google")).toBeOnTheScreen();
+      expect(screen.getByTestId("map-app-stops")).toBeOnTheScreen();
+      expect(screen.getByTestId("map-app-gpx")).toBeOnTheScreen();
     });
+
+    it("offers no maps for a route without stops", async () => {
+      await renderScreen({ route: { ...route, stops: [] } });
+
+      expect(
+        screen.queryByRole("button", { name: /Open in maps/ }),
+      ).not.toBeOnTheScreen();
+    });
+
+    it("exports the route and closes the popup only after the save", async () => {
+      let finishSave = () => {};
+      jest.mocked(saveGpx).mockReturnValue(
+        new Promise((resolve) => {
+          finishSave = resolve;
+        }),
+      );
+      const readyRoute = { ...route, path: makeReadyPath() };
+      await renderScreen({ route: readyRoute });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      await fireEvent.press(
+        screen.getByRole("button", {
+          name: "Export GPX, Stops and path · 2 stops",
+        }),
+      );
+
+      expect(saveGpx).toHaveBeenCalledWith(readyRoute);
+      expect(screen.getByTestId("open-in-maps-popup")).toBeOnTheScreen();
+
+      await act(async () => finishSave());
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+    });
+
+    it.each(["NONE", "PENDING", "NO_ROUTE", "UNAVAILABLE"] as const)(
+      "exports only the stops while the path is %s",
+      async (status) => {
+        await renderScreen({
+          route: {
+            ...route,
+            canEdit: false,
+            completion: makeCompletion(),
+            stops: [stops[0]],
+            path: makeEmptyPath(status),
+          },
+          routeApps: [],
+          canOpenStop: false,
+        });
+
+        await fireEvent.press(
+          screen.getByRole("button", { name: /Open in maps/ }),
+        );
+
+        expect(
+          screen.getByRole("button", {
+            name: "Export GPX, Stops only · 1 stop",
+          }),
+        ).toBeEnabled();
+      },
+    );
 
     it("selects a stop from the list and removes it", async () => {
       jest.mocked(removeRouteStop).mockReturnValue(new Promise(() => {}));
@@ -567,9 +625,11 @@ describe("RouteScreen", () => {
       await fireEvent.press(
         screen.getByRole("button", { name: /Open in maps/ }),
       );
-      await fireEvent.press(
-        screen.getByRole("button", { name: `Stop by stop, ${meta}` }),
-      );
+      const row = await screen.findByRole("button", {
+        name: `Stop by stop, ${meta}`,
+        disabled: false,
+      });
+      await fireEvent.press(row);
     }
 
     let passedMs = 0;
@@ -844,6 +904,40 @@ describe("RouteScreen", () => {
       await expect(getRouteProgress(300)).resolves.toBeNull();
     });
 
+    it("waits for the saved progress before it can start", async () => {
+      await saveRouteProgress(300, [401]);
+      let finishRead!: (value: string) => void;
+      jest.mocked(AsyncStorage.getItem).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishRead = resolve;
+        }),
+      );
+      await renderScreen({ route: longRoute });
+      expect(AsyncStorage.getItem).toHaveBeenCalledWith(
+        "@shmap:route-progress/300",
+      );
+
+      await press(/Open in maps/);
+      expect(
+        screen.getByRole("button", { name: /^Stop by stop/ }),
+      ).toBeDisabled();
+      await press(/^Stop by stop/);
+      expect(openStopInMaps).not.toHaveBeenCalled();
+
+      await act(async () => finishRead("[401]"));
+      const row = await screen.findByRole("button", {
+        name: "Stop by stop, Next: stop 2 of 3",
+        disabled: false,
+      });
+      await fireEvent.press(row);
+
+      expect(openStopInMaps).toHaveBeenCalledWith(
+        threeStops[1].place,
+        "WALKING",
+      );
+      await expect(getRouteProgress(300)).resolves.toEqual([401]);
+    });
+
     it("doesn't start when no map app opens", async () => {
       jest.mocked(openStopInMaps).mockResolvedValue(false);
       await renderScreen();
@@ -899,7 +993,7 @@ describe("RouteScreen", () => {
       ).toBeOnTheScreen();
     });
 
-    it("is the only way to open a route with more than 10 stops", async () => {
+    it("opens a route with more than 10 stops, which can also be exported", async () => {
       const twelveStops = Array.from({ length: 12 }, (_, index) =>
         makeRouteStop({
           id: 500 + index,
@@ -921,6 +1015,11 @@ describe("RouteScreen", () => {
       expect(
         screen.getByRole("button", {
           name: "Stop by stop, Next: stop 11 of 12",
+        }),
+      ).toBeEnabled();
+      expect(
+        screen.getByRole("button", {
+          name: "Export GPX, Stops only · 12 stops",
         }),
       ).toBeEnabled();
     });

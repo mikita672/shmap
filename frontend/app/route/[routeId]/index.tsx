@@ -37,6 +37,7 @@ import { getChatTitle } from "@/lib/chat-preview";
 import { openRouteInMaps, openStopInMaps } from "@/lib/map-apps";
 import { MIN_STOPS_TO_FINISH } from "@/lib/route-format";
 import { getNextStop } from "@/lib/route-progress";
+import { saveGpx } from "@/lib/save-gpx";
 import { AuthErrorCode, type RouteStopResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
@@ -70,9 +71,13 @@ export default function RouteScreen() {
   const { data: mapSupport } = useMapSupport();
   const routeApps = mapSupport?.routeApps ?? [];
   const canOpenStop = mapSupport?.canOpenStop === true;
-  const { passedStopIds, start, passStop, end } = useRouteProgress(
-    Number(routeId),
-  );
+  const {
+    passedStopIds,
+    isPending: isProgressPending,
+    start,
+    passStop,
+    end,
+  } = useRouteProgress(Number(routeId));
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
@@ -93,8 +98,7 @@ export default function RouteScreen() {
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
     const canFinish = canEditPlan && route.stops.length >= MIN_STOPS_TO_FINISH;
-    const canOpenInMaps =
-      route.stops.length > 0 && (routeApps.length > 0 || canOpenStop);
+    const canOpenInMaps = route.stops.length > 0;
     const isAfterLastStop = passedStopIds !== null && !nextStop;
 
     const openStop = (stop: RouteStopResponse) =>
@@ -104,6 +108,11 @@ export default function RouteScreen() {
       setIsMapsPopupOpen(false);
       const isOpened = await openStop(nextStop?.stop ?? route.stops[0]);
       if (isOpened && !nextStop) start();
+    };
+
+    const exportGpx = async () => {
+      await saveGpx(route);
+      setIsMapsPopupOpen(false);
     };
 
     const leaveStop = () => {
@@ -261,6 +270,8 @@ export default function RouteScreen() {
             void openRouteInMaps(route, app);
           }}
           onStopByStop={canOpenStop ? goStopByStop : undefined}
+          stopByStopDisabled={isProgressPending}
+          onExport={() => void exportGpx()}
           onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>

@@ -53,6 +53,7 @@ services:
 
   backend:
     build: ../../../backend
+    mem_limit: 1200m
     network_mode: host
     depends_on:
       postgres:

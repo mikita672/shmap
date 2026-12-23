@@ -37,10 +37,11 @@ export function endRouteProgress(queryClient: QueryClient, routeId: number) {
 export function useRouteProgress(routeId: number) {
   const queryClient = useQueryClient();
   const options = routeProgressQueryOptions(routeId);
-  const { data: passedStopIds = null } = useQuery(options);
+  const { data: passedStopIds = null, isPending } = useQuery(options);
 
   return {
     passedStopIds,
+    isPending,
     start: () => setRouteProgress(queryClient, routeId, []),
     passStop: (stopId: number) => {
       const passed = queryClient.getQueryData(options.queryKey) ?? [];

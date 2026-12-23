@@ -22,6 +22,7 @@ import {
   REFRESH_TOKEN_KEY,
 } from "@/lib/api/client";
 import { logoutUser } from "@/lib/api/auth";
+import { deleteSharedGpx } from "@/lib/save-gpx";
 import { clearRouteProgress } from "@/lib/storage/route-progress";
 import type { AuthenticationResponse } from "@/lib/types/api";
 
@@ -92,6 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
     await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
     await clearRouteProgress();
+    deleteSharedGpx();
     queryClient.clear();
     Notifications.clearLastNotificationResponse();
     Notifications.dismissAllNotificationsAsync().catch(console.warn);
