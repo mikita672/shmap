@@ -4,11 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
 import { Text } from "@/components/ui/text";
 import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
-import {
-  getUnavailableReason,
-  MAP_APP_NAMES,
-  type MapApp,
-} from "@/lib/map-apps";
+import { getUnavailableReason, MAP_APPS, type MapApp } from "@/lib/map-apps";
 import { formatStopCount, formatStopPosition } from "@/lib/route-format";
 import type { NextStop } from "@/lib/route-progress";
 import type { RouteResponse } from "@/lib/types/api";
@@ -73,7 +69,7 @@ export function OpenInMapsPopup({
               key={app}
               testID={`map-app-${app}`}
               icon={APP_ICONS[app]}
-              name={MAP_APP_NAMES[app]}
+              name={MAP_APPS[app].name}
               meta={unavailableReason ?? `Whole route · ${stopCount}`}
               disabled={unavailableReason !== null}
               onPress={() => onSelect(app)}

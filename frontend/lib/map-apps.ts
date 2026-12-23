@@ -10,10 +10,13 @@ import {
   getStopGeoUrl,
   getStopNavigationUrl,
 } from "@/lib/map-link";
-import { MAX_ROUTE_STOPS } from "@/lib/route-format";
-import type { ChatPlace, RouteResponse, TravelMode } from "@/lib/types/api";
+import type {
+  ChatPlace,
+  RouteResponse,
+  RouteStopResponse,
+  TravelMode,
+} from "@/lib/types/api";
 
-const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
 const GOOGLE_MAPS_SCHEME = "comgooglemaps://";
 const APPLE_MAPS_SCHEME = "maps://";
 const GEO_SCHEME = "geo:0,0";
@@ -26,14 +29,28 @@ export type MapSupport = {
   canOpenStop: boolean;
 };
 
-export const MAP_APP_NAMES: Record<MapApp, string> = {
-  google: "Google Maps",
-  apple: "Apple Maps",
+type MapAppSettings = {
+  name: string;
+  maxStops: number;
+  getUrl: (stops: RouteStopResponse[], travelMode: TravelMode) => string | null;
+  android?: { packageName: string; url: string };
 };
 
-const DIRECTIONS_URLS = {
-  google: getGoogleMapsDirectionsUrl,
-  apple: getAppleMapsDirectionsUrl,
+export const MAP_APPS: Record<MapApp, MapAppSettings> = {
+  google: {
+    name: "Google Maps",
+    maxStops: 10,
+    getUrl: getGoogleMapsDirectionsUrl,
+    android: {
+      packageName: "com.google.android.apps.maps",
+      url: GOOGLE_MAPS_DIRECTIONS_URL,
+    },
+  },
+  apple: {
+    name: "Apple Maps",
+    maxStops: 10,
+    getUrl: getAppleMapsDirectionsUrl,
+  },
 };
 
 export async function getMapSupport(): Promise<MapSupport> {
@@ -45,11 +62,7 @@ export async function getMapSupport(): Promise<MapSupport> {
 }
 
 async function getRouteApps(): Promise<MapApp[]> {
-  if (Platform.OS === "android") {
-    return MapApps?.canOpen(GOOGLE_MAPS_DIRECTIONS_URL, GOOGLE_MAPS_PACKAGE)
-      ? ["google"]
-      : [];
-  }
+  if (Platform.OS === "android") return getInstalledAndroidApps();
 
   const [hasGoogleMaps, hasAppleMaps] = await Promise.all([
     canOpenScheme(GOOGLE_MAPS_SCHEME),
@@ -61,11 +74,19 @@ async function getRouteApps(): Promise<MapApp[]> {
   return apps;
 }
 
+function getInstalledAndroidApps() {
+  return (Object.keys(MAP_APPS) as MapApp[]).filter((app) => {
+    const { android } = MAP_APPS[app];
+    return android && MapApps?.canOpen(android.url, android.packageName);
+  });
+}
+
 export function getUnavailableReason(
   app: MapApp,
   { stops, travelMode }: RouteResponse,
 ) {
-  if (stops.length > MAX_ROUTE_STOPS) return `Up to ${MAX_ROUTE_STOPS} stops`;
+  const { maxStops } = MAP_APPS[app];
+  if (stops.length > maxStops) return `Up to ${maxStops} stops`;
 
   const keepsOnlyOneStop = app === "apple" && travelMode === "WALKING";
   return keepsOnlyOneStop && stops.length > 1
@@ -74,17 +95,18 @@ export function getUnavailableReason(
 }
 
 export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
-  const url = DIRECTIONS_URLS[app](route.stops, route.travelMode);
+  const { name, android, getUrl } = MAP_APPS[app];
+  const url = getUrl(route.stops, route.travelMode);
   if (!url) return;
 
   try {
-    if (MapApps) {
-      await MapApps.open(url, GOOGLE_MAPS_PACKAGE);
+    if (MapApps && android) {
+      await MapApps.open(url, android.packageName);
     } else {
       await Linking.openURL(url);
     }
   } catch {
-    toast.error(`Couldn't open ${MAP_APP_NAMES[app]}`);
+    toast.error(`Couldn't open ${name}`);
   }
 }
 
