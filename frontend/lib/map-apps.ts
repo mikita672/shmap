@@ -130,7 +130,7 @@ export async function openRouteInMaps(
       await Linking.openURL(url);
     }
   } catch {
-    toast.error(`Couldn't open ${name}`);
+    if (!signal.aborted) toast.error(`Couldn't open ${name}`);
   }
 }
 

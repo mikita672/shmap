@@ -146,6 +146,20 @@ describe("openRouteInMaps on Android", () => {
 
     expect(toast.error).toHaveBeenCalledWith(message);
   });
+
+  it("stays quiet when the app can't be opened after a cancel", async () => {
+    mockMapApps = makeMapAppsModule();
+    const controller = new AbortController();
+    mockMapApps.open.mockImplementation(async () => {
+      controller.abort();
+      throw new Error("no activity");
+    });
+
+    await openRouteInMaps(route, "google", controller.signal);
+
+    expect(mockMapApps.open).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
 });
 
 describe("openRouteInMaps on iPhone", () => {
@@ -170,6 +184,19 @@ describe("openRouteInMaps on iPhone", () => {
     await expect(openRouteInMaps(route, app, signal)).resolves.toBeUndefined();
 
     expect(toast.error).toHaveBeenCalledWith(message);
+  });
+
+  it("stays quiet when the link can't be opened after a cancel", async () => {
+    const controller = new AbortController();
+    openURL.mockImplementationOnce(async () => {
+      controller.abort();
+      throw new Error("Unable to open URL");
+    });
+
+    await openRouteInMaps(route, "google", controller.signal);
+
+    expect(openURL).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });
 
