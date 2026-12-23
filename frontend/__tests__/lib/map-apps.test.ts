@@ -48,6 +48,8 @@ const mapyUrl =
   "https://mapy.com/fnc/v1/route?start=21%2C52&end=21.2%2C52.2" +
   "&waypoints=21.1%2C52.1&routeType=foot_fast&navigate=true";
 
+const { signal } = new AbortController();
+
 const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
 const MAPY_PACKAGE = "cz.seznam.mapy";
 
@@ -74,7 +76,7 @@ describe("openRouteInMaps on Android", () => {
   it("opens the route in the Google Maps app itself", async () => {
     mockMapApps = makeMapAppsModule();
 
-    await openRouteInMaps(route, "google");
+    await openRouteInMaps(route, "google", signal);
 
     expect(mockMapApps.open).toHaveBeenCalledWith(
       googleUrl,
@@ -88,8 +90,9 @@ describe("openRouteInMaps on Android", () => {
   it("starts the route in Mapy at the user's location", async () => {
     mockMapApps = makeMapAppsModule();
 
-    await openRouteInMaps(route, "mapy");
+    await openRouteInMaps(route, "mapy", signal);
 
+    expect(getFreshLocation).toHaveBeenCalledWith(signal);
     expect(mockMapApps.open).toHaveBeenCalledWith(mapyUrl, MAPY_PACKAGE);
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -98,7 +101,7 @@ describe("openRouteInMaps on Android", () => {
     mockMapApps = makeMapAppsModule();
     jest.mocked(getFreshLocation).mockResolvedValue(null);
 
-    await openRouteInMaps(route, "mapy");
+    await openRouteInMaps(route, "mapy", signal);
 
     expect(mockMapApps.open).toHaveBeenCalledWith(
       "https://mapy.com/fnc/v1/route?start=21.1%2C52.1&end=21.2%2C52.2" +
@@ -108,10 +111,25 @@ describe("openRouteInMaps on Android", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
+  it("doesn't open Mapy when the wait for the location is cancelled", async () => {
+    mockMapApps = makeMapAppsModule();
+    const controller = new AbortController();
+    jest.mocked(getFreshLocation).mockImplementation(async () => {
+      controller.abort();
+      return null;
+    });
+
+    await openRouteInMaps(route, "mapy", controller.signal);
+
+    expect(mockMapApps.open).not.toHaveBeenCalled();
+    expect(openURL).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it("does nothing for a route without stops", async () => {
     mockMapApps = makeMapAppsModule();
 
-    await openRouteInMaps(makeRoute({ stops: [] }), "google");
+    await openRouteInMaps(makeRoute({ stops: [] }), "google", signal);
 
     expect(mockMapApps.open).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
@@ -124,7 +142,7 @@ describe("openRouteInMaps on Android", () => {
     mockMapApps = makeMapAppsModule();
     mockMapApps.open.mockRejectedValue(new Error("no activity"));
 
-    await expect(openRouteInMaps(route, app)).resolves.toBeUndefined();
+    await expect(openRouteInMaps(route, app, signal)).resolves.toBeUndefined();
 
     expect(toast.error).toHaveBeenCalledWith(message);
   });
@@ -136,7 +154,7 @@ describe("openRouteInMaps on iPhone", () => {
     ["apple", appleUrl],
     ["mapy", mapyUrl],
   ])("opens the %s link", async (app, url) => {
-    await openRouteInMaps(route, app);
+    await openRouteInMaps(route, app, signal);
 
     expect(openURL).toHaveBeenCalledWith(url);
     expect(toast.error).not.toHaveBeenCalled();
@@ -149,7 +167,7 @@ describe("openRouteInMaps on iPhone", () => {
   ])("names the app when %s can't be opened", async (app, message) => {
     openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
 
-    await expect(openRouteInMaps(route, app)).resolves.toBeUndefined();
+    await expect(openRouteInMaps(route, app, signal)).resolves.toBeUndefined();
 
     expect(toast.error).toHaveBeenCalledWith(message);
   });

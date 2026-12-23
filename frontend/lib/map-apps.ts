@@ -111,11 +111,15 @@ export function getUnavailableReason(
     : null;
 }
 
-export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
+export async function openRouteInMaps(
+  route: RouteResponse,
+  app: MapApp,
+  signal: AbortSignal,
+) {
   const { name, android, getUrl, needsLocation } = MAP_APPS[app];
-  const location = needsLocation
-    ? await getFreshLocation(new AbortController().signal)
-    : null;
+  const location = needsLocation ? await getFreshLocation(signal) : null;
+  if (signal.aborted) return;
+
   const url = getUrl(route.stops, route.travelMode, location);
   if (!url) return;
 

@@ -20,6 +20,7 @@ export interface OpenInMapsPopupProps {
   apps: MapApp[];
   nextStop: NextStop | null;
   visible: boolean;
+  locatingApp: MapApp | null;
   onSelect: (app: MapApp) => void;
   onStopByStop?: () => void;
   stopByStopDisabled?: boolean;
@@ -32,6 +33,7 @@ export function OpenInMapsPopup({
   apps,
   nextStop,
   visible,
+  locatingApp,
   onSelect,
   onStopByStop,
   stopByStopDisabled = false,
@@ -65,14 +67,20 @@ export function OpenInMapsPopup({
       <View className="gap-2 py-4">
         {apps.map((app) => {
           const unavailableReason = getUnavailableReason(app, route);
+          const isLocating = app === locatingApp;
           return (
             <MapAppRow
               key={app}
               testID={`map-app-${app}`}
               icon={APP_ICONS[app]}
               name={MAP_APPS[app].name}
-              meta={unavailableReason ?? `Whole route · ${stopCount}`}
+              meta={
+                isLocating
+                  ? "Finding your location…"
+                  : (unavailableReason ?? `Whole route · ${stopCount}`)
+              }
               disabled={unavailableReason !== null}
+              busy={isLocating}
               onPress={() => onSelect(app)}
             />
           );
