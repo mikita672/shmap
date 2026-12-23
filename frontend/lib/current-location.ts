@@ -23,7 +23,8 @@ export async function getCurrentLocation() {
 
 export async function getFreshLocation(signal: AbortSignal) {
   try {
-    if (!(await requestLocationPermission()) || signal.aborted) return null;
+    const isGranted = await requestLocationPermission(signal);
+    if (!isGranted || signal.aborted) return null;
     const lastPosition = await LocationManager.getCurrentPosition();
     if (signal.aborted) return null;
     return lastPosition && getFreshTimeLeft(lastPosition) > 0
@@ -58,8 +59,10 @@ function waitForFreshLocation(signal: AbortSignal) {
   });
 }
 
-function requestLocationPermission() {
-  return enqueuePermissionRequest(() => LocationManager.requestPermissions());
+function requestLocationPermission(signal?: AbortSignal) {
+  return enqueuePermissionRequest(async () =>
+    signal?.aborted ? false : LocationManager.requestPermissions(),
+  );
 }
 
 function toLocation({ coords }: GeolocationPosition): CurrentLocation {

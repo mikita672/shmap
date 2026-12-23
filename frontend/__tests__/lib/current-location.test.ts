@@ -194,6 +194,22 @@ describe("getFreshLocation", () => {
     expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
   });
 
+  it("doesn't ask for permission when it is cancelled behind another prompt", async () => {
+    let releasePrompt!: () => void;
+    const otherPrompt = enqueuePermissionRequest(
+      () => new Promise<void>((resolve) => (releasePrompt = resolve)),
+    );
+
+    const location = getFreshLocation(controller.signal);
+    await Promise.resolve();
+    controller.abort();
+    releasePrompt();
+    await otherPrompt;
+
+    await expect(location).resolves.toBeNull();
+    expect(LocationManager.requestPermissions).not.toHaveBeenCalled();
+  });
+
   it("returns null when permission is denied", async () => {
     jest
       .mocked(LocationManager.requestPermissions)
