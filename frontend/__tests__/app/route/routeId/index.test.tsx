@@ -392,6 +392,29 @@ describe("RouteScreen", () => {
       expect(openRouteInMaps).toHaveBeenCalledWith(drivingRoute, "apple");
     });
 
+    it("opens a route too long for Google Maps in Mapy", async () => {
+      const longRoute = {
+        ...route,
+        stops: Array.from({ length: 12 }, (_, index) =>
+          makeRouteStop({ id: 500 + index }),
+        ),
+      };
+      await renderScreen({ route: longRoute, routeApps: ["google", "mapy"] });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      expect(
+        screen.getByRole("button", { name: "Google Maps, Up to 10 stops" }),
+      ).toBeDisabled();
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Mapy, Whole route · 12 stops" }),
+      );
+
+      expect(openRouteInMaps).toHaveBeenCalledWith(longRoute, "mapy");
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+    });
+
     it("closes the map apps popup without opening an app", async () => {
       await renderScreen();
 

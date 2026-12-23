@@ -3,7 +3,7 @@ import type { ChatPlace, RouteStopResponse, TravelMode } from "@/lib/types/api";
 export const GOOGLE_MAPS_DIRECTIONS_URL = "https://www.google.com/maps/dir/";
 const APPLE_MAPS_DIRECTIONS_URL = "https://maps.apple.com/directions";
 const OLDER_APPLE_MAPS_URL = "https://maps.apple.com/";
-const MAPY_ROUTE_URL = "https://mapy.com/fnc/v1/route";
+export const MAPY_ROUTE_URL = "https://mapy.com/fnc/v1/route";
 const STOP_GEO_URL = "geo:0,0";
 const STOP_NAVIGATION_URL = "geo-navigation:///directions";
 
@@ -24,7 +24,7 @@ const MAPY_ROUTE_TYPES: Record<TravelMode, string> = {
 
 type UrlParam = [key: string, value: string];
 
-type Coordinates = Pick<ChatPlace, "latitude" | "longitude">;
+export type Coordinates = Pick<ChatPlace, "latitude" | "longitude">;
 
 export function getGoogleMapsDirectionsUrl(
   stops: RouteStopResponse[],

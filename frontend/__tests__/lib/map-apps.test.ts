@@ -1,6 +1,7 @@
 import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
 
+import { getFreshLocation } from "@/lib/current-location";
 import {
   getMapSupport,
   getUnavailableReason,
@@ -19,6 +20,8 @@ jest.mock("@/modules/map-apps/src/MapAppsModule", () => ({
     return mockMapApps;
   },
 }));
+
+jest.mock("@/lib/current-location");
 
 const route = makeRoute({
   travelMode: "WALKING",
@@ -41,9 +44,18 @@ const appleUrl =
   "https://maps.apple.com/directions?destination=52.2%2C21.2&waypoint=52.1%2C21.1" +
   "&mode=walking";
 
-function makeMapAppsModule({ canOpen = true } = {}) {
+const mapyUrl =
+  "https://mapy.com/fnc/v1/route?start=21%2C52&end=21.2%2C52.2" +
+  "&waypoints=21.1%2C52.1&routeType=foot_fast&navigate=true";
+
+const GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps";
+const MAPY_PACKAGE = "cz.seznam.mapy";
+
+function makeMapAppsModule(installed = [GOOGLE_MAPS_PACKAGE, MAPY_PACKAGE]) {
   return {
-    canOpen: jest.fn().mockReturnValue(canOpen),
+    canOpen: jest.fn((_url: string, packageName: string) =>
+      installed.includes(packageName),
+    ),
     open: jest.fn().mockResolvedValue(undefined),
   };
 }
@@ -52,6 +64,9 @@ let openURL: jest.SpyInstance;
 
 beforeEach(() => {
   mockMapApps = null;
+  jest
+    .mocked(getFreshLocation)
+    .mockResolvedValue({ latitude: 52, longitude: 21 });
   openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
 });
 
@@ -66,6 +81,30 @@ describe("openRouteInMaps on Android", () => {
       "com.google.android.apps.maps",
     );
     expect(openURL).not.toHaveBeenCalled();
+    expect(getFreshLocation).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("starts the route in Mapy at the user's location", async () => {
+    mockMapApps = makeMapAppsModule();
+
+    await openRouteInMaps(route, "mapy");
+
+    expect(mockMapApps.open).toHaveBeenCalledWith(mapyUrl, MAPY_PACKAGE);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("starts the route in Mapy at the first stop without a location", async () => {
+    mockMapApps = makeMapAppsModule();
+    jest.mocked(getFreshLocation).mockResolvedValue(null);
+
+    await openRouteInMaps(route, "mapy");
+
+    expect(mockMapApps.open).toHaveBeenCalledWith(
+      "https://mapy.com/fnc/v1/route?start=21.1%2C52.1&end=21.2%2C52.2" +
+        "&routeType=foot_fast",
+      MAPY_PACKAGE,
+    );
     expect(toast.error).not.toHaveBeenCalled();
   });
 
@@ -78,13 +117,16 @@ describe("openRouteInMaps on Android", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("names the app that couldn't be opened", async () => {
+  it.each<[MapApp, string]>([
+    ["google", "Couldn't open Google Maps"],
+    ["mapy", "Couldn't open Mapy"],
+  ])("names the app when %s can't be opened", async (app, message) => {
     mockMapApps = makeMapAppsModule();
     mockMapApps.open.mockRejectedValue(new Error("no activity"));
 
-    await expect(openRouteInMaps(route, "google")).resolves.toBeUndefined();
+    await expect(openRouteInMaps(route, app)).resolves.toBeUndefined();
 
-    expect(toast.error).toHaveBeenCalledWith("Couldn't open Google Maps");
+    expect(toast.error).toHaveBeenCalledWith(message);
   });
 });
 
@@ -92,6 +134,7 @@ describe("openRouteInMaps on iPhone", () => {
   it.each<[MapApp, string]>([
     ["google", googleUrl],
     ["apple", appleUrl],
+    ["mapy", mapyUrl],
   ])("opens the %s link", async (app, url) => {
     await openRouteInMaps(route, app);
 
@@ -102,6 +145,7 @@ describe("openRouteInMaps on iPhone", () => {
   it.each<[MapApp, string]>([
     ["google", "Couldn't open Google Maps"],
     ["apple", "Couldn't open Apple Maps"],
+    ["mapy", "Couldn't open Mapy"],
   ])("names the app when %s can't be opened", async (app, message) => {
     openURL.mockRejectedValueOnce(new Error("Unable to open URL"));
 
@@ -208,6 +252,9 @@ describe("getUnavailableReason", () => {
     ["apple", "WALKING", 2, "Unavailable in walking mode"],
     ["apple", "WALKING", 10, "Unavailable in walking mode"],
     ["apple", "WALKING", 11, "Up to 10 stops"],
+    ["mapy", "WALKING", 16, null],
+    ["mapy", "DRIVING", 16, null],
+    ["mapy", "WALKING", 17, "Up to 16 stops"],
   ])("%s, %s, %i stops: %s", (app, travelMode, stopCount, expected) => {
     const stops = Array.from({ length: stopCount }, (_, index) =>
       makeRouteStop({ id: index + 1 }),
@@ -226,31 +273,28 @@ describe("getMapSupport on Android", () => {
     canOpenURL = jest.spyOn(Linking, "canOpenURL").mockResolvedValue(true);
   });
 
-  it("lists Google Maps when the app can open its links", async () => {
-    mockMapApps = makeMapAppsModule();
+  it.each<[string, string[], MapApp[]]>([
+    ["both apps", [GOOGLE_MAPS_PACKAGE, MAPY_PACKAGE], ["google", "mapy"]],
+    ["only Google Maps", [GOOGLE_MAPS_PACKAGE], ["google"]],
+    ["only Mapy", [MAPY_PACKAGE], ["mapy"]],
+    ["no app", [], []],
+  ])("lists %s when installed", async (_name, installed, routeApps) => {
+    mockMapApps = makeMapAppsModule(installed);
 
-    await expect(getMapSupport()).resolves.toMatchObject({
-      routeApps: ["google"],
-    });
+    await expect(getMapSupport()).resolves.toMatchObject({ routeApps });
 
-    expect(mockMapApps.canOpen).toHaveBeenCalledWith(
-      "https://www.google.com/maps/dir/",
-      "com.google.android.apps.maps",
-    );
-  });
-
-  it("lists nothing when Google Maps is missing", async () => {
-    mockMapApps = makeMapAppsModule({ canOpen: false });
-
-    await expect(getMapSupport()).resolves.toMatchObject({ routeApps: [] });
+    expect(mockMapApps.canOpen.mock.calls).toEqual([
+      ["https://www.google.com/maps/dir/", GOOGLE_MAPS_PACKAGE],
+      ["https://mapy.com/fnc/v1/route", MAPY_PACKAGE],
+    ]);
   });
 
   it("lists nothing without the native module", async () => {
     await expect(getMapSupport()).resolves.toMatchObject({ routeApps: [] });
   });
 
-  it("can open a stop with another map app when Google Maps is missing", async () => {
-    mockMapApps = makeMapAppsModule({ canOpen: false });
+  it("can open a stop with another map app when both apps are missing", async () => {
+    mockMapApps = makeMapAppsModule([]);
 
     await expect(getMapSupport()).resolves.toEqual({
       routeApps: [],
@@ -287,12 +331,12 @@ describe("getMapSupport on iPhone", () => {
   }
 
   it.each(["18.4", "18.10", "26.0", "26"])(
-    "lists both apps on iOS %s",
+    "lists every app on iOS %s",
     async (version) => {
       mockIphone(version, ["comgooglemaps://", "maps://"]);
 
       await expect(getMapSupport()).resolves.toMatchObject({
-        routeApps: ["google", "apple"],
+        routeApps: ["google", "apple", "mapy"],
       });
     },
   );
@@ -303,22 +347,22 @@ describe("getMapSupport on iPhone", () => {
       mockIphone(version, ["comgooglemaps://", "maps://"]);
 
       await expect(getMapSupport()).resolves.toMatchObject({
-        routeApps: ["google"],
+        routeApps: ["google", "mapy"],
       });
     },
   );
 
-  it("lists only the installed app", async () => {
+  it("lists only the installed app and Mapy, which also has a website", async () => {
     mockIphone("26.0", ["maps://"]);
     await expect(getMapSupport()).resolves.toMatchObject({
-      routeApps: ["apple"],
+      routeApps: ["apple", "mapy"],
     });
   });
 
   it("can still open a stop when both apps are missing", async () => {
     mockIphone("26.0", []);
     await expect(getMapSupport()).resolves.toEqual({
-      routeApps: [],
+      routeApps: ["mapy"],
       canOpenStop: true,
     });
   });
@@ -330,7 +374,7 @@ describe("getMapSupport on iPhone", () => {
     });
 
     await expect(getMapSupport()).resolves.toMatchObject({
-      routeApps: ["apple"],
+      routeApps: ["apple", "mapy"],
     });
   });
 });

@@ -12,6 +12,7 @@ import type { RouteResponse } from "@/lib/types/api";
 const APP_ICONS: Record<MapApp, MaterialIconName> = {
   google: "location-on",
   apple: "navigation",
+  mapy: "map",
 };
 
 export interface OpenInMapsPopupProps {

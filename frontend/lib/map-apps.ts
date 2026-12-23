@@ -1,14 +1,18 @@
 import { Linking, Platform } from "react-native";
 import { toast } from "sonner-native";
 import MapApps from "@/modules/map-apps/src/MapAppsModule";
+import { getFreshLocation } from "@/lib/current-location";
 import {
   GOOGLE_MAPS_DIRECTIONS_URL,
+  MAPY_ROUTE_URL,
   getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
+  getMapyDirectionsUrl,
   getOlderStopAppleMapsUrl,
   getStopAppleMapsUrl,
   getStopGeoUrl,
   getStopNavigationUrl,
+  type Coordinates,
 } from "@/lib/map-link";
 import type {
   ChatPlace,
@@ -22,7 +26,7 @@ const APPLE_MAPS_SCHEME = "maps://";
 const GEO_SCHEME = "geo:0,0";
 const NAVIGATION_SCHEME = "geo-navigation://";
 
-export type MapApp = "google" | "apple";
+export type MapApp = "google" | "apple" | "mapy";
 
 export type MapSupport = {
   routeApps: MapApp[];
@@ -32,7 +36,12 @@ export type MapSupport = {
 type MapAppSettings = {
   name: string;
   maxStops: number;
-  getUrl: (stops: RouteStopResponse[], travelMode: TravelMode) => string | null;
+  getUrl: (
+    stops: RouteStopResponse[],
+    travelMode: TravelMode,
+    location: Coordinates | null,
+  ) => string | null;
+  needsLocation?: boolean;
   android?: { packageName: string; url: string };
 };
 
@@ -50,6 +59,13 @@ export const MAP_APPS: Record<MapApp, MapAppSettings> = {
     name: "Apple Maps",
     maxStops: 10,
     getUrl: getAppleMapsDirectionsUrl,
+  },
+  mapy: {
+    name: "Mapy",
+    maxStops: 16,
+    getUrl: getMapyDirectionsUrl,
+    needsLocation: true,
+    android: { packageName: "cz.seznam.mapy", url: MAPY_ROUTE_URL },
   },
 };
 
@@ -71,6 +87,7 @@ async function getRouteApps(): Promise<MapApp[]> {
   const apps: MapApp[] = [];
   if (hasGoogleMaps) apps.push("google");
   if (hasAppleMaps) apps.push("apple");
+  apps.push("mapy");
   return apps;
 }
 
@@ -95,8 +112,11 @@ export function getUnavailableReason(
 }
 
 export async function openRouteInMaps(route: RouteResponse, app: MapApp) {
-  const { name, android, getUrl } = MAP_APPS[app];
-  const url = getUrl(route.stops, route.travelMode);
+  const { name, android, getUrl, needsLocation } = MAP_APPS[app];
+  const location = needsLocation
+    ? await getFreshLocation(new AbortController().signal)
+    : null;
+  const url = getUrl(route.stops, route.travelMode, location);
   if (!url) return;
 
   try {
