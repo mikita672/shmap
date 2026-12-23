@@ -3,6 +3,7 @@ import type { ChatPlace, RouteStopResponse, TravelMode } from "@/lib/types/api";
 export const GOOGLE_MAPS_DIRECTIONS_URL = "https://www.google.com/maps/dir/";
 const APPLE_MAPS_DIRECTIONS_URL = "https://maps.apple.com/directions";
 const OLDER_APPLE_MAPS_URL = "https://maps.apple.com/";
+export const MAPY_ROUTE_URL = "https://mapy.com/fnc/v1/route";
 const STOP_GEO_URL = "geo:0,0";
 const STOP_NAVIGATION_URL = "geo-navigation:///directions";
 
@@ -16,7 +17,14 @@ const OLDER_APPLE_TRAVEL_MODES: Record<TravelMode, string> = {
   DRIVING: "d",
 };
 
+const MAPY_ROUTE_TYPES: Record<TravelMode, string> = {
+  WALKING: "foot_fast",
+  DRIVING: "car_fast",
+};
+
 type UrlParam = [key: string, value: string];
+
+export type Coordinates = Pick<ChatPlace, "latitude" | "longitude">;
 
 export function getGoogleMapsDirectionsUrl(
   stops: RouteStopResponse[],
@@ -48,6 +56,28 @@ export function getAppleMapsDirectionsUrl(
     ...waypoints.map((waypoint): UrlParam => ["waypoint", waypoint]),
     ["mode", TRAVEL_MODES[travelMode]],
   ]);
+}
+
+export function getMapyDirectionsUrl(
+  stops: RouteStopResponse[],
+  travelMode: TravelMode,
+  location: Coordinates | null,
+) {
+  const points = stops.map(({ place }) => getLongitudeFirstPoint(place));
+  const end = points.pop();
+  if (end === undefined) return null;
+
+  const start = location ? getLongitudeFirstPoint(location) : points.shift();
+  const canNavigate = location !== null || start === undefined;
+
+  const params: UrlParam[] = [];
+  if (start !== undefined) params.push(["start", start]);
+  params.push(["end", end]);
+  if (points.length > 0) params.push(["waypoints", points.join(";")]);
+  params.push(["routeType", MAPY_ROUTE_TYPES[travelMode]]);
+  if (canNavigate) params.push(["navigate", "true"]);
+
+  return buildUrl(MAPY_ROUTE_URL, params);
 }
 
 export function getStopGeoUrl(place: ChatPlace) {
@@ -82,6 +112,10 @@ function getRoutePoints(stops: RouteStopResponse[]) {
 
 function getPoint({ latitude, longitude }: ChatPlace) {
   return `${latitude},${longitude}`;
+}
+
+function getLongitudeFirstPoint({ latitude, longitude }: Coordinates) {
+  return `${longitude},${latitude}`;
 }
 
 function encodeGeoLabel(name: string) {

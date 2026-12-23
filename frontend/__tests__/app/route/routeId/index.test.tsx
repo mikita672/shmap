@@ -58,6 +58,8 @@ import {
   mockPosition,
 } from "@/test/mocks/maplibre";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
+import { hostsOfType } from "../../../components/chats/chats.helpers";
+import { refocus } from "../../../hooks/focus.helpers";
 import {
   makeCompletion,
   makeSuggestion,
@@ -75,8 +77,11 @@ jest.mock("@/lib/map-apps", () => ({
   openRouteInMaps: jest.fn(),
   openStopInMaps: jest.fn(),
 }));
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+jest.mock(
+  "expo-router",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("../../../hooks/focus.helpers").expoRouterWithRefocus,
+);
 
 // The shared mock has no __esModule flag, so RouteSheet's default import would get the
 // whole module object. This one also renders the sheet's custom handle and background.
@@ -206,6 +211,10 @@ function renderUncached() {
   queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
   jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
   return renderWithProviders(<RouteScreen />, { queryClient });
+}
+
+function modalHost() {
+  return hostsOfType("Modal")[0];
 }
 
 async function returnToApp() {
@@ -369,7 +378,11 @@ describe("RouteScreen", () => {
         }),
       );
 
-      expect(openRouteInMaps).toHaveBeenCalledWith(route, "google");
+      expect(openRouteInMaps).toHaveBeenCalledWith(
+        route,
+        "google",
+        expect.any(AbortSignal),
+      );
       expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
     });
 
@@ -389,7 +402,136 @@ describe("RouteScreen", () => {
         }),
       );
 
-      expect(openRouteInMaps).toHaveBeenCalledWith(drivingRoute, "apple");
+      expect(openRouteInMaps).toHaveBeenCalledWith(
+        drivingRoute,
+        "apple",
+        expect.any(AbortSignal),
+      );
+    });
+
+    it("opens a route too long for Google Maps in Mapy", async () => {
+      const longRoute = {
+        ...route,
+        stops: Array.from({ length: 12 }, (_, index) =>
+          makeRouteStop({ id: 500 + index }),
+        ),
+      };
+      await renderScreen({ route: longRoute, routeApps: ["google", "mapy"] });
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: /Open in maps/ }),
+      );
+      expect(
+        screen.getByRole("button", { name: "Google Maps, Up to 10 stops" }),
+      ).toBeDisabled();
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Mapy, Whole route · 12 stops" }),
+      );
+
+      expect(openRouteInMaps).toHaveBeenCalledWith(
+        longRoute,
+        "mapy",
+        expect.any(AbortSignal),
+      );
+      expect(screen.queryByTestId("open-in-maps-popup")).not.toBeOnTheScreen();
+    });
+
+    describe("while Mapy waits for the location", () => {
+      const pressButton = (name: string | RegExp) =>
+        fireEvent.press(screen.getByRole("button", { name }));
+
+      async function waitInMapy() {
+        let finish = () => {};
+        jest.mocked(openRouteInMaps).mockReturnValueOnce(
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+        );
+        const view = await renderScreen({ routeApps: ["google", "mapy"] });
+        await pressButton(/Open in maps/);
+        await pressButton("Mapy, Whole route · 2 stops");
+        const [, , signal] = jest.mocked(openRouteInMaps).mock.calls[0];
+        return { ...view, signal, finish: () => act(async () => finish()) };
+      }
+
+      it("says so in the row and closes the popup when Mapy opens", async () => {
+        const { signal, finish } = await waitInMapy();
+
+        const row = screen.getByRole("button", {
+          name: "Mapy, Finding your location…",
+        });
+        expect(row).toBeDisabled();
+        expect(row).toBeBusy();
+        await fireEvent.press(row);
+        expect(openRouteInMaps).toHaveBeenCalledTimes(1);
+        expect(signal.aborted).toBe(false);
+
+        await finish();
+        expect(
+          screen.queryByTestId("open-in-maps-popup"),
+        ).not.toBeOnTheScreen();
+      });
+
+      it.each<
+        [string, (view: Awaited<ReturnType<typeof waitInMapy>>) => unknown]
+      >([
+        ["Close", () => pressButton("Close")],
+        ["the back button", () => fireEvent(modalHost(), "requestClose")],
+        [
+          "a tap outside",
+          () =>
+            fireEvent.press(screen.getByTestId("open-in-maps-popup-backdrop")),
+        ],
+        ["Google Maps", () => pressButton(/^Google Maps/)],
+        ["Stop by stop", () => pressButton(/^Stop by stop/)],
+        ["Export GPX", () => pressButton(/^Export GPX/)],
+        ["another screen on top", refocus],
+        ["leaving the route", ({ unmount }) => unmount()],
+        [
+          "a deleted route",
+          async ({ queryClient }) => {
+            jest
+              .mocked(getRoute)
+              .mockRejectedValue(
+                axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Gone" }),
+              );
+            await act(() =>
+              queryClient.invalidateQueries({ queryKey: ["routes", 300] }),
+            );
+            await screen.findByText("This route isn't available");
+          },
+        ],
+        [
+          "a route left without stops",
+          ({ queryClient }) =>
+            act(async () => {
+              queryClient.setQueryData(["routes", 300], {
+                ...route,
+                stops: [],
+              });
+            }),
+        ],
+      ])("is cancelled by %s", async (_name, leave) => {
+        const view = await waitInMapy();
+        expect(view.signal.aborted).toBe(false);
+
+        await leave(view);
+
+        await waitFor(() => expect(view.signal.aborted).toBe(true));
+      });
+
+      it("leaves the popup opened again alone when a cancelled wait ends", async () => {
+        const { finish } = await waitInMapy();
+        await pressButton("Close");
+        await pressButton(/Open in maps/);
+
+        await finish();
+
+        expect(screen.getByTestId("open-in-maps-popup")).toBeOnTheScreen();
+        expect(
+          screen.getByRole("button", { name: "Mapy, Whole route · 2 stops" }),
+        ).toBeEnabled();
+      });
     });
 
     it("closes the map apps popup without opening an app", async () => {

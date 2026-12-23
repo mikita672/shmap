@@ -8,6 +8,7 @@ export interface MapAppRowProps {
   name: string;
   meta: string;
   disabled?: boolean;
+  busy?: boolean;
   onPress: () => void;
   testID?: string;
 }
@@ -17,6 +18,7 @@ export function MapAppRow({
   name,
   meta,
   disabled = false,
+  busy = false,
   onPress,
   testID,
 }: MapAppRowProps) {
@@ -24,10 +26,10 @@ export function MapAppRow({
     <Pressable
       testID={testID}
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${meta}`}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled: disabled || busy, busy }}
       className="min-h-16 flex-row items-center gap-3 rounded-[32px] bg-route py-2 pl-2 pr-4 active:opacity-80"
     >
       <View

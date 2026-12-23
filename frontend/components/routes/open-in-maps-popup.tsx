@@ -4,11 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
 import { Text } from "@/components/ui/text";
 import { MaterialIcons, type MaterialIconName } from "@/lib/icons";
-import {
-  getUnavailableReason,
-  MAP_APP_NAMES,
-  type MapApp,
-} from "@/lib/map-apps";
+import { getUnavailableReason, MAP_APPS, type MapApp } from "@/lib/map-apps";
 import { formatStopCount, formatStopPosition } from "@/lib/route-format";
 import type { NextStop } from "@/lib/route-progress";
 import type { RouteResponse } from "@/lib/types/api";
@@ -16,6 +12,7 @@ import type { RouteResponse } from "@/lib/types/api";
 const APP_ICONS: Record<MapApp, MaterialIconName> = {
   google: "location-on",
   apple: "navigation",
+  mapy: "map",
 };
 
 export interface OpenInMapsPopupProps {
@@ -23,6 +20,7 @@ export interface OpenInMapsPopupProps {
   apps: MapApp[];
   nextStop: NextStop | null;
   visible: boolean;
+  locatingApp: MapApp | null;
   onSelect: (app: MapApp) => void;
   onStopByStop?: () => void;
   stopByStopDisabled?: boolean;
@@ -35,6 +33,7 @@ export function OpenInMapsPopup({
   apps,
   nextStop,
   visible,
+  locatingApp,
   onSelect,
   onStopByStop,
   stopByStopDisabled = false,
@@ -68,14 +67,20 @@ export function OpenInMapsPopup({
       <View className="gap-2 py-4">
         {apps.map((app) => {
           const unavailableReason = getUnavailableReason(app, route);
+          const isLocating = app === locatingApp;
           return (
             <MapAppRow
               key={app}
               testID={`map-app-${app}`}
               icon={APP_ICONS[app]}
-              name={MAP_APP_NAMES[app]}
-              meta={unavailableReason ?? `Whole route · ${stopCount}`}
+              name={MAP_APPS[app].name}
+              meta={
+                isLocating
+                  ? "Finding your location…"
+                  : (unavailableReason ?? `Whole route · ${stopCount}`)
+              }
               disabled={unavailableReason !== null}
+              busy={isLocating}
               onPress={() => onSelect(app)}
             />
           );

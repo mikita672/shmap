@@ -23,6 +23,7 @@ import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
 import { useMapSupport } from "@/hooks/useMapSupport";
 import { useNearStop } from "@/hooks/useNearStop";
+import { useOpenRouteInMaps } from "@/hooks/useOpenRouteInMaps";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -34,7 +35,7 @@ import { endRouteProgress, useRouteProgress } from "@/hooks/useRouteProgress";
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps, openStopInMaps } from "@/lib/map-apps";
+import { openStopInMaps } from "@/lib/map-apps";
 import { MIN_STOPS_TO_FINISH } from "@/lib/route-format";
 import { getNextStop } from "@/lib/route-progress";
 import { saveGpx } from "@/lib/save-gpx";
@@ -87,6 +88,12 @@ export default function RouteScreen() {
       ? getNextStop(route.stops, passedStopIds)
       : null;
   const isNearNextStop = useNearStop(nextStop?.stop);
+  const canOpenInMaps = !isDeleted && !!route && route.stops.length > 0;
+  const isMapsPopupVisible = isMapsPopupOpen && canOpenInMaps;
+  const { locatingApp, openRoute, cancelOpening } = useOpenRouteInMaps({
+    isPopupVisible: isMapsPopupVisible,
+    closePopup: () => setIsMapsPopupOpen(false),
+  });
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -98,7 +105,6 @@ export default function RouteScreen() {
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
     const canFinish = canEditPlan && route.stops.length >= MIN_STOPS_TO_FINISH;
-    const canOpenInMaps = route.stops.length > 0;
     const isAfterLastStop = passedStopIds !== null && !nextStop;
 
     const openStop = (stop: RouteStopResponse) =>
@@ -111,6 +117,7 @@ export default function RouteScreen() {
     };
 
     const exportGpx = async () => {
+      cancelOpening();
       await saveGpx(route);
       setIsMapsPopupOpen(false);
     };
@@ -264,11 +271,9 @@ export default function RouteScreen() {
           route={route}
           apps={routeApps}
           nextStop={nextStop}
-          visible={isMapsPopupOpen && canOpenInMaps}
-          onSelect={(app) => {
-            setIsMapsPopupOpen(false);
-            void openRouteInMaps(route, app);
-          }}
+          visible={isMapsPopupVisible}
+          locatingApp={locatingApp}
+          onSelect={(app) => void openRoute(route, app)}
           onStopByStop={canOpenStop ? goStopByStop : undefined}
           stopByStopDisabled={isProgressPending}
           onExport={() => void exportGpx()}
