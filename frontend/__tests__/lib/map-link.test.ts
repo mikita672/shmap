@@ -1,6 +1,7 @@
 import {
   getAppleMapsDirectionsUrl,
   getGoogleMapsDirectionsUrl,
+  getMapyDirectionsUrl,
   getOlderStopAppleMapsUrl,
   getStopAppleMapsUrl,
   getStopGeoUrl,
@@ -97,6 +98,74 @@ describe("getAppleMapsDirectionsUrl", () => {
         "mode=driving",
       ],
     });
+  });
+});
+
+describe("getMapyDirectionsUrl", () => {
+  const location = { latitude: 52.2, longitude: 21 };
+  const threeStops = [stop(52.1, 21.1), stop(52.2, 21.2), stop(52.3, 21.3)];
+
+  it.each([null, location])(
+    "returns null for a route without stops when the location is %j",
+    (place) => {
+      expect(getMapyDirectionsUrl([], "WALKING", place)).toBeNull();
+    },
+  );
+
+  it("navigates from the location through every stop in order, longitude first", () => {
+    const url = getMapyDirectionsUrl(threeStops, "WALKING", location);
+
+    expect(params(url!)).toEqual({
+      base: "https://mapy.com/fnc/v1/route",
+      entries: [
+        "start=21%2C52.2",
+        "end=21.3%2C52.3",
+        "waypoints=21.1%2C52.1%3B21.2%2C52.2",
+        "routeType=foot_fast",
+        "navigate=true",
+      ],
+    });
+  });
+
+  it("navigates from the location to a single stop", () => {
+    expect(getMapyDirectionsUrl([threeStops[0]], "DRIVING", location)).toBe(
+      "https://mapy.com/fnc/v1/route?start=21%2C52.2&end=21.1%2C52.1&routeType=car_fast&navigate=true",
+    );
+  });
+
+  it("plans from the first stop without starting navigation when there is no location", () => {
+    const url = getMapyDirectionsUrl(threeStops, "DRIVING", null);
+
+    expect(params(url!).entries).toEqual([
+      "start=21.1%2C52.1",
+      "end=21.3%2C52.3",
+      "waypoints=21.2%2C52.2",
+      "routeType=car_fast",
+    ]);
+  });
+
+  it("leaves out waypoints between two stops when there is no location", () => {
+    const url = getMapyDirectionsUrl(threeStops.slice(0, 2), "WALKING", null);
+
+    expect(params(url!).entries).toEqual([
+      "start=21.1%2C52.1",
+      "end=21.2%2C52.2",
+      "routeType=foot_fast",
+    ]);
+  });
+
+  it("lets Mapy find the location for a single stop when we don't have it", () => {
+    expect(getMapyDirectionsUrl([threeStops[0]], "WALKING", null)).toBe(
+      "https://mapy.com/fnc/v1/route?end=21.1%2C52.1&routeType=foot_fast&navigate=true",
+    );
+  });
+
+  it("does not change the stops it is given", () => {
+    const copy = structuredClone(threeStops);
+
+    getMapyDirectionsUrl(threeStops, "WALKING", null);
+
+    expect(threeStops).toEqual(copy);
   });
 });
 
