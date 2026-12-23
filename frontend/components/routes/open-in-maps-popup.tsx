@@ -26,6 +26,7 @@ export interface OpenInMapsPopupProps {
   onSelect: (app: MapApp) => void;
   onStopByStop?: () => void;
   stopByStopDisabled?: boolean;
+  onExport: () => void;
   onClose: () => void;
 }
 
@@ -37,8 +38,13 @@ export function OpenInMapsPopup({
   onSelect,
   onStopByStop,
   stopByStopDisabled = false,
+  onExport,
   onClose,
 }: OpenInMapsPopupProps) {
+  const stopCount = formatStopCount(route.stops.length);
+  const exportContent =
+    route.path.status === "READY" ? "Stops and path" : "Stops only";
+
   return (
     <Popup
       testID="open-in-maps-popup"
@@ -68,10 +74,7 @@ export function OpenInMapsPopup({
               testID={`map-app-${app}`}
               icon={APP_ICONS[app]}
               name={MAP_APP_NAMES[app]}
-              meta={
-                unavailableReason ??
-                `Whole route · ${formatStopCount(route.stops.length)}`
-              }
+              meta={unavailableReason ?? `Whole route · ${stopCount}`}
               disabled={unavailableReason !== null}
               onPress={() => onSelect(app)}
             />
@@ -91,6 +94,13 @@ export function OpenInMapsPopup({
             onPress={onStopByStop}
           />
         )}
+        <MapAppRow
+          testID="map-app-gpx"
+          icon="file-download"
+          name="Export GPX"
+          meta={`${exportContent} · ${stopCount}`}
+          onPress={onExport}
+        />
       </View>
 
       <Button
