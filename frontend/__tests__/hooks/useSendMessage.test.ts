@@ -116,6 +116,23 @@ describe("useSendMessage", () => {
     ).toBe(101);
   });
 
+  it("forgets sent messages", async () => {
+    jest
+      .mocked(sendChatMessage)
+      .mockResolvedValue(axiosResponse(makeTextMessage({ id: 101 })));
+    const queryClient = seededClient();
+    const { result } = await renderHookWithProviders(
+      () => useSendMessage(CHAT_ID),
+      { queryClient },
+    );
+
+    await act(() => result.current.send({ text: "Hi" }));
+    await act(() => jest.advanceTimersByTime(1000));
+
+    expect(sendChatMessage).toHaveBeenCalledTimes(1);
+    expect(queryClient.getMutationCache().getAll()).toEqual([]);
+  });
+
   it("sends a place", async () => {
     const place = makePlace();
     jest

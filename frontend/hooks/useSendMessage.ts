@@ -46,10 +46,11 @@ function useSendMutation(chatId: number) {
       const { data } = await sendChatMessage(chatId, content);
       return data;
     },
-    onSuccess: (message) => {
+    onSuccess: (message, content) => {
       addMessageToCache(queryClient, chatId, message);
       addMessageToChatList(queryClient, chatId, message);
       moveReadPosition(queryClient, chatId, message.id);
+      forgetSend(content);
     },
     onError: (error, content) => {
       if (!isErrorCode(error, AuthErrorCode.NOT_FRIENDS)) return;
