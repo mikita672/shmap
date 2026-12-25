@@ -65,30 +65,23 @@ describe("useSearchHistory", () => {
     expect(await stored()).toEqual(["c", "a", "b"]);
   });
 
-  // Actual: the hook keeps up to 20 places in memory (slice(0, 20)) while
-  // lib/storage/search-history keeps only 5 (MAX_HISTORY_ITEMS), so the list shown in the
-  // search bar grows past 5 during a session and shrinks back to 5 after a restart.
-  // Expected: the hook shows the same 5 places it stores.
-  it.failing(
-    "[BUG SCRUM-183] shows no more places than the history keeps (5)",
-    async () => {
-      const { result } = await renderHook(() => useSearchHistory());
-      await waitFor(() => expect(AsyncStorage.getItem).toHaveBeenCalled());
+  it("shows no more places than the history keeps (5)", async () => {
+    const { result } = await renderHook(() => useSearchHistory());
+    await waitFor(() => expect(AsyncStorage.getItem).toHaveBeenCalled());
 
-      for (const id of ["1", "2", "3", "4", "5", "6", "7"]) {
-        await act(() => result.current.addPlace(place(id)));
-      }
+    for (const id of ["1", "2", "3", "4", "5", "6", "7"]) {
+      await act(() => result.current.addPlace(place(id)));
+    }
 
-      expect(await stored()).toEqual(["7", "6", "5", "4", "3"]);
-      expect(result.current.history.map((item) => item.id)).toEqual([
-        "7",
-        "6",
-        "5",
-        "4",
-        "3",
-      ]);
-    },
-  );
+    expect(await stored()).toEqual(["7", "6", "5", "4", "3"]);
+    expect(result.current.history.map((item) => item.id)).toEqual([
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+    ]);
+  });
 
   it("removes one place", async () => {
     await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
