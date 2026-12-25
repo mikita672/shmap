@@ -3,8 +3,9 @@ import type { InfiniteData } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { toast } from "sonner-native";
 
+import { useChat } from "@/hooks/useChat";
 import { useOutgoingMessages, useSendMessage } from "@/hooks/useSendMessage";
-import { sendChatMessage } from "@/lib/api/chats";
+import { getChat, sendChatMessage } from "@/lib/api/chats";
 import type {
   ChatMessageResponse,
   ChatResponse,
@@ -60,8 +61,8 @@ function useChatSending(chatId: number) {
 
 let uuid = 0;
 // Sends stay in the mutation cache for 24 h; fake timers keep that gc timer from
-// outliving the test. queueMicrotask stays real: the hook relies on its timing, and a
-// faked one would run like a timer instead.
+// outliving the test. queueMicrotask stays real: a faked one would run like a timer, after
+// React Query has settled, and hide a cleanup that runs too early (SCRUM-184).
 beforeEach(() => {
   jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
   uuid = 0;
@@ -189,47 +190,55 @@ describe("useSendMessage", () => {
     expect(queryClient.getQueryState(["chats", CHAT_ID])?.isInvalidated).toBe(
       true,
     );
-    await waitFor(() =>
-      expect(
-        queryClient
-          .getMutationCache()
-          .findAll({ mutationKey: ["chats", CHAT_ID, "send"] })[0]?.state
-          .status,
-      ).toBe("error"),
-    );
+    await act(() => jest.advanceTimersByTime(1000));
     expect(result.current.outgoing).toEqual([]);
   });
 
-  // Actual: onError queues a microtask that looks for the mutation whose state.error is
-  // this error, but TanStack Query sets state.error only after onError (and the
-  // invalidation it returns) and onSettled have finished. The lookup finds nothing, so the
-  // failed send stays in the mutation cache for its 24 h gcTime (hidden from the chat only
-  // by the NOT_FRIENDS filter in useOutgoingMessages).
-  // Expected: the failed NOT_FRIENDS send is removed from the mutation cache, as the
-  // mutationCache.remove(failed) call intends.
-  it.failing(
-    "[BUG SCRUM-184] removes a send rejected with NOT_FRIENDS from the mutation cache",
-    async () => {
-      jest
-        .mocked(sendChatMessage)
-        .mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS" }));
-      const queryClient = seededClient();
-      const { result } = await renderHookWithProviders(
-        () => useSendMessage(CHAT_ID),
-        { queryClient },
-      );
+  it("removes a send rejected with NOT_FRIENDS from the mutation cache", async () => {
+    jest
+      .mocked(sendChatMessage)
+      .mockRejectedValue(axiosError(403, { code: "NOT_FRIENDS" }));
+    const queryClient = seededClient();
+    const { result } = await renderHookWithProviders(
+      () => useSendMessage(CHAT_ID),
+      { queryClient },
+    );
 
-      await act(() => result.current.send({ text: "Hi" }));
-      await waitFor(() => expect(toast.error).toHaveBeenCalled());
-      await act(() => jest.advanceTimersByTime(1000));
+    await act(() => result.current.send({ text: "Hi" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await act(() => jest.advanceTimersByTime(1000));
 
-      expect(
-        queryClient
-          .getMutationCache()
-          .findAll({ mutationKey: ["chats", CHAT_ID, "send"] }),
-      ).toEqual([]);
-    },
-  );
+    expect(
+      queryClient
+        .getMutationCache()
+        .findAll({ mutationKey: ["chats", CHAT_ID, "send"] }),
+    ).toEqual([]);
+  });
+
+  it("removes a rejected message before the chat has reloaded", async () => {
+    const response =
+      deferred<ReturnType<typeof axiosResponse<ChatMessageResponse>>>();
+    jest.mocked(sendChatMessage).mockReturnValue(response.promise);
+    jest.mocked(getChat).mockReturnValue(new Promise(() => {}));
+    const { result } = await renderHookWithProviders(
+      () => {
+        useChat(CHAT_ID);
+        return useChatSending(CHAT_ID);
+      },
+      { queryClient: seededClient() },
+    );
+    await act(() => result.current.send({ text: "Hi" }));
+    await waitFor(() => expect(result.current.outgoing).toHaveLength(1));
+    jest.mocked(getChat).mockClear();
+
+    await act(async () =>
+      response.reject(axiosError(403, { code: "NOT_FRIENDS" })),
+    );
+    await act(() => jest.advanceTimersByTime(1000));
+
+    expect(getChat).toHaveBeenCalledTimes(1);
+    expect(result.current.outgoing).toEqual([]);
+  });
 
   it("keeps other failed messages for a retry without a toast", async () => {
     jest.mocked(sendChatMessage).mockRejectedValue(networkError());

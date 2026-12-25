@@ -27,6 +27,17 @@ const sendMutationKey = (chatId: number) => ["chats", chatId, "send"];
 function useSendMutation(chatId: number) {
   const queryClient = useQueryClient();
 
+  const forgetSend = (content: SendChatMessageRequest) => {
+    const mutationCache = queryClient.getMutationCache();
+    mutationCache
+      .findAll({
+        mutationKey: sendMutationKey(chatId),
+        status: "pending",
+        predicate: ({ state }) => state.variables === content,
+      })
+      .forEach((send) => mutationCache.remove(send));
+  };
+
   return useMutation({
     mutationKey: sendMutationKey(chatId),
     scope: { id: `chat-${chatId}` },
@@ -40,15 +51,9 @@ function useSendMutation(chatId: number) {
       addMessageToChatList(queryClient, chatId, message);
       moveReadPosition(queryClient, chatId, message.id);
     },
-    onError: (error) => {
+    onError: (error, content) => {
       if (!isErrorCode(error, AuthErrorCode.NOT_FRIENDS)) return;
-      queueMicrotask(() => {
-        const mutationCache = queryClient.getMutationCache();
-        const failed = mutationCache
-          .findAll({ mutationKey: sendMutationKey(chatId) })
-          .find((mutation) => mutation.state.error === error);
-        if (failed) mutationCache.remove(failed);
-      });
+      forgetSend(content);
       toast.error(getErrorMessage(error, "You can only message friends"));
       return queryClient.invalidateQueries({
         queryKey: chatQueryOptions(chatId).queryKey,
