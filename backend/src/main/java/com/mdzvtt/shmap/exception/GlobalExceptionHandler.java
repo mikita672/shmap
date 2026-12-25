@@ -158,7 +158,7 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
                         HttpServletRequest request) {
                 ConstraintViolationException violation = findCause(ex, ConstraintViolationException.class);
-                if (violation != null) {
+                if (violation != null && isConflict(violation.getKind())) {
                         String constraintName = violation.getConstraintName();
                         log.warn("Constraint violation at {}: {} {}", request.getRequestURI(), violation.getKind(),
                                         constraintName);
@@ -185,9 +185,7 @@ public class GlobalExceptionHandler {
                                         request);
                 }
 
-                log.warn("Data integrity violation without a constraint at {}", request.getRequestURI());
-                return errorResponse(HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED,
-                                "A database constraint violation occurred", request);
+                return handleGeneralException(ex, request);
         }
 
         @ExceptionHandler(IllegalStateException.class)
@@ -347,6 +345,10 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(status).body(response);
+        }
+
+        private static boolean isConflict(ConstraintKind kind) {
+                return kind == ConstraintKind.UNIQUE || kind == ConstraintKind.FOREIGN_KEY;
         }
 
         private static <T extends Throwable> T findCause(Throwable ex, Class<T> type) {

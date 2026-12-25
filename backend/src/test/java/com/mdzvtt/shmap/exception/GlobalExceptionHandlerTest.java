@@ -3,6 +3,7 @@ package com.mdzvtt.shmap.exception;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.hibernate.exception.ConstraintViolationException;
@@ -82,19 +83,22 @@ class GlobalExceptionHandlerTest {
                                 HttpStatus.CONFLICT, ErrorCode.CONFLICT);
         }
 
-        /**
-         * Characterization, expected behaviour needs clarification: the SCRUM-138 plan
-         * (step 4) sends check and not-null
-         * violations to 500 because they mean validation missed a rule. The code still
-         * answers 409 "changed at the same
-         * time". This test pins today's behaviour (SCRUM-181).
-         */
         @Test
-        void checkAndNotNullViolationsCurrentlyLookLikeConcurrentChanges() {
-                expect(handler.handleDataIntegrityViolation(violation(ConstraintKind.CHECK, "ck_x"), request),
-                                HttpStatus.CONFLICT, ErrorCode.CONFLICT);
-                expect(handler.handleDataIntegrityViolation(violation(ConstraintKind.NOT_NULL, null), request),
-                                HttpStatus.CONFLICT, ErrorCode.CONFLICT);
+        void otherDatabaseErrorsAre500WithoutDetails() {
+                List<DataIntegrityViolationException> errors = List.of(
+                                violation(ConstraintKind.CHECK, "ck_x"),
+                                violation(ConstraintKind.NOT_NULL, "column_x"),
+                                violation(ConstraintKind.OTHER, "ex_x"),
+                                new DataIntegrityViolationException("no known cause"));
+
+                for (DataIntegrityViolationException error : errors) {
+                        ResponseEntity<ApiErrorResponse> response = handler.handleDataIntegrityViolation(error,
+                                        request);
+
+                        expect(response, HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_SERVER_ERROR);
+                        assertThat(response.getBody().getMessage())
+                                        .isEqualTo("An unexpected error occurred. Please try again later.");
+                }
         }
 
         /**
