@@ -101,21 +101,6 @@ class GlobalExceptionHandlerTest {
                 }
         }
 
-        /**
-         * Characterization, expected behaviour needs clarification: the SCRUM-138 plan
-         * (step 4) deletes this handler. Any
-         * IllegalStateException is still reported as a duplicate email, and its
-         * internal message reaches the client (SCRUM-181).
-         */
-        @Test
-        void anyIllegalStateExceptionCurrentlyBecomesADuplicateEmail() {
-                ResponseEntity<ApiErrorResponse> response = handler
-                                .handleIllegalStateException(new IllegalStateException("internal detail"), request);
-
-                expect(response, HttpStatus.CONFLICT, ErrorCode.EMAIL_ALREADY_EXISTS);
-                assertThat(response.getBody().getMessage()).isEqualTo("internal detail");
-        }
-
         @Test
         void valuesTheDatabaseRejectsAreBadRequests() {
                 DataException cause = new DataException("value too long", new SQLException("too long", "22001"));

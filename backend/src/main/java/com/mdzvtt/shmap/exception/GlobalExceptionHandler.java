@@ -188,23 +188,6 @@ public class GlobalExceptionHandler {
                 return handleGeneralException(ex, request);
         }
 
-        @ExceptionHandler(IllegalStateException.class)
-        public ResponseEntity<ApiErrorResponse> handleIllegalStateException(IllegalStateException ex,
-                        HttpServletRequest request) {
-                log.warn("Illegal state exception at {}: {}", request.getRequestURI(), ex.getMessage());
-
-                ApiErrorResponse response = ApiErrorResponse.builder()
-                                .timestamp(Instant.now())
-                                .status(HttpStatus.CONFLICT.value())
-                                .code(ErrorCode.EMAIL_ALREADY_EXISTS)
-                                .message(ex.getMessage())
-                                .error(ex.getMessage())
-                                .path(request.getRequestURI())
-                                .build();
-
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-
         @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
         public ResponseEntity<ApiErrorResponse> handleHttpMessageNotReadable(
                         org.springframework.http.converter.HttpMessageNotReadableException ex,
