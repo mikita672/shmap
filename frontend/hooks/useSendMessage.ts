@@ -80,9 +80,7 @@ export function useOutgoingMessages(chatId: number) {
     filters: {
       mutationKey: sendMutationKey(chatId),
       predicate: ({ state }) =>
-        state.status === "pending" ||
-        (state.status === "error" &&
-          !isErrorCode(state.error, AuthErrorCode.NOT_FRIENDS)),
+        state.status === "pending" || state.status === "error",
     },
     select: ({ state }) => ({
       submittedAt: state.submittedAt,
