@@ -169,23 +169,42 @@ describe("removeFromSearchHistory", () => {
     expect(await stored()).toEqual([place("a"), place("c")]);
   });
 
-  // Actual: removeFromSearchHistory does its read-modify-write outside the update queue
-  // that serializes addToSearchHistory, so an add that is in flight writes back the list it
-  // read before the removal and the removed place comes back: [c, a, b].
-  // Expected: both changes are kept: [c, a].
-  it.failing(
-    "[BUG SCRUM-182] keeps a removal made while another place is being added",
-    async () => {
-      await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
+  it("keeps a removal made while another place is being added", async () => {
+    await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
 
-      await Promise.all([
-        addToSearchHistory(place("c")),
-        removeFromSearchHistory("b"),
-      ]);
+    await Promise.all([
+      addToSearchHistory(place("c")),
+      removeFromSearchHistory("b"),
+    ]);
 
-      expect((await stored()).map(({ id }) => id)).toEqual(["c", "a"]);
-    },
-  );
+    expect((await stored()).map(({ id }) => id)).toEqual(["c", "a"]);
+  });
+
+  it("keeps both removals made at the same time", async () => {
+    await AsyncStorage.setItem(
+      KEY,
+      JSON.stringify([place("a"), place("b"), place("c")]),
+    );
+
+    await Promise.all([
+      removeFromSearchHistory("a"),
+      removeFromSearchHistory("b"),
+    ]);
+
+    expect((await stored()).map(({ id }) => id)).toEqual(["c"]);
+  });
+
+  it("rejects a failed removal and still saves the next change", async () => {
+    await AsyncStorage.setItem(KEY, JSON.stringify([place("a"), place("b")]));
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockRejectedValueOnce(new Error("disk full"));
+
+    await expect(removeFromSearchHistory("a")).rejects.toThrow("disk full");
+    await removeFromSearchHistory("b");
+
+    expect((await stored()).map(({ id }) => id)).toEqual(["a"]);
+  });
 
   it("leaves the history unchanged for an unknown id", async () => {
     await AsyncStorage.setItem(KEY, JSON.stringify([place("a")]));
@@ -203,6 +222,14 @@ describe("clearSearchHistory", () => {
     await clearSearchHistory();
 
     await expect(AsyncStorage.getItem(KEY)).resolves.toBeNull();
+    await expect(getSearchHistory()).resolves.toEqual([]);
+  });
+
+  it("stays empty when cleared while a place is being added", async () => {
+    await AsyncStorage.setItem(KEY, JSON.stringify([place("a")]));
+
+    await Promise.all([addToSearchHistory(place("b")), clearSearchHistory()]);
+
     await expect(getSearchHistory()).resolves.toEqual([]);
   });
 });
