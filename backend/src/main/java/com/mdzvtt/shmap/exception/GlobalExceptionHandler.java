@@ -3,6 +3,7 @@ package com.mdzvtt.shmap.exception;
 import com.mdzvtt.shmap.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.hibernate.exception.DataException;
@@ -223,6 +224,16 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        @ExceptionHandler(InvalidParameterException.class)
+        public ResponseEntity<ApiErrorResponse> handleUnreadableParameters(InvalidParameterException ex,
+                        HttpServletRequest request) {
+                HttpStatus status = HttpStatus.valueOf(ex.getErrorCode());
+                log.warn("Unreadable request parameters at {}: {}", request.getRequestURI(), status.value());
+
+                return errorResponse(status, mapStatusToErrorCode(status), "The request parameters couldn't be read",
+                                request);
         }
 
         @ExceptionHandler(MethodArgumentTypeMismatchException.class)
