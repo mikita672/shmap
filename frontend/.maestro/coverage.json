@@ -24,7 +24,7 @@
     },
     {
       "file": "components/routes/suggestion-layers.tsx",
-      "element": "ViewAnnotation",
+      "element": "MapPin",
       "reason": "Suggestion pins are MapLibre ViewAnnotations, which take no testID and are neither drawn nor in the Android view hierarchy on the emulator (SCRUM-188), so the flow selects a suggestion from its card, which calls the same onSelectSuggestion",
       "flow": "flows/routes/planner-ask.yaml"
     }

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 
 import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { makePlace } from "@/test/fixtures";
+import { renderWithProviders } from "@/test/utils";
 import { makeSuggestion, materialGlyph } from "./routes.helpers";
 
 const suggestions = [
@@ -15,7 +16,7 @@ const suggestions = [
 
 describe("SuggestionLayers", () => {
   it("puts one centered pin per suggestion at its place", async () => {
-    await render(<SuggestionLayers suggestions={suggestions} />);
+    await renderWithProviders(<SuggestionLayers suggestions={suggestions} />);
 
     const second = screen.getByTestId("maplibre.ViewAnnotation.suggestion-2");
     expect(second.props.lngLat).toEqual([21.2, 52.1]);
@@ -28,7 +29,7 @@ describe("SuggestionLayers", () => {
   });
 
   it("enlarges only the selected suggestion's pin", async () => {
-    await render(
+    await renderWithProviders(
       <SuggestionLayers suggestions={suggestions} selectedSuggestionId={2} />,
     );
 
@@ -42,7 +43,7 @@ describe("SuggestionLayers", () => {
 
   it("reports the pressed suggestion", async () => {
     const onPressSuggestion = jest.fn();
-    await render(
+    await renderWithProviders(
       <SuggestionLayers
         suggestions={suggestions}
         onPressSuggestion={onPressSuggestion}
@@ -57,7 +58,7 @@ describe("SuggestionLayers", () => {
   });
 
   it("leaves pins without a press handler when nothing listens", async () => {
-    await render(<SuggestionLayers suggestions={suggestions} />);
+    await renderWithProviders(<SuggestionLayers suggestions={suggestions} />);
 
     expect(
       screen.getByTestId("maplibre.ViewAnnotation.suggestion-1").props.onPress,
@@ -65,7 +66,7 @@ describe("SuggestionLayers", () => {
   });
 
   it("renders nothing without suggestions", async () => {
-    await render(<SuggestionLayers suggestions={[]} />);
+    await renderWithProviders(<SuggestionLayers suggestions={[]} />);
 
     expect(screen.toJSON()).toBeNull();
   });
