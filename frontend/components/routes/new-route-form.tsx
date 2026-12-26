@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { TravelModeSwitch } from "@/components/routes/travel-mode-switch";
 import { Button } from "@/components/ui/button";
+import { PopupForm } from "@/components/ui/popup-form";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { cleanLine, cleanText } from "@/lib/clean-text";
@@ -43,7 +44,33 @@ export function NewRouteForm({
   };
 
   return (
-    <View className="items-center px-6 pb-6 pt-8">
+    <PopupForm
+      footer={
+        <>
+          <Button
+            size="xl"
+            className="w-full"
+            testID="new-route-submit"
+            disabled={!cleanedName || isPending}
+            onPress={handleSubmit}
+          >
+            <Text className="text-2xl">
+              {isPending ? "Creating…" : submitLabel}
+            </Text>
+          </Button>
+          <Button
+            variant="secondary"
+            size="xl"
+            className="w-full"
+            testID="new-route-cancel"
+            disabled={isPending}
+            onPress={onCancel}
+          >
+            <Text className="text-xl">{cancelLabel}</Text>
+          </Button>
+        </>
+      }
+    >
       <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
         <MaterialIcons
           name="route"
@@ -61,7 +88,7 @@ export function NewRouteForm({
         </Text>
       </View>
 
-      <View className="w-full gap-4 pb-6">
+      <View className="w-full gap-4">
         <TextField
           surface="card"
           label="Name"
@@ -97,30 +124,6 @@ export function NewRouteForm({
           />
         </View>
       </View>
-
-      <View className="w-full gap-2">
-        <Button
-          size="xl"
-          className="w-full"
-          testID="new-route-submit"
-          disabled={!cleanedName || isPending}
-          onPress={handleSubmit}
-        >
-          <Text className="text-2xl">
-            {isPending ? "Creating…" : submitLabel}
-          </Text>
-        </Button>
-        <Button
-          variant="secondary"
-          size="xl"
-          className="w-full"
-          testID="new-route-cancel"
-          disabled={isPending}
-          onPress={onCancel}
-        >
-          <Text className="text-xl">{cancelLabel}</Text>
-        </Button>
-      </View>
-    </View>
+    </PopupForm>
   );
 }

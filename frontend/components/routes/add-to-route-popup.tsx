@@ -109,8 +109,13 @@ export function AddToRoutePopup({
 
   if (step === "new") {
     return (
-      <Popup testID="add-to-route" visible={visible} onClose={handleClose}>
-        <Animated.View entering={STEP_ENTERING}>
+      <Popup
+        testID="add-to-route"
+        visible={visible}
+        onClose={handleClose}
+        fitScreen
+      >
+        <Animated.View entering={STEP_ENTERING} className="shrink">
           <NewRouteForm
             description={joinSentences(
               place && `${place.name} will be its first stop.`,
