@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Modal } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { LayoutAnimationConfig } from "react-native-reanimated";
 import { AppToaster } from "@/components/ui/app-toaster";
 
 export interface AppModalProps {
@@ -19,10 +20,12 @@ export function AppModal({ visible, onClose, children }: AppModalProps) {
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        {children}
-        <AppToaster insideModal />
-      </GestureHandlerRootView>
+      <LayoutAnimationConfig skipExiting>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          {children}
+          <AppToaster insideModal />
+        </GestureHandlerRootView>
+      </LayoutAnimationConfig>
     </Modal>
   );
 }
