@@ -5,8 +5,21 @@ Maestro flows that drive the Android debug build on an emulator, against a separ
 ## What you need
 
 - An Android emulator running a Google Play image (the push flows need a real Expo push token). The debug build is installed with `npm run android`.
+- The emulator has to draw with the computer's graphics card (see [Graphics](#graphics)).
 - Docker.
 - Maestro 2.12.1 from `shell.nix` (`nix-shell`). Set `MAESTRO_CLI_NO_ANALYTICS=1` to turn off its analytics.
+
+### Graphics
+
+With the emulator's software renderer (SwiftShader), the map shows no pins and no street names. It's a known MapLibre bug on SwiftShader ([issue](https://github.com/maplibre/maplibre-native/issues/3648), [open fix](https://github.com/maplibre/maplibre-native/pull/4625)), not a bug in the app.
+
+To see which renderer is used:
+
+```sh
+adb shell dumpsys SurfaceFlinger | grep GLES:
+```
+
+If the line says `SwiftShader`, close the emulator, set `hw.gpu.mode=host` in `~/.android/avd/<device>.avd/config.ini` and start it again. The default, `auto`, may pick SwiftShader even when the graphics card works. For a single start, use `emulator -avd <device> -gpu host`.
 
 ## Running
 
@@ -106,9 +119,8 @@ The `e2e` profile adds test hooks under `/api/e2e` that are never active in prod
 
 ## Known bugs
 
-A flow that fails because of an app bug gets a Jira bug (type "Błąd w programie", labels `fix` and `mobile`), the `known-bug` tag, and the key in its name, for example `[BUG SCRUM-188] …`. `config.yaml` skips these flows, so the suite stays green. When the bug is fixed, remove the tag and run the flow.
+A flow that fails because of an app bug gets a Jira bug (type "Błąd w programie", labels `fix` and `mobile`), the `known-bug` tag, and the key in its name, for example `[BUG SCRUM-190] …`. `config.yaml` skips these flows, so the suite stays green. When the bug is fixed, remove the tag and run the flow.
 
 | Bug                                                 | Flow                                    |
 | --------------------------------------------------- | --------------------------------------- |
-| SCRUM-188: route stop pins aren't drawn on Android  | `flows/routes/route-pins-visible.yaml`  |
 | SCRUM-190: changing the email can sign the user out | `flows/profile/edit-profile-email.yaml` |

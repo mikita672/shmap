@@ -3,9 +3,9 @@ import { Platform } from "react-native";
 import {
   GeoJSONSource,
   Layer,
-  ViewAnnotation,
   type LineLayerSpecification,
 } from "@maplibre/maplibre-react-native";
+import { MapPin } from "@/components/map/map-pin";
 import { RoutePin } from "@/components/routes/route-pin";
 import { decodePath } from "@/lib/polyline";
 import type { RouteResponse } from "@/lib/types/api";
@@ -40,19 +40,15 @@ export function RouteLayers({
   return (
     <>
       {route.stops.map((stop, index) => (
-        <ViewAnnotation
+        <MapPin
           key={`${stop.id}-${index}-${stop.id === selectedStopId}`}
           id={`stop-${stop.id}`}
           lngLat={[stop.place.longitude, stop.place.latitude]}
           anchor="center"
           onPress={onPressStop ? () => onPressStop(stop.id) : undefined}
         >
-          <RoutePin
-            number={index + 1}
-            selected={stop.id === selectedStopId}
-            testID={`route-pin-${stop.id}`}
-          />
-        </ViewAnnotation>
+          <RoutePin number={index + 1} selected={stop.id === selectedStopId} />
+        </MapPin>
       ))}
 
       {path && (

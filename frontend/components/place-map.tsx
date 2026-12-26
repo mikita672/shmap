@@ -13,7 +13,6 @@ import {
   Camera,
   UserLocation,
   LocationManager,
-  ViewAnnotation,
   type CameraRef,
   type LngLat,
   type MapRef,
@@ -22,6 +21,7 @@ import {
 import type { NativeSyntheticEvent } from "react-native";
 import "@/lib/maplibre-log-filter";
 import { MapCredit } from "@/components/map/map-credit";
+import { MapPin } from "@/components/map/map-pin";
 import { SelectedPlacePin } from "@/components/map/selected-place-pin";
 import { MapControls } from "@/components/map-controls";
 import {
@@ -326,13 +326,13 @@ export function PlaceMap({
         {children}
 
         {selectedCoord && (
-          <ViewAnnotation
+          <MapPin
             id="selected-place"
             lngLat={[selectedCoord.lon, selectedCoord.lat]}
             anchor="bottom"
           >
             <SelectedPlacePin />
-          </ViewAnnotation>
+          </MapPin>
         )}
       </Map>
 

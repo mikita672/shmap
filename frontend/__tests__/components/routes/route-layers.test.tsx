@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 
 import { RouteLayers } from "@/components/routes/route-layers";
+import { ThemeContext } from "@/providers/ThemeProvider";
 import {
   makeEmptyPath,
   makePlace,
@@ -8,6 +9,7 @@ import {
   makeRoute,
   makeRouteStop,
 } from "@/test/fixtures";
+import { createThemeValue, renderWithProviders } from "@/test/utils";
 
 const stops = [
   makeRouteStop({
@@ -22,7 +24,7 @@ const stops = [
 
 describe("RouteLayers", () => {
   it("numbers the stops in order at their places", async () => {
-    await render(<RouteLayers route={makeRoute({ stops })} />);
+    await renderWithProviders(<RouteLayers route={makeRoute({ stops })} />);
 
     const first = screen.getByTestId("maplibre.ViewAnnotation.stop-401");
     const second = screen.getByTestId("maplibre.ViewAnnotation.stop-402");
@@ -35,7 +37,7 @@ describe("RouteLayers", () => {
   });
 
   it("enlarges the selected stop's pin", async () => {
-    await render(
+    await renderWithProviders(
       <RouteLayers route={makeRoute({ stops })} selectedStopId={402} />,
     );
 
@@ -45,7 +47,7 @@ describe("RouteLayers", () => {
 
   it("reports the pressed stop", async () => {
     const onPressStop = jest.fn();
-    await render(
+    await renderWithProviders(
       <RouteLayers route={makeRoute({ stops })} onPressStop={onPressStop} />,
     );
 
@@ -56,8 +58,32 @@ describe("RouteLayers", () => {
     expect(onPressStop).toHaveBeenCalledWith(402);
   });
 
+  it("mounts the pins again when the theme changes", async () => {
+    const onPressStop = jest.fn();
+    const inTheme = (isDark: boolean) => (
+      <ThemeContext.Provider value={createThemeValue({ isDark })}>
+        <RouteLayers route={makeRoute({ stops })} onPressStop={onPressStop} />
+      </ThemeContext.Provider>
+    );
+    const { rerender } = await renderWithProviders(inTheme(false));
+    const lightPin = screen.getByTestId("maplibre.ViewAnnotation.stop-401");
+
+    await rerender(inTheme(false));
+    expect(screen.getByTestId("maplibre.ViewAnnotation.stop-401")).toBe(
+      lightPin,
+    );
+
+    await rerender(inTheme(true));
+    const darkPin = screen.getByTestId("maplibre.ViewAnnotation.stop-401");
+    expect(darkPin).not.toBe(lightPin);
+    expect(lightPin).not.toBeOnTheScreen();
+
+    await fireEvent.press(darkPin);
+    expect(onPressStop).toHaveBeenCalledWith(401);
+  });
+
   it("draws a ready path as a line with a casing below the pins", async () => {
-    await render(
+    await renderWithProviders(
       <RouteLayers route={makeRoute({ stops, path: makeReadyPath() })} />,
     );
 
@@ -88,7 +114,7 @@ describe("RouteLayers", () => {
   it.each(["NONE", "PENDING", "NO_ROUTE", "UNAVAILABLE"] as const)(
     "draws no path while it is %s",
     async (status) => {
-      await render(
+      await renderWithProviders(
         <RouteLayers
           route={makeRoute({ stops, path: makeEmptyPath(status) })}
         />,

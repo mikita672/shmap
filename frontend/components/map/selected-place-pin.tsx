@@ -11,7 +11,7 @@ const HOLE = "M256 256a64 64 0 1 1 64-64 64 64 0 0 1-64 64z";
 
 export function SelectedPlacePin() {
   return (
-    <View testID="selected-place-pin">
+    <View>
       <Svg
         width={WIDTH}
         height={HEIGHT}
