@@ -47,11 +47,7 @@ export function RouteLayers({
           anchor="center"
           onPress={onPressStop ? () => onPressStop(stop.id) : undefined}
         >
-          <RoutePin
-            number={index + 1}
-            selected={stop.id === selectedStopId}
-            testID={`route-pin-${stop.id}`}
-          />
+          <RoutePin number={index + 1} selected={stop.id === selectedStopId} />
         </MapPin>
       ))}
 
