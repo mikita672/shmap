@@ -592,6 +592,30 @@ describe("apiClient token refresh after a 401", () => {
     expect(secureStoreValues.size).toBe(0);
   });
 
+  it("keeps the tokens of a newer sign-in when a change from the previous session is answered", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+
+    const change = saveTokensFrom(() => answer.promise);
+    await clearTokens();
+    await saveTokens({
+      access_token: "other-access",
+      refresh_token: "other-refresh",
+    });
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.get("access_token")).toBe("other-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("other-refresh");
+  });
+
   it("recovers with the next refresh when only one of the new tokens could be saved", async () => {
     storeTokens();
     serveApi({

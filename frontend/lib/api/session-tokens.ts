@@ -12,6 +12,7 @@ type RejectionOutcome =
 
 let updateQueue: Promise<unknown> = Promise.resolve();
 let pendingChanges = 0;
+let currentSession = 0;
 
 function enqueueUpdate<T>(update: () => Promise<T>): Promise<T> {
   const operation = updateQueue.then(update);
@@ -43,18 +44,20 @@ export function getRefreshToken(): Promise<string | null> {
 }
 
 export function saveTokens(tokens: AuthenticationResponse): Promise<void> {
+  currentSession += 1;
   return enqueueUpdate(() => writeTokens(tokens));
 }
 
 export async function saveTokensFrom<
   T extends { data: AuthenticationResponse },
 >(request: () => Promise<T>): Promise<T> {
+  const requestSession = currentSession;
   pendingChanges += 1;
   try {
     const response = await request();
     await enqueueUpdate(async () => {
       const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-      if (accessToken) {
+      if (accessToken && requestSession === currentSession) {
         await writeTokens(response.data);
       }
     });
@@ -82,6 +85,7 @@ export function replaceTokens(
 }
 
 export function clearTokens(): Promise<void> {
+  currentSession += 1;
   return enqueueUpdate(deleteTokens);
 }
 
