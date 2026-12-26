@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
-import { Modal, View, Pressable, Alert } from "react-native";
+import { View, Pressable, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
+import { AppModal } from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { Ionicons } from "@/lib/icons";
@@ -88,12 +89,7 @@ export function ChangeAvatarSheet({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+    <AppModal visible={visible} onClose={onClose}>
       <Pressable
         testID="avatar-sheet-backdrop"
         className="flex-1 bg-black/60 justify-end"
@@ -152,7 +148,7 @@ export function ChangeAvatarSheet({
           </Button>
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   );
 }
 
