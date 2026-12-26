@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
+import { PopupForm } from "@/components/ui/popup-form";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { cleanText } from "@/lib/clean-text";
@@ -21,8 +22,30 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
   const [note, setNote] = useState("");
 
   return (
-    <Popup visible={visible} onClose={onClose} testID="ask-popup">
-      <View className="items-center px-6 pb-6 pt-8">
+    <Popup visible={visible} onClose={onClose} fitScreen testID="ask-popup">
+      <PopupForm
+        footer={
+          <>
+            <Button
+              size="xl"
+              className="w-full"
+              onPress={() => onSuggest(cleanText(note))}
+              testID="ask-submit"
+            >
+              <Text className="text-2xl">Suggest</Text>
+            </Button>
+            <Button
+              variant="secondary"
+              size="xl"
+              className="w-full"
+              onPress={onClose}
+              testID="ask-cancel"
+            >
+              <Text className="text-xl">Cancel</Text>
+            </Button>
+          </>
+        }
+      >
         <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
           <MaterialIcons
             name="auto-awesome"
@@ -50,29 +73,9 @@ export function AskPopup({ chat, visible, onClose, onSuggest }: AskPopupProps) {
           maxLength={MAX_NOTE_LENGTH}
           showCount
           multiline
-          containerClassName="w-full pb-6"
+          containerClassName="w-full"
         />
-
-        <View className="w-full gap-2">
-          <Button
-            size="xl"
-            className="w-full"
-            onPress={() => onSuggest(cleanText(note))}
-            testID="ask-submit"
-          >
-            <Text className="text-2xl">Suggest</Text>
-          </Button>
-          <Button
-            variant="secondary"
-            size="xl"
-            className="w-full"
-            onPress={onClose}
-            testID="ask-cancel"
-          >
-            <Text className="text-xl">Cancel</Text>
-          </Button>
-        </View>
-      </View>
+      </PopupForm>
     </Popup>
   );
 }

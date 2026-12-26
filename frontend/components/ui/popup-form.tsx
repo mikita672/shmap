@@ -6,7 +6,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 
-const SPACE_BELOW_FOCUSED_FIELD = 16;
+const SPACE_BELOW_FOCUSED_FIELD = 24;
 
 export interface PopupFormProps {
   footer: ReactNode;
