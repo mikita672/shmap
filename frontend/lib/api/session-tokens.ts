@@ -18,6 +18,11 @@ async function readToken(key: string): Promise<string | null> {
   return SecureStore.getItemAsync(key);
 }
 
+async function deleteTokens(): Promise<void> {
+  await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+  await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+}
+
 export function getAccessToken(): Promise<string | null> {
   return readToken(ACCESS_TOKEN_KEY);
 }
@@ -34,8 +39,19 @@ export function saveTokens(tokens: AuthenticationResponse): Promise<void> {
 }
 
 export function clearTokens(): Promise<void> {
+  return enqueueUpdate(deleteTokens);
+}
+
+export function clearRejectedTokens(
+  rejectedRefreshToken: string | null,
+): Promise<string | null> {
   return enqueueUpdate(async () => {
-    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
-    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+    const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+    const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    if (accessToken && refreshToken && refreshToken !== rejectedRefreshToken) {
+      return accessToken;
+    }
+    await deleteTokens();
+    return null;
   });
 }

@@ -1,7 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import {
-  clearTokens,
+  clearRejectedTokens,
   getAccessToken,
   getRefreshToken,
   saveTokens,
@@ -39,8 +39,9 @@ export function refreshAccessToken(): Promise<string> {
 
   refreshPromise = (async () => {
     let noRefreshToken = false;
+    let refreshToken: string | null = null;
     try {
-      const refreshToken = await getRefreshToken();
+      refreshToken = await getRefreshToken();
       if (!refreshToken) {
         noRefreshToken = true;
         throw new Error("No refresh token available");
@@ -61,7 +62,10 @@ export function refreshAccessToken(): Promise<string> {
         (error.response?.status === 401 || error.response?.status === 403);
 
       if (noRefreshToken || isAuthRejection) {
-        await clearTokens();
+        const newerAccessToken = await clearRejectedTokens(refreshToken);
+        if (newerAccessToken) {
+          return newerAccessToken;
+        }
         onSessionClear?.();
       }
       throw error;

@@ -396,6 +396,69 @@ describe("apiClient token refresh after a 401", () => {
     },
   );
 
+  it("keeps newer tokens that were saved before the old refresh is rejected", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, { message: "Rejected" }, 401);
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await saveTokens({
+      access_token: "new-access",
+      refresh_token: "new-refresh",
+    });
+    answer.resolve();
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("new-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("keeps newer tokens that are still being saved when the old refresh is rejected", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    const refreshTokenWrite = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, { message: "Rejected" }, 401);
+      },
+    });
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockImplementation(async (key, value) => {
+        if (key === "refresh_token") await refreshTokenWrite.promise;
+        secureStoreValues.set(key, value);
+      });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    const save = saveTokens({
+      access_token: "new-access",
+      refresh_token: "new-refresh",
+    });
+    await waitForCalls(
+      () => secureStoreValues.get("access_token") === "new-access",
+    );
+    answer.resolve();
+    await new Promise((resolve) =>
+      jest.requireActual("timers").setImmediate(resolve),
+    );
+    refreshTokenWrite.resolve();
+    await save;
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("new-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
   it("signs out without calling the server when no refresh token is stored", async () => {
     secureStoreValues.set("access_token", "old-access");
     serveApi();
