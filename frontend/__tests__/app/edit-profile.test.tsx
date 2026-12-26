@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform, TextInput } from "react-native";
+import { Platform, TextInput, type TextInputProps } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -250,7 +250,7 @@ describe("EditProfileScreen form", () => {
     const order = ["First name", "Last name", "Username", "Email", "Bio"];
     for (let i = 0; i < order.length - 1; i++) {
       await fireEvent(field(order[i]), "submitEditing");
-      const focused = focus.mock.contexts.at(-1) as TextInput;
+      const focused = focus.mock.contexts.at(-1) as { props: TextInputProps };
       expect(focused.props.accessibilityLabel).toBe(order[i + 1]);
     }
   });

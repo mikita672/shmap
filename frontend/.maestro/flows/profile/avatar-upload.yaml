@@ -20,8 +20,7 @@ onFlowStart:
     visible:
       id: avatar-sheet
     timeout: 5000
-- tapOn:
-    id: avatar-sheet
+- tapOn: Change Profile Photo
 - assertVisible:
     id: avatar-cancel
 - assertNotVisible:

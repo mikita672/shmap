@@ -25,7 +25,8 @@ const BUBBLE_RADIUS = 16;
 export function AnimatedTabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
 }: TabBarProps) {
   const focusedRouteName = state.routes[state.index].name;
   const colors = useTabColors(
@@ -96,19 +97,19 @@ export function AnimatedTabBar({
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             }
 
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: "tabPress",
               target: route.key,
               canPreventDefault: true,
             });
 
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              navigateToTab(route.key);
             }
           };
 
           const onLongPress = () => {
-            navigation.emit({
+            emitter.emit({
               type: "tabLongPress",
               target: route.key,
             });
@@ -127,7 +128,6 @@ export function AnimatedTabBar({
               testID={options.tabBarButtonTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              android_ripple={null}
               style={styles.tabItem}
             >
               <View style={styles.iconContainer}>

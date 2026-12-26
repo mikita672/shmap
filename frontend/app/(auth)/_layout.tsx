@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { View } from "react-native";
-import { router, Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AuthLayout() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { pendingRedirect, clearPendingRedirect } = useAuth();
 
@@ -12,7 +13,7 @@ export default function AuthLayout() {
     if (!pendingRedirect) return;
     router.push(pendingRedirect);
     clearPendingRedirect();
-  }, [pendingRedirect, clearPendingRedirect]);
+  }, [router, pendingRedirect, clearPendingRedirect]);
 
   return (
     <View className="flex-1">

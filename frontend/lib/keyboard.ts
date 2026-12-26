@@ -2,6 +2,7 @@ import { cssInterop } from "nativewind";
 import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
+  useKeyboardState,
 } from "react-native-keyboard-controller";
 
 cssInterop(KeyboardAvoidingView, { className: "style" });
@@ -10,4 +11,4 @@ cssInterop(KeyboardAwareScrollView, {
   contentContainerClassName: "contentContainerStyle",
 });
 
-export { KeyboardAvoidingView, KeyboardAwareScrollView };
+export { KeyboardAvoidingView, KeyboardAwareScrollView, useKeyboardState };

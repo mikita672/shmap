@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
 import { Platform } from "react-native";
 import { getOpenChatId } from "@/lib/open-chat";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
@@ -18,11 +19,11 @@ async function ensureChannels() {
   }
   await Notifications.setNotificationChannelAsync(MESSAGES_CHANNEL_ID, {
     name: "Messages",
-    importance: Notifications.AndroidImportance.HIGH,
+    importance: AndroidImportance.HIGH,
   });
   await Notifications.setNotificationChannelAsync(FRIENDS_CHANNEL_ID, {
     name: "Friends",
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   });
 }
 

@@ -92,9 +92,10 @@ describe("parseProfileLink", () => {
 
 describe("shareProfile", () => {
   beforeEach(() => {
-    jest
-      .spyOn(Share, "share")
-      .mockResolvedValue({ action: Share.sharedAction });
+    jest.spyOn(Share, "share").mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: undefined,
+    });
   });
 
   it("shares my own profile with the link in the message on Android", async () => {

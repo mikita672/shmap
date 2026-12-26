@@ -191,7 +191,7 @@ describe("FriendActionsMenu", () => {
     it("shares the profile link and closes", async () => {
       const share = jest
         .spyOn(Share, "share")
-        .mockResolvedValue({ action: "sharedAction" });
+        .mockResolvedValue({ action: "sharedAction", activityType: undefined });
       const { onClose } = await renderMenu();
 
       await fireEvent.press(

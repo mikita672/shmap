@@ -64,7 +64,7 @@ function RootNavigator() {
     <View className={`flex-1 ${isDark ? "dark" : ""}`}>
       <NavigationThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={isAuthenticated}>
+          <Stack.Protected guard={isAuthenticated} redirectTo="(auth)">
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="settings" />
@@ -95,7 +95,7 @@ function RootNavigator() {
             />
           </Stack.Protected>
 
-          <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Protected guard={!isAuthenticated} redirectTo="(tabs)">
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
 

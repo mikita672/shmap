@@ -19,6 +19,9 @@ import { rejectUnmockedRequest, unmockedNetworkError } from "./mocks/network";
 require("react-native-reanimated").setUpTests();
 
 // Official mocks published by the libraries.
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/src/mock"),
+);
 jest.mock(
   "react-native-safe-area-context",
   () => require("react-native-safe-area-context/jest/mock").default,

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BottomSheet, {
   BottomSheetScrollView,
   type BottomSheetBackgroundProps,
+  type BottomSheetScrollViewMethods,
 } from "@gorhom/bottom-sheet";
 import Animated, {
   useAnimatedRef,
@@ -70,7 +71,7 @@ export function RouteSheet({
   nextStopCard,
   notice,
 }: RouteSheetProps) {
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollRef = useAnimatedRef<BottomSheetScrollViewMethods>();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { data: profile } = useProfile();
@@ -97,6 +98,7 @@ export function RouteSheet({
     >
       <BottomSheetScrollView
         ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           gap: 12,
           paddingHorizontal: 20,

@@ -5,7 +5,7 @@ import {
   FlatList,
   Keyboard,
   ActivityIndicator,
-  type TextInput,
+  type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -48,7 +48,7 @@ export function MapSearchBar({
 }: MapSearchBarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [searchBarHeight, setSearchBarHeight] = useState<number>(48);
   const { data: profile } = useProfile();

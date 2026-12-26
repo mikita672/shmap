@@ -2,8 +2,7 @@ import { TextInput, View } from "react-native";
 import { MaterialIcons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
-export type SearchFieldProps = React.ComponentProps<typeof TextInput> &
-  React.RefAttributes<TextInput>;
+export type SearchFieldProps = React.ComponentProps<typeof TextInput>;
 
 export function SearchField({ className, ...props }: SearchFieldProps) {
   return (

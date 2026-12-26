@@ -69,7 +69,7 @@ beforeEach(() => {
   jest
     .mocked(getFreshLocation)
     .mockResolvedValue({ latitude: 52, longitude: 21 });
-  openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
 });
 
 describe("openRouteInMaps on Android", () => {

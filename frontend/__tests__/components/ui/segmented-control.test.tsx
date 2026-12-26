@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Platform } from "react-native";
-import { getAnimatedStyle } from "react-native-reanimated";
 import {
   act,
   fireEvent,
@@ -14,7 +13,7 @@ import {
   SegmentedControl,
   type Segment,
 } from "@/components/ui/segmented-control";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 type Tab = "friends" | "requests" | "add";
 

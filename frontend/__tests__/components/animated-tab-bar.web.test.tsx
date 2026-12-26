@@ -18,10 +18,8 @@ type TabBarProps = React.ComponentProps<typeof AnimatedTabBar>;
 
 describe("AnimatedTabBar (web)", () => {
   it("navigates without haptics on web", async () => {
-    const navigation = {
-      emit: jest.fn(() => ({ defaultPrevented: false })),
-      navigate: jest.fn(),
-    };
+    const emitter = { emit: jest.fn(() => ({ defaultPrevented: false })) };
+    const navigateToTab = jest.fn();
     // Label functions that render nothing keep the tree free of text (web limits).
     const options = { tabBarLabel: () => null };
     const props = {
@@ -33,7 +31,8 @@ describe("AnimatedTabBar (web)", () => {
         ],
       },
       descriptors: { "map-key": { options }, "chats-key": { options } },
-      navigation,
+      emitter,
+      navigateToTab,
     } as unknown as TabBarProps;
 
     const view = await renderWithProviders(<AnimatedTabBar {...props} />);
@@ -42,6 +41,6 @@ describe("AnimatedTabBar (web)", () => {
 
     expect(buttons).toHaveLength(2);
     expect(Haptics.impactAsync).not.toHaveBeenCalled();
-    expect(navigation.navigate).toHaveBeenCalledWith("chats", undefined);
+    expect(navigateToTab).toHaveBeenCalledWith("chats-key");
   });
 });
