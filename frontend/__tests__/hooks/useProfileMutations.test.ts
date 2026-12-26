@@ -170,13 +170,11 @@ describe("useUpdatePrivacy", () => {
 });
 
 describe("useChangeEmail", () => {
-  it("signs in with the new tokens, then refreshes the profile", async () => {
-    const tokens = makeAuthResponse({
-      access_token: "new-access",
-      refresh_token: "new-refresh",
-    });
-    jest.mocked(changeEmail).mockResolvedValue(axiosResponse(tokens));
-    const { result, queryClient, auth } = await renderHookWithProviders(() =>
+  it("changes the email, then refreshes the profile", async () => {
+    jest
+      .mocked(changeEmail)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
+    const { result, queryClient } = await renderHookWithProviders(() =>
       useChangeEmail(),
     );
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
@@ -187,20 +185,16 @@ describe("useChangeEmail", () => {
     expect(jest.mocked(changeEmail).mock.calls[0][0]).toEqual({
       email: "janek@example.com",
     });
-    expect(auth.signIn).toHaveBeenCalledWith(tokens);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users", "me"] });
-    expect(jest.mocked(auth.signIn).mock.invocationCallOrder[0]).toBeLessThan(
-      invalidate.mock.invocationCallOrder[0],
-    );
   });
 
-  it("keeps the old session when the change fails", async () => {
+  it("does not refresh the profile when the change fails", async () => {
     const error = axiosError(409, {
       code: "EMAIL_ALREADY_EXISTS",
       message: "Email taken",
     });
     jest.mocked(changeEmail).mockRejectedValue(error);
-    const { result, queryClient, auth } = await renderHookWithProviders(() =>
+    const { result, queryClient } = await renderHookWithProviders(() =>
       useChangeEmail(),
     );
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
@@ -209,7 +203,6 @@ describe("useChangeEmail", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toBe(error);
-    expect(auth.signIn).not.toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
   });

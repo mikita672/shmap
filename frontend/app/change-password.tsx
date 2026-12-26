@@ -21,7 +21,7 @@ import {
 
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets();
-  const { signIn, signOut } = useAuth();
+  const { signOut } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -63,8 +63,7 @@ export default function ChangePasswordScreen() {
 
   const changePasswordMutation = useMutation({
     mutationFn: changePassword,
-    onSuccess: async (response) => {
-      await signIn(response.data);
+    onSuccess: () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast.success("Password updated");
       router.back();

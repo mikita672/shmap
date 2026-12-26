@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { saveTokensFrom } from "./session-tokens";
 import type {
   AuthenticationResponse,
   AvatarUploadRequest,
@@ -18,10 +19,14 @@ export const updateMe = (data: UpdateProfileRequest) =>
   apiClient.patch<ProfileResponse>("/api/v1/users/me", data);
 
 export const changeEmail = (data: ChangeEmailRequest) =>
-  apiClient.patch<AuthenticationResponse>("/api/v1/users/me/email", data);
+  saveTokensFrom(() =>
+    apiClient.patch<AuthenticationResponse>("/api/v1/users/me/email", data),
+  );
 
 export const changePassword = (data: ChangePasswordRequest) =>
-  apiClient.patch<AuthenticationResponse>("/api/v1/users/me/password", data);
+  saveTokensFrom(() =>
+    apiClient.patch<AuthenticationResponse>("/api/v1/users/me/password", data),
+  );
 
 export const checkUsernameAvailability = (username: string) =>
   apiClient.get<UsernameAvailabilityResponse>(

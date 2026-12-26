@@ -57,10 +57,11 @@ describe("ChangePasswordScreen", () => {
     expect(updateButton()).toBeEnabled();
   });
 
-  it("changes the password, signs in with the new tokens and goes back", async () => {
-    const tokens = makeAuthResponse({ access_token: "rotated" });
-    jest.mocked(changePassword).mockResolvedValue(axiosResponse(tokens));
-    const { auth } = await renderWithProviders(<ChangePasswordScreen />);
+  it("changes the password and goes back", async () => {
+    jest
+      .mocked(changePassword)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
+    await renderWithProviders(<ChangePasswordScreen />);
 
     await fill("old-secret", "new-secret");
     await fireEvent.press(updateButton());
@@ -71,7 +72,6 @@ describe("ChangePasswordScreen", () => {
       currentPassword: "old-secret",
       newPassword: "new-secret",
     });
-    expect(auth.signIn).toHaveBeenCalledWith(tokens);
     expect(toast.success).toHaveBeenCalledWith("Password updated");
     expect(Haptics.notificationAsync).toHaveBeenCalledWith(
       Haptics.NotificationFeedbackType.Success,

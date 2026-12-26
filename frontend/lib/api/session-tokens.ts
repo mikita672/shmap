@@ -40,6 +40,14 @@ export function saveTokens(tokens: AuthenticationResponse): Promise<void> {
   return enqueueUpdate(() => writeTokens(tokens));
 }
 
+export async function saveTokensFrom<
+  T extends { data: AuthenticationResponse },
+>(request: () => Promise<T>): Promise<T> {
+  const response = await request();
+  await saveTokens(response.data);
+  return response;
+}
+
 export function replaceTokens(
   sentRefreshToken: string,
   tokens: AuthenticationResponse,
