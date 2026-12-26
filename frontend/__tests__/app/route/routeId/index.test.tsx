@@ -203,14 +203,20 @@ function renderScreen({
   jest
     .mocked(getRouteSuggestions)
     .mockResolvedValue(axiosResponse(suggestions!));
-  return renderWithProviders(<RouteScreen />, { queryClient });
+  return renderWithProviders(<RouteScreen />, {
+    queryClient,
+    gestureRoot: true,
+  });
 }
 
 function renderUncached() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryDefaults(["routes"], { retryDelay: 0 });
   jest.mocked(getMe).mockResolvedValue(axiosResponse(me));
-  return renderWithProviders(<RouteScreen />, { queryClient });
+  return renderWithProviders(<RouteScreen />, {
+    queryClient,
+    gestureRoot: true,
+  });
 }
 
 function modalHost() {
@@ -303,7 +309,10 @@ describe("RouteScreen", () => {
           axiosError(404, { code: "ROUTE_NOT_FOUND", message: "Gone" }),
         );
       await saveRouteProgress(300, [401]);
-      await renderWithProviders(<RouteScreen />, { queryClient });
+      await renderWithProviders(<RouteScreen />, {
+        queryClient,
+        gestureRoot: true,
+      });
 
       expect(
         await screen.findByText("This route isn't available"),

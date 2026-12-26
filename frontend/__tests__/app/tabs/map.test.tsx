@@ -82,7 +82,10 @@ async function renderWithRoutes(routes = [OLD_TOWN, RIVER]) {
   jest
     .mocked(getFeedMap)
     .mockResolvedValue(axiosResponse<FeedMapResponse>({ routes }));
-  const view = await renderWithProviders(<MapScreen />, { queryClient });
+  const view = await renderWithProviders(<MapScreen />, {
+    queryClient,
+    gestureRoot: true,
+  });
   await fireEvent.press(
     await screen.findByRole("switch", { name: "Friends' routes" }),
   );
@@ -114,7 +117,10 @@ afterEach(() => queryClient.clear());
 
 describe("MapScreen friends' routes layer", () => {
   it("starts with the friends' routes layer off", async () => {
-    await renderWithProviders(<MapScreen />, { queryClient });
+    await renderWithProviders(<MapScreen />, {
+      queryClient,
+      gestureRoot: true,
+    });
 
     expect(await screen.findByTestId("map-view")).toBeOnTheScreen();
     expect(layersSwitch()).not.toBeChecked();
@@ -128,7 +134,10 @@ describe("MapScreen friends' routes layer", () => {
     const request =
       deferred<ReturnType<typeof axiosResponse<FeedMapResponse>>>();
     jest.mocked(getFeedMap).mockReturnValue(request.promise);
-    await renderWithProviders(<MapScreen />, { queryClient });
+    await renderWithProviders(<MapScreen />, {
+      queryClient,
+      gestureRoot: true,
+    });
 
     await fireEvent.press(
       await screen.findByRole("switch", { name: "Friends' routes" }),
@@ -290,7 +299,10 @@ describe("MapScreen route card", () => {
 
 describe("MapScreen places", () => {
   it("drops a pin with Send, Copy and Share actions when no route is selected", async () => {
-    await renderWithProviders(<MapScreen />, { queryClient });
+    await renderWithProviders(<MapScreen />, {
+      queryClient,
+      gestureRoot: true,
+    });
     await screen.findByTestId("map-view");
 
     await pressMap(21.01, 52.23);

@@ -88,6 +88,7 @@ async function renderSheet(
   queryClient.setQueryData(["users", "me"], me);
   return renderWithProviders(<Harness route={route} {...props} />, {
     queryClient,
+    gestureRoot: true,
   });
 }
 

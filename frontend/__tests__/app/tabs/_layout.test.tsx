@@ -33,12 +33,10 @@ function Screen({ label }: { label: string }) {
   return <Text>{`${label} ${usePathname()}`}</Text>;
 }
 
-const friendsLayout = Object.assign(
-  () => <Stack screenOptions={{ headerShown: false }} />,
-  {
-    unstable_settings: { anchor: "index" },
-  },
-);
+const friendsLayout = {
+  default: () => <Stack screenOptions={{ headerShown: false }} />,
+  unstable_settings: { anchor: "index" },
+};
 
 async function renderTabs({
   auth = {},

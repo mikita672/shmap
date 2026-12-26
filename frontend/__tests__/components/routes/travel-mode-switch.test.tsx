@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-import { getAnimatedStyle } from "react-native-reanimated";
 
 import { TravelModeSwitch } from "@/components/routes/travel-mode-switch";
+import { getAnimatedStyle } from "@/test/utils";
 
 function pill() {
   const [node] = screen.container.queryAll(

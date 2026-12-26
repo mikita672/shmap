@@ -1,10 +1,9 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { getAnimatedStyle } from "react-native-reanimated";
 import { router } from "expo-router";
 
 import { MapCredit } from "@/components/map/map-credit";
 import { MAP_DATA_CREDIT } from "@/lib/map-credits";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
