@@ -119,8 +119,6 @@ The `e2e` profile adds test hooks under `/api/e2e` that are never active in prod
 
 ## Known bugs
 
-A flow that fails because of an app bug gets a Jira bug (type "Błąd w programie", labels `fix` and `mobile`), the `known-bug` tag, and the key in its name, for example `[BUG SCRUM-190] …`. `config.yaml` skips these flows, so the suite stays green. When the bug is fixed, remove the tag and run the flow.
+A flow that fails because of an app bug gets a Jira bug (type "Błąd w programie", labels `fix` and `mobile`), the `known-bug` tag, and the key in its name, for example `[BUG SCRUM-<n>] …`. `config.yaml` skips these flows, so the suite stays green. When the bug is fixed, remove the tag and run the flow.
 
-| Bug                                                 | Flow                                    |
-| --------------------------------------------------- | --------------------------------------- |
-| SCRUM-190: changing the email can sign the user out | `flows/profile/edit-profile-email.yaml` |
+There are no known bugs right now.

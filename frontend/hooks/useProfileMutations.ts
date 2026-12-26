@@ -6,7 +6,6 @@ import {
 import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { toast } from "sonner-native";
-import { useAuth } from "@/hooks/useAuth";
 import { prepareAvatarImage } from "@/lib/avatar-image";
 import { profileQueryOptions } from "@/hooks/useProfile";
 import { uploadFile } from "@/lib/api/upload";
@@ -65,16 +64,13 @@ export function useUpdatePrivacy() {
 
 export function useChangeEmail() {
   const queryClient = useQueryClient();
-  const { signIn } = useAuth();
 
   return useMutation({
     mutationFn: changeEmail,
-    onSuccess: async (response) => {
-      await signIn(response.data);
-      await queryClient.invalidateQueries({
+    onSuccess: () =>
+      queryClient.invalidateQueries({
         queryKey: profileQueryOptions.queryKey,
-      });
-    },
+      }),
   });
 }
 

@@ -9,7 +9,7 @@ import { profileQueryOptions } from "@/hooks/useProfile";
 import { routeQueryOptions } from "@/hooks/useRoute";
 import { routeEditMutationKey } from "@/hooks/useRouteMutations";
 import { routeSuggestionsQueryOptions } from "@/hooks/useRouteSuggestions";
-import { getAccessToken, refreshAccessToken } from "@/lib/api/client";
+import { refreshAccessToken } from "@/lib/api/client";
 import {
   addMessageToCache,
   addMessageToChatList,
@@ -18,6 +18,7 @@ import {
   refetchUnreadTotal,
 } from "@/lib/chat-cache";
 import { EventStreamError, readEventStream } from "@/lib/api/events";
+import { getAccessToken } from "@/lib/api/session-tokens";
 import { getOpenChatId } from "@/lib/open-chat";
 import type {
   ChatMessageResponse,

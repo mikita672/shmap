@@ -14,6 +14,7 @@ import {
   makeProfile,
   makeSearchResult,
 } from "@/test/fixtures";
+import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
 import {
   lastRequest,
@@ -132,5 +133,35 @@ describe("users API", () => {
     ).rejects.toMatchObject({
       response: { status: 400, data: { message: "Wrong password" } },
     });
+  });
+
+  it.each([
+    {
+      name: "changeEmail",
+      call: () => changeEmail({ email: "new@example.com" }),
+    },
+    {
+      name: "changePassword",
+      call: () =>
+        changePassword({
+          currentPassword: "old12345",
+          newPassword: "new12345",
+        }),
+    },
+  ])("$name saves the new tokens before it resolves", async ({ call }) => {
+    secureStoreValues.set("access_token", "old-access");
+    secureStoreValues.set("refresh_token", "old-refresh");
+    respondOnce(
+      server,
+      makeAuthResponse({
+        access_token: "new-access",
+        refresh_token: "new-refresh",
+      }),
+    );
+
+    await call();
+
+    expect(secureStoreValues.get("access_token")).toBe("new-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
   });
 });

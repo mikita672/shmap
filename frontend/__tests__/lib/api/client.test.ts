@@ -6,6 +6,12 @@ import axios, {
 import * as SecureStore from "expo-secure-store";
 
 import type * as ClientModule from "@/lib/api/client";
+import {
+  clearTokens,
+  getAccessToken,
+  saveTokens,
+  saveTokensFrom,
+} from "@/lib/api/session-tokens";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
 type Server = jest.Mock<Promise<AxiosResponse>, [InternalAxiosRequestConfig]>;
@@ -78,10 +84,12 @@ function reply(
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((res) => {
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
+    reject = rej;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 }
 
 function requestsTo(path: string): SentRequest[] {
@@ -128,18 +136,20 @@ beforeEach(() => {
   client.setOnSessionClear(onSessionClear);
 });
 
-describe("token storage keys", () => {
-  it("exports the SecureStore keys of both tokens", () => {
-    expect(client.ACCESS_TOKEN_KEY).toBe("access_token");
-    expect(client.REFRESH_TOKEN_KEY).toBe("refresh_token");
+describe("session tokens", () => {
+  it("saves both tokens under their SecureStore keys", async () => {
+    await saveTokens({ access_token: "access", refresh_token: "refresh" });
+
+    expect(secureStoreValues.get("access_token")).toBe("access");
+    expect(secureStoreValues.get("refresh_token")).toBe("refresh");
   });
 
   it("getAccessToken reads the stored access token", async () => {
-    await expect(client.getAccessToken()).resolves.toBeNull();
+    await expect(getAccessToken()).resolves.toBeNull();
 
     secureStoreValues.set("access_token", "stored-access");
 
-    await expect(client.getAccessToken()).resolves.toBe("stored-access");
+    await expect(getAccessToken()).resolves.toBe("stored-access");
   });
 });
 
@@ -392,6 +402,249 @@ describe("apiClient token refresh after a 401", () => {
       expect(onSessionClear).not.toHaveBeenCalled();
     },
   );
+
+  it("keeps newer tokens that were saved before the old refresh is rejected", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, { message: "Rejected" }, 401);
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await saveTokens({
+      access_token: "new-access",
+      refresh_token: "new-refresh",
+    });
+    answer.resolve();
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("new-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("keeps newer tokens that are still being saved when the old refresh is rejected", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    const refreshTokenWrite = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, { message: "Rejected" }, 401);
+      },
+    });
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockImplementation(async (key, value) => {
+        if (key === "refresh_token") await refreshTokenWrite.promise;
+        secureStoreValues.set(key, value);
+      });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    const save = saveTokens({
+      access_token: "new-access",
+      refresh_token: "new-refresh",
+    });
+    await waitForCalls(() =>
+      jest
+        .mocked(SecureStore.setItemAsync)
+        .mock.calls.some(([key]) => key === "refresh_token"),
+    );
+    answer.resolve();
+    await new Promise((resolve) =>
+      jest.requireActual("timers").setImmediate(resolve),
+    );
+    refreshTokenWrite.resolve();
+    await save;
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("new-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("does not overwrite newer tokens with a refresh answer that arrives late", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      validAccess: "changed-access",
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, {
+          access_token: "late-access",
+          refresh_token: "late-refresh",
+        });
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await saveTokens({
+      access_token: "changed-access",
+      refresh_token: "changed-refresh",
+    });
+    answer.resolve();
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("changed-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("changed-refresh");
+  });
+
+  it("does not save a refresh answer that arrives after the user signed out", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, {
+          access_token: "late-access",
+          refresh_token: "late-refresh",
+        });
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await clearTokens();
+    answer.resolve();
+
+    await expect(request).rejects.toThrow(
+      "Signed out during the token refresh",
+    );
+    expect(secureStoreValues.size).toBe(0);
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("stays signed in when the refresh is rejected while an email or password change waits for its answer", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+    serveApi({
+      validAccess: "changed-access",
+      refreshReply: async (config) =>
+        reply(config, { message: "Rejected" }, 401),
+    });
+
+    const change = saveTokensFrom(() => answer.promise);
+
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject(
+      { response: { status: 401 } },
+    );
+    expect(secureStoreValues.get("refresh_token")).toBe("old-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.get("refresh_token")).toBe("changed-refresh");
+    await expect(
+      client.apiClient.get("/api/v1/friends"),
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("signs out on the next request when the change fails and the session is over", async () => {
+    storeTokens();
+    const failure = deferred<never>();
+    serveApi({
+      refreshReply: async (config) =>
+        reply(config, { message: "Rejected" }, 401),
+    });
+
+    const change = saveTokensFrom(() => failure.promise);
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow();
+    expect(onSessionClear).not.toHaveBeenCalled();
+
+    failure.reject(new Error("timeout"));
+    await expect(change).rejects.toThrow("timeout");
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow();
+
+    expect(secureStoreValues.size).toBe(0);
+    expect(onSessionClear).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not save the tokens of a change that is answered after the user signed out", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+
+    const change = saveTokensFrom(() => answer.promise);
+    await clearTokens();
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.size).toBe(0);
+  });
+
+  it("keeps the tokens of a newer sign-in when a change from the previous session is answered", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+
+    const change = saveTokensFrom(() => answer.promise);
+    await clearTokens();
+    await saveTokens({
+      access_token: "other-access",
+      refresh_token: "other-refresh",
+    });
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.get("access_token")).toBe("other-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("other-refresh");
+  });
+
+  it("recovers with the next refresh when only one of the new tokens could be saved", async () => {
+    storeTokens();
+    serveApi({
+      validAccess: "latest-access",
+      refreshReply: async (config) =>
+        config.headers.Authorization === "Bearer new-refresh"
+          ? reply(config, {
+              access_token: "latest-access",
+              refresh_token: "latest-refresh",
+            })
+          : reply(config, { message: "Revoked" }, 401),
+    });
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockImplementationOnce(async (key, value) => {
+        secureStoreValues.set(key, value);
+      })
+      .mockRejectedValueOnce(new Error("Keystore locked"));
+    await expect(
+      saveTokens({ access_token: "new-access", refresh_token: "new-refresh" }),
+    ).rejects.toThrow("Keystore locked");
+
+    await expect(
+      client.apiClient.get("/api/v1/friends"),
+    ).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("latest-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("latest-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
 
   it("signs out without calling the server when no refresh token is stored", async () => {
     secureStoreValues.set("access_token", "old-access");

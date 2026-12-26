@@ -152,10 +152,11 @@ describe("EditProfileScreen form", () => {
     );
   });
 
-  it("changes only the email and signs in with the new tokens", async () => {
-    const tokens = makeAuthResponse({ access_token: "email-access" });
-    jest.mocked(changeEmail).mockResolvedValue(axiosResponse(tokens));
-    const { auth } = await renderForm();
+  it("changes only the email", async () => {
+    jest
+      .mocked(changeEmail)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
+    await renderForm();
 
     await fireEvent.changeText(field("Email"), " Jan.New@Example.com ");
     await fireEvent.press(saveButton());
@@ -165,7 +166,6 @@ describe("EditProfileScreen form", () => {
       email: "jan.new@example.com",
     });
     expect(updateMe).not.toHaveBeenCalled();
-    expect(auth.signIn).toHaveBeenCalledWith(tokens);
   });
 
   it("shows Saving… and locks the button while saving", async () => {

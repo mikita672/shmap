@@ -1,11 +1,14 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
-import * as SecureStore from "expo-secure-store";
 
+import {
+  clearRejectedTokens,
+  getAccessToken,
+  getRefreshToken,
+  replaceTokens,
+} from "@/lib/api/session-tokens";
 import { API_BASE_URL } from "@/lib/config";
 import type { AuthenticationResponse } from "@/lib/types/api";
 
-const ACCESS_TOKEN_KEY = "access_token";
-const REFRESH_TOKEN_KEY = "refresh_token";
 const REQUEST_TIMEOUT_MS = 15_000;
 
 const refreshClient = axios.create({
@@ -27,10 +30,6 @@ export function setOnSessionClear(callback: SessionClearCallback): void {
   onSessionClear = callback;
 }
 
-export function getAccessToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-}
-
 let refreshPromise: Promise<string> | null = null;
 
 export function refreshAccessToken(): Promise<string> {
@@ -40,8 +39,9 @@ export function refreshAccessToken(): Promise<string> {
 
   refreshPromise = (async () => {
     let noRefreshToken = false;
+    let refreshToken: string | null = null;
     try {
-      const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+      refreshToken = await getRefreshToken();
       if (!refreshToken) {
         noRefreshToken = true;
         throw new Error("No refresh token available");
@@ -53,19 +53,25 @@ export function refreshAccessToken(): Promise<string> {
         { headers: { Authorization: `Bearer ${refreshToken}` } },
       );
 
-      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
-      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+      const accessToken = await replaceTokens(refreshToken, data);
+      if (!accessToken) {
+        throw new Error("Signed out during the token refresh");
+      }
 
-      return data.access_token;
+      return accessToken;
     } catch (error) {
       const isAuthRejection =
         axios.isAxiosError(error) &&
         (error.response?.status === 401 || error.response?.status === 403);
 
       if (noRefreshToken || isAuthRejection) {
-        await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
-        await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
-        onSessionClear?.();
+        const outcome = await clearRejectedTokens(refreshToken);
+        if (outcome.status === "replaced") {
+          return outcome.accessToken;
+        }
+        if (outcome.status === "cleared") {
+          onSessionClear?.();
+        }
       }
       throw error;
     } finally {
@@ -129,4 +135,4 @@ apiClient.interceptors.response.use(
   },
 );
 
-export { apiClient, ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY };
+export { apiClient };
