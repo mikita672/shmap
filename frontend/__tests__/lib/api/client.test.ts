@@ -6,6 +6,7 @@ import axios, {
 import * as SecureStore from "expo-secure-store";
 
 import type * as ClientModule from "@/lib/api/client";
+import { getAccessToken, saveTokens } from "@/lib/api/session-tokens";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
 type Server = jest.Mock<Promise<AxiosResponse>, [InternalAxiosRequestConfig]>;
@@ -128,18 +129,20 @@ beforeEach(() => {
   client.setOnSessionClear(onSessionClear);
 });
 
-describe("token storage keys", () => {
-  it("exports the SecureStore keys of both tokens", () => {
-    expect(client.ACCESS_TOKEN_KEY).toBe("access_token");
-    expect(client.REFRESH_TOKEN_KEY).toBe("refresh_token");
+describe("session tokens", () => {
+  it("saves both tokens under their SecureStore keys", async () => {
+    await saveTokens({ access_token: "access", refresh_token: "refresh" });
+
+    expect(secureStoreValues.get("access_token")).toBe("access");
+    expect(secureStoreValues.get("refresh_token")).toBe("refresh");
   });
 
   it("getAccessToken reads the stored access token", async () => {
-    await expect(client.getAccessToken()).resolves.toBeNull();
+    await expect(getAccessToken()).resolves.toBeNull();
 
     secureStoreValues.set("access_token", "stored-access");
 
-    await expect(client.getAccessToken()).resolves.toBe("stored-access");
+    await expect(getAccessToken()).resolves.toBe("stored-access");
   });
 });
 

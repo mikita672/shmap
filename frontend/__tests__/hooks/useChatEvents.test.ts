@@ -9,12 +9,13 @@ import { AppState, type AppStateStatus } from "react-native";
 
 import { useChatEvents } from "@/hooks/useChatEvents";
 import { routeEditMutationKey } from "@/hooks/useRouteMutations";
-import { getAccessToken, refreshAccessToken } from "@/lib/api/client";
+import { refreshAccessToken } from "@/lib/api/client";
 import {
   EventStreamError,
   readEventStream,
   type ReadEventStreamOptions,
 } from "@/lib/api/events";
+import { getAccessToken } from "@/lib/api/session-tokens";
 import { setOpenChatId } from "@/lib/open-chat";
 import type {
   ChatMessageResponse,
@@ -41,8 +42,11 @@ jest.mock("@/lib/api/events", () => ({
 }));
 jest.mock("@/lib/api/client", () => ({
   ...jest.requireActual<object>("@/lib/api/client"),
-  getAccessToken: jest.fn(),
   refreshAccessToken: jest.fn(),
+}));
+jest.mock("@/lib/api/session-tokens", () => ({
+  ...jest.requireActual<object>("@/lib/api/session-tokens"),
+  getAccessToken: jest.fn(),
 }));
 
 interface FakeStream extends ReadEventStreamOptions {
