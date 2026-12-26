@@ -12,7 +12,7 @@
     },
     {
       "file": "components/routes/route-layers.tsx",
-      "element": "ViewAnnotation",
+      "element": "MapPin",
       "reason": "MapLibre ViewAnnotation takes no testID and its pins are not in the Android view hierarchy (SCRUM-188), so the flow taps the single stop at the map centre",
       "flow": "flows/routes/route-pin-tap.yaml"
     },
