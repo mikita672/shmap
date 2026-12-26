@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppModal } from "@/components/ui/app-modal";
 import { KeyboardAvoidingView, useKeyboardState } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
@@ -26,14 +27,7 @@ export function Popup({
   children,
 }: PopupProps) {
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
+    <AppModal visible={visible} onClose={onClose}>
       <View className="flex-1">
         <Pressable
           testID={testID ? `${testID}-backdrop` : undefined}
@@ -64,7 +58,7 @@ export function Popup({
           {fitScreen && <EdgeSpace edge="bottom" />}
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
