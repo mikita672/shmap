@@ -98,6 +98,7 @@ export function RouteSheet({
     >
       <BottomSheetScrollView
         ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           gap: 12,
           paddingHorizontal: 20,
