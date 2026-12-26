@@ -4,7 +4,7 @@ import {
   clearRejectedTokens,
   getAccessToken,
   getRefreshToken,
-  saveTokens,
+  replaceTokens,
 } from "@/lib/api/session-tokens";
 import { API_BASE_URL } from "@/lib/config";
 import type { AuthenticationResponse } from "@/lib/types/api";
@@ -53,9 +53,12 @@ export function refreshAccessToken(): Promise<string> {
         { headers: { Authorization: `Bearer ${refreshToken}` } },
       );
 
-      await saveTokens(data);
+      const accessToken = await replaceTokens(refreshToken, data);
+      if (!accessToken) {
+        throw new Error("Signed out during the token refresh");
+      }
 
-      return data.access_token;
+      return accessToken;
     } catch (error) {
       const isAuthRejection =
         axios.isAxiosError(error) &&

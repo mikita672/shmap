@@ -18,6 +18,11 @@ async function readToken(key: string): Promise<string | null> {
   return SecureStore.getItemAsync(key);
 }
 
+async function writeTokens(tokens: AuthenticationResponse): Promise<void> {
+  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token);
+  await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token);
+}
+
 async function deleteTokens(): Promise<void> {
   await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
@@ -32,9 +37,23 @@ export function getRefreshToken(): Promise<string | null> {
 }
 
 export function saveTokens(tokens: AuthenticationResponse): Promise<void> {
+  return enqueueUpdate(() => writeTokens(tokens));
+}
+
+export function replaceTokens(
+  sentRefreshToken: string,
+  tokens: AuthenticationResponse,
+): Promise<string | null> {
   return enqueueUpdate(async () => {
-    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token);
-    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token);
+    const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    if (!refreshToken) {
+      return null;
+    }
+    if (refreshToken !== sentRefreshToken) {
+      return SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+    }
+    await writeTokens(tokens);
+    return tokens.access_token;
   });
 }
 

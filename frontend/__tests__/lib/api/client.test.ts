@@ -6,7 +6,11 @@ import axios, {
 import * as SecureStore from "expo-secure-store";
 
 import type * as ClientModule from "@/lib/api/client";
-import { getAccessToken, saveTokens } from "@/lib/api/session-tokens";
+import {
+  clearTokens,
+  getAccessToken,
+  saveTokens,
+} from "@/lib/api/session-tokens";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
 type Server = jest.Mock<Promise<AxiosResponse>, [InternalAxiosRequestConfig]>;
@@ -456,6 +460,58 @@ describe("apiClient token refresh after a 401", () => {
     await expect(request).resolves.toMatchObject({ status: 200 });
     expect(secureStoreValues.get("access_token")).toBe("new-access");
     expect(secureStoreValues.get("refresh_token")).toBe("new-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("does not overwrite newer tokens with a refresh answer that arrives late", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      validAccess: "changed-access",
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, {
+          access_token: "late-access",
+          refresh_token: "late-refresh",
+        });
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await saveTokens({
+      access_token: "changed-access",
+      refresh_token: "changed-refresh",
+    });
+    answer.resolve();
+
+    await expect(request).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("changed-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("changed-refresh");
+  });
+
+  it("does not save a refresh answer that arrives after the user signed out", async () => {
+    storeTokens();
+    const answer = deferred<void>();
+    serveApi({
+      refreshReply: async (config) => {
+        await answer.promise;
+        return reply(config, {
+          access_token: "late-access",
+          refresh_token: "late-refresh",
+        });
+      },
+    });
+
+    const request = client.apiClient.get("/api/v1/friends");
+    await waitForCalls(() => requestsTo(REFRESH_PATH).length === 1);
+    await clearTokens();
+    answer.resolve();
+
+    await expect(request).rejects.toThrow(
+      "Signed out during the token refresh",
+    );
+    expect(secureStoreValues.size).toBe(0);
     expect(onSessionClear).not.toHaveBeenCalled();
   });
 
