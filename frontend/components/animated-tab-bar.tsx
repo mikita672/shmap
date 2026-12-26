@@ -128,7 +128,6 @@ export function AnimatedTabBar({
               testID={options.tabBarButtonTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              android_ripple={null}
               style={styles.tabItem}
             >
               <View style={styles.iconContainer}>

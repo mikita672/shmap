@@ -1,5 +1,5 @@
 import React from "react";
-import { TextInput } from "react-native";
+import { TextInput, type TextInputProps } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -153,14 +153,16 @@ describe("ChangePasswordScreen", () => {
     await renderWithProviders(<ChangePasswordScreen />);
 
     await fireEvent(current(), "submitEditing");
-    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "New password",
-    );
+    expect(
+      (focus.mock.contexts.at(-1) as { props: TextInputProps }).props
+        .placeholder,
+    ).toBe("New password");
 
     await fireEvent(next(), "submitEditing");
-    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "Confirm password",
-    );
+    expect(
+      (focus.mock.contexts.at(-1) as { props: TextInputProps }).props
+        .placeholder,
+    ).toBe("Confirm password");
   });
 
   it("shows server field errors and clears each one when its field changes", async () => {

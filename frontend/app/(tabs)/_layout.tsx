@@ -33,7 +33,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "map" : "map-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}
@@ -52,7 +52,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "chatbox-ellipses" : "chatbox-ellipses-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}
@@ -66,7 +66,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "people" : "people-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}

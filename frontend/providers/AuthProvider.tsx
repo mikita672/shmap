@@ -6,7 +6,6 @@ import {
   useState,
 } from "react";
 import { AppState, Platform } from "react-native";
-import type { AppStateStatus } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
 import type { Href } from "expo-router";
@@ -58,7 +57,7 @@ const queryClient = new QueryClient({
   },
 });
 
-function onAppStateChange(status: AppStateStatus): void {
+function onAppStateChange(status: typeof AppState.currentState): void {
   if (Platform.OS !== "web") {
     focusManager.setFocused(status === "active");
   }

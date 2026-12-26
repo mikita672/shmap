@@ -352,9 +352,10 @@ describe("saveGpx on iPhone", () => {
   beforeEach(() => {
     jest.replaceProperty(Platform, "OS", "ios");
     jest.useFakeTimers({ now: new Date(2026, 11, 22, 22, 45, 30) });
-    share = jest
-      .spyOn(Share, "share")
-      .mockResolvedValue({ action: Share.sharedAction });
+    share = jest.spyOn(Share, "share").mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: undefined,
+    });
   });
 
   afterEach(() => jest.useRealTimers());

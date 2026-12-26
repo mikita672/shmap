@@ -102,7 +102,7 @@ describe("sharePlace", () => {
   it("opens the share sheet with the place text and name", async () => {
     const share = jest
       .spyOn(Share, "share")
-      .mockResolvedValue({ action: "sharedAction" });
+      .mockResolvedValue({ action: "sharedAction", activityType: undefined });
 
     await sharePlace(place);
 
@@ -163,7 +163,7 @@ describe("place action buttons", () => {
   it("shares the place from the Share button", async () => {
     const share = jest
       .spyOn(Share, "share")
-      .mockResolvedValue({ action: "sharedAction" });
+      .mockResolvedValue({ action: "sharedAction", activityType: undefined });
     await renderWithProviders(<SharePlaceButton place={place} />);
 
     expect(screen.getByText("Share")).toBeOnTheScreen();
