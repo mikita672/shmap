@@ -25,8 +25,8 @@ async function readToken(key: string): Promise<string | null> {
 }
 
 async function writeTokens(tokens: AuthenticationResponse): Promise<void> {
-  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token);
   await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refresh_token);
+  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.access_token);
 }
 
 async function deleteTokens(): Promise<void> {

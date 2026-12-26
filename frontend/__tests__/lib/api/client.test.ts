@@ -450,8 +450,10 @@ describe("apiClient token refresh after a 401", () => {
       access_token: "new-access",
       refresh_token: "new-refresh",
     });
-    await waitForCalls(
-      () => secureStoreValues.get("access_token") === "new-access",
+    await waitForCalls(() =>
+      jest
+        .mocked(SecureStore.setItemAsync)
+        .mock.calls.some(([key]) => key === "refresh_token"),
     );
     answer.resolve();
     await new Promise((resolve) =>
@@ -588,6 +590,36 @@ describe("apiClient token refresh after a 401", () => {
     await change;
 
     expect(secureStoreValues.size).toBe(0);
+  });
+
+  it("recovers with the next refresh when only one of the new tokens could be saved", async () => {
+    storeTokens();
+    serveApi({
+      validAccess: "latest-access",
+      refreshReply: async (config) =>
+        config.headers.Authorization === "Bearer new-refresh"
+          ? reply(config, {
+              access_token: "latest-access",
+              refresh_token: "latest-refresh",
+            })
+          : reply(config, { message: "Revoked" }, 401),
+    });
+    jest
+      .mocked(SecureStore.setItemAsync)
+      .mockImplementationOnce(async (key, value) => {
+        secureStoreValues.set(key, value);
+      })
+      .mockRejectedValueOnce(new Error("Keystore locked"));
+    await expect(
+      saveTokens({ access_token: "new-access", refresh_token: "new-refresh" }),
+    ).rejects.toThrow("Keystore locked");
+
+    await expect(
+      client.apiClient.get("/api/v1/friends"),
+    ).resolves.toMatchObject({ status: 200 });
+    expect(secureStoreValues.get("access_token")).toBe("latest-access");
+    expect(secureStoreValues.get("refresh_token")).toBe("latest-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
   });
 
   it("signs out without calling the server when no refresh token is stored", async () => {
