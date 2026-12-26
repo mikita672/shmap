@@ -8,12 +8,11 @@ import {
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { toast } from "sonner-native";
-import type { TestInstance } from "test-renderer";
 
 import { ChangeAvatarSheet } from "@/components/profile/change-avatar-sheet";
 import { renderWithProviders } from "@/test/utils";
 
-import { getHost, ioniconGlyph, requestModalClose } from "../ui/ui.helpers";
+import { ioniconGlyph, requestModalClose } from "../ui/ui.helpers";
 
 jest.mock("expo-image-picker");
 
@@ -47,11 +46,6 @@ function renderSheet(
 async function press(text: string) {
   await userEvent.setup().press(screen.getByText(text));
   await act(async () => {});
-}
-
-// The dimmed backdrop is a label-less Pressable wrapping the sheet, the modal's only child.
-function backdrop(): TestInstance {
-  return getHost("Modal").children[0] as TestInstance;
 }
 
 describe("ChangeAvatarSheet", () => {
@@ -260,7 +254,7 @@ describe("ChangeAvatarSheet", () => {
     await rendered;
 
     await press("Cancel");
-    await fireEvent.press(backdrop());
+    await fireEvent.press(screen.getByTestId("avatar-sheet-backdrop"));
     await requestModalClose();
 
     expect(onClose).toHaveBeenCalledTimes(3);

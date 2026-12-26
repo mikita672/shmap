@@ -4,7 +4,11 @@ import { Toaster } from "sonner-native";
 const SPACE_FOR_HEADER = 80;
 const MIN_TOP = 112;
 
-export function AppToaster() {
+export interface AppToasterProps {
+  insideModal?: boolean;
+}
+
+export function AppToaster({ insideModal = false }: AppToasterProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -13,6 +17,7 @@ export function AppToaster() {
       offset={Math.max(insets.top + SPACE_FOR_HEADER, MIN_TOP)}
       positionerStyle={{ bottom: 0 }}
       visibleToasts={1}
+      fullWindowOverlay={!insideModal}
     />
   );
 }
