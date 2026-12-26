@@ -13,7 +13,7 @@
     {
       "file": "components/routes/route-layers.tsx",
       "element": "MapPin",
-      "reason": "MapLibre draws the stop pins inside the map view, so they are not in the view hierarchy; the flow taps the single stop at the map centre",
+      "reason": "MapLibre draws the stop pins inside the map view, so they are not in the view hierarchy; the flow taps the single stop at the map centre. The tap also works when the pin is invisible, so no flow checks that pins are drawn: check it by hand",
       "flow": "flows/routes/route-pin-tap.yaml"
     },
     {
@@ -25,7 +25,7 @@
     {
       "file": "components/routes/suggestion-layers.tsx",
       "element": "MapPin",
-      "reason": "MapLibre draws the suggestion pins inside the map view, so they are not in the view hierarchy; the flow selects a suggestion from its card, which calls the same onSelectSuggestion",
+      "reason": "MapLibre draws the suggestion pins inside the map view, so they are not in the view hierarchy; the flow selects a suggestion from its card, which calls the same onSelectSuggestion. No flow checks that these pins are drawn: check it by hand",
       "flow": "flows/routes/planner-ask.yaml"
     }
   ],
