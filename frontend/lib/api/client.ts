@@ -65,11 +65,13 @@ export function refreshAccessToken(): Promise<string> {
         (error.response?.status === 401 || error.response?.status === 403);
 
       if (noRefreshToken || isAuthRejection) {
-        const newerAccessToken = await clearRejectedTokens(refreshToken);
-        if (newerAccessToken) {
-          return newerAccessToken;
+        const outcome = await clearRejectedTokens(refreshToken);
+        if (outcome.status === "replaced") {
+          return outcome.accessToken;
         }
-        onSessionClear?.();
+        if (outcome.status === "cleared") {
+          onSessionClear?.();
+        }
       }
       throw error;
     } finally {

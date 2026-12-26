@@ -5,7 +5,13 @@ import type { AuthenticationResponse } from "@/lib/types/api";
 const ACCESS_TOKEN_KEY = "access_token";
 const REFRESH_TOKEN_KEY = "refresh_token";
 
+type RejectionOutcome =
+  | { status: "replaced"; accessToken: string }
+  | { status: "waiting" }
+  | { status: "cleared" };
+
 let updateQueue: Promise<unknown> = Promise.resolve();
+let pendingChanges = 0;
 
 function enqueueUpdate<T>(update: () => Promise<T>): Promise<T> {
   const operation = updateQueue.then(update);
@@ -43,9 +49,19 @@ export function saveTokens(tokens: AuthenticationResponse): Promise<void> {
 export async function saveTokensFrom<
   T extends { data: AuthenticationResponse },
 >(request: () => Promise<T>): Promise<T> {
-  const response = await request();
-  await saveTokens(response.data);
-  return response;
+  pendingChanges += 1;
+  try {
+    const response = await request();
+    await enqueueUpdate(async () => {
+      const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+      if (accessToken) {
+        await writeTokens(response.data);
+      }
+    });
+    return response;
+  } finally {
+    pendingChanges -= 1;
+  }
 }
 
 export function replaceTokens(
@@ -71,14 +87,17 @@ export function clearTokens(): Promise<void> {
 
 export function clearRejectedTokens(
   rejectedRefreshToken: string | null,
-): Promise<string | null> {
+): Promise<RejectionOutcome> {
   return enqueueUpdate(async () => {
     const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
     const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
     if (accessToken && refreshToken && refreshToken !== rejectedRefreshToken) {
-      return accessToken;
+      return { status: "replaced", accessToken };
+    }
+    if (pendingChanges > 0) {
+      return { status: "waiting" };
     }
     await deleteTokens();
-    return null;
+    return { status: "cleared" };
   });
 }

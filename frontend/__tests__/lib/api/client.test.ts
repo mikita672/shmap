@@ -10,6 +10,7 @@ import {
   clearTokens,
   getAccessToken,
   saveTokens,
+  saveTokensFrom,
 } from "@/lib/api/session-tokens";
 import { secureStoreValues } from "@/test/mocks/expo-secure-store";
 
@@ -83,10 +84,12 @@ function reply(
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((res) => {
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
+    reject = rej;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 }
 
 function requestsTo(path: string): SentRequest[] {
@@ -513,6 +516,78 @@ describe("apiClient token refresh after a 401", () => {
     );
     expect(secureStoreValues.size).toBe(0);
     expect(onSessionClear).not.toHaveBeenCalled();
+  });
+
+  it("stays signed in when the refresh is rejected while an email or password change waits for its answer", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+    serveApi({
+      validAccess: "changed-access",
+      refreshReply: async (config) =>
+        reply(config, { message: "Rejected" }, 401),
+    });
+
+    const change = saveTokensFrom(() => answer.promise);
+
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toMatchObject(
+      { response: { status: 401 } },
+    );
+    expect(secureStoreValues.get("refresh_token")).toBe("old-refresh");
+    expect(onSessionClear).not.toHaveBeenCalled();
+
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.get("refresh_token")).toBe("changed-refresh");
+    await expect(
+      client.apiClient.get("/api/v1/friends"),
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("signs out on the next request when the change fails and the session is over", async () => {
+    storeTokens();
+    const failure = deferred<never>();
+    serveApi({
+      refreshReply: async (config) =>
+        reply(config, { message: "Rejected" }, 401),
+    });
+
+    const change = saveTokensFrom(() => failure.promise);
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow();
+    expect(onSessionClear).not.toHaveBeenCalled();
+
+    failure.reject(new Error("timeout"));
+    await expect(change).rejects.toThrow("timeout");
+    await expect(client.apiClient.get("/api/v1/friends")).rejects.toThrow();
+
+    expect(secureStoreValues.size).toBe(0);
+    expect(onSessionClear).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not save the tokens of a change that is answered after the user signed out", async () => {
+    storeTokens();
+    const answer = deferred<{
+      data: { access_token: string; refresh_token: string };
+    }>();
+
+    const change = saveTokensFrom(() => answer.promise);
+    await clearTokens();
+    answer.resolve({
+      data: {
+        access_token: "changed-access",
+        refresh_token: "changed-refresh",
+      },
+    });
+    await change;
+
+    expect(secureStoreValues.size).toBe(0);
   });
 
   it("signs out without calling the server when no refresh token is stored", async () => {
