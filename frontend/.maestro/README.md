@@ -108,9 +108,8 @@ The `e2e` profile adds test hooks under `/api/e2e` that are never active in prod
 
 A flow that fails because of an app bug gets a Jira bug (type "Błąd w programie", labels `fix` and `mobile`), the `known-bug` tag, and the key in its name, for example `[BUG SCRUM-188] …`. `config.yaml` skips these flows, so the suite stays green. When the bug is fixed, remove the tag and run the flow.
 
-| Bug                                                           | Flow                                       |
-| ------------------------------------------------------------- | ------------------------------------------ |
-| SCRUM-186: the add-to-route popup cuts off the new-route form | `flows/places/place-add-to-new-route.yaml` |
-| SCRUM-187: the "copied" toast renders under the QR popup      | `flows/profile/profile-qr-copy.yaml`       |
-| SCRUM-188: route stop pins aren't drawn on Android            | `flows/routes/route-pins-visible.yaml`     |
-| SCRUM-190: changing the email can sign the user out           | `flows/profile/edit-profile-email.yaml`    |
+| Bug                                                      | Flow                                    |
+| -------------------------------------------------------- | --------------------------------------- |
+| SCRUM-187: the "copied" toast renders under the QR popup | `flows/profile/profile-qr-copy.yaml`    |
+| SCRUM-188: route stop pins aren't drawn on Android       | `flows/routes/route-pins-visible.yaml`  |
+| SCRUM-190: changing the email can sign the user out      | `flows/profile/edit-profile-email.yaml` |
