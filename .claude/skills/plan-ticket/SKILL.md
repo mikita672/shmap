@@ -16,7 +16,7 @@ Fixed inputs:
 - **Figma**: file key `EHXXPQtb4Yl6Yk4nxi2RGe` (https://www.figma.com/design/EHXXPQtb4Yl6Yk4nxi2RGe/Shmap?node-id=0-1), everything on page `0:1`. Read it through the Figma MCP connector only; if the connector is unauthorized, stop and ask the user to fix it.
 - **Backend contract**: http://localhost:8080/v3/api-docs. The dev backend runs from the user's VS Code; if it doesn't answer, ask them to start it.
 - **Jira**: project SCRUM through the Atlassian MCP. Read-only while planning.
-- **Docs**: Context7 for every library, framework or CLI API a step touches, even well-known ones. Match the versions in `frontend/package.json` and `backend/pom.xml` (the Expo v54 link in `frontend/AGENTS.md` is outdated).
+- **Docs**: Context7 for every library, framework or CLI API a step touches, even well-known ones. Match the versions in `frontend/package.json` and `backend/pom.xml`.
 
 ## 1. Facts
 
