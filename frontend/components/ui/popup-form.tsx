@@ -1,12 +1,7 @@
 import { useRef, type ComponentRef, type ReactNode } from "react";
-import {
-  ScrollView,
-  TextInput,
-  View,
-  type LayoutChangeEvent,
-} from "react-native";
+import { ScrollView, TextInput, View } from "react-native";
 
-const SPACE_BELOW_FOCUSED_FIELD = 24;
+const SPACE_ABOVE_FOCUSED_FIELD = 40;
 
 export interface PopupFormProps {
   footer: ReactNode;
@@ -16,16 +11,14 @@ export interface PopupFormProps {
 export function PopupForm({ footer, children }: PopupFormProps) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  const showFocusedField = ({ nativeEvent }: LayoutChangeEvent) => {
-    const visibleHeight = nativeEvent.layout.height;
+  const showFocusedField = () => {
     const field = TextInput.State.currentlyFocusedInput();
     const content = scrollRef.current?.getInnerViewRef();
     if (!field || !content) return;
 
-    field.measureLayout(content, (_x, top, _width, height) => {
-      const bottom = top + height + SPACE_BELOW_FOCUSED_FIELD;
+    field.measureLayout(content, (_x, top) => {
       scrollRef.current?.scrollTo({
-        y: Math.max(0, Math.min(top, bottom - visibleHeight)),
+        y: top - SPACE_ABOVE_FOCUSED_FIELD,
         animated: false,
       });
     });
