@@ -1,9 +1,8 @@
 appId: com.mdzvtt.shmap
-name: "[BUG SCRUM-190] Changing the email saves it and keeps the user signed in"
+name: Changing the email saves it and keeps the user signed in
 tags:
   - profile
   - edit-profile
-  - known-bug
 onFlowStart:
   - runFlow: ../../subflows/setup.yaml
 ---
