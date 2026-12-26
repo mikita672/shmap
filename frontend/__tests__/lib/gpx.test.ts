@@ -52,7 +52,8 @@ jest.mock("expo-file-system", () => {
       create() {
         mockFiles.set(this.uri, "");
       }
-      write(text: string) {
+      async write(text: string) {
+        await Promise.resolve();
         mockWrite(this.uri, text);
         mockFiles.set(this.uri, text);
       }

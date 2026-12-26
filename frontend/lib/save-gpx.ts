@@ -36,7 +36,7 @@ async function shareFile(name: string, text: string) {
   deleteSharedGpx();
   const file = new File(Paths.cache, SHARED_FOLDER, name);
   file.create({ intermediates: true, overwrite: true });
-  file.write(text);
+  await file.write(text);
   await Share.share({ url: file.uri });
 }
 
@@ -47,7 +47,7 @@ async function saveDocument(name: string, text: string) {
   try {
     const uri = await createDocument(name);
     if (!uri) return false;
-    writeDocument(uri, text);
+    await writeDocument(uri, text);
     return true;
   } finally {
     isSaveScreenOpen = false;
@@ -59,10 +59,10 @@ async function createDocument(name: string) {
   return MapApps.createDocument(name, GPX_MIME_TYPE);
 }
 
-function writeDocument(uri: string, text: string) {
+async function writeDocument(uri: string, text: string) {
   const file = new File(uri);
   try {
-    file.write(text);
+    await file.write(text);
   } catch (error) {
     deleteQuietly(file);
     throw error;
