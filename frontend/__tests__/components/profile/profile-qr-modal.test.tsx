@@ -1,7 +1,6 @@
 import { act, screen, userEvent } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { toast } from "sonner-native";
 
 import { ProfileQrModal } from "@/components/profile/profile-qr-modal";
 import { makeProfile } from "@/test/fixtures";
@@ -64,7 +63,7 @@ describe("ProfileQrModal", () => {
     );
   });
 
-  it("copies the profile link and confirms with a toast", async () => {
+  it("copies the profile link and confirms on the button", async () => {
     jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
     await renderWithProviders(
       <ProfileQrModal visible onClose={jest.fn()} profile={profile} />,
@@ -81,9 +80,8 @@ describe("ProfileQrModal", () => {
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
       "https://shmap.dev/u/jan",
     );
-    expect(toast.success).toHaveBeenCalledWith(
-      "Profile link copied to clipboard!",
-    );
+    expect(screen.getByRole("button", { name: "Copied" })).toBeOnTheScreen();
+    expect(screen.queryByText("Copy link")).not.toBeOnTheScreen();
   });
 
   it.each([

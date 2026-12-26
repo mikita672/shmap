@@ -1,12 +1,13 @@
+import { useState } from "react";
 import { View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { toast } from "sonner-native";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Popup } from "@/components/ui/popup";
 import { RoundButton } from "@/components/ui/round-button";
 import { Text } from "@/components/ui/text";
+import { MaterialIcons } from "@/lib/icons";
 import { getProfileUrl } from "@/lib/profile-link";
 import { QRCode } from "@/lib/qr-code";
 import type { ProfileResponse } from "@/lib/types/api";
@@ -30,12 +31,6 @@ export function ProfileQrModal({
 }: ProfileQrModalProps) {
   const fullName = getFullName(profile);
   const profileUrl = getProfileUrl(profile.username);
-
-  const handleCopyLink = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    await Clipboard.setStringAsync(profileUrl);
-    toast.success("Profile link copied to clipboard!");
-  };
 
   return (
     <Popup
@@ -82,14 +77,38 @@ export function ProfileQrModal({
         Scan to open my profile on Shmap
       </Text>
 
-      <Button
-        size="xl"
-        className="self-stretch"
-        testID="profile-qr-copy"
-        onPress={handleCopyLink}
-      >
-        <Text className="text-2xl">Copy link</Text>
-      </Button>
+      <CopyLinkButton url={profileUrl} />
     </Popup>
+  );
+}
+
+function CopyLinkButton({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  const label = copied ? "Copied" : "Copy link";
+
+  const handlePress = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await Clipboard.setStringAsync(url);
+    setCopied(true);
+  };
+
+  return (
+    <Button
+      size="xl"
+      className="self-stretch"
+      testID="profile-qr-copy"
+      accessibilityLabel={label}
+      accessibilityLiveRegion="polite"
+      onPress={handlePress}
+    >
+      {copied && (
+        <MaterialIcons
+          name="check"
+          size={24}
+          className="text-primary-foreground"
+        />
+      )}
+      <Text className="text-2xl">{label}</Text>
+    </Button>
   );
 }
