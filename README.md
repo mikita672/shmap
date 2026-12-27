@@ -145,6 +145,7 @@ Before you push, run the same checks CI runs:
 ```bash
 npm run lint
 npm run typecheck
+npm run test:coverage
 ```
 
 ### Website
@@ -374,13 +375,20 @@ The load runs in one transaction, so if a row breaks a newer constraint (an uppe
 
 Feature branches are merged into `develop`. A pull request from `develop` into `release` starts a release.
 
-Every push and pull request runs ESLint and the TypeScript type check on the app, and type-checks the Jira sync script. When a pull request into `release` is merged, the release workflow:
+Every push and pull request runs ESLint and the TypeScript type check on the app, and type-checks the Jira sync script.
 
-1. picks the next `v0.0.x` version,
-2. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
-3. builds the backend image and deploys it to Cloud Run,
-4. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
-5. publishes a GitHub release with the three app builds attached.
+The app's Jest suite runs on every pull request into `develop` or `release`: when it's opened, and again on each new push. It also runs after every merge into `develop`. The run fails if a test fails, or if total statement, branch, function or line coverage is below 90%.
+
+A pull request can be merged only when the "Jest" and "Lint & Typecheck" checks pass. The `develop` and `release` rulesets look for these exact names, so if you rename one of the jobs, update the rulesets too. Otherwise every pull request stays blocked.
+
+When a pull request into `release` is merged, the release workflow:
+
+1. runs lint, the type check and the Jest suite, and stops if one of them fails,
+2. picks the next `v0.0.x` version,
+3. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
+4. builds the backend image and deploys it to Cloud Run,
+5. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
+6. publishes a GitHub release with the three app builds attached.
 
 Schema changes ship with the backend: the new revision applies its migrations on startup (see [Database migrations](#database-migrations)). If a migration fails, the revision never receives traffic and the previous one keeps serving.
 
