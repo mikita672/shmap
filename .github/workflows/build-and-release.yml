@@ -73,9 +73,14 @@ jobs:
     if: github.event.pull_request.merged == true
     uses: ./.github/workflows/mobile-tests.yml
 
+  backend-tests:
+    name: Backend Tests
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/backend-tests.yml
+
   build_android:
     name: Build Android (EAS)
-    needs: [version, lint-and-typecheck, mobile-tests]
+    needs: [version, lint-and-typecheck, mobile-tests, backend-tests]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -142,7 +147,7 @@ jobs:
 
   build_ios:
     name: Build iOS Simulator (EAS)
-    needs: [version, lint-and-typecheck, mobile-tests]
+    needs: [version, lint-and-typecheck, mobile-tests, backend-tests]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -209,7 +214,7 @@ jobs:
 
   build_ios_unsigned:
     name: Build iOS (Unsigned IPA)
-    needs: [version, lint-and-typecheck, mobile-tests]
+    needs: [version, lint-and-typecheck, mobile-tests, backend-tests]
     runs-on: macos-latest
     env:
       EXPO_PUBLIC_API_URL: "https://shmap-backend-761707913997.europe-central2.run.app"
@@ -329,7 +334,7 @@ jobs:
 
   deploy_backend:
     name: Deploy Backend to Cloud Run
-    needs: [version, lint-and-typecheck, mobile-tests]
+    needs: [version, lint-and-typecheck, mobile-tests, backend-tests]
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
@@ -359,7 +364,7 @@ jobs:
 
   deploy_website:
     name: Deploy Website to Cloudflare
-    needs: [lint-and-typecheck, mobile-tests]
+    needs: [lint-and-typecheck, mobile-tests, backend-tests]
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     defaults:
