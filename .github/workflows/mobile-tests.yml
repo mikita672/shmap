@@ -3,9 +3,15 @@ name: Mobile Tests
 on:
   pull_request:
     branches: [develop, release]
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
+
+concurrency:
+  group: mobile-tests-${{ startsWith(github.ref, 'refs/pull/') && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   jest:
