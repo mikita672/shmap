@@ -1,8 +1,15 @@
 name: E2E Tests
 
 on:
+  pull_request:
+    branches: [release]
   push:
     branches: [feat/run-maestro-in-ci]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:
+        required: true
 
 permissions:
   contents: read
