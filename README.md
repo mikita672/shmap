@@ -120,6 +120,20 @@ The backend reads these environment variables:
 | `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD`                                                   | Optional. A separate database connection for migrations only; production uses Neon's direct (non-pooled) URL here. Without the URL, migrations use `DB_URL`. With it, set the user and password too: Flyway doesn't take them from `DB_USER` and `DB_PASSWORD` |
 | `INTERNAL_AUDIENCE`, `INTERNAL_INVOKER`                                                                               | Optional. Who may call `/internal/**`, see [Push receipts](#push-receipts). Without them nobody can                                                                                                                                                            |
 
+Before you push, run the same tests CI runs. They start their own PostgreSQL and Redis containers, so Docker has to be running, but they need no `.env`. Stop a locally running backend first, because `clean` deletes the `target` folder it runs from:
+
+```bash
+./mvnw clean verify
+```
+
+This runs the unit tests, the Spring Boot integration tests (`*IT`) and the coverage check. `./mvnw test` runs only the unit tests. A single integration test class can't reach the coverage limit, so turn the limit off for it:
+
+```bash
+./mvnw verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=RouteIT -Djacoco.haltOnFailure=false
+```
+
+When all tests pass, the coverage report is in `target/site/jacoco/index.html`.
+
 ### Mobile app
 
 ```bash
@@ -379,11 +393,13 @@ Every push and pull request runs ESLint and the TypeScript type check on the app
 
 The app's Jest suite runs on every pull request into `develop` or `release`: when it's opened, and again on each new push. It also runs after every merge into `develop`. The run fails if a test fails, or if total statement, branch, function or line coverage is below 90%.
 
-A pull request can be merged only when the "Jest" and "Lint & Typecheck" checks pass. The `develop` and `release` rulesets look for these exact names, so if you rename one of the jobs, update the rulesets too. Otherwise every pull request stays blocked.
+The backend tests run at the same times. They cover the unit tests and the Spring Boot integration tests, which use real PostgreSQL and Redis containers. The run fails if a test fails, or if total coverage is below 90% of lines or 80% of branches. After a failed run, you can download the test reports (`backend-test-reports`) from the run's page for 7 days.
+
+A pull request can be merged only when the "Spring Boot", "Jest" and "Lint & Typecheck" checks pass. The `develop` and `release` rulesets look for these exact names, so if you rename one of the jobs, update the rulesets too. Otherwise every pull request stays blocked.
 
 When a pull request into `release` is merged, the release workflow:
 
-1. runs lint, the type check and the Jest suite, and stops if one of them fails,
+1. runs lint, the type check, the Jest suite and the backend tests, and stops before building or deploying anything if one of them fails,
 2. picks the next `v0.0.x` version,
 3. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
 4. builds the backend image and deploys it to Cloud Run,
