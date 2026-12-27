@@ -13,6 +13,7 @@
     "test:coverage": "jest --coverage",
     "e2e": "npm run e2e:stack:down && npm run e2e:stack && npm run e2e:reverse && maestro test .maestro --format JUNIT --output .maestro/report.xml",
     "e2e:flow": "maestro test",
+    "e2e:ci": "node scripts/e2e-ci.mjs",
     "e2e:coverage": "node scripts/e2e-coverage.mjs",
     "e2e:stack": "docker compose -f .maestro/stack/compose.yaml up -d --build --wait",
     "e2e:stack:down": "docker compose -f .maestro/stack/compose.yaml down -v",
