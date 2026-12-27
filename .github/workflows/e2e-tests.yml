@@ -179,16 +179,17 @@ jobs:
             npm run e2e:ci -- ${{ matrix.part }}/${{ strategy.job-total }}
 
       - name: Pack the reports and logs
-        if: failure()
+        id: report
+        if: failure() || (success() && hashFiles('frontend/.maestro/report-retry.xml') != '')
         run: |
           mkdir -p "$RUNNER_TEMP/e2e-report"
           docker compose -f .maestro/stack/compose.yaml logs --no-color --timestamps > "$RUNNER_TEMP/e2e-report/stack.log" || true
-          cp .maestro/report.xml "$RUNNER_TEMP/e2e-report" || true
+          cp .maestro/report*.xml "$RUNNER_TEMP/e2e-report" || true
           cp -r "$HOME/.maestro/tests" "$RUNNER_TEMP/e2e-report/maestro" || true
           tar -czf "$RUNNER_TEMP/e2e-report.tar.gz" -C "$RUNNER_TEMP" e2e-report
 
       - name: Upload the reports and logs
-        if: failure()
+        if: always() && steps.report.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: e2e-report-${{ matrix.part }}
