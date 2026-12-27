@@ -21,10 +21,6 @@ onFlowStart:
 - runFlow: ../../subflows/expand-place-sheet.yaml
 - tapOn:
     id: place-copy
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: Copied to clipboard
-    timeout: 5000
 - tapOn:
     id: place-share
 - back
@@ -54,6 +50,12 @@ onFlowStart:
 - tapOn:
     id: send-target-search
 - eraseText: 10
+- runFlow:
+    file: ../../subflows/paste-into.yaml
+    env:
+      FIELD: send-target-search
+      TEXT: Floriańska 24.+
+- eraseText: 100
 - inputText: zzz
 - hideKeyboard
 - assertVisible: No friends or groups found

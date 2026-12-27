@@ -1,0 +1,13 @@
+appId: com.mdzvtt.shmap
+---
+- longPressOn:
+    id: ${FIELD}
+- extendedWaitUntil:
+    visible: Paste
+    timeout: 10000
+- tapOn: Paste
+- extendedWaitUntil:
+    visible:
+      id: ${FIELD}
+      text: ${TEXT}
+    timeout: 5000
