@@ -168,7 +168,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           working-directory: frontend
           script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            adb shell pm disable-user --user 0 com.android.vending
             adb install "$RUNNER_TEMP/app-release.apk"
+            adb push .maestro/fixtures/avatar.png /sdcard/Pictures/
+            adb shell content call --uri content://media --method scan_volume --arg external_primary
             npm run e2e:reverse
             free -h && df -h /
             npm run e2e:ci -- ${{ matrix.part }}/${{ strategy.job-total }}
