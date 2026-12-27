@@ -5,6 +5,7 @@ on:
     branches: [develop, release]
   push:
     branches: [develop]
+  workflow_call:
 
 permissions:
   contents: read
