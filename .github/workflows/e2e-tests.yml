@@ -150,6 +150,7 @@ jobs:
 
       - name: Run the flows
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
@@ -166,4 +167,23 @@ jobs:
             adb install "$RUNNER_TEMP/app-release.apk"
             npm run e2e:reverse
             free -h && df -h /
-            npm run e2e:flow -- --config .maestro/config.yaml .maestro/flows/smoke/*.yaml
+            npm run e2e:flow -- --config .maestro/config.yaml --format JUNIT --output .maestro/report.xml .maestro/flows/smoke/*.yaml
+
+      - name: Pack the reports and logs
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-report"
+          docker compose -f .maestro/stack/compose.yaml logs --no-color --timestamps > "$RUNNER_TEMP/e2e-report/stack.log" || true
+          cp .maestro/report.xml "$RUNNER_TEMP/e2e-report" || true
+          cp -r "$HOME/.maestro/tests" "$RUNNER_TEMP/e2e-report/maestro" || true
+          tar -czf "$RUNNER_TEMP/e2e-report.tar.gz" -C "$RUNNER_TEMP" e2e-report
+
+      - name: Upload the reports and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: ${{ runner.temp }}/e2e-report.tar.gz
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
