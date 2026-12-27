@@ -56,11 +56,15 @@ onFlowStart:
 - tapOn:
     id: reset-new-password
 - inputText: "N3w-passw0rd"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-confirm-password
 - inputText: "N3w-passw0rd"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-submit
 - extendedWaitUntil:

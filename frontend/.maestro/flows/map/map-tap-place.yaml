@@ -12,9 +12,7 @@ onFlowStart:
       EMAIL: ${output.user.email}
       PASSWORD: ${output.user.password}
 - evalScript: ${output.api.fail("/photon/reverse", 500)}
-- tapOn:
-    id: map-view
-    point: "50%,60%"
+- runFlow: ../../subflows/tap-map-place.yaml
 - extendedWaitUntil:
     visible: .*Could not load place details.*
     timeout: 20000

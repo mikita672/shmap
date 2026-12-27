@@ -9,11 +9,10 @@ onFlowStart:
 - runFlow: ../../subflows/launch-signed-out.yaml
 - tapOn:
     id: login-google
-- extendedWaitUntil:
-    notVisible:
-      id: screen-login
-    timeout: 15000
-- back
+- runFlow:
+    file: ../../subflows/back-from-google.yaml
+    env:
+      SCREEN: screen-login
 - extendedWaitUntil:
     visible:
       id: login-google

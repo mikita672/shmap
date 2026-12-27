@@ -3,7 +3,9 @@ appId: com.mdzvtt.shmap
 - tapOn:
     id: reset-email
 - inputText: ${EMAIL}
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-send-code
 - extendedWaitUntil:
