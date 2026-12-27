@@ -1,0 +1,31 @@
+name: Backend Tests
+
+on:
+  pull_request:
+    branches: [develop, release]
+
+permissions:
+  contents: read
+
+jobs:
+  spring-boot:
+    name: Spring Boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Test
+        run: ./mvnw --batch-mode --no-transfer-progress verify
