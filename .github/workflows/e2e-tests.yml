@@ -64,3 +64,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           overwrite: true
+
+  backend-image:
+    name: Build backend image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker compose -f frontend/.maestro/stack/compose.yaml build backend
+
+      - name: Save the image
+        shell: bash
+        run: docker image save shmap-e2e-backend | gzip > e2e-backend-image.tar.gz
+
+      - name: Upload the image
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-backend-image
+          path: e2e-backend-image.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
