@@ -28,8 +28,10 @@ onFlowStart:
       id: place-close
     timeout: 15000
 - assertVisible: Wawel Royal Castle
+- runFlow: ../../subflows/expand-place-sheet.yaml
 - tapOn:
     id: place-copy-coordinates
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Copied to clipboard
     timeout: 5000

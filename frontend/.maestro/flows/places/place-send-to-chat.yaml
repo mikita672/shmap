@@ -21,6 +21,7 @@ onFlowStart:
 - runFlow: ../../subflows/expand-place-sheet.yaml
 - tapOn:
     id: place-copy
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: Copied to clipboard
     timeout: 5000
