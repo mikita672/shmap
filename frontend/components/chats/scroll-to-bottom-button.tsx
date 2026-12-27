@@ -3,6 +3,7 @@ import { KeyboardStickyView } from "react-native-keyboard-controller";
 import Animated, { ZoomIn, ZoomOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RoundButton } from "@/components/ui/round-button";
+import { useEntering } from "@/hooks/useEntering";
 
 const ENTERING = ZoomIn.duration(150);
 const EXITING = ZoomOut.duration(150);
@@ -21,6 +22,7 @@ export function ScrollToBottomButton({
   testID,
 }: ScrollToBottomButtonProps) {
   const insets = useSafeAreaInsets();
+  const entering = useEntering(ENTERING);
 
   return (
     <KeyboardStickyView
@@ -28,7 +30,7 @@ export function ScrollToBottomButton({
       style={styles.container}
     >
       {visible && (
-        <Animated.View entering={ENTERING} exiting={EXITING}>
+        <Animated.View entering={entering} exiting={EXITING}>
           <RoundButton
             icon="keyboard-arrow-down"
             size="md"
