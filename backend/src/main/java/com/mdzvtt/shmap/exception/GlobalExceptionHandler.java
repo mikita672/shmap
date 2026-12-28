@@ -3,6 +3,7 @@ package com.mdzvtt.shmap.exception;
 import com.mdzvtt.shmap.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.hibernate.exception.DataException;
@@ -30,9 +31,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 @RestControllerAdvice
@@ -76,9 +79,12 @@ public class GlobalExceptionHandler {
                 log.warn("Validation failed for request to {}: {} error(s)", request.getRequestURI(),
                                 ex.getBindingResult().getErrorCount());
 
-                Map<String, String> fieldErrors = new HashMap<>();
-                for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-                        fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
+                Map<String, String> fieldErrors = new TreeMap<>();
+                List<FieldError> orderedErrors = ex.getBindingResult().getFieldErrors().stream()
+                                .sorted(ValidationErrorOrder.BY_RULE)
+                                .toList();
+                for (FieldError fieldError : orderedErrors) {
+                        fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more fields";
@@ -105,10 +111,11 @@ public class GlobalExceptionHandler {
                 log.warn("Parameter validation failed for request to {}: {} parameter(s)", request.getRequestURI(),
                                 ex.getParameterValidationResults().size());
 
-                Map<String, String> fieldErrors = new HashMap<>();
+                Map<String, String> fieldErrors = new TreeMap<>();
                 for (ParameterValidationResult result : ex.getParameterValidationResults()) {
                         fieldErrors.putIfAbsent(result.getMethodParameter().getParameterName(),
-                                        result.getResolvableErrors().getFirst().getDefaultMessage());
+                                        Collections.min(result.getResolvableErrors(), ValidationErrorOrder.BY_RULE)
+                                                        .getDefaultMessage());
                 }
 
                 String message = "Validation failed for one or more parameters";
@@ -151,7 +158,7 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex,
                         HttpServletRequest request) {
                 ConstraintViolationException violation = findCause(ex, ConstraintViolationException.class);
-                if (violation != null) {
+                if (violation != null && isConflict(violation.getKind())) {
                         String constraintName = violation.getConstraintName();
                         log.warn("Constraint violation at {}: {} {}", request.getRequestURI(), violation.getKind(),
                                         constraintName);
@@ -178,26 +185,7 @@ public class GlobalExceptionHandler {
                                         request);
                 }
 
-                log.warn("Data integrity violation without a constraint at {}", request.getRequestURI());
-                return errorResponse(HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED,
-                                "A database constraint violation occurred", request);
-        }
-
-        @ExceptionHandler(IllegalStateException.class)
-        public ResponseEntity<ApiErrorResponse> handleIllegalStateException(IllegalStateException ex,
-                        HttpServletRequest request) {
-                log.warn("Illegal state exception at {}: {}", request.getRequestURI(), ex.getMessage());
-
-                ApiErrorResponse response = ApiErrorResponse.builder()
-                                .timestamp(Instant.now())
-                                .status(HttpStatus.CONFLICT.value())
-                                .code(ErrorCode.EMAIL_ALREADY_EXISTS)
-                                .message(ex.getMessage())
-                                .error(ex.getMessage())
-                                .path(request.getRequestURI())
-                                .build();
-
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+                return handleGeneralException(ex, request);
         }
 
         @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
@@ -217,6 +205,16 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        @ExceptionHandler(InvalidParameterException.class)
+        public ResponseEntity<ApiErrorResponse> handleUnreadableParameters(InvalidParameterException ex,
+                        HttpServletRequest request) {
+                HttpStatus status = HttpStatus.valueOf(ex.getErrorCode());
+                log.warn("Unreadable request parameters at {}: {}", request.getRequestURI(), status.value());
+
+                return errorResponse(status, mapStatusToErrorCode(status), "The request parameters couldn't be read",
+                                request);
         }
 
         @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -330,6 +328,10 @@ public class GlobalExceptionHandler {
                                 .build();
 
                 return ResponseEntity.status(status).body(response);
+        }
+
+        private static boolean isConflict(ConstraintKind kind) {
+                return kind == ConstraintKind.UNIQUE || kind == ConstraintKind.FOREIGN_KEY;
         }
 
         private static <T extends Throwable> T findCause(Throwable ex, Class<T> type) {

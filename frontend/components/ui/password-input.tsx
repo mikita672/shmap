@@ -37,7 +37,7 @@ function PasswordInput({
           aria-invalid={isInvalid}
           className={cn(
             "h-14 rounded-full pl-7 pr-14 sm:h-14",
-            isInvalid && "border-destructive border-2",
+            isInvalid && "border-error border-2",
             className,
           )}
           {...props}
@@ -64,7 +64,7 @@ function PasswordInput({
 
       {error ? (
         <Text
-          className="px-7 text-destructive text-xs"
+          className="px-7 text-error text-xs"
           accessibilityLiveRegion="polite"
         >
           {error}

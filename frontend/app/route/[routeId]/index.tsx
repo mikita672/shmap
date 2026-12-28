@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSharedValue } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ReadOnlyBar } from "@/components/chats/read-only-bar";
+import { NextStopCard } from "@/components/routes/next-stop-card";
+import { OpenInMapsPopup } from "@/components/routes/open-in-maps-popup";
 import {
   RouteActionsMenu,
   hasRouteActions,
@@ -19,6 +21,9 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
+import { useMapSupport } from "@/hooks/useMapSupport";
+import { useNearStop } from "@/hooks/useNearStop";
+import { useOpenRouteInMaps } from "@/hooks/useOpenRouteInMaps";
 import { useRoute } from "@/hooks/useRoute";
 import {
   useRemoveStop,
@@ -26,11 +31,15 @@ import {
   useRetryPath,
   useSetTravelMode,
 } from "@/hooks/useRouteMutations";
+import { endRouteProgress, useRouteProgress } from "@/hooks/useRouteProgress";
 import { useRouteSuggestions } from "@/hooks/useRouteSuggestions";
 import { useStalePathRetry } from "@/hooks/useStalePathRetry";
 import { getChatTitle } from "@/lib/chat-preview";
-import { openRouteInMaps } from "@/lib/open-route-in-maps";
-import { AuthErrorCode } from "@/lib/types/api";
+import { openStopInMaps } from "@/lib/map-apps";
+import { MIN_STOPS_TO_FINISH } from "@/lib/route-format";
+import { getNextStop } from "@/lib/route-progress";
+import { saveGpx } from "@/lib/save-gpx";
+import { AuthErrorCode, type RouteStopResponse } from "@/lib/types/api";
 import { getErrorMessage, isErrorCode } from "@/lib/utils/error";
 
 export default function RouteScreen() {
@@ -40,6 +49,7 @@ export default function RouteScreen() {
   const sheetPosition = useSharedValue(height);
   const [selectedStopId, setSelectedStopId] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMapsPopupOpen, setIsMapsPopupOpen] = useState(false);
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [fitKey, setFitKey] = useState(0);
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<
@@ -59,18 +69,72 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
+  const { data: mapSupport } = useMapSupport();
+  const routeApps = mapSupport?.routeApps ?? [];
+  const canOpenStop = mapSupport?.canOpenStop === true;
+  const {
+    passedStopIds,
+    isPending: isProgressPending,
+    start,
+    passStop,
+    end,
+  } = useRouteProgress(Number(routeId));
   useStalePathRetry(route?.member ? route : undefined, () =>
     retryPath.mutate(),
   );
   const isDeleted = isErrorCode(error, AuthErrorCode.ROUTE_NOT_FOUND);
+  const nextStop =
+    route && !isDeleted && passedStopIds
+      ? getNextStop(route.stops, passedStopIds)
+      : null;
+  const isNearNextStop = useNearStop(nextStop?.stop);
+  const canOpenInMaps = !isDeleted && !!route && route.stops.length > 0;
+  const isMapsPopupVisible = isMapsPopupOpen && canOpenInMaps;
+  const { locatingApp, openRoute, cancelOpening } = useOpenRouteInMaps({
+    isPopupVisible: isMapsPopupVisible,
+    closePopup: () => setIsMapsPopupOpen(false),
+  });
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (isDeleted) void removeRouteFromFeed(queryClient, Number(routeId));
+    if (!isDeleted) return;
+    void removeRouteFromFeed(queryClient, Number(routeId));
+    endRouteProgress(queryClient, Number(routeId));
   }, [isDeleted, queryClient, routeId]);
 
   if (route && !isDeleted) {
     const canEditPlan = route.canEdit && route.completion === null;
+    const canFinish = canEditPlan && route.stops.length >= MIN_STOPS_TO_FINISH;
+    const isAfterLastStop = passedStopIds !== null && !nextStop;
+
+    const openStop = (stop: RouteStopResponse) =>
+      openStopInMaps(stop.place, route.travelMode);
+
+    const goStopByStop = async () => {
+      setIsMapsPopupOpen(false);
+      const isOpened = await openStop(nextStop?.stop ?? route.stops[0]);
+      if (isOpened && !nextStop) start();
+    };
+
+    const exportGpx = async () => {
+      cancelOpening();
+      await saveGpx(route);
+      setIsMapsPopupOpen(false);
+    };
+
+    const leaveStop = () => {
+      if (!passedStopIds || !nextStop) return;
+      const stopId = nextStop.stop.id;
+      const isLast = !getNextStop(route.stops, [...passedStopIds, stopId]);
+      if (isLast && !canFinish) end();
+      else passStop(stopId);
+    };
+
+    const openDone = () =>
+      router.push({
+        pathname: "/route/[routeId]/done",
+        params: { routeId: String(route.id) },
+      });
 
     return (
       <View testID="screen-route" className="flex-1 bg-background">
@@ -94,6 +158,25 @@ export default function RouteScreen() {
           animatedPosition={sheetPosition}
           selectedStopId={selectedStopId}
           onSelectStop={setSelectedStopId}
+          onNavigateToStop={canOpenStop ? openStop : undefined}
+          nextStopCard={
+            nextStop || (isAfterLastStop && canFinish) ? (
+              <NextStopCard
+                nextStop={nextStop}
+                stopCount={route.stops.length}
+                isNearby={isNearNextStop}
+                onNavigate={
+                  nextStop && canOpenStop
+                    ? () => openStop(nextStop.stop)
+                    : undefined
+                }
+                onArrive={leaveStop}
+                onSkip={leaveStop}
+                onFinish={openDone}
+                onEnd={end}
+              />
+            ) : undefined
+          }
           onRemoveStop={
             canEditPlan
               ? (stopId) => {
@@ -129,13 +212,10 @@ export default function RouteScreen() {
             canEditPlan ? (mode) => setTravelMode.mutate(mode) : undefined
           }
           onRetryPath={route.member ? () => retryPath.mutate() : undefined}
-          onEditCompletion={() =>
-            router.push({
-              pathname: "/route/[routeId]/done",
-              params: { routeId: String(route.id) },
-            })
+          onEditCompletion={openDone}
+          onOpenInMaps={
+            canOpenInMaps ? () => setIsMapsPopupOpen(true) : undefined
           }
-          onOpenInMaps={() => openRouteInMaps(route)}
           suggestionCount={suggestions?.suggestions.length}
           onOpenSuggestions={
             route.member
@@ -182,7 +262,22 @@ export default function RouteScreen() {
           chat={chat}
           visible={isMenuOpen}
           onClose={() => setIsMenuOpen(false)}
-          onDeleted={() => router.back()}
+          onDeleted={() => {
+            end();
+            router.back();
+          }}
+        />
+        <OpenInMapsPopup
+          route={route}
+          apps={routeApps}
+          nextStop={nextStop}
+          visible={isMapsPopupVisible}
+          locatingApp={locatingApp}
+          onSelect={(app) => void openRoute(route, app)}
+          onStopByStop={canOpenStop ? goStopByStop : undefined}
+          stopByStopDisabled={isProgressPending}
+          onExport={() => void exportGpx()}
+          onClose={() => setIsMapsPopupOpen(false)}
         />
       </View>
     );

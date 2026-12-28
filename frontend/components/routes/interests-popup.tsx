@@ -80,7 +80,7 @@ export function InterestsPopup({
         </View>
 
         {save.isError && (
-          <Text className="w-full pb-4 text-center text-sm leading-5 text-destructive dark:text-card-title">
+          <Text className="w-full pb-4 text-center text-sm leading-5 text-error dark:text-card-title">
             {getErrorMessage(save.error, "Couldn't save your interests")}
           </Text>
         )}

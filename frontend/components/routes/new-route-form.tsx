@@ -2,8 +2,10 @@ import { useState } from "react";
 import { View } from "react-native";
 import { TravelModeSwitch } from "@/components/routes/travel-mode-switch";
 import { Button } from "@/components/ui/button";
+import { PopupForm } from "@/components/ui/popup-form";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { cleanLine, cleanText } from "@/lib/clean-text";
 import { MaterialIcons } from "@/lib/icons";
 import type { CreateRouteRequest, TravelMode } from "@/lib/types/api";
 
@@ -30,19 +32,45 @@ export function NewRouteForm({
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [travelMode, setTravelMode] = useState<TravelMode>("WALKING");
-  const trimmedName = name.trim();
+  const cleanedName = cleanLine(name);
 
   const handleSubmit = () => {
-    if (!trimmedName || isPending) return;
+    if (!cleanedName || isPending) return;
     onSubmit({
-      name: trimmedName,
+      name: cleanedName,
       travelMode,
-      message: message.trim() || undefined,
+      message: cleanText(message) || undefined,
     });
   };
 
   return (
-    <View className="items-center px-6 pb-6 pt-8">
+    <PopupForm
+      footer={
+        <>
+          <Button
+            size="xl"
+            className="w-full"
+            testID="new-route-submit"
+            disabled={!cleanedName || isPending}
+            onPress={handleSubmit}
+          >
+            <Text className="text-2xl">
+              {isPending ? "Creating…" : submitLabel}
+            </Text>
+          </Button>
+          <Button
+            variant="secondary"
+            size="xl"
+            className="w-full"
+            testID="new-route-cancel"
+            disabled={isPending}
+            onPress={onCancel}
+          >
+            <Text className="text-xl">{cancelLabel}</Text>
+          </Button>
+        </>
+      }
+    >
       <View className="h-14 w-14 items-center justify-center rounded-full bg-action">
         <MaterialIcons
           name="route"
@@ -60,8 +88,9 @@ export function NewRouteForm({
         </Text>
       </View>
 
-      <View className="w-full gap-4 pb-6">
+      <View className="w-full gap-4">
         <TextField
+          surface="card"
           label="Name"
           testID="new-route-name"
           value={name}
@@ -73,6 +102,7 @@ export function NewRouteForm({
           editable={!isPending}
         />
         <TextField
+          surface="card"
           label="Message (optional)"
           testID="new-route-message"
           value={message}
@@ -84,7 +114,7 @@ export function NewRouteForm({
           editable={!isPending}
         />
         <View className="flex-row items-center pl-7">
-          <Text className="flex-1 text-sm leading-5 text-secondary">
+          <Text className="flex-1 text-sm leading-5 text-card-muted">
             Travel mode
           </Text>
           <TravelModeSwitch
@@ -94,30 +124,6 @@ export function NewRouteForm({
           />
         </View>
       </View>
-
-      <View className="w-full gap-2">
-        <Button
-          size="xl"
-          className="w-full"
-          testID="new-route-submit"
-          disabled={!trimmedName || isPending}
-          onPress={handleSubmit}
-        >
-          <Text className="text-2xl">
-            {isPending ? "Creating…" : submitLabel}
-          </Text>
-        </Button>
-        <Button
-          variant="secondary"
-          size="xl"
-          className="w-full"
-          testID="new-route-cancel"
-          disabled={isPending}
-          onPress={onCancel}
-        >
-          <Text className="text-xl">{cancelLabel}</Text>
-        </Button>
-      </View>
-    </View>
+    </PopupForm>
   );
 }

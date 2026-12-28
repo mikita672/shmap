@@ -12,6 +12,7 @@ import { Popup } from "@/components/ui/popup";
 import { RoundButton } from "@/components/ui/round-button";
 import { Text } from "@/components/ui/text";
 import { chatRoutesQueryOptions, useChatRoutes } from "@/hooks/useChatRoutes";
+import { useEntering } from "@/hooks/useEntering";
 import {
   useAddStop,
   useCreateRouteWithPlace,
@@ -46,6 +47,7 @@ export function AddToRoutePopup({
 }: AddToRoutePopupProps) {
   const { data: routes, isPending, error, refetch } = useChatRoutes(chat.id);
   const createWithPlace = useCreateRouteWithPlace(chat.id);
+  const stepEntering = useEntering(STEP_ENTERING);
   const [step, setStep] = useState<PopupStep>("list");
   const [addingRouteId, setAddingRouteId] = useState<number | null>(null);
   const isAdding =
@@ -109,8 +111,13 @@ export function AddToRoutePopup({
 
   if (step === "new") {
     return (
-      <Popup testID="add-to-route" visible={visible} onClose={handleClose}>
-        <Animated.View entering={STEP_ENTERING}>
+      <Popup
+        testID="add-to-route"
+        visible={visible}
+        onClose={handleClose}
+        fitScreen
+      >
+        <Animated.View entering={stepEntering} className="shrink">
           <NewRouteForm
             description={joinSentences(
               place && `${place.name} will be its first stop.`,
@@ -143,7 +150,7 @@ export function AddToRoutePopup({
       onClose={handleClose}
       className="pb-5 pt-6"
     >
-      <Animated.View entering={STEP_ENTERING}>
+      <Animated.View entering={stepEntering}>
         <View className="items-center gap-1 px-6 pb-4">
           <View className="mb-1 h-14 w-14 items-center justify-center rounded-full bg-action">
             <MaterialIcons

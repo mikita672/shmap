@@ -17,6 +17,7 @@ import { useRefreshByUser } from "@/hooks/useRefreshByUser";
 import { useRefreshOnFocus } from "@/hooks/useRefreshOnFocus";
 import { matchesFriendSearch } from "@/lib/friend-search";
 import { getProfileHref } from "@/lib/profile-link";
+import { getFullName } from "@/lib/user-name";
 import { getErrorMessage } from "@/lib/utils/error";
 
 export interface FriendsListProps {
@@ -101,7 +102,7 @@ export function FriendsList({
         renderItem={({ item: { user, favorite, muted } }) =>
           selectedIds ? (
             <PickerRow
-              name={`${user.firstName} ${user.lastName}`}
+              name={getFullName(user)}
               subtitle={`@${user.username}`}
               avatarUrl={user.avatarUrl}
               selected={selectedIds.has(user.id) ? "on" : "off"}
@@ -111,7 +112,7 @@ export function FriendsList({
           ) : (
             <FriendRow
               variant="actions"
-              name={`${user.firstName} ${user.lastName}`}
+              name={getFullName(user)}
               subtitle={`@${user.username}`}
               avatarUrl={user.avatarUrl}
               verified={user.verified}

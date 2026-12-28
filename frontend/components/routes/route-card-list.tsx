@@ -169,7 +169,7 @@ export function RouteCardList({
               }
             }}
           />
-        ) : null
+        ) : undefined
       }
       refreshControl={
         <RefreshControl
@@ -180,7 +180,7 @@ export function RouteCardList({
         />
       }
       ListEmptyComponent={
-        hasNextPage ? null : (
+        hasNextPage ? undefined : (
           <View className="flex-1 justify-center px-4">{empty}</View>
         )
       }

@@ -60,7 +60,7 @@ export function SuggestionsList() {
       ListHeaderComponent={
         suggestions.length > 0 ? (
           <SectionLabel title="Suggestions" className="pb-2 pt-4" />
-        ) : null
+        ) : undefined
       }
       ListEmptyComponent={
         <NoteCard

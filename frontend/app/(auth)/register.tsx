@@ -22,6 +22,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { registerUser, verifyGoogleToken } from "@/lib/api/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { BackButton } from "@/components/ui/back-button";
+import { cleanLine } from "@/lib/clean-text";
 import { extractApiError } from "@/lib/utils/error";
 import { cn } from "@/lib/utils";
 import { normalizeEmail } from "@/lib/user-identifiers";
@@ -40,8 +41,8 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
 
-  const trimmedFirstname = firstname.trim();
-  const trimmedLastname = lastname.trim();
+  const cleanedFirstname = cleanLine(firstname);
+  const cleanedLastname = cleanLine(lastname);
   const normalizedEmail = normalizeEmail(email);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
@@ -125,8 +126,7 @@ export default function RegisterScreen() {
   const passwordsMatch = password === confirmPassword;
   const confirmPasswordMismatch = confirmPassword.length > 0 && !passwordsMatch;
   const canSubmit =
-    trimmedFirstname &&
-    trimmedLastname &&
+    cleanedFirstname &&
     username &&
     normalizedEmail &&
     password &&
@@ -163,8 +163,8 @@ export default function RegisterScreen() {
       return;
     }
     registerMutation.mutate({
-      firstname: trimmedFirstname,
-      lastname: trimmedLastname,
+      firstname: cleanedFirstname,
+      lastname: cleanedLastname,
       username,
       email: normalizedEmail,
       password,
@@ -209,11 +209,11 @@ export default function RegisterScreen() {
                   editable={!isDisabled}
                   className={cn(
                     "h-14 sm:h-14 rounded-full px-5",
-                    fieldErrors.firstname && "border-destructive border-2",
+                    fieldErrors.firstname && "border-error border-2",
                   )}
                 />
                 {fieldErrors.firstname && (
-                  <Text className="text-destructive text-xs mt-1 px-5">
+                  <Text className="text-error text-xs mt-1 px-5">
                     {fieldErrors.firstname}
                   </Text>
                 )}
@@ -234,14 +234,17 @@ export default function RegisterScreen() {
                   editable={!isDisabled}
                   className={cn(
                     "h-14 sm:h-14 rounded-full px-5",
-                    fieldErrors.lastname && "border-destructive border-2",
+                    fieldErrors.lastname && "border-error border-2",
                   )}
                 />
-                {fieldErrors.lastname && (
-                  <Text className="text-destructive text-xs mt-1 px-5">
-                    {fieldErrors.lastname}
-                  </Text>
-                )}
+                <Text
+                  className={cn(
+                    "text-xs mt-1 px-5",
+                    fieldErrors.lastname ? "text-error" : "text-secondary",
+                  )}
+                >
+                  {fieldErrors.lastname ?? "Optional"}
+                </Text>
               </View>
             </View>
 
@@ -261,11 +264,11 @@ export default function RegisterScreen() {
                 editable={!isDisabled}
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
-                  fieldErrors.username && "border-destructive border-2",
+                  fieldErrors.username && "border-error border-2",
                 )}
               />
               {fieldErrors.username && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {fieldErrors.username}
                 </Text>
               )}
@@ -288,11 +291,11 @@ export default function RegisterScreen() {
                 editable={!isDisabled}
                 className={cn(
                   "h-14 sm:h-14 rounded-full px-7",
-                  fieldErrors.email && "border-destructive border-2",
+                  fieldErrors.email && "border-error border-2",
                 )}
               />
               {fieldErrors.email && (
-                <Text className="text-destructive text-xs mt-1 px-7">
+                <Text className="text-error text-xs mt-1 px-7">
                   {fieldErrors.email}
                 </Text>
               )}
@@ -340,9 +343,9 @@ export default function RegisterScreen() {
                 disabled={isDisabled || !canSubmit}
               >
                 {registerMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator className="text-primary-foreground" />
                 ) : (
-                  <Text className="text-secondary font-semibold text-lg">
+                  <Text className="text-primary-foreground font-semibold text-lg">
                     Register
                   </Text>
                 )}
@@ -355,7 +358,7 @@ export default function RegisterScreen() {
                 disabled={isDisabled}
               >
                 {isGooglePending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator className="text-secondary-foreground" />
                 ) : (
                   <Image
                     source={require("@/assets/images/google-logo.png")}

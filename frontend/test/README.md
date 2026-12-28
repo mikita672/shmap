@@ -70,6 +70,7 @@ Only native libraries are mocked globally. App modules never are.
 | Module                                    | Mock                                                     |
 | ----------------------------------------- | -------------------------------------------------------- |
 | react-native-reanimated                   | real library + `setUpTests()`                            |
+| react-native-worklets                     | the library's `src/mock`                                 |
 | react-native-gesture-handler              | `react-native-gesture-handler/jestSetup`                 |
 | react-native-safe-area-context            | the library's `jest/mock` (zero insets, 320×640 frame)   |
 | @react-native-async-storage/async-storage | the library's in-memory mock                             |
@@ -110,11 +111,13 @@ set `axios.defaults.adapter` before that module is first required.
 ## Helpers
 
 - `test/utils.tsx`
-  - `renderWithProviders(ui, { queryClient?, isDark?, theme?, auth? })` and
+  - `renderWithProviders(ui, { queryClient?, isDark?, theme?, auth?, gestureRoot? })` and
     `renderHookWithProviders(hook, ...)` wrap in React Query, `ThemeContext` and
     `AuthContext`. They return RNTL's result plus `queryClient`, `theme` and `auth`
-    (the context values, with `jest.fn()` actions).
+    (the context values, with `jest.fn()` actions). Pass `gestureRoot: true` for components
+    with a `GestureDetector`: Gesture Handler throws outside of `GestureHandlerRootView`.
   - `createTestQueryClient()`: no retries, no garbage collection.
+  - `getAnimatedStyle(element)`: Reanimated's helper with a usable TypeScript type.
   - `flushPromises()`.
 - `test/fixtures.ts`: `makeUser`, `makeProfile`, `makeFriend`, `makeChat`, `makeRoute`,
   `makeTextMessage`, ... for every main API type, plus `axiosResponse(data)`,
@@ -125,7 +128,8 @@ set `axios.defaults.adapter` before that module is first required.
 - `test/router.ts`: `renderRouter` for layouts, guards and redirects with the real
   expo-router. Use it instead of `expo-router/testing-library` (see the file for why).
   `const view = await renderRouter(...); expect(view).toHavePathname("/login")`.
-  It switches the test to fake timers.
+  It switches the test to fake timers. Write a layout with settings the way a route file
+  exports it: `{ default: Layout, unstable_settings: { anchor: "index" } }`.
 
 ## RNTL v14
 

@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import ts from "typescript";
+import { isKnownBug, listFiles } from "./e2e-flows.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const MAESTRO = join(ROOT, ".maestro");
@@ -15,15 +16,6 @@ const INTERACTIVE_PROPS = new Set([
 
 const toPosix = (path) => path.split(sep).join("/");
 const rel = (path) => toPosix(relative(ROOT, path));
-
-function listFiles(dir, extensions) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => extensions.some((extension) => path.endsWith(extension)))
-    .sort();
-}
 
 const parsed = new Map();
 
@@ -202,7 +194,7 @@ function readFlows() {
   const knownBug = new Map();
   for (const path of files) {
     const text = readFileSync(path, "utf8");
-    if (/^\s*-\s*["']?known-bug["']?\s*$/m.test(text)) {
+    if (isKnownBug(path)) {
       knownBug.set(toPosix(relative(MAESTRO, path)), idsIn(text));
       continue;
     }

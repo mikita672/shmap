@@ -342,29 +342,32 @@ class FeedIT extends IntegrationTest {
                     .andExpect(jsonPath("$.fieldErrors.cursor").value("Invalid cursor"));
         }
 
-        /**
-         * Documents current behaviour: the last member leaving a group deletes the chat and, through the
-         * cascade, its finished routes, so they vanish from every participant's profile. Needs clarification: SCRUM-180.
-         */
         @Test
-        void finishedRoutesDisappearWhenEveryoneLeavesTheirGroup() throws Exception {
+        void finishedRoutesStayWhenEveryoneLeavesTheirGroup() throws Exception {
+            TestUser viewer = register();
             TestUser owner = register();
             TestUser buddy = register();
+            befriend(viewer, owner);
             befriend(owner, buddy);
             long chatId = groupChat(owner, "Trip", buddy);
             long routeId = createRoute(owner, chatId, "Done together");
             addStop(owner, routeId, place("A", 1, 1));
             addStop(owner, routeId, place("B", 2, 2));
             complete(owner, routeId, "FRIENDS", owner, buddy).andExpect(status().isOk());
-            get(buddy, "/api/v1/profiles/{u}", owner.username()).andExpect(jsonPath("$.routesCount").value(1));
 
             delete(owner, "/api/v1/chats/{id}/members/me", chatId).andExpect(status().isNoContent());
             delete(buddy, "/api/v1/chats/{id}/members/me", chatId).andExpect(status().isNoContent());
 
-            get(buddy, "/api/v1/profiles/{u}", owner.username()).andExpect(jsonPath("$.routesCount").value(0));
+            get(viewer, "/api/v1/profiles/{u}", owner.username()).andExpect(jsonPath("$.routesCount").value(1));
+            get(viewer, "/api/v1/feed").andExpect(jsonPath("$.routes[*].id", contains((int) routeId)));
+            get(owner, "/api/v1/routes/{id}", routeId)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.member").value(false))
+                    .andExpect(jsonPath("$.canEdit").value(false))
+                    .andExpect(jsonPath("$.chatId").doesNotExist());
             get(owner, "/api/v1/profiles/{u}/achievements", owner.username())
                     .andExpect(jsonPath("$[?(@.achievement == 'ROUTES_1')].earnedAt", contains(notNullValue())))
-                    .andExpect(jsonPath("$[?(@.achievement == 'ROUTES_1')].current", contains(0)));
+                    .andExpect(jsonPath("$[?(@.achievement == 'ROUTES_1')].current", contains(1)));
         }
     }
 }

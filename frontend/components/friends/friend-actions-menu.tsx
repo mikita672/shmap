@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { SheetItem } from "@/components/ui/sheet-item";
 import { Text } from "@/components/ui/text";
 import { useBlockUser } from "@/hooks/useBlockMutations";
+import { useEntering } from "@/hooks/useEntering";
 import {
   useRemoveFriend,
   useSetFavorite,
@@ -19,6 +20,7 @@ import {
 } from "@/hooks/useFriendMutations";
 import { shareProfile } from "@/lib/profile-link";
 import type { UserSummaryResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface FriendActionsPerson {
   user: UserSummaryResponse;
@@ -45,12 +47,13 @@ export function FriendActionsMenu({
   onBlocked,
 }: FriendActionsMenuProps) {
   const { user } = person;
-  const fullName = `${user.firstName} ${user.lastName}`;
+  const fullName = getFullName(user);
   const setFavorite = useSetFavorite();
   const setMuted = useSetMuted();
   const remove = useRemoveFriend();
   const block = useBlockUser();
   const [step, setStep] = useState<MenuStep>("menu");
+  const confirmEntering = useEntering(CONFIRM_ENTERING);
 
   const handleClose = () => {
     if (!remove.isPending && !block.isPending) onClose();
@@ -91,7 +94,7 @@ export function FriendActionsMenu({
         onClose={handleClose}
         testID="friend-remove-dialog"
       >
-        <Animated.View entering={CONFIRM_ENTERING}>
+        <Animated.View entering={confirmEntering}>
           <ConfirmCard
             icon="person-remove"
             title={`Remove ${user.firstName}?`}
@@ -120,7 +123,7 @@ export function FriendActionsMenu({
         onClose={handleClose}
         testID="friend-block-dialog"
       >
-        <Animated.View entering={CONFIRM_ENTERING}>
+        <Animated.View entering={confirmEntering}>
           <ConfirmCard
             icon="block"
             title={`Block ${user.firstName}?`}

@@ -120,6 +120,20 @@ The backend reads these environment variables:
 | `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD`                                                   | Optional. A separate database connection for migrations only; production uses Neon's direct (non-pooled) URL here. Without the URL, migrations use `DB_URL`. With it, set the user and password too: Flyway doesn't take them from `DB_USER` and `DB_PASSWORD` |
 | `INTERNAL_AUDIENCE`, `INTERNAL_INVOKER`                                                                               | Optional. Who may call `/internal/**`, see [Push receipts](#push-receipts). Without them nobody can                                                                                                                                                            |
 
+Before you push, run the same tests CI runs. They start their own PostgreSQL and Redis containers, so Docker has to be running, but they need no `.env`. Stop a locally running backend first, because `clean` deletes the `target` folder it runs from:
+
+```bash
+./mvnw clean verify
+```
+
+This runs the unit tests, the Spring Boot integration tests (`*IT`) and the coverage check. `./mvnw test` runs only the unit tests. A single integration test class can't reach the coverage limit, so turn the limit off for it:
+
+```bash
+./mvnw verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=RouteIT -Djacoco.haltOnFailure=false
+```
+
+When all tests pass, the coverage report is in `target/site/jacoco/index.html`.
+
 ### Mobile app
 
 ```bash
@@ -145,6 +159,7 @@ Before you push, run the same checks CI runs:
 ```bash
 npm run lint
 npm run typecheck
+npm run test:coverage
 ```
 
 ### Website
@@ -374,13 +389,24 @@ The load runs in one transaction, so if a row breaks a newer constraint (an uppe
 
 Feature branches are merged into `develop`. A pull request from `develop` into `release` starts a release.
 
-Every push and pull request runs ESLint and the TypeScript type check on the app, and type-checks the Jira sync script. When a pull request into `release` is merged, the release workflow:
+Every push and pull request runs ESLint and the TypeScript type check on the app, checks that the end-to-end (e2e) flows cover every screen and button, and type-checks the Jira sync script.
 
-1. picks the next `v0.0.x` version,
-2. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
-3. builds the backend image and deploys it to Cloud Run,
-4. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
-5. publishes a GitHub release with the three app builds attached.
+The app's Jest suite runs on every pull request into `develop` or `release`: when it's opened, and again on each new push. It also runs after every merge into `develop`. The run fails if a test fails, or if total statement, branch, function or line coverage is below 90%.
+
+The backend tests run at the same times. They cover the unit tests and the Spring Boot integration tests, which use real PostgreSQL and Redis containers. The run fails if a test fails, or if total coverage is below 90% of lines or 80% of branches. After a failed run, you can download the test reports (`backend-test-reports`) from the run's page for 7 days.
+
+The Maestro e2e suite takes about half an hour, so it runs only for releases: on every pull request into `release`, and again after the merge. It never runs for `develop`. To start it by hand, open Actions → E2E Tests → Run workflow. The suite installs a release build of the app on 12 Android emulators and splits the flows between them. A flow that fails gets one more try. If it passes then, the run stays green and shows a warning with the flow's name. When a flow fails or needs the second try, you can download the reports, screenshots and logs (`e2e-report-<part>`) from the run's page for 7 days. See the [e2e README](frontend/.maestro/README.md#on-github) for details.
+
+None of these checks is required: GitHub lets you merge a pull request while one is red or still running, so look at them before you merge. A release is stricter. After the merge into `release`, all the tests run again, and nothing is built or deployed if one fails.
+
+When a pull request into `release` is merged, the release workflow:
+
+1. runs lint, the type check, the Jest suite, the backend tests and the e2e suite, and stops before building or deploying anything if one of them fails,
+2. picks the next `v0.0.x` version,
+3. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
+4. builds the backend image and deploys it to Cloud Run,
+5. type-checks the website and deploys it to Cloudflare. This needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets,
+6. publishes a GitHub release with the three app builds attached.
 
 Schema changes ship with the backend: the new revision applies its migrations on startup (see [Database migrations](#database-migrations)). If a migration fails, the revision never receives traffic and the previous one keeps serving.
 

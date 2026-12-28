@@ -15,8 +15,10 @@ import Index from "@/app/index";
 import AuthLayout from "@/app/(auth)/_layout";
 import { useAuth } from "@/hooks/useAuth";
 import { logoutUser } from "@/lib/api/auth";
+import { getMapSupport } from "@/lib/map-apps";
 
 jest.mock("@/lib/api/auth");
+jest.mock("@/lib/map-apps");
 
 function Probe({ label }: { label: string }) {
   const pathname = usePathname();
@@ -124,6 +126,10 @@ beforeEach(() => {
     expires: "never",
   });
   jest.mocked(logoutUser).mockResolvedValue(axiosResponse({}));
+  jest.mocked(getMapSupport).mockResolvedValue({
+    routeApps: ["google"],
+    canOpenStop: true,
+  });
 });
 
 describe("app/_layout module setup", () => {
@@ -335,16 +341,30 @@ describe("RootLayout navigation", () => {
   });
 });
 
+describe("RootLayout map apps", () => {
+  it("looks for map apps again once signing out clears the cache", async () => {
+    secureStoreValues.set("access_token", "stored-token");
+    await renderApp("/");
+    jest.mocked(getMapSupport).mockClear();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
+    await act(async () => {});
+
+    expect(getMapSupport).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("RootLayout toaster", () => {
-  it("stretches the toast positioner over the screen so toasts stay in the accessibility tree", async () => {
+  it("shows toasts below the header and keeps them in the accessibility tree", async () => {
     const toaster = jest.spyOn(sonner, "Toaster");
 
     await renderApp("/");
 
     expect(toaster.mock.lastCall?.[0]).toEqual(
       expect.objectContaining({
-        position: "bottom-center",
-        positionerStyle: { top: 0 },
+        position: "top-center",
+        offset: 112,
+        positionerStyle: { bottom: 0 },
       }),
     );
   });

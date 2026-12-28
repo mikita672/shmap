@@ -25,7 +25,9 @@ onFlowStart:
 - tapOn:
     id: reset-email
 - inputText: "not-an-email"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-send-code
 - extendedWaitUntil:
@@ -37,7 +39,9 @@ onFlowStart:
     point: "95%,50%"
 - eraseText: 30
 - inputText: ${output.unknown}
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-send-code
 - extendedWaitUntil:
@@ -46,7 +50,9 @@ onFlowStart:
 - tapOn:
     id: reset-code
 - inputText: "12345"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - assertVisible:
     id: reset-verify
     enabled: false
@@ -61,7 +67,9 @@ onFlowStart:
     point: "95%,50%"
 - eraseText: 40
 - inputText: ${output.user.email}
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-send-code
 - extendedWaitUntil:
@@ -81,11 +89,15 @@ onFlowStart:
 - tapOn:
     id: reset-new-password
 - inputText: "short"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-confirm-password
 - inputText: "shorte"
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - assertVisible: "Passwords do not match"
 - assertVisible:
     id: reset-submit
@@ -94,7 +106,9 @@ onFlowStart:
     id: reset-confirm-password
     point: "95%,50%"
 - eraseText: 1
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - assertNotVisible: "Passwords do not match"
 - tapOn:
     id: reset-submit

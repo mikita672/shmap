@@ -1,4 +1,4 @@
-import { ViewAnnotation } from "@maplibre/maplibre-react-native";
+import { MapPin } from "@/components/map/map-pin";
 import { SuggestionPin } from "@/components/routes/suggestion-pin";
 import type { RouteSuggestionResponse } from "@/lib/types/api";
 
@@ -16,7 +16,7 @@ export function SuggestionLayers({
   return suggestions.map((suggestion) => {
     const selected = suggestion.id === selectedSuggestionId;
     return (
-      <ViewAnnotation
+      <MapPin
         key={`${suggestion.id}-${selected}`}
         id={`suggestion-${suggestion.id}`}
         lngLat={[suggestion.place.longitude, suggestion.place.latitude]}
@@ -26,7 +26,7 @@ export function SuggestionLayers({
         }
       >
         <SuggestionPin category={suggestion.category} selected={selected} />
-      </ViewAnnotation>
+      </MapPin>
     );
   });
 }

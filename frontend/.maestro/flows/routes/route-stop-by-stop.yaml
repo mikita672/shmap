@@ -1,0 +1,95 @@
+appId: com.mdzvtt.shmap
+name: Stop by stop opens the next stop in a map app, suggests the stop you are close to, and ends with Mark as done
+tags:
+  - routes
+onFlowStart:
+  - runFlow: ../../subflows/setup.yaml
+---
+- evalScript: ${output.me = output.api.register("walker")}
+- evalScript: ${output.pal = output.api.register("walkerpal")}
+- evalScript: ${output.api.befriend(output.me, output.pal)}
+- evalScript: ${output.trip = output.api.group(output.pal, "Walk group", [output.me])}
+- evalScript: ${output.walk = output.api.route(output.pal, output.trip.id, "Three stops")}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Barbican", 50.0655, 19.9417)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Cloth Hall", 50.0617, 19.9373)}
+- evalScript: ${output.api.stop(output.pal, output.walk.id, "Wawel", 50.0540, 19.9354)}
+- evalScript: ${output.stops = output.api.call("GET", output.api.BACKEND + "/routes/" + output.walk.id, output.pal.token).stops}
+- setLocation:
+    latitude: 50.0657
+    longitude: 19.9417
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.me.email}
+      PASSWORD: ${output.me.password}
+- runFlow:
+    file: ../../subflows/open-route.yaml
+    env:
+      CHAT_ID: ${output.trip.id}
+- tapOn:
+    id: route-open-in-maps
+- extendedWaitUntil:
+    visible:
+      id: map-app-stops
+    timeout: 10000
+- assertVisible: Works with any map app
+- tapOn:
+    id: map-app-stops
+- runFlow: ../../subflows/back-from-map-app.yaml
+- assertNotVisible:
+    id: open-in-maps-popup
+- extendedWaitUntil:
+    visible: Looks like you're here, stop 1 of 3, Barbican
+    timeout: 15000
+- tapOn:
+    id: next-stop-here
+- extendedWaitUntil:
+    visible: "Next: stop 2 of 3, Cloth Hall"
+    timeout: 10000
+- tapOn:
+    id: next-stop-navigate
+- runFlow: ../../subflows/back-from-map-app.yaml
+- assertVisible: "Next: stop 2 of 3, Cloth Hall"
+- setLocation:
+    latitude: 50.0615
+    longitude: 19.9373
+- extendedWaitUntil:
+    visible: Looks like you're here, stop 2 of 3, Cloth Hall
+    timeout: 15000
+- tapOn:
+    id: next-stop-skip
+- extendedWaitUntil:
+    visible: "Next: stop 3 of 3, Wawel"
+    timeout: 10000
+- tapOn:
+    id: next-stop-here
+- extendedWaitUntil:
+    visible: That was the last stop
+    timeout: 10000
+- tapOn:
+    id: next-stop-done
+- extendedWaitUntil:
+    visible:
+      id: screen-route-done
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: That was the last stop
+    timeout: 10000
+- tapOn:
+    id: next-stop-end
+- extendedWaitUntil:
+    notVisible:
+      id: next-stop-card
+    timeout: 10000
+- tapOn:
+    id: stop-${output.stops[0].id}
+- extendedWaitUntil:
+    visible:
+      id: stop-navigate
+    timeout: 10000
+- tapOn:
+    id: stop-navigate
+- runFlow: ../../subflows/back-from-map-app.yaml
+- assertNotVisible:
+    id: next-stop-card

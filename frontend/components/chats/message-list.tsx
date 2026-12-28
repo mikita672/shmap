@@ -260,7 +260,9 @@ export function MessageList({
         }}
         onEndReachedThreshold={0.5}
         ListFooterComponent={
-          isFetchingNextPage ? <ActivityIndicator className="py-3" /> : null
+          isFetchingNextPage ? (
+            <ActivityIndicator className="py-3" />
+          ) : undefined
         }
         contentContainerClassName="px-3 py-2"
       />

@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: The edit profile form explains empty names, a short username and a bad email
+name: The edit profile form explains an empty first name, a short username and a bad email
 tags:
   - profile
   - edit-profile
@@ -35,7 +35,7 @@ onFlowStart:
       ID: edit-profile-email
 - inputText: not-an-email
 - hideKeyboard
-- assertVisible: Last name is required
+- assertNotVisible: Last name is required
 - assertVisible: Username must be between 3 and 30 characters
 - tapOn:
     id: edit-profile-bio

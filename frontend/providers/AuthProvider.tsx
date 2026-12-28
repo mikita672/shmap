@@ -6,9 +6,7 @@ import {
   useState,
 } from "react";
 import { AppState, Platform } from "react-native";
-import type { AppStateStatus } from "react-native";
 import * as Notifications from "expo-notifications";
-import * as SecureStore from "expo-secure-store";
 import type { Href } from "expo-router";
 import {
   focusManager,
@@ -16,12 +14,15 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 
-import {
-  setOnSessionClear,
-  ACCESS_TOKEN_KEY,
-  REFRESH_TOKEN_KEY,
-} from "@/lib/api/client";
+import { setOnSessionClear } from "@/lib/api/client";
 import { logoutUser } from "@/lib/api/auth";
+import {
+  clearTokens,
+  getAccessToken,
+  saveTokens,
+} from "@/lib/api/session-tokens";
+import { deleteSharedGpx } from "@/lib/save-gpx";
+import { clearRouteProgress } from "@/lib/storage/route-progress";
 import type { AuthenticationResponse } from "@/lib/types/api";
 
 interface SignOutOptions {
@@ -56,7 +57,7 @@ const queryClient = new QueryClient({
   },
 });
 
-function onAppStateChange(status: AppStateStatus): void {
+function onAppStateChange(status: typeof AppState.currentState): void {
   if (Platform.OS !== "web") {
     focusManager.setFocused(status === "active");
   }
@@ -69,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [pendingLink, setPendingLink] = useState<Href | null>(null);
 
   useEffect(() => {
-    SecureStore.getItemAsync(ACCESS_TOKEN_KEY)
+    getAccessToken()
       .then((token) => {
         setIsAuthenticated(!!token);
         setIsLoading(false);
@@ -88,8 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearSession = useCallback(async () => {
-    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
-    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+    await clearRouteProgress();
+    deleteSharedGpx();
     queryClient.clear();
     Notifications.clearLastNotificationResponse();
     Notifications.dismissAllNotificationsAsync().catch(console.warn);
@@ -100,6 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (options?: SignOutOptions) => {
       await logoutUser();
       setPendingRedirect(options?.redirectTo ?? null);
+      await clearTokens();
       await clearSession();
     },
     [clearSession],
@@ -113,8 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [clearSession]);
 
   const handleAuth = useCallback(async (response: AuthenticationResponse) => {
-    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, response.access_token);
-    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, response.refresh_token);
+    await saveTokens(response);
     setIsAuthenticated(true);
   }, []);
 

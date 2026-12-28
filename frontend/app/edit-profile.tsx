@@ -3,7 +3,7 @@ import {
   ActivityIndicator,
   ScrollView,
   View,
-  type TextInput,
+  type TextInputInstance,
 } from "react-native";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { router } from "expo-router";
@@ -85,10 +85,10 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
     profile.username,
   );
 
-  const lastNameRef = useRef<TextInput>(null);
-  const usernameRef = useRef<TextInput>(null);
-  const emailRef = useRef<TextInput>(null);
-  const bioRef = useRef<TextInput>(null);
+  const lastNameRef = useRef<TextInputInstance>(null);
+  const usernameRef = useRef<TextInputInstance>(null);
+  const emailRef = useRef<TextInputInstance>(null);
+  const bioRef = useRef<TextInputInstance>(null);
 
   const handleSave = async () => {
     let profileFieldsSaved = false;
@@ -171,6 +171,7 @@ function EditProfileForm({ profile }: EditProfileFormProps) {
               error={errors.lastName}
               onChangeText={(text) => setField("lastName", text)}
               onBlur={() => markTouched("lastName")}
+              placeholder="Optional"
               maxLength={PROFILE_LIMITS.nameMaxLength}
               autoComplete="family-name"
               autoCapitalize="words"

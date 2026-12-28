@@ -108,7 +108,7 @@ describe("GroupInfoScreen", () => {
     expect(screen.getByText("you")).toBeOnTheScreen();
     expect(screen.getByText("@anna")).toBeOnTheScreen();
     // A member without a name is shown by username.
-    expect(screen.getByRole("button", { name: /^ola/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^@ola/ })).toBeOnTheScreen();
     expect(
       screen.queryByRole("button", { name: "Routes in this chat" }),
     ).not.toBeOnTheScreen();
@@ -132,7 +132,7 @@ describe("GroupInfoScreen", () => {
     await renderScreen();
 
     expect(
-      await screen.findByRole("button", { name: /^jan/ }),
+      await screen.findByRole("button", { name: /^@jan/ }),
     ).toBeOnTheScreen();
   });
 

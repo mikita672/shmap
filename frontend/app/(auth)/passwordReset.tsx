@@ -181,8 +181,8 @@ export default function PasswordResetScreen() {
 
             {/* OTP Max Attempts Alert & Recovery */}
             {isMaxAttempts && (
-              <View className="w-full bg-destructive/10 border border-destructive/30 rounded-xl p-4 mb-4 items-center">
-                <Text className="text-destructive text-sm font-medium text-center mb-2">
+              <View className="w-full bg-destructive/5 border border-error/30 rounded-xl p-4 mb-4 items-center">
+                <Text className="text-error text-sm font-medium text-center mb-2">
                   {apiError.message}
                 </Text>
                 <Button
@@ -200,8 +200,8 @@ export default function PasswordResetScreen() {
 
             {/* OTP Expired Alert & Resend */}
             {isOtpExpired && (
-              <View className="w-full bg-destructive/10 border border-destructive/30 rounded-xl p-4 mb-4 items-center">
-                <Text className="text-destructive text-sm font-medium text-center mb-2">
+              <View className="w-full bg-destructive/5 border border-error/30 rounded-xl p-4 mb-4 items-center">
+                <Text className="text-error text-sm font-medium text-center mb-2">
                   {apiError.message}
                 </Text>
                 <Button
@@ -234,12 +234,11 @@ export default function PasswordResetScreen() {
                   editable={!isPending}
                   className={cn(
                     "h-14 sm:h-14 rounded-full px-7",
-                    apiError?.fieldErrors?.email &&
-                      "border-destructive border-2",
+                    apiError?.fieldErrors?.email && "border-error border-2",
                   )}
                 />
                 {apiError?.fieldErrors?.email && (
-                  <Text className="text-destructive text-xs mt-1 px-7">
+                  <Text className="text-error text-xs mt-1 px-7">
                     {apiError.fieldErrors.email}
                   </Text>
                 )}
@@ -256,9 +255,9 @@ export default function PasswordResetScreen() {
                   }
                 >
                   {forgotMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Send code
                     </Text>
                   )}
@@ -282,11 +281,11 @@ export default function PasswordResetScreen() {
                   className={cn(
                     "h-14 sm:h-14 rounded-full text-center text-xl tracking-widest",
                     (isInvalidOtp || apiError?.fieldErrors?.otp) &&
-                      "border-destructive border-2",
+                      "border-error border-2",
                   )}
                 />
                 {(isInvalidOtp || apiError?.fieldErrors?.otp) && (
-                  <Text className="text-destructive text-xs mt-1 text-center">
+                  <Text className="text-error text-xs mt-1 text-center">
                     {apiError?.fieldErrors?.otp ||
                       apiError?.message ||
                       "Invalid verification code"}
@@ -305,9 +304,9 @@ export default function PasswordResetScreen() {
                   }
                 >
                   {verifyMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Verify
                     </Text>
                   )}
@@ -378,9 +377,9 @@ export default function PasswordResetScreen() {
                   onPress={handleResetPassword}
                 >
                   {resetMutation.isPending ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator className="text-primary-foreground" />
                   ) : (
-                    <Text className="text-secondary font-semibold text-lg">
+                    <Text className="text-primary-foreground font-semibold text-lg">
                       Reset password
                     </Text>
                   )}

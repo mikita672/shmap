@@ -14,6 +14,9 @@ import {
   type RenderHookOptions,
   type RenderOptions,
 } from "@testing-library/react-native";
+import type { ViewStyle } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { getAnimatedStyle as getReanimatedStyle } from "react-native-reanimated";
 
 import { AuthContext } from "@/providers/AuthProvider";
 import {
@@ -73,9 +76,20 @@ export interface ProviderOptions {
   isDark?: boolean;
   theme?: Partial<ThemeContextValue>;
   auth?: Partial<AuthContextValue>;
+  /**
+   * Renders inside GestureHandlerRootView, as app/_layout.tsx does. Gesture Handler 3 throws
+   * for a GestureDetector outside of it. The root view then becomes `screen.root`.
+   */
+  gestureRoot?: boolean;
 }
 
-function buildWrapper({ queryClient, isDark, theme, auth }: ProviderOptions) {
+function buildWrapper({
+  queryClient,
+  isDark,
+  theme,
+  auth,
+  gestureRoot,
+}: ProviderOptions) {
   const client = queryClient ?? createTestQueryClient();
   const themeValue = createThemeValue({
     ...(isDark === undefined ? {} : { isDark }),
@@ -88,7 +102,11 @@ function buildWrapper({ queryClient, isDark, theme, auth }: ProviderOptions) {
       <QueryClientProvider client={client}>
         <ThemeContext.Provider value={themeValue}>
           <AuthContext.Provider value={authValue}>
-            {children}
+            {gestureRoot ? (
+              <GestureHandlerRootView>{children}</GestureHandlerRootView>
+            ) : (
+              children
+            )}
           </AuthContext.Provider>
         </ThemeContext.Provider>
       </QueryClientProvider>
@@ -102,8 +120,15 @@ export async function renderWithProviders(
   ui: React.ReactElement,
   options: ProviderOptions & Omit<RenderOptions, "wrapper"> = {},
 ) {
-  const { queryClient, isDark, theme, auth, ...renderOptions } = options;
-  const wrapper = buildWrapper({ queryClient, isDark, theme, auth });
+  const { queryClient, isDark, theme, auth, gestureRoot, ...renderOptions } =
+    options;
+  const wrapper = buildWrapper({
+    queryClient,
+    isDark,
+    theme,
+    auth,
+    gestureRoot,
+  });
   const result = await render(ui, {
     ...renderOptions,
     wrapper: wrapper.Providers,
@@ -120,8 +145,15 @@ export async function renderHookWithProviders<Result, Props>(
   hook: (props: Props) => Result,
   options: ProviderOptions & Omit<RenderHookOptions<Props>, "wrapper"> = {},
 ) {
-  const { queryClient, isDark, theme, auth, ...hookOptions } = options;
-  const wrapper = buildWrapper({ queryClient, isDark, theme, auth });
+  const { queryClient, isDark, theme, auth, gestureRoot, ...hookOptions } =
+    options;
+  const wrapper = buildWrapper({
+    queryClient,
+    isDark,
+    theme,
+    auth,
+    gestureRoot,
+  });
   const result = await renderHook(hook, {
     ...(hookOptions as RenderHookOptions<Props>),
     wrapper: wrapper.Providers,
@@ -133,6 +165,14 @@ export async function renderHookWithProviders<Result, Props>(
     auth: wrapper.auth,
   };
 }
+
+/**
+ * Reanimated's getAnimatedStyle with a usable type: 4.7 publishes the web signature, which
+ * takes nothing and returns void (software-mansion/react-native-reanimated#11082).
+ */
+export const getAnimatedStyle = getReanimatedStyle as unknown as (component: {
+  props: Record<string, unknown>;
+}) => ViewStyle;
 
 /** Resolves after pending promise callbacks (microtasks) have run. */
 export function flushPromises(): Promise<void> {

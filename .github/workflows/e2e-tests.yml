@@ -1,0 +1,218 @@
+name: E2E Tests
+
+on:
+  pull_request:
+    branches: [release]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-tests-${{ startsWith(github.ref, 'refs/pull/') && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Build app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      EXPO_PUBLIC_E2E: "1"
+      EXPO_PUBLIC_API_URL: http://localhost:8091
+      EXPO_PUBLIC_IOS_URL_SCHEME: com.googleusercontent.apps.e2e
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the release APK
+        working-directory: frontend/android
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.daemon=false
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-app
+          path: frontend/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  backend-image:
+    name: Build backend image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker compose -f frontend/.maestro/stack/compose.yaml build backend
+
+      - name: Save the image
+        shell: bash
+        run: docker image save shmap-e2e-backend | gzip > e2e-backend-image.tar.gz
+
+      - name: Upload the image
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-backend-image
+          path: e2e-backend-image.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  flows:
+    name: Flows (${{ matrix.part }}/${{ strategy.job-total }})
+    needs: [app, backend-image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Download the app
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-app
+          path: ${{ runner.temp }}
+
+      - name: Download the backend image
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-backend-image
+          path: ${{ runner.temp }}
+
+      - name: Install Maestro
+        env:
+          VERSION: 2.12.1
+          SHA256: 54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$VERSION/maestro.zip"
+          echo "$SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Start the e2e stack
+        run: |
+          docker image load --input "$RUNNER_TEMP/e2e-backend-image.tar.gz"
+          docker compose -f .maestro/stack/compose.yaml up --detach --wait --no-build
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the flows
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          working-directory: frontend
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            adb shell pm disable-user --user 0 com.android.vending
+            adb install "$RUNNER_TEMP/app-release.apk"
+            adb push .maestro/fixtures/avatar.png /sdcard/Pictures/
+            adb shell content call --uri content://media --method scan_volume --arg external_primary
+            npm run e2e:reverse
+            free -h && df -h /
+            npm run e2e:ci -- ${{ matrix.part }}/${{ strategy.job-total }}
+
+      - name: Pack the reports and logs
+        id: report
+        if: failure() || (success() && hashFiles('frontend/.maestro/report-retry.xml') != '')
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-report"
+          docker compose -f .maestro/stack/compose.yaml logs --no-color --timestamps > "$RUNNER_TEMP/e2e-report/stack.log" || true
+          cp .maestro/report*.xml "$RUNNER_TEMP/e2e-report" || true
+          cp -r "$HOME/.maestro/tests" "$RUNNER_TEMP/e2e-report/maestro" || true
+          tar -czf "$RUNNER_TEMP/e2e-report.tar.gz" -C "$RUNNER_TEMP" e2e-report
+
+      - name: Upload the reports and logs
+        if: always() && steps.report.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.part }}
+          path: ${{ runner.temp }}/e2e-report.tar.gz
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  maestro:
+    name: Maestro
+    needs: flows
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every part passed
+        env:
+          RESULT: ${{ needs.flows.result }}
+        run: |
+          echo "Flows: $RESULT"
+          test "$RESULT" = "success"

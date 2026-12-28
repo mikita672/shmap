@@ -32,17 +32,18 @@ describe("LevelRow", () => {
     );
   });
 
-  it.each(["in-progress", "locked"] as const)(
-    "does not tick a %s level",
-    async (state) => {
+  it.each([
+    ["in-progress", "text-card-title"],
+    ["locked", "text-card-muted"],
+  ] as const)(
+    "does not tick a %s level and colors its number %s",
+    async (state, color) => {
       await renderWithProviders(
         <LevelRow level={makeLevel({ state, subtitle: "Locked" })} />,
       );
 
       expect(screen.queryByText(materialGlyph("check"))).not.toBeOnTheScreen();
-      expect(screen.getByText("1").props.className).toContain(
-        "text-card-title",
-      );
+      expect(screen.getByText("1").props.className).toContain(color);
     },
   );
 });

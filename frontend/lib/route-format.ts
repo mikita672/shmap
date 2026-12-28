@@ -12,6 +12,7 @@ import type {
   TravelMode,
   UserSummaryResponse,
 } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export const MAX_ROUTE_STOPS = 10;
 export const MIN_STOPS_TO_FINISH = 2;
@@ -24,6 +25,10 @@ export const TRAVEL_MODE_LABELS: Record<TravelMode, string> = {
 export function formatStopCount(count: number) {
   if (count === 0) return "No stops";
   return count === 1 ? "1 stop" : `${count} stops`;
+}
+
+export function formatStopPosition(number: number, stopCount: number) {
+  return `stop ${number} of ${stopCount}`;
 }
 
 export function formatDistance(meters: number) {
@@ -155,8 +160,7 @@ export function formatFeedPeople(
   myId?: number,
 ) {
   const [first, ...rest] = participants;
-  const fullName = first ? `${first.firstName} ${first.lastName}`.trim() : "";
-  const author = fullName || (first ? `@${first.username}` : "");
+  const author = first ? getFullName(first) : "";
   const names = rest.map((participant) =>
     participant.id === myId ? "you" : participant.firstName,
   );

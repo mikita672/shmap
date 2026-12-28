@@ -26,7 +26,7 @@ export function SuggestionSetHeader({
         <MaterialIcons
           name="auto-awesome"
           size={18}
-          className="text-brand dark:text-on-surface"
+          className="text-route-icon"
         />
         <Text className="text-sm font-medium leading-5 text-on-surface">
           AI suggestions

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  MAX_HISTORY_ITEMS,
   getSearchHistory,
   addToSearchHistory,
   removeFromSearchHistory,
@@ -17,7 +18,7 @@ export function useSearchHistory() {
   const addPlace = useCallback(async (place: SearchPlace) => {
     setHistory((prev) => {
       const filtered = prev.filter((item) => item.id !== place.id);
-      return [place, ...filtered].slice(0, 20);
+      return [place, ...filtered].slice(0, MAX_HISTORY_ITEMS);
     });
     await addToSearchHistory(place);
   }, []);

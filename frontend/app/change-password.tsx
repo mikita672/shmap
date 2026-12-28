@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { View, type TextInput } from "react-native";
+import { View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -21,7 +21,7 @@ import {
 
 export default function ChangePasswordScreen() {
   const insets = useSafeAreaInsets();
-  const { signIn, signOut } = useAuth();
+  const { signOut } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -29,8 +29,8 @@ export default function ChangePasswordScreen() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<PasswordChangeErrors>({});
 
-  const newPasswordRef = useRef<TextInput>(null);
-  const confirmPasswordRef = useRef<TextInput>(null);
+  const newPasswordRef = useRef<TextInputInstance>(null);
+  const confirmPasswordRef = useRef<TextInputInstance>(null);
 
   const isFormFilled = Boolean(
     currentPassword && newPassword && confirmPassword,
@@ -63,8 +63,7 @@ export default function ChangePasswordScreen() {
 
   const changePasswordMutation = useMutation({
     mutationFn: changePassword,
-    onSuccess: async (response) => {
-      await signIn(response.data);
+    onSuccess: () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast.success("Password updated");
       router.back();

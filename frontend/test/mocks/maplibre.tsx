@@ -9,7 +9,7 @@
  * it before every test.
  */
 import React, { forwardRef, useImperativeHandle } from "react";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 
 type HostProps = Record<string, unknown> & {
   id?: string;
@@ -117,7 +117,7 @@ function testIdFor(name: string, props: HostProps): string {
 }
 
 function hostComponent(name: string) {
-  const Component = forwardRef<View, HostProps>(
+  const Component = forwardRef<ViewInstance, HostProps>(
     function MockMapLibreComponent(props, ref) {
       return <View {...props} ref={ref} testID={testIdFor(name, props)} />;
     },

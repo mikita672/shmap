@@ -2,8 +2,11 @@ import { useTabColors, type TabBarTone } from "@/hooks/useTabColors";
 import { renderHookWithProviders } from "@/test/utils";
 
 const RUSSET = "hsl(22.74, 65.52%, 28.43%)";
+const DARK_RUSSET = "hsl(22.74, 65.52%, 18%)";
 const LEMON_MERINGUE = "hsl(43, 81%, 88%)";
+const DARKER_OLIVE = "hsl(93, 15%, 22%)";
 const CAMEL = "hsl(30, 34%, 58%)";
+const LIGHT_CAMEL = "hsl(30, 34%, 75%)";
 
 describe("useTabColors", () => {
   it("uses the default light palette when no tone is given", async () => {
@@ -14,11 +17,11 @@ describe("useTabColors", () => {
     expect(result.current).toEqual({
       background: "hsl(74, 22%, 62%)",
       border: "hsl(74, 22%, 45%)",
-      icon: LEMON_MERINGUE,
+      icon: DARKER_OLIVE,
       iconActive: RUSSET,
       bubble: LEMON_MERINGUE,
-      label: LEMON_MERINGUE,
-      labelActive: RUSSET,
+      label: DARKER_OLIVE,
+      labelActive: DARK_RUSSET,
     });
   });
 
@@ -31,13 +34,13 @@ describe("useTabColors", () => {
     );
 
     expect(result.current).toEqual({
-      background: "hsl(93, 15%, 38%)",
+      background: "hsl(93, 15%, 18%)",
       border: "hsl(93, 15%, 50%)",
       icon: "hsl(52, 93%, 93%)",
       iconActive: RUSSET,
       bubble: CAMEL,
       label: "hsl(52, 93%, 93%)",
-      labelActive: RUSSET,
+      labelActive: CAMEL,
     });
   });
 
@@ -71,11 +74,11 @@ describe("useTabColors", () => {
     expect(result.current).toEqual({
       background: RUSSET,
       border: RUSSET,
-      icon: CAMEL,
+      icon: LIGHT_CAMEL,
       iconActive: RUSSET,
       bubble: CAMEL,
-      label: CAMEL,
-      labelActive: CAMEL,
+      label: LIGHT_CAMEL,
+      labelActive: LIGHT_CAMEL,
     });
   });
 

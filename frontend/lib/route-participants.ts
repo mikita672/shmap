@@ -1,4 +1,5 @@
 import type { ProfileResponse, UserSummaryResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface ParticipantCandidate {
   id: number;
@@ -10,7 +11,7 @@ export interface ParticipantCandidate {
 function toCandidate(user: UserSummaryResponse): ParticipantCandidate {
   return {
     id: user.id,
-    name: `${user.firstName} ${user.lastName}`.trim() || user.username,
+    name: getFullName(user),
     subtitle: `@${user.username}`,
     avatarUrl: user.avatarUrl,
   };

@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { screen, userEvent } from "@testing-library/react-native";
 
 import {
@@ -39,7 +39,7 @@ describe("Button", () => {
   });
 
   it("forwards its ref to the pressable", async () => {
-    const ref = createRef<View>();
+    const ref = createRef<ViewInstance>();
     await renderWithProviders(
       <Button ref={ref}>
         <Text>Save</Text>

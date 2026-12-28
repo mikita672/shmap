@@ -5,6 +5,8 @@ appId: com.mdzvtt.shmap
     point: "95%,50%"
 - eraseText: 6
 - inputText: ${CODE}
-- hideKeyboard
+- tapOn:
+    id: reset-dismiss-keyboard
+    point: "50%,5%"
 - tapOn:
     id: reset-verify

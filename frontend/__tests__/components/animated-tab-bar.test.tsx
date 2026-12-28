@@ -49,7 +49,7 @@ const FRIENDS: Tab = {
   options: { title: "Friends", tabBarIcon: iconFor("friends") },
 };
 
-/** The props React Navigation passes to a custom tab bar, built by hand. */
+/** The props Expo Router passes to a custom tab bar, built by hand. */
 function buildProps(tabs: Tab[], index: number, defaultPrevented = false) {
   const routes = tabs.map((tab) => ({
     key: `${tab.name}-key`,
@@ -59,9 +59,9 @@ function buildProps(tabs: Tab[], index: number, defaultPrevented = false) {
   const descriptors = Object.fromEntries(
     tabs.map((tab) => [`${tab.name}-key`, { options: tab.options ?? {} }]),
   );
-  const navigation = {
+  const actions = {
     emit: jest.fn(() => ({ defaultPrevented })),
-    navigate: jest.fn(),
+    navigateToTab: jest.fn(),
   };
   const props = {
     state: {
@@ -71,10 +71,11 @@ function buildProps(tabs: Tab[], index: number, defaultPrevented = false) {
       routeNames: tabs.map((tab) => tab.name),
     },
     descriptors,
-    navigation,
+    emitter: { emit: actions.emit },
+    navigateToTab: actions.navigateToTab,
     insets: { top: 0, bottom: 0, left: 0, right: 0 },
   } as unknown as TabBarProps;
-  return { props, navigation };
+  return { props, ...actions };
 }
 
 const tab = (name: string) => screen.getByRole("button", { name });
@@ -84,6 +85,8 @@ const bar = () => screen.root!;
 // Colors from hooks/useTabColors.ts (light theme).
 const LEMON = "hsl(43, 81%, 88%)";
 const RUSSET = "hsl(22.74, 65.52%, 28.43%)";
+const DARK_RUSSET = "hsl(22.74, 65.52%, 18%)";
+const DARKER_OLIVE = "hsl(93, 15%, 22%)";
 const LAUREL = "hsl(74, 22%, 62%)";
 const OLIVE = "hsl(93.1, 15.03%, 37.84%)";
 
@@ -111,13 +114,13 @@ describe("AnimatedTabBar", () => {
     expect(tab("Map")).toBeSelected();
     expect(tab("Chats")).not.toBeSelected();
     expect(tab("Friends")).not.toBeSelected();
-    expect(screen.getByText("Map")).toHaveStyle({ color: RUSSET });
-    expect(screen.getByText("Chats")).toHaveStyle({ color: LEMON });
+    expect(screen.getByText("Map")).toHaveStyle({ color: DARK_RUSSET });
+    expect(screen.getByText("Chats")).toHaveStyle({ color: DARKER_OLIVE });
     expect(screen.getByTestId("icon-map")).toHaveTextContent(
       `map on ${RUSSET} 24`,
     );
     expect(screen.getByTestId("icon-chats")).toHaveTextContent(
-      `chats off ${LEMON} 24`,
+      `chats off ${DARKER_OLIVE} 24`,
     );
   });
 
@@ -169,7 +172,7 @@ describe("AnimatedTabBar", () => {
   });
 
   it("navigates to an unfocused tab with a light haptic", async () => {
-    const { props, navigation } = buildProps(
+    const { props, emit, navigateToTab } = buildProps(
       [
         MAP,
         {
@@ -186,18 +189,16 @@ describe("AnimatedTabBar", () => {
     expect(Haptics.impactAsync).toHaveBeenCalledWith(
       Haptics.ImpactFeedbackStyle.Light,
     );
-    expect(navigation.emit).toHaveBeenCalledWith({
+    expect(emit).toHaveBeenCalledWith({
       type: "tabPress",
       target: "chats-key",
       canPreventDefault: true,
     });
-    expect(navigation.navigate).toHaveBeenCalledWith("chats", {
-      filter: "all",
-    });
+    expect(navigateToTab).toHaveBeenCalledWith("chats-key");
   });
 
   it("does not navigate when the focused tab is pressed again", async () => {
-    const { props, navigation } = buildProps(
+    const { props, emit, navigateToTab } = buildProps(
       [
         {
           ...MAP,
@@ -211,14 +212,14 @@ describe("AnimatedTabBar", () => {
 
     await fireEvent.press(tab("Map"));
 
-    expect(navigation.emit).toHaveBeenCalledWith(
+    expect(emit).toHaveBeenCalledWith(
       expect.objectContaining({ type: "tabPress", target: "map-key" }),
     );
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(navigateToTab).not.toHaveBeenCalled();
   });
 
   it("does not navigate when a listener prevents the tab press", async () => {
-    const { props, navigation } = buildProps(
+    const { props, emit, navigateToTab } = buildProps(
       [
         MAP,
         {
@@ -233,12 +234,12 @@ describe("AnimatedTabBar", () => {
 
     await fireEvent.press(tab("Chats"));
 
-    expect(navigation.emit).toHaveBeenCalledTimes(1);
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(navigateToTab).not.toHaveBeenCalled();
   });
 
   it("emits tabLongPress on a long press", async () => {
-    const { props, navigation } = buildProps(
+    const { props, emit, navigateToTab } = buildProps(
       [
         MAP,
         {
@@ -252,11 +253,11 @@ describe("AnimatedTabBar", () => {
 
     await fireEvent(tab("Chats"), "longPress");
 
-    expect(navigation.emit).toHaveBeenCalledWith({
+    expect(emit).toHaveBeenCalledWith({
       type: "tabLongPress",
       target: "chats-key",
     });
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(navigateToTab).not.toHaveBeenCalled();
   });
 
   it("shows a numeric badge with a ring in the bar color", async () => {

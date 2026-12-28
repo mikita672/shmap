@@ -1,9 +1,9 @@
 import React from "react";
-import Animated, { getAnimatedStyle } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { act, screen } from "@testing-library/react-native";
 
 import { useSlidingPill } from "@/hooks/useSlidingPill";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 // The hook returns an animated style; a tiny host view lets Reanimated's Jest helpers
 // read the style it currently applies.

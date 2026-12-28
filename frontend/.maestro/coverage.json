@@ -12,8 +12,8 @@
     },
     {
       "file": "components/routes/route-layers.tsx",
-      "element": "ViewAnnotation",
-      "reason": "MapLibre ViewAnnotation takes no testID and its pins are not in the Android view hierarchy (SCRUM-188), so the flow taps the single stop at the map centre",
+      "element": "MapPin",
+      "reason": "MapLibre draws the stop pins inside the map view, so they are not in the view hierarchy; the flow taps the single stop at the map centre. The tap also works when the pin is invisible, so no flow checks that pins are drawn: check it by hand",
       "flow": "flows/routes/route-pin-tap.yaml"
     },
     {
@@ -24,20 +24,12 @@
     },
     {
       "file": "components/routes/suggestion-layers.tsx",
-      "element": "ViewAnnotation",
-      "reason": "Suggestion pins are MapLibre ViewAnnotations, which take no testID and are neither drawn nor in the Android view hierarchy on the emulator (SCRUM-188), so the flow selects a suggestion from its card, which calls the same onSelectSuggestion",
+      "element": "MapPin",
+      "reason": "MapLibre draws the suggestion pins inside the map view, so they are not in the view hierarchy; the flow selects a suggestion from its card, which calls the same onSelectSuggestion. No flow checks that these pins are drawn: check it by hand",
       "flow": "flows/routes/planner-ask.yaml"
     }
   ],
-  "knownBugIds": [
-    {
-      "file": "components/routes/route-layers.tsx",
-      "id": "route-pin-…",
-      "bug": "SCRUM-188",
-      "reason": "Route stop pins are neither drawn nor in the Android view hierarchy, so no passing flow can find them by id; route-pin-tap.yaml taps the single stop by its point until the fix",
-      "flow": "flows/routes/route-pins-visible.yaml"
-    }
-  ],
+  "knownBugIds": [],
   "exclusions": [
     {
       "what": "Google sign-in success",

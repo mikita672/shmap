@@ -46,14 +46,14 @@ export async function sharePlace(place: PlaceDetails) {
 export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
-      variant="outline"
-      className="flex-1 gap-2"
+      variant="surface-outline"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID="place-copy"
       onPress={() => copyPlace(place)}
       accessibilityLabel="Copy place info"
     >
       <Ionicons name="copy-outline" size={16} className="text-on-surface" />
-      <Text className="text-on-surface text-sm">Copy</Text>
+      <Text>Copy</Text>
     </Button>
   );
 }
@@ -61,8 +61,8 @@ export function CopyPlaceButton({ place }: { place: PlaceDetails }) {
 export function SharePlaceButton({ place }: { place: PlaceDetails }) {
   return (
     <Button
-      variant="outline"
-      className="flex-1 gap-2"
+      variant="surface-outline"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID="place-share"
       onPress={() => sharePlace(place)}
       accessibilityLabel="Share place"
@@ -72,7 +72,7 @@ export function SharePlaceButton({ place }: { place: PlaceDetails }) {
         size={16}
         className="text-on-surface"
       />
-      <Text className="text-on-surface text-sm">Share</Text>
+      <Text>Share</Text>
     </Button>
   );
 }
@@ -92,7 +92,7 @@ export function SendPlaceButton({
 }: SendPlaceButtonProps) {
   return (
     <Button
-      className="flex-1 gap-2"
+      className="h-auto min-h-11 min-w-[30%] shrink grow rounded-xl px-2"
       testID={testID}
       disabled={disabled}
       onPress={onPress}

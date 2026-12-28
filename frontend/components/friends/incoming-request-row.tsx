@@ -7,6 +7,7 @@ import {
 import { mutualFriendsSubtitle } from "@/lib/mutual-friends";
 import { getProfileHref } from "@/lib/profile-link";
 import type { FriendRequestResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface IncomingRequestRowProps {
   request: FriendRequestResponse;
@@ -20,7 +21,7 @@ export function IncomingRequestRow({ request }: IncomingRequestRowProps) {
   return (
     <FriendRow
       variant="request"
-      name={`${user.firstName} ${user.lastName}`}
+      name={getFullName(user)}
       subtitle={mutualFriendsSubtitle(request)}
       avatarUrl={user.avatarUrl}
       verified={user.verified}

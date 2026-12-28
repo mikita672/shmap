@@ -45,7 +45,7 @@ export function ViewfinderOverlay() {
         }}
       />
       <Text
-        className="absolute inset-x-6 text-center leading-6 tracking-[0.5px] text-foreground"
+        className="absolute inset-x-6 text-center leading-6 tracking-[0.5px] text-white"
         style={{ top: top + WINDOW_SIZE + HINT_GAP }}
       >
         Point at a Shmap QR code

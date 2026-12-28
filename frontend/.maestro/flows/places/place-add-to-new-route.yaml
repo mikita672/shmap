@@ -1,9 +1,8 @@
 appId: com.mdzvtt.shmap
-name: "[BUG SCRUM-186] A place from a chat starts a new route from the add-to-route popup"
+name: A place from a chat starts a new route from the add-to-route popup
 tags:
   - places
   - routes
-  - known-bug
 onFlowStart:
   - runFlow: ../../subflows/setup.yaml
 ---

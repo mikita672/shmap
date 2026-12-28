@@ -88,6 +88,7 @@ async function renderSheet(
   queryClient.setQueryData(["users", "me"], me);
   return renderWithProviders(<Harness route={route} {...props} />, {
     queryClient,
+    gestureRoot: true,
   });
 }
 
@@ -127,7 +128,9 @@ describe("RouteSheet", () => {
   });
 
   it("shows an empty route without stop list or map apps button", async () => {
-    await renderSheet(makeRoute({ stops: [], path: makeEmptyPath() }));
+    await renderSheet(makeRoute({ stops: [], path: makeEmptyPath() }), {
+      onOpenInMaps: jest.fn(),
+    });
 
     expect(screen.getByText("No stops yet")).toBeOnTheScreen();
     expect(
@@ -176,6 +179,17 @@ describe("RouteSheet", () => {
     expect(onOpenSuggestions).toHaveBeenCalledTimes(1);
     expect(onOpenInMaps).toHaveBeenCalledTimes(1);
     expect(onTravelModeChange).toHaveBeenCalledWith("DRIVING");
+  });
+
+  it("hides the map apps button when the route cannot be opened in one", async () => {
+    await renderSheet(makeRoute({ stops }));
+
+    expect(
+      screen.getByRole("button", { name: "Stop 1: Palace of Culture" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Open in maps/ }),
+    ).not.toBeOnTheScreen();
   });
 
   it("shows only the add button when suggestions are not offered", async () => {
@@ -239,6 +253,27 @@ describe("RouteSheet", () => {
     expect(screen.queryByLabelText("Drag to reorder")).not.toBeOnTheScreen();
   });
 
+  it("shows the next stop above the finished card, only in the route view", async () => {
+    const route = makeRoute({ stops, completion: makeCompletion() });
+    const nextStopCard = <Text testID="next">Next stop</Text>;
+    const { rerender } = await renderSheet(route, { nextStopCard });
+
+    const cards = screen.getAllByTestId(/^(next|route-done-card)$/);
+    expect(cards.map(({ props }) => props.testID)).toEqual([
+      "next",
+      "route-done-card",
+    ]);
+
+    await rerender(
+      <Harness
+        route={route}
+        nextStopCard={nextStopCard}
+        selectedStopId={401}
+      />,
+    );
+    expect(screen.queryByTestId("next")).not.toBeOnTheScreen();
+  });
+
   it("shows the finished card, editable by editors", async () => {
     const onEditCompletion = jest.fn();
     await renderSheet(
@@ -297,11 +332,26 @@ describe("RouteSheet", () => {
     expect(
       screen.queryByRole("button", { name: /Remove/ }),
     ).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: /Navigate/ }),
+    ).not.toBeOnTheScreen();
     // Closing without a select handler is a no-op.
     await fireEvent.press(
       screen.getByRole("button", { name: "Dismiss place details" }),
     );
     expect(screen.getByText("Palace of Culture")).toBeOnTheScreen();
+  });
+
+  it("navigates to the selected stop", async () => {
+    const onNavigateToStop = jest.fn();
+    await renderSheet(makeRoute({ stops }), {
+      selectedStopId: 402,
+      onNavigateToStop,
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: /Navigate/ }));
+
+    expect(onNavigateToStop).toHaveBeenCalledWith(stops[1]);
   });
 
   it("falls back to the route view for a stop that is gone", async () => {

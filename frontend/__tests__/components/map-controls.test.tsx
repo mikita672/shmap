@@ -1,7 +1,7 @@
 import React from "react";
 import { Animated, Text } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { getAnimatedStyle, makeMutable } from "react-native-reanimated";
+import { makeMutable } from "react-native-reanimated";
 import type { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
 
 import { MapControls } from "@/components/map-controls";
@@ -11,7 +11,7 @@ import {
   mapRefMethods,
   mockPosition,
 } from "@/test/mocks/maplibre";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 type Props = React.ComponentProps<typeof MapControls>;
 

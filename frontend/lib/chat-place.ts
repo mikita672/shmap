@@ -6,9 +6,16 @@ const MAX_ADDRESS = 300;
 const MAX_OSM_ID = 32;
 const MAX_OSM_TAG = 50;
 
+function isHighSurrogate(code: number) {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
 function limit(value: string | undefined, max: number) {
   const trimmed = value?.trim();
-  return trimmed ? trimmed.slice(0, max) : null;
+  if (!trimmed) return null;
+  if (trimmed.length <= max) return trimmed;
+  const end = isHighSurrogate(trimmed.charCodeAt(max - 1)) ? max - 1 : max;
+  return trimmed.slice(0, end).trimEnd();
 }
 
 function formatAddress(place: PlaceDetails) {

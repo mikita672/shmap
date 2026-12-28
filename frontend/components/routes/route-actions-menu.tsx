@@ -5,17 +5,20 @@ import { router } from "expo-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmCard } from "@/components/ui/confirm-card";
 import { Popup } from "@/components/ui/popup";
+import { PopupForm } from "@/components/ui/popup-form";
 import { RoundButton } from "@/components/ui/round-button";
 import { Separator } from "@/components/ui/separator";
 import { SheetItem } from "@/components/ui/sheet-item";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { useEntering } from "@/hooks/useEntering";
 import { useProfile } from "@/hooks/useProfile";
 import {
   useDeleteRoute,
   useRenameRoute,
   useReopenRoute,
 } from "@/hooks/useRouteMutations";
+import { cleanLine } from "@/lib/clean-text";
 import { MaterialIcons } from "@/lib/icons";
 import {
   MIN_STOPS_TO_FINISH,
@@ -56,8 +59,9 @@ export function RouteActionsMenu({
   const reopen = useReopenRoute(route.id);
   const [now] = useState(() => Date.now());
   const [step, setStep] = useState<MenuStep>("menu");
+  const stepEntering = useEntering(STEP_ENTERING);
   const [name, setName] = useState(route.name);
-  const trimmedName = name.trim();
+  const cleanedName = cleanLine(name);
   const creator = route.createdBy
     ? route.createdBy.id === profile?.id
       ? "you"
@@ -86,12 +90,12 @@ export function RouteActionsMenu({
   };
 
   const handleSave = () => {
-    if (!trimmedName || rename.isPending) return;
-    if (trimmedName === route.name) {
+    if (!cleanedName || rename.isPending) return;
+    if (cleanedName === route.name) {
       onClose();
       return;
     }
-    rename.mutate(trimmedName, { onSuccess: onClose });
+    rename.mutate(cleanedName, { onSuccess: onClose });
   };
 
   if (step === "delete") {
@@ -101,7 +105,7 @@ export function RouteActionsMenu({
         onClose={handleClose}
         testID="route-delete-dialog"
       >
-        <Animated.View entering={STEP_ENTERING}>
+        <Animated.View entering={stepEntering}>
           <ConfirmCard
             testID="route-delete"
             icon="delete"
@@ -133,7 +137,7 @@ export function RouteActionsMenu({
         onClose={handleClose}
         testID="route-reopen-dialog"
       >
-        <Animated.View entering={STEP_ENTERING}>
+        <Animated.View entering={stepEntering}>
           <ConfirmCard
             testID="route-reopen"
             icon="undo"
@@ -156,60 +160,63 @@ export function RouteActionsMenu({
       <Popup
         visible={visible}
         onClose={handleClose}
+        fitScreen
         testID="route-rename-dialog"
       >
-        <Animated.View
-          entering={STEP_ENTERING}
-          className="items-center px-6 pb-6 pt-8"
-        >
-          <RouteIcon />
+        <Animated.View entering={stepEntering} className="shrink">
+          <PopupForm
+            footer={
+              <>
+                <Button
+                  size="xl"
+                  className="w-full"
+                  disabled={!cleanedName || rename.isPending}
+                  onPress={handleSave}
+                  testID="route-rename-save"
+                >
+                  <Text className="text-2xl">
+                    {rename.isPending ? "Saving…" : "Save"}
+                  </Text>
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="xl"
+                  className="w-full"
+                  disabled={rename.isPending}
+                  onPress={handleClose}
+                  testID="route-rename-cancel"
+                >
+                  <Text className="text-xl">Cancel</Text>
+                </Button>
+              </>
+            }
+          >
+            <RouteIcon />
 
-          <View className="w-full items-center gap-2 pb-5 pt-4">
-            <Text className="text-center text-[22px] text-card-title">
-              Rename route
-            </Text>
-            <Text className="text-center text-sm leading-5 text-card-muted">
-              {getRenameMessage(chat)}
-            </Text>
-          </View>
-
-          <TextField
-            testID="route-rename-name"
-            label="Name"
-            value={name}
-            onChangeText={setName}
-            maxLength={MAX_NAME_LENGTH}
-            autoFocus
-            selectTextOnFocus
-            returnKeyType="done"
-            onSubmitEditing={handleSave}
-            editable={!rename.isPending}
-            containerClassName="w-full pb-6"
-          />
-
-          <View className="w-full gap-2">
-            <Button
-              size="xl"
-              className="w-full"
-              disabled={!trimmedName || rename.isPending}
-              onPress={handleSave}
-              testID="route-rename-save"
-            >
-              <Text className="text-2xl">
-                {rename.isPending ? "Saving…" : "Save"}
+            <View className="w-full items-center gap-2 pb-5 pt-4">
+              <Text className="text-center text-[22px] text-card-title">
+                Rename route
               </Text>
-            </Button>
-            <Button
-              variant="secondary"
-              size="xl"
-              className="w-full"
-              disabled={rename.isPending}
-              onPress={handleClose}
-              testID="route-rename-cancel"
-            >
-              <Text className="text-xl">Cancel</Text>
-            </Button>
-          </View>
+              <Text className="text-center text-sm leading-5 text-card-muted">
+                {getRenameMessage(chat)}
+              </Text>
+            </View>
+
+            <TextField
+              surface="card"
+              testID="route-rename-name"
+              label="Name"
+              value={name}
+              onChangeText={setName}
+              maxLength={MAX_NAME_LENGTH}
+              autoFocus
+              selectTextOnFocus
+              returnKeyType="done"
+              onSubmitEditing={handleSave}
+              editable={!rename.isPending}
+              containerClassName="w-full"
+            />
+          </PopupForm>
         </Animated.View>
       </Popup>
     );

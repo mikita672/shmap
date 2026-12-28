@@ -1,8 +1,7 @@
 appId: com.mdzvtt.shmap
-name: "[BUG SCRUM-187] Copying the profile link from the QR popup confirms with a toast"
+name: Copying the profile link changes the button to Copied, and reopening the QR popup shows Copy link again
 tags:
   - profile
-  - known-bug
 onFlowStart:
   - runFlow: ../../subflows/setup.yaml
 ---
@@ -17,10 +16,26 @@ onFlowStart:
     id: profile-qr
 - extendedWaitUntil:
     visible:
-      id: profile-qr-modal
+      id: profile-qr-copy
+      text: Copy link
     timeout: 5000
 - tapOn:
     id: profile-qr-copy
 - extendedWaitUntil:
-    visible: Profile link copied to clipboard!
+    visible:
+      id: profile-qr-copy
+      text: Copied
+    timeout: 5000
+- tapOn:
+    id: profile-qr-close
+- extendedWaitUntil:
+    notVisible:
+      id: profile-qr-modal
+    timeout: 5000
+- tapOn:
+    id: profile-qr
+- extendedWaitUntil:
+    visible:
+      id: profile-qr-copy
+      text: Copy link
     timeout: 5000

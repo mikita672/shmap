@@ -34,9 +34,7 @@ export function PlaceMessageCard({
   const foreground = isMine
     ? "text-bubble-out-foreground"
     : "text-bubble-in-foreground";
-  const muted = isMine
-    ? "text-bubble-out-muted opacity-80"
-    : "text-bubble-in-muted";
+  const muted = isMine ? "text-bubble-out-muted" : "text-bubble-in-muted";
 
   return (
     <View
@@ -45,7 +43,6 @@ export function PlaceMessageCard({
         "rounded-[18px]",
         isMine ? "rounded-br-md bg-bubble-out" : "rounded-bl-md bg-bubble-in",
         isPending && "opacity-60",
-        isFailed && "opacity-80",
       )}
     >
       {senderName ? (
@@ -71,6 +68,7 @@ export function PlaceMessageCard({
         width={MAP_WIDTH}
         height={MAP_HEIGHT}
         className="rounded-[14px]"
+        iconClassName={muted}
       />
       <View className="gap-0.5 px-2 pb-0.5 pt-2">
         <Text

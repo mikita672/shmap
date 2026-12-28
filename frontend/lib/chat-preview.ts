@@ -3,16 +3,17 @@ import type {
   ChatResponse,
   ChatSummaryResponse,
 } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export function getChatName(chat: ChatSummaryResponse) {
   if (chat.type === "GROUP") return chat.name;
-  return `${chat.otherUser.firstName} ${chat.otherUser.lastName}`;
+  return getFullName(chat.otherUser);
 }
 
 export function getChatTitle(chat: ChatResponse) {
   if (chat.type === "GROUP") return chat.name;
   const other = chat.members[0];
-  return other ? `${other.firstName} ${other.lastName}` : "";
+  return other ? getFullName(other) : "";
 }
 
 export function getMessagePreview(message: ChatMessageResponse) {

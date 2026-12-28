@@ -6,6 +6,8 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
@@ -17,6 +19,13 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Route r where r.id = :id")
     Optional<Route> findByIdForUpdate(Long id);
+
+    @NativeQuery("select id from route where chat_id = :chatId order by id for update")
+    List<Long> lockByChatId(Long chatId);
+
+    @Modifying
+    @Query("delete from Route r where r.chat.id = :chatId and r.completion.finishedOn is null")
+    int deletePlannedByChatId(Long chatId);
 
     @Query("""
             select new com.mdzvtt.shmap.route.RouteListRow(

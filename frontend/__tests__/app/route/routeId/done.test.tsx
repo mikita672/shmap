@@ -7,6 +7,11 @@ import DoneRouteScreen from "@/app/route/[routeId]/done";
 import { getChat } from "@/lib/api/chats";
 import { completeRoute, getRoute } from "@/lib/api/routes";
 import { getMe } from "@/lib/api/users";
+import {
+  clearRouteProgress,
+  getRouteProgress,
+  saveRouteProgress,
+} from "@/lib/storage/route-progress";
 import type { ChatResponse, RouteResponse } from "@/lib/types/api";
 import {
   axiosError,
@@ -97,8 +102,9 @@ describe("DoneRouteScreen", () => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ routeId: "300" });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.useRealTimers();
+    await clearRouteProgress();
   });
 
   describe("loading the route", () => {
@@ -183,6 +189,7 @@ describe("DoneRouteScreen", () => {
         .mockResolvedValue(
           axiosResponse({ ...route, completion: makeCompletion() }),
         );
+      await saveRouteProgress(300, [401]);
       await renderScreen();
 
       await fireEvent.press(
@@ -206,6 +213,7 @@ describe("DoneRouteScreen", () => {
         participantIds: [1],
         visibility: "EVERYONE",
       });
+      await expect(getRouteProgress(300)).resolves.toBeNull();
     });
 
     it("adds a participant back after removing them", async () => {
@@ -313,6 +321,7 @@ describe("DoneRouteScreen", () => {
 
     it("saves the edited details", async () => {
       jest.mocked(completeRoute).mockResolvedValue(axiosResponse(finished));
+      await saveRouteProgress(300, [401]);
       await renderScreen({ route: finished });
 
       await fireEvent.press(
@@ -326,6 +335,7 @@ describe("DoneRouteScreen", () => {
         participantIds: [1, 2, 9],
         visibility: "PARTICIPANTS",
       });
+      await expect(getRouteProgress(300)).resolves.toEqual([401]);
     });
   });
 });

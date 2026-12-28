@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedRef } from "react-native-reanimated";
 import type { SortableGridProps } from "react-native-sortables";
 
@@ -56,9 +57,11 @@ const stops = [
 function Harness(props: Omit<StopListProps, "scrollableRef">) {
   const scrollableRef = useAnimatedRef<Animated.ScrollView>();
   return (
-    <Animated.ScrollView ref={scrollableRef}>
-      <StopList scrollableRef={scrollableRef} {...props} />
-    </Animated.ScrollView>
+    <GestureHandlerRootView>
+      <Animated.ScrollView ref={scrollableRef}>
+        <StopList scrollableRef={scrollableRef} {...props} />
+      </Animated.ScrollView>
+    </GestureHandlerRootView>
   );
 }
 

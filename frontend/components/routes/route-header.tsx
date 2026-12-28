@@ -48,7 +48,7 @@ export function RouteHeader({ name, chatTitle, onMore }: RouteHeaderProps) {
         {chatTitle ? (
           <Text
             numberOfLines={1}
-            className="text-[13px] leading-4 text-secondary"
+            className="text-[13px] leading-4 text-card-muted"
           >
             {chatTitle}
           </Text>

@@ -1,7 +1,6 @@
 import React, { createRef } from "react";
 import { Keyboard, Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { getAnimatedStyle } from "react-native-reanimated";
 import type { TestInstance } from "test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -23,7 +22,7 @@ import {
   mapRefMethods,
   mockPosition,
 } from "@/test/mocks/maplibre";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
@@ -81,7 +80,9 @@ async function flush(ms = 10) {
 }
 
 async function renderMap(props: Props = {}) {
-  const view = await renderWithProviders(<PlaceMap {...props} />);
+  const view = await renderWithProviders(<PlaceMap {...props} />, {
+    gestureRoot: true,
+  });
   await flush();
   return view;
 }
@@ -146,7 +147,7 @@ describe("PlaceMap", () => {
       LocationManager.requestPermissions.mockReturnValueOnce(
         permission.promise,
       );
-      await renderWithProviders(<PlaceMap />);
+      await renderWithProviders(<PlaceMap />, { gestureRoot: true });
 
       expect(screen.queryByTestId("map-view")).toBeNull();
       expect(
@@ -221,7 +222,9 @@ describe("PlaceMap", () => {
         LocationManager.requestPermissions.mockReturnValueOnce(
           permission.promise,
         );
-        const view = await renderWithProviders(<PlaceMap />);
+        const view = await renderWithProviders(<PlaceMap />, {
+          gestureRoot: true,
+        });
 
         await view.unmount();
         await act(async () => answer(permission));
@@ -764,7 +767,7 @@ describe("PlaceMap", () => {
   ] as const)(
     "picks the map style from the theme (dark: %s)",
     async (isDark, scheme) => {
-      await renderWithProviders(<PlaceMap />, { isDark });
+      await renderWithProviders(<PlaceMap />, { isDark, gestureRoot: true });
       await flush();
 
       expect(map()).toHaveProp("mapStyle", MAP_STYLE_JSON[scheme]);

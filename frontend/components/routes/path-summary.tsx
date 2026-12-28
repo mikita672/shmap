@@ -95,9 +95,9 @@ export function PathSummary({
               <MaterialIcons
                 name="refresh"
                 size={16}
-                className="text-route-icon"
+                className="text-action-foreground dark:text-on-surface"
               />
-              <Text className="text-sm font-medium leading-5 text-route-icon">
+              <Text className="text-sm font-medium leading-5 text-action-foreground dark:text-on-surface">
                 Try again
               </Text>
             </Pressable>

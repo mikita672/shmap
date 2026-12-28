@@ -6,6 +6,7 @@ import com.mdzvtt.shmap.ai.StructuredReply;
 import com.mdzvtt.shmap.directions.TravelMode;
 import com.mdzvtt.shmap.exception.SuggestionsUnavailableException;
 import com.mdzvtt.shmap.place.PlaceCategory;
+import com.mdzvtt.shmap.validation.WholeCharacters;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -87,7 +88,9 @@ public class PlacePicker {
 
     private static String shorten(String reason) {
         String stripped = reason.strip();
-        return stripped.length() > MAX_REASON_LENGTH ? stripped.substring(0, MAX_REASON_LENGTH - 1) + "…" : stripped;
+        return stripped.length() > MAX_REASON_LENGTH
+                ? WholeCharacters.cut(stripped, MAX_REASON_LENGTH - 1) + "…"
+                : stripped;
     }
 
     record Reply(List<Item> suggestions) {

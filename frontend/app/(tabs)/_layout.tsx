@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { router, Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AnimatedTabBar } from "@/components/animated-tab-bar";
 import { useAuth } from "@/hooks/useAuth";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 
 export default function TabsLayout() {
+  const router = useRouter();
   const { pendingLink, clearPendingLink } = useAuth();
   const { data: unreadCount = 0 } = useUnreadChatCount();
 
@@ -13,7 +14,7 @@ export default function TabsLayout() {
     if (!pendingLink) return;
     router.push(pendingLink, { withAnchor: true });
     clearPendingLink();
-  }, [pendingLink, clearPendingLink]);
+  }, [router, pendingLink, clearPendingLink]);
 
   return (
     <Tabs
@@ -32,7 +33,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "map" : "map-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}
@@ -51,7 +52,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "chatbox-ellipses" : "chatbox-ellipses-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}
@@ -65,7 +66,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? "people" : "people-outline"}
               size={size}
-              color={color}
+              style={{ color }}
             />
           ),
         }}

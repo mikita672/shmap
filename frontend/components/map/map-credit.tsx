@@ -58,7 +58,7 @@ export function MapCredit({ ready, dismissed, style }: MapCreditProps) {
             accessibilityRole="link"
             accessibilityLabel={`Map data ${MAP_DATA_CREDIT}`}
             accessibilityHint="Opens map data and licenses"
-            className="rounded-md bg-black/45 px-1.5 py-0.5 active:bg-black/60"
+            className="rounded-md bg-black/60 px-1.5 py-0.5 active:bg-black/75"
           >
             <Text className="text-[11px] leading-[14px] text-map-pin-foreground/90">
               {MAP_DATA_CREDIT}

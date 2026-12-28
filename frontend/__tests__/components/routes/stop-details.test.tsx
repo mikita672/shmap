@@ -53,6 +53,30 @@ describe("StopDetails", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("navigates to the stop", async () => {
+    const onNavigate = jest.fn();
+    await render(
+      <StopDetails
+        stop={stop}
+        number={1}
+        onClose={jest.fn()}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: /Navigate/ }));
+
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no navigate button when no app can open the stop", async () => {
+    await render(<StopDetails stop={stop} number={1} onClose={jest.fn()} />);
+
+    expect(
+      screen.queryByRole("button", { name: /Navigate/ }),
+    ).not.toBeOnTheScreen();
+  });
+
   it("shows the remove action next to copy and share", async () => {
     await render(
       <StopDetails

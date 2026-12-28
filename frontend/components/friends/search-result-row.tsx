@@ -9,6 +9,7 @@ import {
 import { mutualFriendsSubtitle } from "@/lib/mutual-friends";
 import { getProfileHref } from "@/lib/profile-link";
 import type { UserSearchResultResponse } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface SearchResultRowProps {
   result: UserSearchResultResponse;
@@ -20,7 +21,7 @@ export function SearchResultRow({ result }: SearchResultRowProps) {
   const cancel = useCancelFriendRequest();
   const { user } = result;
   const row = {
-    name: `${user.firstName} ${user.lastName}`,
+    name: getFullName(user),
     subtitle: mutualFriendsSubtitle(result),
     avatarUrl: user.avatarUrl,
     verified: user.verified,

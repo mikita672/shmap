@@ -2,6 +2,7 @@ package com.mdzvtt.shmap.suggestion;
 
 import com.mdzvtt.shmap.route.Route;
 import com.mdzvtt.shmap.user.User;
+import com.mdzvtt.shmap.validation.WholeCharacters;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -66,7 +67,7 @@ public class RouteSuggestionSet {
         this.route = route;
         this.suggestedBy = suggestedBy;
         this.note = note;
-        this.model = model.length() > 100 ? model.substring(0, 100) : model;
+        this.model = WholeCharacters.cut(model, 100);
         this.suggestions.addAll(suggestions);
     }
 }

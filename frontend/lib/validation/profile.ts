@@ -1,3 +1,6 @@
+import { cleanLine, cleanText } from "@/lib/clean-text";
+import { normalizeEmail } from "@/lib/user-identifiers";
+
 export interface EditableProfile {
   firstName: string;
   lastName: string;
@@ -29,6 +32,14 @@ export function isValidUsername(value: string): boolean {
   );
 }
 
+const cleaners: Record<ProfileTextField, (value: string) => string> = {
+  firstName: cleanLine,
+  lastName: cleanLine,
+  username: (value) => value.trim(),
+  email: normalizeEmail,
+  bio: cleanText,
+};
+
 const validators: Record<
   ProfileTextField,
   (value: string) => string | undefined
@@ -39,7 +50,6 @@ const validators: Record<
       return `First name must be at most ${PROFILE_LIMITS.nameMaxLength} characters`;
   },
   lastName: (value) => {
-    if (!value) return "Last name is required";
     if (value.length > PROFILE_LIMITS.nameMaxLength)
       return `Last name must be at most ${PROFILE_LIMITS.nameMaxLength} characters`;
   },
@@ -66,11 +76,18 @@ const validators: Record<
   },
 };
 
+export function cleanProfileField(
+  field: ProfileTextField,
+  value: string,
+): string {
+  return cleaners[field](value);
+}
+
 export function validateProfileField(
   field: ProfileTextField,
   value: string,
 ): string | undefined {
-  return validators[field](value.trim());
+  return validators[field](cleanProfileField(field, value));
 }
 
 export function validateProfile(values: EditableProfile): ProfileFieldErrors {

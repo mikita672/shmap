@@ -3,15 +3,12 @@ import { Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Gesture, State } from "react-native-gesture-handler";
 import { fireGestureHandler } from "react-native-gesture-handler/jest-utils";
-import {
-  getAnimatedStyle,
-  makeMutable,
-  type SharedValue,
-} from "react-native-reanimated";
+import { makeMutable, type SharedValue } from "react-native-reanimated";
+import type { TestInstance } from "test-renderer";
 
 import { PlaceDetailsSheet } from "@/components/place-details-sheet";
 import type { PlaceDetails } from "@/lib/api/geocoding";
-import { renderWithProviders } from "@/test/utils";
+import { getAnimatedStyle, renderWithProviders } from "@/test/utils";
 
 type Props = React.ComponentProps<typeof PlaceDetailsSheet>;
 
@@ -40,8 +37,11 @@ function makeProps(overrides: Partial<Props> = {}): Props {
   };
 }
 
+const renderSheet = (ui: React.ReactElement) =>
+  renderWithProviders(ui, { gestureRoot: true });
+
 /** The animated sheet: it measures its own height and slides by translateY. */
-const sheet = () => screen.root!;
+const sheet = () => screen.root!.children[0] as TestInstance;
 const translateY = () =>
   (getAnimatedStyle(sheet()).transform as { translateY: number }[])[0]
     .translateY;
@@ -59,7 +59,7 @@ async function measure(height: number) {
 describe("PlaceDetailsSheet content", () => {
   it("shows the place with the default Copy and Share actions", async () => {
     const props = makeProps({ renderPrimaryAction: () => <Text>Send</Text> });
-    await renderWithProviders(<PlaceDetailsSheet {...props} />);
+    await renderSheet(<PlaceDetailsSheet {...props} />);
 
     expect(screen.getByText("Cafe Nowy Swiat")).toBeOnTheScreen();
     expect(screen.getByText("Café")).toBeOnTheScreen();
@@ -82,9 +82,7 @@ describe("PlaceDetailsSheet content", () => {
     const renderActions = jest.fn((p: PlaceDetails) => (
       <Text>{`Add ${p.name}`}</Text>
     ));
-    await renderWithProviders(
-      <PlaceDetailsSheet {...makeProps({ renderActions })} />,
-    );
+    await renderSheet(<PlaceDetailsSheet {...makeProps({ renderActions })} />);
 
     expect(screen.getByText("Add Cafe Nowy Swiat")).toBeOnTheScreen();
     expect(
@@ -93,7 +91,7 @@ describe("PlaceDetailsSheet content", () => {
   });
 
   it("shows a skeleton without text while the first place loads", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps({ place: null, isLoading: true })} />,
     );
 
@@ -102,7 +100,7 @@ describe("PlaceDetailsSheet content", () => {
   });
 
   it("keeps showing the place while it refreshes", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps({ isLoading: true })} />,
     );
 
@@ -111,7 +109,7 @@ describe("PlaceDetailsSheet content", () => {
 
   it("shows an error with a Retry button", async () => {
     const props = makeProps({ place: null, isError: true });
-    await renderWithProviders(<PlaceDetailsSheet {...props} />);
+    await renderSheet(<PlaceDetailsSheet {...props} />);
 
     expect(
       screen.getByText(/Could not load place details\./),
@@ -122,9 +120,7 @@ describe("PlaceDetailsSheet content", () => {
   });
 
   it("is empty when there is nothing to show", async () => {
-    await renderWithProviders(
-      <PlaceDetailsSheet {...makeProps({ place: null })} />,
-    );
+    await renderSheet(<PlaceDetailsSheet {...makeProps({ place: null })} />);
 
     expect(screen.queryByText(/.+/)).toBeNull();
   });
@@ -154,7 +150,7 @@ describe("PlaceDetailsSheet position", () => {
   }
 
   it("starts off screen before it is measured", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
 
@@ -162,7 +158,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("opens minimized, showing its top 140 px", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -173,7 +169,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("opens fully when asked to", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet
         {...makeProps({ opensExpanded: true })}
         animatedBottomOffset={offset}
@@ -187,7 +183,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("stays hidden when measured while closed, then slides in when shown", async () => {
-    const view = await renderWithProviders(
+    const view = await renderSheet(
       <PlaceDetailsSheet
         {...makeProps({ visible: false })}
         animatedBottomOffset={offset}
@@ -215,7 +211,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("slides out by its height when closed", async () => {
-    const view = await renderWithProviders(
+    const view = await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -234,9 +230,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("slides out of the default distance when closed before it was measured", async () => {
-    const view = await renderWithProviders(
-      <PlaceDetailsSheet {...makeProps()} />,
-    );
+    const view = await renderSheet(<PlaceDetailsSheet {...makeProps()} />);
 
     await view.rerender(
       <PlaceDetailsSheet {...makeProps({ visible: false })} />,
@@ -247,7 +241,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("stays minimized when its content grows", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -261,7 +255,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("stays expanded when its content grows after the user expanded it", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -278,7 +272,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("does not re-snap on resize when it opens expanded", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet
         {...makeProps({ opensExpanded: true })}
         animatedBottomOffset={offset}
@@ -293,7 +287,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("expands when dragged up past half way", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -306,7 +300,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("falls back to minimized after a short drag up", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -319,7 +313,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("resists being dragged below the minimized position and springs back", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);
@@ -341,7 +335,7 @@ describe("PlaceDetailsSheet position", () => {
   });
 
   it("never drags above the top", async () => {
-    await renderWithProviders(
+    await renderSheet(
       <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
     );
     await measure(400);

@@ -12,6 +12,7 @@ import type {
   FriendRequestResponse,
   FriendSuggestionResponse,
 } from "@/lib/types/api";
+import { getFullName } from "@/lib/user-name";
 
 export interface SuggestionRowProps {
   suggestion: FriendSuggestionResponse;
@@ -24,7 +25,7 @@ export function SuggestionRow({ suggestion, sentRequest }: SuggestionRowProps) {
   const dismiss = useDismissFriendSuggestion();
   const { user } = suggestion;
   const row = {
-    name: `${user.firstName} ${user.lastName}`,
+    name: getFullName(user),
     subtitle: mutualFriendsSubtitle(suggestion),
     avatarUrl: user.avatarUrl,
     verified: user.verified,

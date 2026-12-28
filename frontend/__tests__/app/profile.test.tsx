@@ -224,9 +224,10 @@ describe("ProfileScreen content", () => {
 
 describe("ProfileScreen sharing", () => {
   it("shares the profile link", async () => {
-    const share = jest
-      .spyOn(Share, "share")
-      .mockResolvedValue({ action: Share.sharedAction });
+    const share = jest.spyOn(Share, "share").mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: undefined,
+    });
     await renderProfile();
 
     await fireEvent.press(

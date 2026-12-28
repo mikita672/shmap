@@ -1,5 +1,5 @@
 import React from "react";
-import { TextInput } from "react-native";
+import { TextInput, type TextInputProps } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -57,10 +57,11 @@ describe("ChangePasswordScreen", () => {
     expect(updateButton()).toBeEnabled();
   });
 
-  it("changes the password, signs in with the new tokens and goes back", async () => {
-    const tokens = makeAuthResponse({ access_token: "rotated" });
-    jest.mocked(changePassword).mockResolvedValue(axiosResponse(tokens));
-    const { auth } = await renderWithProviders(<ChangePasswordScreen />);
+  it("changes the password and goes back", async () => {
+    jest
+      .mocked(changePassword)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
+    await renderWithProviders(<ChangePasswordScreen />);
 
     await fill("old-secret", "new-secret");
     await fireEvent.press(updateButton());
@@ -71,7 +72,6 @@ describe("ChangePasswordScreen", () => {
       currentPassword: "old-secret",
       newPassword: "new-secret",
     });
-    expect(auth.signIn).toHaveBeenCalledWith(tokens);
     expect(toast.success).toHaveBeenCalledWith("Password updated");
     expect(Haptics.notificationAsync).toHaveBeenCalledWith(
       Haptics.NotificationFeedbackType.Success,
@@ -153,14 +153,16 @@ describe("ChangePasswordScreen", () => {
     await renderWithProviders(<ChangePasswordScreen />);
 
     await fireEvent(current(), "submitEditing");
-    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "New password",
-    );
+    expect(
+      (focus.mock.contexts.at(-1) as { props: TextInputProps }).props
+        .placeholder,
+    ).toBe("New password");
 
     await fireEvent(next(), "submitEditing");
-    expect((focus.mock.contexts.at(-1) as TextInput).props.placeholder).toBe(
-      "Confirm password",
-    );
+    expect(
+      (focus.mock.contexts.at(-1) as { props: TextInputProps }).props
+        .placeholder,
+    ).toBe("Confirm password");
   });
 
   it("shows server field errors and clears each one when its field changes", async () => {

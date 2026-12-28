@@ -11,9 +11,11 @@ import { TitleHeader } from "@/components/ui/title-header";
 import { useCreateGroup } from "@/hooks/useChatMutations";
 import { useFriends } from "@/hooks/useFriends";
 import { useProfile } from "@/hooks/useProfile";
+import { cleanLine } from "@/lib/clean-text";
 import { KeyboardAvoidingView } from "@/lib/keyboard";
 import { parseMemberIds } from "@/lib/member-ids";
 import { pickedFriends } from "@/lib/picked-friends";
+import { getFullName } from "@/lib/user-name";
 
 export default function NewGroupDetailsScreen() {
   const insets = useSafeAreaInsets();
@@ -25,20 +27,20 @@ export default function NewGroupDetailsScreen() {
   const { data: friends } = useFriends();
 
   const picked = pickedFriends(friends, parseMemberIds(memberIds));
-  const trimmedName = groupName.trim();
+  const cleanedName = cleanLine(groupName);
   const canCreate =
-    trimmedName.length > 0 && picked.length > 0 && !createGroup.isPending;
+    cleanedName.length > 0 && picked.length > 0 && !createGroup.isPending;
 
   const members = [
     {
       id: me?.id ?? 0,
-      name: me ? `${me.firstName} ${me.lastName}`.trim() || me.username : "You",
+      name: me ? getFullName(me) : "You",
       subtitle: "you",
       avatarUrl: me?.avatarUrl,
     },
     ...picked.map((friend) => ({
       id: friend.user.id,
-      name: `${friend.user.firstName} ${friend.user.lastName}`.trim(),
+      name: getFullName(friend.user),
       subtitle: `@${friend.user.username}`,
       avatarUrl: friend.user.avatarUrl,
     })),
@@ -49,7 +51,7 @@ export default function NewGroupDetailsScreen() {
       return;
     }
     createGroup.mutate({
-      name: trimmedName,
+      name: cleanedName,
       memberIds: picked.map((friend) => friend.user.id),
     });
   };

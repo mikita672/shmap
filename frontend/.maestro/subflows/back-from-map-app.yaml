@@ -1,0 +1,14 @@
+appId: com.mdzvtt.shmap
+---
+- extendedWaitUntil:
+    notVisible:
+      id: screen-route
+    timeout: 20000
+- retry:
+    maxRetries: 3
+    commands:
+      - back
+      - extendedWaitUntil:
+          visible:
+            id: screen-route
+          timeout: 3000

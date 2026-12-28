@@ -77,15 +77,14 @@ describe("PlaceMessageCard", () => {
 
   it("shows the retry hint when sending failed", async () => {
     await renderWithProviders(
-      <PlaceMessageCard place={makePlace()} isMine isPending isFailed />,
+      <PlaceMessageCard place={makePlace()} isMine isFailed />,
     );
 
     await screen.findByText(/OpenStreetMap/);
     expect(screen.getByText("Not sent · Tap to retry")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Sending")).not.toBeOnTheScreen();
-    expect(hostsWithClass("bg-bubble-out")[0]).toHaveProp(
-      "className",
-      expect.stringContaining("opacity-80"),
+    expect(hostsWithClass("bg-bubble-out")[0]?.props.className).not.toContain(
+      "opacity-",
     );
   });
 

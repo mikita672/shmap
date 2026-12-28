@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform, TextInput } from "react-native";
+import { Platform, TextInput, type TextInputProps } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -152,10 +152,11 @@ describe("EditProfileScreen form", () => {
     );
   });
 
-  it("changes only the email and signs in with the new tokens", async () => {
-    const tokens = makeAuthResponse({ access_token: "email-access" });
-    jest.mocked(changeEmail).mockResolvedValue(axiosResponse(tokens));
-    const { auth } = await renderForm();
+  it("changes only the email", async () => {
+    jest
+      .mocked(changeEmail)
+      .mockResolvedValue(axiosResponse(makeAuthResponse()));
+    await renderForm();
 
     await fireEvent.changeText(field("Email"), " Jan.New@Example.com ");
     await fireEvent.press(saveButton());
@@ -165,7 +166,6 @@ describe("EditProfileScreen form", () => {
       email: "jan.new@example.com",
     });
     expect(updateMe).not.toHaveBeenCalled();
-    expect(auth.signIn).toHaveBeenCalledWith(tokens);
   });
 
   it("shows Saving… and locks the button while saving", async () => {
@@ -208,7 +208,6 @@ describe("EditProfileScreen form", () => {
 
   it.each([
     ["First name", "", "First name is required"],
-    ["Last name", "", "Last name is required"],
     ["Username", "j", "Username must be between 3 and 30 characters"],
     ["Email", "jan@", "Please provide a valid email address"],
   ])(
@@ -251,7 +250,7 @@ describe("EditProfileScreen form", () => {
     const order = ["First name", "Last name", "Username", "Email", "Bio"];
     for (let i = 0; i < order.length - 1; i++) {
       await fireEvent(field(order[i]), "submitEditing");
-      const focused = focus.mock.contexts.at(-1) as TextInput;
+      const focused = focus.mock.contexts.at(-1) as { props: TextInputProps };
       expect(focused.props.accessibilityLabel).toBe(order[i + 1]);
     }
   });

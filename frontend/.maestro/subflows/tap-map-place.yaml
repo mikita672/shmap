@@ -1,0 +1,12 @@
+appId: com.mdzvtt.shmap
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: map-view
+          point: "50%,60%"
+      - extendedWaitUntil:
+          visible:
+            id: place-close|place-retry
+          timeout: 5000

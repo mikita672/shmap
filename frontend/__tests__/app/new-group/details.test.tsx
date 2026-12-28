@@ -89,7 +89,7 @@ describe("NewGroupDetailsScreen", () => {
 
     expect(screen.getByText("You")).toBeOnTheScreen();
     await act(async () => answerMe());
-    expect(await screen.findByText("jan")).toBeOnTheScreen();
+    expect(await screen.findByText("@jan")).toBeOnTheScreen();
   });
 
   it("creates the group from the keyboard and opens it", async () => {

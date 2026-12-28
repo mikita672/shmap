@@ -50,12 +50,14 @@ describe("MessageBubble", () => {
 
   it("shows the retry hint when sending failed", async () => {
     await renderWithProviders(
-      <MessageBubble text="On my way" isMine isPending isFailed />,
+      <MessageBubble text="On my way" isMine isFailed />,
     );
 
     expect(screen.getByText("Not sent · Tap to retry")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Sending")).not.toBeOnTheScreen();
-    expect(hostsWithClass("opacity-80")).toHaveLength(1);
+    expect(hostsWithClass("bg-bubble-out")[0]?.props.className).not.toContain(
+      "opacity-",
+    );
   });
 
   it("shows the sender name as a link to their profile", async () => {

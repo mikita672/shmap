@@ -57,9 +57,7 @@ export function RouteMessageCard({
   const foreground = isMine
     ? "text-bubble-out-foreground"
     : "text-bubble-in-foreground";
-  const muted = isMine
-    ? "text-bubble-out-muted opacity-80"
-    : "text-bubble-in-muted";
+  const muted = isMine ? "text-bubble-out-muted" : "text-bubble-in-muted";
   const isDeleted = rest.state === "deleted";
   const isDone = rest.state === "active" && rest.route.completion !== null;
   const chipFill = isMine
@@ -105,6 +103,7 @@ export function RouteMessageCard({
             width={MAP_WIDTH}
             height={MAP_HEIGHT}
             className="rounded-[14px]"
+            iconClassName={muted}
           />
         ) : null
       ) : rest.state === "deleted" ? null : (
@@ -113,6 +112,7 @@ export function RouteMessageCard({
           height={MAP_HEIGHT}
           showIcon={rest.state === "error"}
           className="rounded-[14px]"
+          iconClassName={muted}
         />
       )}
       <View className="gap-0.5 px-2 pb-0.5 pt-2">

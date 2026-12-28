@@ -1,11 +1,9 @@
 import { useCallback } from "react";
 import { View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  type AnimatedRef,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import Sortable, {
   useItemContext,
+  type SortableGridProps,
   type SortableGridRenderItem,
 } from "react-native-sortables";
 import { StopDragHandle, StopRow } from "@/components/routes/stop-row";
@@ -16,7 +14,7 @@ export interface StopListProps {
   stops: RouteStopResponse[];
   myId?: number;
   canReorder: boolean;
-  scrollableRef: AnimatedRef<Animated.ScrollView>;
+  scrollableRef: SortableGridProps<RouteStopResponse>["scrollableRef"];
   onSelectStop?: (stopId: number) => void;
   onReorder?: (stopIds: number[]) => void;
 }

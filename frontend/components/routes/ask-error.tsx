@@ -23,8 +23,12 @@ export function AskError({ error }: AskErrorProps) {
       accessibilityLiveRegion="polite"
       className="flex-row items-start gap-2 rounded-xl bg-destructive/10 px-3 py-2.5"
     >
-      <MaterialIcons name="cloud-off" size={16} className="text-destructive" />
-      <Text className="flex-1 text-[13px] leading-[18px] text-destructive dark:text-on-surface">
+      <MaterialIcons
+        name="cloud-off"
+        size={16}
+        className="text-error dark:text-on-surface"
+      />
+      <Text className="flex-1 text-[13px] leading-[18px] text-error dark:text-on-surface">
         {getAskErrorMessage(error)}
       </Text>
     </View>
