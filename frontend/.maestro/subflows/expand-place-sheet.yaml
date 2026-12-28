@@ -4,7 +4,14 @@ appId: com.mdzvtt.shmap
     visible:
       id: place-close
     timeout: 20000
-- swipe:
-    from:
-      id: place-close
-    direction: UP
+- retry:
+    maxRetries: 3
+    commands:
+      - swipe:
+          from:
+            id: place-close
+          direction: UP
+      - extendedWaitUntil:
+          visible:
+            id: place-share
+          timeout: 3000

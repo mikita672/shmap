@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { SheetItem } from "@/components/ui/sheet-item";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
+import { useEntering } from "@/hooks/useEntering";
 import { useProfile } from "@/hooks/useProfile";
 import {
   useDeleteRoute,
@@ -58,6 +59,7 @@ export function RouteActionsMenu({
   const reopen = useReopenRoute(route.id);
   const [now] = useState(() => Date.now());
   const [step, setStep] = useState<MenuStep>("menu");
+  const stepEntering = useEntering(STEP_ENTERING);
   const [name, setName] = useState(route.name);
   const cleanedName = cleanLine(name);
   const creator = route.createdBy
@@ -103,7 +105,7 @@ export function RouteActionsMenu({
         onClose={handleClose}
         testID="route-delete-dialog"
       >
-        <Animated.View entering={STEP_ENTERING}>
+        <Animated.View entering={stepEntering}>
           <ConfirmCard
             testID="route-delete"
             icon="delete"
@@ -135,7 +137,7 @@ export function RouteActionsMenu({
         onClose={handleClose}
         testID="route-reopen-dialog"
       >
-        <Animated.View entering={STEP_ENTERING}>
+        <Animated.View entering={stepEntering}>
           <ConfirmCard
             testID="route-reopen"
             icon="undo"
@@ -161,7 +163,7 @@ export function RouteActionsMenu({
         fitScreen
         testID="route-rename-dialog"
       >
-        <Animated.View entering={STEP_ENTERING} className="shrink">
+        <Animated.View entering={stepEntering} className="shrink">
           <PopupForm
             footer={
               <>

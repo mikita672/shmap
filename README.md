@@ -389,17 +389,19 @@ The load runs in one transaction, so if a row breaks a newer constraint (an uppe
 
 Feature branches are merged into `develop`. A pull request from `develop` into `release` starts a release.
 
-Every push and pull request runs ESLint and the TypeScript type check on the app, and type-checks the Jira sync script.
+Every push and pull request runs ESLint and the TypeScript type check on the app, checks that the end-to-end (e2e) flows cover every screen and button, and type-checks the Jira sync script.
 
 The app's Jest suite runs on every pull request into `develop` or `release`: when it's opened, and again on each new push. It also runs after every merge into `develop`. The run fails if a test fails, or if total statement, branch, function or line coverage is below 90%.
 
 The backend tests run at the same times. They cover the unit tests and the Spring Boot integration tests, which use real PostgreSQL and Redis containers. The run fails if a test fails, or if total coverage is below 90% of lines or 80% of branches. After a failed run, you can download the test reports (`backend-test-reports`) from the run's page for 7 days.
 
-A pull request can be merged only when the "Spring Boot", "Jest" and "Lint & Typecheck" checks pass. The `develop` and `release` rulesets look for these exact names, so if you rename one of the jobs, update the rulesets too. Otherwise every pull request stays blocked.
+The Maestro e2e suite takes about half an hour, so it runs only for releases: on every pull request into `release`, and again after the merge. It never runs for `develop`. To start it by hand, open Actions → E2E Tests → Run workflow. The suite installs a release build of the app on 12 Android emulators and splits the flows between them. A flow that fails gets one more try. If it passes then, the run stays green and shows a warning with the flow's name. When a flow fails or needs the second try, you can download the reports, screenshots and logs (`e2e-report-<part>`) from the run's page for 7 days. See the [e2e README](frontend/.maestro/README.md#on-github) for details.
+
+None of these checks is required: GitHub lets you merge a pull request while one is red or still running, so look at them before you merge. A release is stricter. After the merge into `release`, all the tests run again, and nothing is built or deployed if one fails.
 
 When a pull request into `release` is merged, the release workflow:
 
-1. runs lint, the type check, the Jest suite and the backend tests, and stops before building or deploying anything if one of them fails,
+1. runs lint, the type check, the Jest suite, the backend tests and the e2e suite, and stops before building or deploying anything if one of them fails,
 2. picks the next `v0.0.x` version,
 3. builds an Android APK and an iOS simulator build with EAS, plus an unsigned iOS IPA on a macOS runner,
 4. builds the backend image and deploys it to Cloud Run,

@@ -5,6 +5,7 @@ import { AchievementChip } from "@/components/profile/achievement-chip";
 import { AchievementColumn } from "@/components/profile/achievement-column";
 import { AchievementPopup } from "@/components/profile/achievement-popup";
 import { Text } from "@/components/ui/text";
+import { useEntering } from "@/hooks/useEntering";
 import {
   ACHIEVEMENT_COUNT,
   type AchievementSeriesView,
@@ -27,6 +28,7 @@ export function AchievementsCard({
   className,
 }: AchievementsCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const columnsEntering = useEntering(COLUMNS_ENTERING);
   const [selected, setSelected] = useState<AchievementSeriesView | null>(null);
   const [popupVisible, setPopupVisible] = useState(false);
   const { width } = useWindowDimensions();
@@ -92,7 +94,7 @@ export function AchievementsCard({
       </Pressable>
 
       {expanded && (
-        <Animated.View entering={COLUMNS_ENTERING}>
+        <Animated.View entering={columnsEntering}>
           <View className="mx-4 h-px bg-action-chip/40" />
           <View className="flex-row items-start justify-center px-4 pt-3 pb-3.5">
             {summary.series.map((series) => (

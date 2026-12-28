@@ -39,6 +39,9 @@ jobs:
       - name: Typecheck (strict)
         run: npm run typecheck
 
+      - name: Check the e2e coverage
+        run: npm run e2e:coverage
+
   jira-sync:
     name: Typecheck Jira sync
     runs-on: ubuntu-latest

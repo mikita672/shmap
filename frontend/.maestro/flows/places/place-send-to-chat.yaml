@@ -14,18 +14,13 @@ onFlowStart:
     env:
       EMAIL: ${output.me.email}
       PASSWORD: ${output.me.password}
-- tapOn:
-    id: map-view
-    point: "50%,60%"
+- runFlow: ../../subflows/tap-map-place.yaml
 - extendedWaitUntil:
     visible: Floriańska 24
     timeout: 20000
 - runFlow: ../../subflows/expand-place-sheet.yaml
 - tapOn:
     id: place-copy
-- extendedWaitUntil:
-    visible: Copied to clipboard
-    timeout: 5000
 - tapOn:
     id: place-share
 - back
@@ -55,6 +50,12 @@ onFlowStart:
 - tapOn:
     id: send-target-search
 - eraseText: 10
+- runFlow:
+    file: ../../subflows/paste-into.yaml
+    env:
+      FIELD: send-target-search
+      TEXT: Floriańska 24.+
+- eraseText: 100
 - inputText: zzz
 - hideKeyboard
 - assertVisible: No friends or groups found
