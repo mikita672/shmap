@@ -3,8 +3,6 @@ name: E2E Tests
 on:
   pull_request:
     branches: [release]
-  push:
-    branches: [feat/run-maestro-in-ci]
   workflow_dispatch:
   workflow_call:
     secrets:
@@ -15,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-tests-${{ (github.event_name == 'push' || startsWith(github.ref, 'refs/pull/')) && github.ref || github.run_id }}
+  group: e2e-tests-${{ startsWith(github.ref, 'refs/pull/') && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
