@@ -397,9 +397,7 @@ The backend tests run at the same times. They cover the unit tests and the Sprin
 
 The Maestro e2e suite takes about half an hour, so it runs only for releases: on every pull request into `release`, and again after the merge. It never runs for `develop`. To start it by hand, open Actions → E2E Tests → Run workflow. The suite installs a release build of the app on 12 Android emulators and splits the flows between them. A flow that fails gets one more try. If it passes then, the run stays green and shows a warning with the flow's name. When a flow fails or needs the second try, you can download the reports, screenshots and logs (`e2e-report-<part>`) from the run's page for 7 days. See the [e2e README](frontend/.maestro/README.md#on-github) for details.
 
-A pull request can be merged only when the "Spring Boot", "Jest" and "Lint & Typecheck" checks pass. A pull request into `release` also needs "Maestro". The `develop` and `release` rulesets look for these exact names, so if you rename one of the jobs, update the rulesets too. Otherwise every pull request stays blocked.
-
-You don't have to wait for the checks: choose "Enable auto-merge" on the pull request, and GitHub merges it once they all pass.
+None of these checks is required: GitHub lets you merge a pull request while one is red or still running, so look at them before you merge. A release is stricter. After the merge into `release`, all the tests run again, and nothing is built or deployed if one fails.
 
 When a pull request into `release` is merged, the release workflow:
 
