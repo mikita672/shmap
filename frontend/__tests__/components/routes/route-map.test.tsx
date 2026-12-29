@@ -4,7 +4,7 @@ import { makeMutable } from "react-native-reanimated";
 import { toast } from "sonner-native";
 import type { TestInstance } from "test-renderer";
 
-import { RouteMap } from "@/components/routes/route-map";
+import { RouteMap, type RouteMapProps } from "@/components/routes/route-map";
 import { MAP_STYLE_JSON } from "@/lib/map-style";
 import { setRouteFocus, takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse } from "@/lib/types/api";
@@ -396,6 +396,105 @@ describe("RouteMap", () => {
       );
       expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
       expect(button()).toBeEnabled();
+    });
+
+    describe("when you change your mind", () => {
+      type View = Awaited<ReturnType<typeof renderMap>>;
+      const route = makeRoute({ stops: [stopA, stopB] });
+      const change = (view: View, props: Partial<RouteMapProps>) =>
+        view.rerender(
+          <RouteMap
+            route={route}
+            sheetPosition={sheetPosition}
+            suggestions={[suggestion]}
+            locationEnabled
+            {...props}
+          />,
+        );
+      const moveMap = (userInteraction: boolean) =>
+        act(async () =>
+          screen.getByTestId("maplibre.Map").props.onRegionWillChange({
+            nativeEvent: { userInteraction },
+          }),
+        );
+      const sendPosition = () =>
+        act(async () =>
+          LocationManager.addListener.mock.calls.forEach(([listener]) =>
+            listener(mockPosition(21.05, 52.25)),
+          ),
+        );
+      const renderButton = () =>
+        renderMap({ route, suggestions: [suggestion], locationEnabled: true });
+
+      it.each<[string, (view: View) => Promise<unknown>]>([
+        ["moving the map", () => moveMap(true)],
+        [
+          "the compass",
+          () => fireEvent.press(screen.getByTestId("route-compass")),
+        ],
+        ["opening a stop", (view) => change(view, { selectedStopId: 402 })],
+        [
+          "opening a suggestion",
+          (view) => change(view, { selectedSuggestionId: 701 }),
+        ],
+        ["showing all suggestions", (view) => change(view, { fitKey: 1 })],
+      ])("%s ends the search at once, without a message", async (_, doIt) => {
+        LocationManager.getCurrentPosition.mockResolvedValue(undefined);
+        const view = await renderButton();
+        const { press } = await startPress();
+        await pass(1_000);
+        expect(button()).toBeDisabled();
+
+        await doIt(view);
+        await pass(0);
+        expect(button()).toBeEnabled();
+        await press;
+
+        await sendPosition();
+        await pass(10_000);
+        expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+        expect(toast.error).not.toHaveBeenCalled();
+      });
+
+      it("leaving the route ends the search without a message", async () => {
+        LocationManager.getCurrentPosition.mockResolvedValue(undefined);
+        const view = await renderButton();
+        const { press } = await startPress();
+
+        await view.unmount();
+        await press;
+        await jest.advanceTimersByTimeAsync(10_000);
+
+        expect(toast.error).not.toHaveBeenCalled();
+      });
+
+      it("opening a stop during the flight stops the spinner at once", async () => {
+        const view = await renderButton();
+        const { press } = await startPress();
+        await pass(100);
+        expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+        expect(button()).toBeDisabled();
+
+        await change(view, { selectedStopId: 402 });
+        await pass(0);
+        expect(button()).toBeEnabled();
+        await press;
+
+        expect(cameraRefMethods.easeTo).toHaveBeenCalledTimes(1);
+      });
+
+      it("keeps looking while the app itself moves the map", async () => {
+        LocationManager.getCurrentPosition.mockResolvedValue(undefined);
+        await renderButton();
+        const { press } = await startPress();
+
+        await moveMap(false);
+        await sendPosition();
+        await pass(3_000);
+        await press;
+
+        expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+      });
     });
 
     it("isn't there without the permission", async () => {

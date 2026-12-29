@@ -71,6 +71,7 @@ export function RouteMap({
   const { height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
+  const myLocationAbortRef = useRef<AbortController>(null);
   const [bearing] = useState(() => new Animated.Value(0));
   const controlsStyle = useAnimatedStyle(() => ({
     transform: [
@@ -114,6 +115,7 @@ export function RouteMap({
 
   useEffect(() => {
     if (selectedLng === undefined || selectedLat === undefined) return;
+    myLocationAbortRef.current?.abort();
     cameraRef.current?.easeTo({
       center: [selectedLng, selectedLat],
       padding: { bottom: height * SHEET_SHARE },
@@ -129,6 +131,7 @@ export function RouteMap({
 
   useEffect(() => {
     if (suggestionLng === undefined || suggestionLat === undefined) return;
+    myLocationAbortRef.current?.abort();
     cameraRef.current?.easeTo({
       center: [suggestionLng, suggestionLat],
       padding: { bottom: height * SHEET_SHARE },
@@ -143,6 +146,7 @@ export function RouteMap({
     ].map(({ longitude, latitude }): LngLat => [longitude, latitude]);
     const bounds = getBounds(points);
     if (!bounds) return;
+    myLocationAbortRef.current?.abort();
     if (points.length === 1) {
       cameraRef.current?.easeTo({
         center: points[0],
@@ -180,9 +184,18 @@ export function RouteMap({
     }, [routeId, height]),
   );
 
+  useFocusEffect(
+    useCallback(() => () => myLocationAbortRef.current?.abort(), []),
+  );
+
   const handleMyLocation = async () => {
-    const { signal } = new AbortController();
+    myLocationAbortRef.current?.abort();
+    const controller = new AbortController();
+    myLocationAbortRef.current = controller;
+    const { signal } = controller;
+
     const position = await getUserPosition(signal);
+    if (signal.aborted) return;
     if (!position) {
       toast.error(
         "Couldn't find your location. Check that location is turned on.",
@@ -206,6 +219,11 @@ export function RouteMap({
         style={{ flex: 1 }}
         compass={false}
         attribution={false}
+        onRegionWillChange={(event) => {
+          if (event.nativeEvent.userInteraction) {
+            myLocationAbortRef.current?.abort();
+          }
+        }}
         onRegionIsChanging={(event) => {
           bearing.setValue(event.nativeEvent.bearing);
         }}
@@ -237,6 +255,7 @@ export function RouteMap({
           mapRef={mapRef}
           bearing={bearing}
           getPadding={getVisiblePadding}
+          onPress={() => myLocationAbortRef.current?.abort()}
           testID="route-compass"
         />
         {locationEnabled && (
