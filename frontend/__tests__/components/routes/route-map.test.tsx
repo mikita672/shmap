@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 import { makeMutable } from "react-native-reanimated";
+import { toast } from "sonner-native";
 import type { TestInstance } from "test-renderer";
 
 import { RouteMap } from "@/components/routes/route-map";
@@ -316,30 +317,93 @@ describe("RouteMap", () => {
     );
   });
 
-  it("flies to your location, into the part of the map above the sheet at that moment", async () => {
-    LocationManager.getCurrentPosition.mockResolvedValue(
-      mockPosition(21.05, 52.25),
-    );
-    const position = makeMutable(600);
-    await renderMap({ locationEnabled: true, sheetPosition: position });
-    position.set(400);
+  describe("my-location button", () => {
+    const button = () => screen.getByTestId("route-my-location");
+    const pass = (ms: number) =>
+      act(async () => {
+        await jest.advanceTimersByTimeAsync(ms);
+      });
 
-    await fireEvent.press(screen.getByTestId("route-my-location"));
+    // The press ends only with the search and the flight, so tests await it at the end.
+    async function startPress() {
+      const press = fireEvent.press(button());
+      await jest.advanceTimersByTimeAsync(0);
+      return { press };
+    }
 
-    expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
-    expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
-      center: [21.05, 52.25],
-      zoom: 15,
-      padding: { top: 88, bottom: height - 400 },
-      duration: expect.any(Number),
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("flies to you, into the part of the map above the sheet at that moment", async () => {
+      LocationManager.getCurrentPosition.mockResolvedValue(
+        mockPosition(21.05, 52.25),
+      );
+      const position = makeMutable(600);
+      await renderMap({ locationEnabled: true, sheetPosition: position });
+      position.set(400);
+
+      const { press } = await startPress();
+      await pass(3_000);
+      await press;
+
+      expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+      expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
+        center: [21.05, 52.25],
+        zoom: 15,
+        padding: { top: 88, bottom: height - 400 },
+        duration: expect.any(Number),
+      });
     });
-  });
 
-  it("has no my-location button without the permission", async () => {
-    await renderMap();
+    it("looks for you when no position is known, and flies as soon as one arrives", async () => {
+      LocationManager.getCurrentPosition.mockResolvedValue(undefined);
+      await renderMap({ locationEnabled: true });
 
-    expect(screen.queryByTestId("route-my-location")).not.toBeOnTheScreen();
-    expect(screen.getByTestId("route-compass")).toBeOnTheScreen();
-    expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
+      const { press } = await startPress();
+      await pass(4_000);
+      expect(button()).toBeDisabled();
+      expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+
+      await act(async () =>
+        LocationManager.addListener.mock.calls.forEach(([listener]) =>
+          listener(mockPosition(21.05, 52.25)),
+        ),
+      );
+      await pass(3_000);
+      await press;
+
+      expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+      expect(cameraRefMethods.flyTo).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [21.05, 52.25], zoom: 15 }),
+      );
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(button()).toBeEnabled();
+    });
+
+    it("says so when it can't find you within 5 seconds, and stays where it is", async () => {
+      LocationManager.getCurrentPosition.mockResolvedValue(undefined);
+      await renderMap({ locationEnabled: true });
+
+      const { press } = await startPress();
+      await pass(4_999);
+      expect(toast.error).not.toHaveBeenCalled();
+      await pass(1);
+      await press;
+
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.error).toHaveBeenCalledWith(
+        "Couldn't find your location. Check that location is turned on.",
+      );
+      expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+      expect(button()).toBeEnabled();
+    });
+
+    it("isn't there without the permission", async () => {
+      await renderMap();
+
+      expect(screen.queryByTestId("route-my-location")).not.toBeOnTheScreen();
+      expect(screen.getByTestId("route-compass")).toBeOnTheScreen();
+      expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
+    });
   });
 });

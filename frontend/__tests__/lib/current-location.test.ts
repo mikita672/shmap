@@ -1,9 +1,51 @@
 import { Platform } from "react-native";
 import { LocationManager } from "@maplibre/maplibre-react-native";
 
-import { getCurrentLocation, getFreshLocation } from "@/lib/current-location";
+import {
+  getCurrentLocation,
+  getFreshLocation,
+  getUserPosition,
+} from "@/lib/current-location";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
 import { mockPosition } from "@/test/mocks/maplibre";
+
+type Reading = ReturnType<typeof mockPosition>;
+
+const krakow = { latitude: 50.06, longitude: 19.94 };
+let listeners: ((reading: Reading) => void)[];
+let controller: AbortController;
+
+function makeReading({ accuracy = 5, age = 0 } = {}): Reading {
+  const position = mockPosition(krakow.longitude, krakow.latitude);
+  return {
+    coords: { ...position.coords, accuracy },
+    timestamp: Date.now() - age,
+  };
+}
+
+function mockLastReading(reading: Reading | undefined) {
+  jest
+    .mocked(LocationManager.getCurrentPosition)
+    .mockResolvedValue(reading as Reading);
+}
+
+function sendReading(reading: Reading) {
+  [...listeners].forEach((listener) => listener(reading));
+}
+
+function startReadings() {
+  jest.useFakeTimers();
+  listeners = [];
+  controller = new AbortController();
+  jest.mocked(LocationManager.addListener).mockImplementation((listener) => {
+    listeners.push(listener as (reading: Reading) => void);
+  });
+  jest
+    .mocked(LocationManager.removeListener)
+    .mockImplementation((listener) => {
+      listeners = listeners.filter((current) => current !== listener);
+    });
+}
 
 describe("getCurrentLocation", () => {
   it("returns the current coordinates once location permission is granted", async () => {
@@ -76,47 +118,8 @@ describe("getCurrentLocation", () => {
 });
 
 describe("getFreshLocation", () => {
-  type Reading = ReturnType<typeof mockPosition>;
-
-  const krakow = { latitude: 50.06, longitude: 19.94 };
-  let listeners: ((reading: Reading) => void)[];
-  let controller: AbortController;
-
-  function makeReading({ accuracy = 5, age = 0 } = {}): Reading {
-    const position = mockPosition(krakow.longitude, krakow.latitude);
-    return {
-      coords: { ...position.coords, accuracy },
-      timestamp: Date.now() - age,
-    };
-  }
-
-  function mockLastReading(reading: Reading | undefined) {
-    jest
-      .mocked(LocationManager.getCurrentPosition)
-      .mockResolvedValue(reading as Reading);
-  }
-
-  function sendReading(reading: Reading) {
-    [...listeners].forEach((listener) => listener(reading));
-  }
-
-  beforeEach(() => {
-    jest.useFakeTimers();
-    listeners = [];
-    controller = new AbortController();
-    jest.mocked(LocationManager.addListener).mockImplementation((listener) => {
-      listeners.push(listener as (reading: Reading) => void);
-    });
-    jest
-      .mocked(LocationManager.removeListener)
-      .mockImplementation((listener) => {
-        listeners = listeners.filter((current) => current !== listener);
-      });
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+  beforeEach(startReadings);
+  afterEach(() => jest.useRealTimers());
 
   it.each([
     ["new", {}],
@@ -233,5 +236,100 @@ describe("getFreshLocation", () => {
     mockLastReading({ ...reading, timestamp: reading.timestamp / 1000 });
 
     await expect(getFreshLocation(controller.signal)).resolves.toEqual(krakow);
+  });
+});
+
+describe("getUserPosition", () => {
+  beforeEach(startReadings);
+  afterEach(() => jest.useRealTimers());
+
+  it("uses the last known position at once, however old and rough it is", async () => {
+    const reading = makeReading({ age: 3_600_000, accuracy: 900 });
+    mockLastReading(reading);
+
+    await expect(getUserPosition(controller.signal)).resolves.toEqual(reading);
+    expect(LocationManager.addListener).not.toHaveBeenCalled();
+    expect(LocationManager.requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it("waits for the next reading when no position is known", async () => {
+    const reading = makeReading({ accuracy: 900 });
+    mockLastReading(undefined);
+    const position = getUserPosition(controller.signal);
+    await jest.advanceTimersByTimeAsync(4_000);
+
+    sendReading(reading);
+
+    await expect(position).resolves.toEqual(reading);
+    expect(listeners).toHaveLength(0);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it("skips the empty readings an iPhone sends before its first position", async () => {
+    mockLastReading(undefined);
+    const position = getUserPosition(controller.signal);
+    await jest.advanceTimersByTimeAsync(0);
+
+    sendReading(undefined as unknown as Reading);
+    expect(listeners).toHaveLength(1);
+    const reading = makeReading();
+    sendReading(reading);
+
+    await expect(position).resolves.toEqual(reading);
+  });
+
+  it("finds nothing after 5 seconds and stops listening", async () => {
+    mockLastReading(undefined);
+    const position = getUserPosition(controller.signal);
+    await jest.advanceTimersByTimeAsync(4_999);
+    expect(listeners).toHaveLength(1);
+
+    await jest.advanceTimersByTimeAsync(1);
+
+    await expect(position).resolves.toBeNull();
+    expect(listeners).toHaveLength(0);
+  });
+
+  it("stops listening at once when it is cancelled", async () => {
+    mockLastReading(undefined);
+    const position = getUserPosition(controller.signal);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(listeners).toHaveLength(1);
+
+    controller.abort();
+
+    await expect(position).resolves.toBeNull();
+    expect(listeners).toHaveLength(0);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it("doesn't start listening when it is cancelled while it reads the last position", async () => {
+    mockLastReading(undefined);
+    const position = getUserPosition(controller.signal);
+    controller.abort();
+
+    await expect(position).resolves.toBeNull();
+    expect(LocationManager.addListener).not.toHaveBeenCalled();
+  });
+
+  it("finds nothing when reading the position fails", async () => {
+    jest
+      .mocked(LocationManager.getCurrentPosition)
+      .mockRejectedValueOnce(new Error("location services off"));
+
+    await expect(getUserPosition(controller.signal)).resolves.toBeNull();
+  });
+
+  it("only listens on iPhone, where asking makes the library forget the position", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    const known = makeReading();
+    jest.mocked(LocationManager.addListener).mockImplementation((listener) => {
+      (listener as (reading: Reading) => void)(known);
+    });
+
+    await expect(getUserPosition(controller.signal)).resolves.toEqual(known);
+    expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
+    expect(LocationManager.removeListener).toHaveBeenCalledTimes(1);
+    expect(jest.getTimerCount()).toBe(0);
   });
 });

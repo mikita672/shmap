@@ -27,9 +27,24 @@ export async function getFreshLocation(signal: AbortSignal) {
     if (!isGranted || signal.aborted) return null;
     const lastPosition = await LocationManager.getCurrentPosition();
     if (signal.aborted) return null;
-    return lastPosition && getFreshTimeLeft(lastPosition) > 0
-      ? toLocation(lastPosition)
-      : await waitForFreshLocation(signal);
+    const position =
+      lastPosition && isFresh(lastPosition)
+        ? lastPosition
+        : await waitForPosition(signal, isFresh);
+    return position && toLocation(position);
+  } catch {
+    return null;
+  }
+}
+
+export async function getUserPosition(signal: AbortSignal) {
+  try {
+    if (Platform.OS === "android") {
+      const lastPosition = await LocationManager.getCurrentPosition();
+      if (signal.aborted) return null;
+      if (lastPosition) return lastPosition;
+    }
+    return await waitForPosition(signal);
   } catch {
     return null;
   }
@@ -40,17 +55,24 @@ export function getFreshTimeLeft({ coords, timestamp }: GeolocationPosition) {
   return Math.max(0, getReadingTime(timestamp) + MAX_AGE_MS - Date.now());
 }
 
-function waitForFreshLocation(signal: AbortSignal) {
-  return new Promise<CurrentLocation | null>((resolve) => {
-    const finish = (location: CurrentLocation | null) => {
+function isFresh(position: GeolocationPosition) {
+  return getFreshTimeLeft(position) > 0;
+}
+
+function waitForPosition(
+  signal: AbortSignal,
+  isWanted: (position: GeolocationPosition) => boolean = () => true,
+) {
+  return new Promise<GeolocationPosition | null>((resolve) => {
+    const finish = (position: GeolocationPosition | null) => {
       clearTimeout(timeout);
       signal.removeEventListener("abort", giveUp);
       LocationManager.removeListener(handlePosition);
-      resolve(location);
+      resolve(position);
     };
     const giveUp = () => finish(null);
     const handlePosition = (position: GeolocationPosition) => {
-      if (getFreshTimeLeft(position) > 0) finish(toLocation(position));
+      if (position && isWanted(position)) finish(position);
     };
 
     const timeout = setTimeout(giveUp, MAX_WAIT_MS);

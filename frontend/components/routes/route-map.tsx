@@ -14,7 +14,6 @@ import Reanimated, {
 import { useFocusEffect } from "expo-router";
 import {
   Camera,
-  LocationManager,
   Map,
   UserLocation,
   type CameraRef,
@@ -22,6 +21,7 @@ import {
   type LngLat,
   type MapRef,
 } from "@maplibre/maplibre-react-native";
+import { toast } from "sonner-native";
 import "@/lib/maplibre-log-filter";
 import { CompassButton } from "@/components/map/compass-button";
 import { MyLocationButton } from "@/components/map/my-location-button";
@@ -29,6 +29,7 @@ import { CREDIT_HEIGHT, SHEET_GAP } from "@/components/routes/route-credit";
 import { RouteLayers } from "@/components/routes/route-layers";
 import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { useMapStyle } from "@/hooks/useMapStyle";
+import { getUserPosition } from "@/lib/current-location";
 import { flyToUser, getBounds } from "@/lib/map-camera";
 import { takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse, RouteSuggestionResponse } from "@/lib/types/api";
@@ -180,14 +181,20 @@ export function RouteMap({
   );
 
   const handleMyLocation = async () => {
-    const position = await LocationManager.getCurrentPosition();
-    if (!position) return;
+    const { signal } = new AbortController();
+    const position = await getUserPosition(signal);
+    if (!position) {
+      toast.error(
+        "Couldn't find your location. Check that location is turned on.",
+      );
+      return;
+    }
     await flyToUser({
       mapRef,
       cameraRef,
       position,
       padding: getVisiblePadding(),
-      signal: new AbortController().signal,
+      signal,
     });
   };
 
