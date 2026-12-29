@@ -16,6 +16,10 @@ const LINE_LAYOUT: LineLayerSpecification["layout"] = {
   "line-cap": "round",
   "line-join": "round",
 };
+const EMPTY_PATH: GeoJSON.FeatureCollection = {
+  type: "FeatureCollection",
+  features: [],
+};
 const ANNOTATIONS_LAYER =
   Platform.OS === "android" ? "org.maplibre.annotations.points" : undefined;
 
@@ -33,7 +37,7 @@ export function RouteLayers({
   const encodedPath =
     route.path.status === "READY" ? route.path.polyline : null;
   const path = useMemo(
-    () => (encodedPath ? decodePath(encodedPath) : null),
+    () => (encodedPath ? decodePath(encodedPath) : EMPTY_PATH),
     [encodedPath],
   );
 
@@ -51,28 +55,26 @@ export function RouteLayers({
         </MapPin>
       ))}
 
-      {path && (
-        <GeoJSONSource id="route-path" data={path}>
-          <Layer
-            id="route-path-casing"
-            type="line"
-            beforeId={ANNOTATIONS_LAYER}
-            layout={LINE_LAYOUT}
-            paint={{
-              "line-color": PATH_CASING_COLOR,
-              "line-width": 9,
-              "line-opacity": 0.55,
-            }}
-          />
-          <Layer
-            id="route-path-line"
-            type="line"
-            beforeId={ANNOTATIONS_LAYER}
-            layout={LINE_LAYOUT}
-            paint={{ "line-color": PATH_COLOR, "line-width": 5 }}
-          />
-        </GeoJSONSource>
-      )}
+      <GeoJSONSource id="route-path" data={path}>
+        <Layer
+          id="route-path-casing"
+          type="line"
+          beforeId={ANNOTATIONS_LAYER}
+          layout={LINE_LAYOUT}
+          paint={{
+            "line-color": PATH_CASING_COLOR,
+            "line-width": 9,
+            "line-opacity": 0.55,
+          }}
+        />
+        <Layer
+          id="route-path-line"
+          type="line"
+          beforeId={ANNOTATIONS_LAYER}
+          layout={LINE_LAYOUT}
+          paint={{ "line-color": PATH_COLOR, "line-width": 5 }}
+        />
+      </GeoJSONSource>
     </>
   );
 }
