@@ -15,6 +15,7 @@ import { useFocusEffect } from "expo-router";
 import {
   Camera,
   Map,
+  UserLocation,
   type CameraRef,
   type InitialViewState,
   type LngLat,
@@ -49,6 +50,7 @@ export interface RouteMapProps {
   selectedSuggestionId?: number | null;
   onSelectSuggestion?: (suggestionId: number) => void;
   fitKey?: number;
+  locationEnabled?: boolean;
 }
 
 export function RouteMap({
@@ -60,6 +62,7 @@ export function RouteMap({
   selectedSuggestionId,
   onSelectSuggestion,
   fitKey = 0,
+  locationEnabled = false,
 }: RouteMapProps) {
   const insets = useSafeAreaInsets();
   const mapStyle = useMapStyle();
@@ -207,6 +210,7 @@ export function RouteMap({
           selectedStopId={selectedStopId}
           onPressStop={onSelectStop}
         />
+        {locationEnabled && <UserLocation animated accuracy />}
       </Map>
       <Reanimated.View className="absolute right-4 top-0" style={compassStyle}>
         <CompassButton

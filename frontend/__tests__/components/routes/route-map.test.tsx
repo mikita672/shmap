@@ -274,6 +274,17 @@ describe("RouteMap", () => {
     expect(icon()).toHaveStyle({ transform: [{ rotate: "-225deg" }] });
   });
 
+  it("adds your location after the route line, so it's drawn on top", async () => {
+    const view = await renderMap({ locationEnabled: true });
+
+    const order = view.container
+      .queryAll((node) => /^maplibre\./.test(String(node.props.testID)))
+      .map((node) => node.props.testID);
+    expect(order.indexOf("maplibre.UserLocation")).toBeGreaterThan(
+      order.indexOf("maplibre.Layer.route-path-line"),
+    );
+  });
+
   it("turns the map back to north around the middle of its visible part", async () => {
     mapRefMethods.unproject.mockResolvedValue([21.05, 52.25]);
     await renderMap({ sheetPosition: makeMutable(600) });

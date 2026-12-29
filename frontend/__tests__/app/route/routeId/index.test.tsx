@@ -1,5 +1,10 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { AppState, Platform, type AppStateStatus } from "react-native";
+import {
+  AppState,
+  PermissionsAndroid,
+  Platform,
+  type AppStateStatus,
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GeolocationPosition } from "@maplibre/maplibre-react-native";
 import { focusManager } from "@tanstack/react-query";
@@ -244,7 +249,71 @@ describe("RouteScreen", () => {
       routeApps: ["google"],
       canOpenStop: true,
     });
+    jest.spyOn(PermissionsAndroid, "check").mockResolvedValue(false);
     mockGridProps.current = null;
+  });
+
+  describe("your location", () => {
+    const dot = () => screen.queryByTestId("maplibre.UserLocation");
+
+    it("is on the map when it's allowed, without asking", async () => {
+      jest.spyOn(PermissionsAndroid, "check").mockResolvedValue(true);
+      await renderScreen();
+
+      await waitFor(() => expect(dot()).toBeOnTheScreen());
+      expect(PermissionsAndroid.check).toHaveBeenCalledWith(
+        "android.permission.ACCESS_FINE_LOCATION",
+      );
+      expect(LocationManager.requestPermissions).not.toHaveBeenCalled();
+    });
+
+    it("waits for the last known position, so the dot is there at once", async () => {
+      let load!: (position: GeolocationPosition) => void;
+      LocationManager.getCurrentPosition.mockReturnValue(
+        new Promise<GeolocationPosition>((resolve) => {
+          load = resolve;
+        }),
+      );
+      jest.spyOn(PermissionsAndroid, "check").mockResolvedValue(true);
+      await renderScreen();
+      await waitFor(() =>
+        expect(LocationManager.getCurrentPosition).toHaveBeenCalled(),
+      );
+      expect(dot()).not.toBeOnTheScreen();
+
+      await act(async () => load(mockPosition()));
+
+      await waitFor(() => expect(dot()).toBeOnTheScreen());
+    });
+
+    it("appears once it's allowed in the phone's settings, and is never asked for", async () => {
+      await renderScreen();
+      await waitFor(() => expect(PermissionsAndroid.check).toHaveBeenCalled());
+      expect(dot()).not.toBeOnTheScreen();
+
+      jest.mocked(PermissionsAndroid.check).mockResolvedValue(true);
+      await returnToApp();
+
+      await waitFor(() => expect(dot()).toBeOnTheScreen());
+      expect(LocationManager.requestPermissions).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])(
+      "follows the library's answer on iPhone (%s)",
+      async (isAllowed) => {
+        jest.replaceProperty(Platform, "OS", "ios");
+        LocationManager.requestPermissions.mockResolvedValue(isAllowed);
+        await renderScreen();
+
+        await waitFor(() =>
+          expect(LocationManager.requestPermissions).toHaveBeenCalled(),
+        );
+        await act(async () => {});
+        expect(dot() !== null).toBe(isAllowed);
+        expect(PermissionsAndroid.check).not.toHaveBeenCalled();
+        expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("loading", () => {
