@@ -1,11 +1,21 @@
-import type { ViewState } from "@maplibre/maplibre-react-native";
+import type {
+  CameraRef,
+  MapRef,
+  ViewState,
+} from "@maplibre/maplibre-react-native";
 
 import {
+  flyToUser,
   getBounds,
   getFlyDuration,
   getVisibleCenter,
   waitForAnimation,
 } from "@/lib/map-camera";
+import {
+  cameraRefMethods,
+  mapRefMethods,
+  mockPosition,
+} from "@/test/mocks/maplibre";
 
 // Zoom 10, centered on [0, 0], one degree to each edge of the screen.
 const VIEW: ViewState = {
@@ -77,6 +87,41 @@ describe("waitForAnimation", () => {
 
     expect(done).toHaveBeenCalledTimes(1);
     expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe("flyToUser", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("flies with the padding and resolves once the flight is over", async () => {
+    mapRefMethods.getViewState.mockResolvedValue({ ...VIEW, zoom: 15 });
+    const padding = { top: 88, bottom: 400 };
+    const done = jest.fn();
+    void flyToUser({
+      mapRef: { current: mapRefMethods as unknown as MapRef },
+      cameraRef: { current: cameraRefMethods as unknown as CameraRef },
+      position: mockPosition(0.5, 0),
+      padding,
+      signal: new AbortController().signal,
+    }).then(done);
+
+    await jest.advanceTimersByTimeAsync(800);
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
+      center: [0.5, 0],
+      zoom: 15,
+      padding,
+      duration: 800,
+    });
+    expect(done).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(150);
+    expect(done).toHaveBeenCalledTimes(1);
   });
 });
 
