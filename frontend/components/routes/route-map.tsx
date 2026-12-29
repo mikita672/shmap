@@ -14,6 +14,7 @@ import Reanimated, {
 import { useFocusEffect } from "expo-router";
 import {
   Camera,
+  LocationManager,
   Map,
   UserLocation,
   type CameraRef,
@@ -23,11 +24,12 @@ import {
 } from "@maplibre/maplibre-react-native";
 import "@/lib/maplibre-log-filter";
 import { CompassButton } from "@/components/map/compass-button";
+import { MyLocationButton } from "@/components/map/my-location-button";
 import { CREDIT_HEIGHT, SHEET_GAP } from "@/components/routes/route-credit";
 import { RouteLayers } from "@/components/routes/route-layers";
 import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { useMapStyle } from "@/hooks/useMapStyle";
-import { getBounds } from "@/lib/map-camera";
+import { flyToUser, getBounds } from "@/lib/map-camera";
 import { takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse, RouteSuggestionResponse } from "@/lib/types/api";
 
@@ -38,8 +40,7 @@ const SHEET_SHARE = 0.5;
 const SUGGESTIONS_SHEET_SHARE = 0.6;
 const FIT_MARGIN = 40;
 const FOCUS_DURATION = 800;
-const COMPASS_SIZE = 44;
-const COMPASS_GAP = 12;
+const CONTROLS_GAP = 12;
 
 export interface RouteMapProps {
   route: RouteResponse;
@@ -70,15 +71,11 @@ export function RouteMap({
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
   const [bearing] = useState(() => new Animated.Value(0));
-  const compassStyle = useAnimatedStyle(() => ({
+  const controlsStyle = useAnimatedStyle(() => ({
     transform: [
       {
         translateY:
-          sheetPosition.value -
-          SHEET_GAP -
-          CREDIT_HEIGHT -
-          COMPASS_GAP -
-          COMPASS_SIZE,
+          sheetPosition.value - SHEET_GAP - CREDIT_HEIGHT - CONTROLS_GAP,
       },
     ],
   }));
@@ -182,6 +179,18 @@ export function RouteMap({
     }, [routeId, height]),
   );
 
+  const handleMyLocation = async () => {
+    const position = await LocationManager.getCurrentPosition();
+    if (!position) return;
+    await flyToUser({
+      mapRef,
+      cameraRef,
+      position,
+      padding: getVisiblePadding(),
+      signal: new AbortController().signal,
+    });
+  };
+
   return (
     <View className="flex-1">
       <Map
@@ -212,7 +221,10 @@ export function RouteMap({
         />
         {locationEnabled && <UserLocation animated accuracy />}
       </Map>
-      <Reanimated.View className="absolute right-4 top-0" style={compassStyle}>
+      <Reanimated.View
+        className="absolute bottom-full right-4 gap-3"
+        style={controlsStyle}
+      >
         <CompassButton
           cameraRef={cameraRef}
           mapRef={mapRef}
@@ -220,6 +232,12 @@ export function RouteMap({
           getPadding={getVisiblePadding}
           testID="route-compass"
         />
+        {locationEnabled && (
+          <MyLocationButton
+            onPress={handleMyLocation}
+            testID="route-my-location"
+          />
+        )}
       </Reanimated.View>
     </View>
   );

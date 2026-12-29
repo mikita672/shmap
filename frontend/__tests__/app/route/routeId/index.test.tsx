@@ -299,9 +299,12 @@ describe("RouteScreen", () => {
     });
 
     it.each([true, false])(
-      "follows the library's answer on iPhone (%s)",
+      "follows the library's answer on iPhone (%s), without waiting for a position",
       async (isAllowed) => {
         jest.replaceProperty(Platform, "OS", "ios");
+        LocationManager.getCurrentPosition.mockReturnValue(
+          new Promise(() => {}),
+        );
         LocationManager.requestPermissions.mockResolvedValue(isAllowed);
         await renderScreen();
 
@@ -309,9 +312,8 @@ describe("RouteScreen", () => {
           expect(LocationManager.requestPermissions).toHaveBeenCalled(),
         );
         await act(async () => {});
-        expect(dot() !== null).toBe(isAllowed);
+        await waitFor(() => expect(dot() !== null).toBe(isAllowed));
         expect(PermissionsAndroid.check).not.toHaveBeenCalled();
-        expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
       },
     );
   });

@@ -11,7 +11,9 @@ import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
 import {
   cameraRefMethods,
   DEFAULT_CENTER,
+  LocationManager,
   mapRefMethods,
+  mockPosition,
 } from "@/test/mocks/maplibre";
 import { renderWithProviders } from "@/test/utils";
 import { makeSuggestion } from "./routes.helpers";
@@ -312,5 +314,32 @@ describe("RouteMap", () => {
     expect(cameraRefMethods.easeTo).toHaveBeenCalledWith(
       expect.objectContaining({ padding: { top: 88, bottom: height - 600 } }),
     );
+  });
+
+  it("flies to your location, into the part of the map above the sheet at that moment", async () => {
+    LocationManager.getCurrentPosition.mockResolvedValue(
+      mockPosition(21.05, 52.25),
+    );
+    const position = makeMutable(600);
+    await renderMap({ locationEnabled: true, sheetPosition: position });
+    position.set(400);
+
+    await fireEvent.press(screen.getByTestId("route-my-location"));
+
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
+      center: [21.05, 52.25],
+      zoom: 15,
+      padding: { top: 88, bottom: height - 400 },
+      duration: expect.any(Number),
+    });
+  });
+
+  it("has no my-location button without the permission", async () => {
+    await renderMap();
+
+    expect(screen.queryByTestId("route-my-location")).not.toBeOnTheScreen();
+    expect(screen.getByTestId("route-compass")).toBeOnTheScreen();
+    expect(LocationManager.getCurrentPosition).not.toHaveBeenCalled();
   });
 });
