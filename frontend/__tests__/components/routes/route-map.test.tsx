@@ -8,14 +8,18 @@ import { MAP_STYLE_JSON } from "@/lib/map-style";
 import { setRouteFocus, takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse } from "@/lib/types/api";
 import { makePlace, makeRoute, makeRouteStop } from "@/test/fixtures";
-import { cameraRefMethods, DEFAULT_CENTER } from "@/test/mocks/maplibre";
+import {
+  cameraRefMethods,
+  DEFAULT_CENTER,
+  mapRefMethods,
+} from "@/test/mocks/maplibre";
 import { renderWithProviders } from "@/test/utils";
 import { makeSuggestion } from "./routes.helpers";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
 
-const { height } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
 const sheetPosition = makeMutable(height);
 
 const stopA = makeRouteStop({
@@ -270,15 +274,32 @@ describe("RouteMap", () => {
     expect(icon()).toHaveStyle({ transform: [{ rotate: "-225deg" }] });
   });
 
-  it("turns the map back to north from the compass", async () => {
-    await renderMap();
+  it("turns the map back to north around the middle of its visible part", async () => {
+    mapRefMethods.unproject.mockResolvedValue([21.05, 52.25]);
+    await renderMap({ sheetPosition: makeMutable(600) });
 
     await fireEvent.press(screen.getByTestId("route-compass"));
 
+    expect(mapRefMethods.unproject).toHaveBeenCalledWith([
+      width / 2,
+      (88 + 600) / 2,
+    ]);
     expect(cameraRefMethods.easeTo).toHaveBeenCalledWith({
-      center: DEFAULT_CENTER,
+      center: [21.05, 52.25],
       bearing: 0,
+      padding: { top: 88, bottom: height - 600 },
       duration: 400,
     });
+  });
+
+  it("rounds the padding, so tapping the compass again doesn't move the map", async () => {
+    await renderMap({ sheetPosition: makeMutable(600.4) });
+
+    await fireEvent.press(screen.getByTestId("route-compass"));
+
+    expect(mapRefMethods.unproject).toHaveBeenCalledWith([width / 2, 344]);
+    expect(cameraRefMethods.easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ padding: { top: 88, bottom: height - 600 } }),
+    );
   });
 });

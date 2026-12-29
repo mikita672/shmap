@@ -1,12 +1,18 @@
 import type { RefObject } from "react";
-import { Animated, Pressable } from "react-native";
-import type { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
+import { Animated, Pressable, useWindowDimensions } from "react-native";
+import type {
+  CameraRef,
+  MapRef,
+  ViewPadding,
+} from "@maplibre/maplibre-react-native";
 import { Ionicons } from "@/lib/icons";
+import { getVisibleCenter } from "@/lib/map-camera";
 
 export interface CompassButtonProps {
   cameraRef: RefObject<CameraRef | null>;
   mapRef: RefObject<MapRef | null>;
   bearing: Animated.Value;
+  getPadding?: () => ViewPadding;
   onPress?: () => void;
   testID?: string;
 }
@@ -15,16 +21,25 @@ export function CompassButton({
   cameraRef,
   mapRef,
   bearing,
+  getPadding,
   onPress,
   testID,
 }: CompassButtonProps) {
+  const { width, height } = useWindowDimensions();
+
   const handlePress = async () => {
     onPress?.();
     if (cameraRef.current && mapRef.current) {
-      const center = await mapRef.current.getCenter();
+      const padding = getPadding?.();
+      const center = padding
+        ? await mapRef.current.unproject(
+            getVisibleCenter(padding, width, height),
+          )
+        : await mapRef.current.getCenter();
       cameraRef.current.easeTo({
         center,
         bearing: 0,
+        padding,
         duration: 400,
       });
     }

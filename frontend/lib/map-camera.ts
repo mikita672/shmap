@@ -1,6 +1,8 @@
 import type {
   LngLat,
   LngLatBounds,
+  PixelPoint,
+  ViewPadding,
   ViewState,
 } from "@maplibre/maplibre-react-native";
 
@@ -45,6 +47,17 @@ export function waitForAnimation(
       resolve();
     });
   });
+}
+
+export function getVisibleCenter(
+  { top = 0, right = 0, bottom = 0, left = 0 }: ViewPadding,
+  width: number,
+  height: number,
+): PixelPoint {
+  return [
+    (left + Math.ceil(width) - right) / 2,
+    (top + Math.ceil(height) - bottom) / 2,
+  ];
 }
 
 export function getBounds(points: LngLat[]): LngLatBounds | null {

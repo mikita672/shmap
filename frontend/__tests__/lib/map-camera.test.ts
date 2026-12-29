@@ -1,6 +1,11 @@
 import type { ViewState } from "@maplibre/maplibre-react-native";
 
-import { getBounds, getFlyDuration, waitForAnimation } from "@/lib/map-camera";
+import {
+  getBounds,
+  getFlyDuration,
+  getVisibleCenter,
+  waitForAnimation,
+} from "@/lib/map-camera";
 
 // Zoom 10, centered on [0, 0], one degree to each edge of the screen.
 const VIEW: ViewState = {
@@ -72,6 +77,22 @@ describe("waitForAnimation", () => {
 
     expect(done).toHaveBeenCalledTimes(1);
     expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe("getVisibleCenter", () => {
+  it("returns the middle of the screen without padding", () => {
+    expect(getVisibleCenter({}, 400, 800)).toEqual([200, 400]);
+  });
+
+  it("returns the middle of what the padding leaves free", () => {
+    expect(
+      getVisibleCenter({ top: 100, right: 40, bottom: 300, left: 20 }, 400, 800),
+    ).toEqual([190, 300]);
+  });
+
+  it("rounds the screen up to whole units, like the map on Android", () => {
+    expect(getVisibleCenter({}, 392.7, 829.1)).toEqual([196.5, 415]);
   });
 });
 

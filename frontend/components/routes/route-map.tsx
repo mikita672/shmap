@@ -79,6 +79,10 @@ export function RouteMap({
       },
     ],
   }));
+  const getVisiblePadding = () => ({
+    top: Math.round(insets.top + HEADER_SPACE),
+    bottom: Math.round(height - sheetPosition.get()),
+  });
   const routeId = route.id;
   const [initialViewState] = useState<InitialViewState>(() => {
     const points = route.stops.map(({ place }): LngLat => [
@@ -209,6 +213,7 @@ export function RouteMap({
           cameraRef={cameraRef}
           mapRef={mapRef}
           bearing={bearing}
+          getPadding={getVisiblePadding}
           testID="route-compass"
         />
       </Reanimated.View>
