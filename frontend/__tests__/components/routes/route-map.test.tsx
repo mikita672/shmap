@@ -17,10 +17,14 @@ import {
   mockPosition,
 } from "@/test/mocks/maplibre";
 import { renderWithProviders } from "@/test/utils";
+import { refocus } from "../../hooks/focus.helpers";
 import { makeSuggestion } from "./routes.helpers";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-jest.mock("expo-router", () => require("@/test/mocks/expo-router"));
+jest.mock(
+  "expo-router",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("../../hooks/focus.helpers").expoRouterWithRefocus,
+);
 
 const { width, height } = Dimensions.get("window");
 const sheetPosition = makeMutable(height);
@@ -233,11 +237,28 @@ describe("RouteMap", () => {
     expect(cameraRefMethods.easeTo).not.toHaveBeenCalled();
   });
 
-  it("flies to a place that was just added to this route, once", async () => {
+  it("starts on a place that was just added to this route, without moving", async () => {
     setRouteFocus(300, [21.05, 52.25]);
 
     await renderMap();
 
+    expect(camera().props.initialViewState).toEqual({
+      center: [21.05, 52.25],
+      zoom: 14,
+      padding: { bottom: height * 0.5 },
+    });
+    expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
+    expect(takeRouteFocus(300)).toBeNull();
+  });
+
+  it("flies to a place added while the route was open, once", async () => {
+    await renderMap();
+    setRouteFocus(300, [21.05, 52.25]);
+
+    await refocus();
+    await refocus();
+
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
     expect(cameraRefMethods.flyTo).toHaveBeenCalledWith({
       center: [21.05, 52.25],
       zoom: 14,
@@ -247,11 +268,22 @@ describe("RouteMap", () => {
     expect(takeRouteFocus(300)).toBeNull();
   });
 
+  it("flies back to the place it started on when it's added again", async () => {
+    setRouteFocus(300, [21.05, 52.25]);
+    await renderMap();
+
+    setRouteFocus(300, [21.05, 52.25]);
+    await refocus();
+
+    expect(cameraRefMethods.flyTo).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores a focus meant for another route", async () => {
     setRouteFocus(999, [21.05, 52.25]);
 
     await renderMap();
 
+    expect(camera().props.initialViewState).toHaveProperty("bounds");
     expect(cameraRefMethods.flyTo).not.toHaveBeenCalled();
     expect(takeRouteFocus(999)).toEqual([21.05, 52.25]);
   });

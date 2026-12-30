@@ -31,7 +31,7 @@ import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { getUserPosition } from "@/lib/current-location";
 import { flyToUser, getBounds } from "@/lib/map-camera";
-import { takeRouteFocus } from "@/lib/route-focus";
+import { peekRouteFocus, takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse, RouteSuggestionResponse } from "@/lib/types/api";
 
 const STOP_ZOOM = 14;
@@ -86,7 +86,15 @@ export function RouteMap({
     bottom: Math.round(height - sheetPosition.get()),
   });
   const routeId = route.id;
+  const [initialFocus] = useState(() => peekRouteFocus(routeId));
   const [initialViewState] = useState<InitialViewState>(() => {
+    if (initialFocus) {
+      return {
+        center: initialFocus,
+        zoom: STOP_ZOOM,
+        padding: { bottom: height * SHEET_SHARE },
+      };
+    }
     const points = route.stops.map(({ place }): LngLat => [
       place.longitude,
       place.latitude,
@@ -174,14 +182,14 @@ export function RouteMap({
   useFocusEffect(
     useCallback(() => {
       const point = takeRouteFocus(routeId);
-      if (!point) return;
+      if (!point || point === initialFocus) return;
       cameraRef.current?.flyTo({
         center: point,
         zoom: STOP_ZOOM,
         padding: { bottom: height * SHEET_SHARE },
         duration: FOCUS_DURATION,
       });
-    }, [routeId, height]),
+    }, [routeId, height, initialFocus]),
   );
 
   useFocusEffect(
