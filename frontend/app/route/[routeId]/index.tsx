@@ -21,6 +21,7 @@ import { Text } from "@/components/ui/text";
 import { TitleHeader } from "@/components/ui/title-header";
 import { chatQueryOptions } from "@/hooks/useChat";
 import { removeRouteFromFeed } from "@/hooks/useFeed";
+import { useLocationPermission } from "@/hooks/useLocationPermission";
 import { useMapSupport } from "@/hooks/useMapSupport";
 import { useNearStop } from "@/hooks/useNearStop";
 import { useOpenRouteInMaps } from "@/hooks/useOpenRouteInMaps";
@@ -69,6 +70,7 @@ export default function RouteScreen() {
     Number(routeId),
     route?.member === true,
   );
+  const { data: locationEnabled } = useLocationPermission();
   const { data: mapSupport } = useMapSupport();
   const routeApps = mapSupport?.routeApps ?? [];
   const canOpenStop = mapSupport?.canOpenStop === true;
@@ -151,6 +153,7 @@ export default function RouteScreen() {
           selectedSuggestionId={selectedSuggestionId}
           onSelectSuggestion={setSelectedSuggestionId}
           fitKey={fitKey}
+          locationEnabled={locationEnabled}
         />
         <RouteCredit sheetPosition={sheetPosition} />
         <RouteSheet

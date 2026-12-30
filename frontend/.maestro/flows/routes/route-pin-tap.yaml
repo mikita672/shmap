@@ -1,10 +1,13 @@
 appId: com.mdzvtt.shmap
-name: Tapping a stop pin on the map opens the stop, the close button goes back to the route, and the compass turns the map back to north
+name: Tapping a stop pin on the map opens the stop, the close button goes back to the route, the my-location button flies to your position, and the compass turns the map back to north
 tags:
   - routes
 onFlowStart:
   - runFlow: ../../subflows/setup.yaml
 ---
+- setLocation:
+    latitude: 50.0655
+    longitude: 19.9417
 - evalScript: ${output.me = output.api.register("pintapper")}
 - evalScript: ${output.pal = output.api.register("pintapperpal")}
 - evalScript: ${output.api.befriend(output.me, output.pal)}
@@ -28,6 +31,26 @@ onFlowStart:
       id: stop-remove
     timeout: 10000
 - assertVisible: Barbican
+- tapOn:
+    id: place-close
+- extendedWaitUntil:
+    visible:
+      id: route-add-place
+    timeout: 10000
+- tapOn:
+    id: route-my-location
+- extendedWaitUntil:
+    visible:
+      id: route-my-location
+      enabled: true
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    point: 50%,37%
+- extendedWaitUntil:
+    visible:
+      id: stop-remove
+    timeout: 10000
 - tapOn:
     id: place-close
 - extendedWaitUntil:

@@ -1,12 +1,20 @@
+import type { RefObject } from "react";
 import type {
+  CameraRef,
+  GeolocationPosition,
   LngLat,
   LngLatBounds,
+  MapRef,
+  PixelPoint,
+  ViewPadding,
   ViewState,
 } from "@maplibre/maplibre-react-native";
 
+export const DEFAULT_ZOOM = 15;
 const MS_PER_ZOOM_LEVEL = 250;
 const MIN_FLY_DURATION = 800;
 const MAX_FLY_DURATION = 2500;
+const SETTLE_DELAY = 150;
 
 function halfScreensAway(view: ViewState, point: LngLat, zoom: number): number {
   const [west, south, east, north] = view.bounds;
@@ -45,6 +53,47 @@ export function waitForAnimation(
       resolve();
     });
   });
+}
+
+interface FlyToUserOptions {
+  mapRef: RefObject<MapRef | null>;
+  cameraRef: RefObject<CameraRef | null>;
+  position: GeolocationPosition;
+  padding?: ViewPadding;
+  signal: AbortSignal;
+}
+
+export async function flyToUser({
+  mapRef,
+  cameraRef,
+  position,
+  padding,
+  signal,
+}: FlyToUserOptions): Promise<void> {
+  if (!mapRef.current) return;
+  const user: LngLat = [position.coords.longitude, position.coords.latitude];
+  const view = await mapRef.current.getViewState();
+  if (signal.aborted || !cameraRef.current) return;
+
+  const duration = getFlyDuration(view, user, DEFAULT_ZOOM);
+  cameraRef.current.flyTo({
+    center: user,
+    zoom: DEFAULT_ZOOM,
+    padding,
+    duration,
+  });
+  await waitForAnimation(duration + SETTLE_DELAY, signal);
+}
+
+export function getVisibleCenter(
+  { top = 0, right = 0, bottom = 0, left = 0 }: ViewPadding,
+  width: number,
+  height: number,
+): PixelPoint {
+  return [
+    (left + Math.ceil(width) - right) / 2,
+    (top + Math.ceil(height) - bottom) / 2,
+  ];
 }
 
 export function getBounds(points: LngLat[]): LngLatBounds | null {

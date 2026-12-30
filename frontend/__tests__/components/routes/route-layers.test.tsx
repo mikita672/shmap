@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 
 import { RouteLayers } from "@/components/routes/route-layers";
+import type { RoutePathResponse } from "@/lib/types/api";
 import { ThemeContext } from "@/providers/ThemeProvider";
 import {
   makeEmptyPath,
@@ -121,8 +122,23 @@ describe("RouteLayers", () => {
       );
 
       expect(
-        screen.queryByTestId("maplibre.GeoJSONSource.route-path"),
-      ).not.toBeOnTheScreen();
+        screen.getByTestId("maplibre.GeoJSONSource.route-path").props.data,
+      ).toEqual({ type: "FeatureCollection", features: [] });
     },
   );
+
+  it("keeps the line's layers mounted while the path changes", async () => {
+    const withPath = (path: RoutePathResponse) => (
+      <RouteLayers route={makeRoute({ stops, path })} />
+    );
+    const line = () => screen.getByTestId("maplibre.Layer.route-path-line");
+    const { rerender } = await renderWithProviders(withPath(makeReadyPath()));
+    const mountedLine = line();
+
+    await rerender(withPath(makeEmptyPath("PENDING")));
+    expect(line()).toBe(mountedLine);
+
+    await rerender(withPath(makeReadyPath()));
+    expect(line()).toBe(mountedLine);
+  });
 });

@@ -15,18 +15,22 @@ import { useFocusEffect } from "expo-router";
 import {
   Camera,
   Map,
+  UserLocation,
   type CameraRef,
   type InitialViewState,
   type LngLat,
   type MapRef,
 } from "@maplibre/maplibre-react-native";
+import { toast } from "sonner-native";
 import "@/lib/maplibre-log-filter";
 import { CompassButton } from "@/components/map/compass-button";
+import { MyLocationButton } from "@/components/map/my-location-button";
 import { CREDIT_HEIGHT, SHEET_GAP } from "@/components/routes/route-credit";
 import { RouteLayers } from "@/components/routes/route-layers";
 import { SuggestionLayers } from "@/components/routes/suggestion-layers";
 import { useMapStyle } from "@/hooks/useMapStyle";
-import { getBounds } from "@/lib/map-camera";
+import { getUserPosition } from "@/lib/current-location";
+import { flyToUser, getBounds } from "@/lib/map-camera";
 import { takeRouteFocus } from "@/lib/route-focus";
 import type { RouteResponse, RouteSuggestionResponse } from "@/lib/types/api";
 
@@ -37,8 +41,7 @@ const SHEET_SHARE = 0.5;
 const SUGGESTIONS_SHEET_SHARE = 0.6;
 const FIT_MARGIN = 40;
 const FOCUS_DURATION = 800;
-const COMPASS_SIZE = 44;
-const COMPASS_GAP = 12;
+const CONTROLS_GAP = 12;
 
 export interface RouteMapProps {
   route: RouteResponse;
@@ -49,6 +52,7 @@ export interface RouteMapProps {
   selectedSuggestionId?: number | null;
   onSelectSuggestion?: (suggestionId: number) => void;
   fitKey?: number;
+  locationEnabled?: boolean;
 }
 
 export function RouteMap({
@@ -60,25 +64,27 @@ export function RouteMap({
   selectedSuggestionId,
   onSelectSuggestion,
   fitKey = 0,
+  locationEnabled = false,
 }: RouteMapProps) {
   const insets = useSafeAreaInsets();
   const mapStyle = useMapStyle();
   const { height } = useWindowDimensions();
   const cameraRef = useRef<CameraRef>(null);
   const mapRef = useRef<MapRef>(null);
+  const myLocationAbortRef = useRef<AbortController>(null);
   const [bearing] = useState(() => new Animated.Value(0));
-  const compassStyle = useAnimatedStyle(() => ({
+  const controlsStyle = useAnimatedStyle(() => ({
     transform: [
       {
         translateY:
-          sheetPosition.value -
-          SHEET_GAP -
-          CREDIT_HEIGHT -
-          COMPASS_GAP -
-          COMPASS_SIZE,
+          sheetPosition.value - SHEET_GAP - CREDIT_HEIGHT - CONTROLS_GAP,
       },
     ],
   }));
+  const getVisiblePadding = () => ({
+    top: Math.round(insets.top + HEADER_SPACE),
+    bottom: Math.round(height - sheetPosition.get()),
+  });
   const routeId = route.id;
   const [initialViewState] = useState<InitialViewState>(() => {
     const points = route.stops.map(({ place }): LngLat => [
@@ -109,6 +115,7 @@ export function RouteMap({
 
   useEffect(() => {
     if (selectedLng === undefined || selectedLat === undefined) return;
+    myLocationAbortRef.current?.abort();
     cameraRef.current?.easeTo({
       center: [selectedLng, selectedLat],
       padding: { bottom: height * SHEET_SHARE },
@@ -124,6 +131,7 @@ export function RouteMap({
 
   useEffect(() => {
     if (suggestionLng === undefined || suggestionLat === undefined) return;
+    myLocationAbortRef.current?.abort();
     cameraRef.current?.easeTo({
       center: [suggestionLng, suggestionLat],
       padding: { bottom: height * SHEET_SHARE },
@@ -138,6 +146,7 @@ export function RouteMap({
     ].map(({ longitude, latitude }): LngLat => [longitude, latitude]);
     const bounds = getBounds(points);
     if (!bounds) return;
+    myLocationAbortRef.current?.abort();
     if (points.length === 1) {
       cameraRef.current?.easeTo({
         center: points[0],
@@ -175,6 +184,33 @@ export function RouteMap({
     }, [routeId, height]),
   );
 
+  useFocusEffect(
+    useCallback(() => () => myLocationAbortRef.current?.abort(), []),
+  );
+
+  const handleMyLocation = async () => {
+    myLocationAbortRef.current?.abort();
+    const controller = new AbortController();
+    myLocationAbortRef.current = controller;
+    const { signal } = controller;
+
+    const position = await getUserPosition(signal);
+    if (signal.aborted) return;
+    if (!position) {
+      toast.error(
+        "Couldn't find your location. Check that location is turned on.",
+      );
+      return;
+    }
+    await flyToUser({
+      mapRef,
+      cameraRef,
+      position,
+      padding: getVisiblePadding(),
+      signal,
+    });
+  };
+
   return (
     <View className="flex-1">
       <Map
@@ -183,6 +219,11 @@ export function RouteMap({
         style={{ flex: 1 }}
         compass={false}
         attribution={false}
+        onRegionWillChange={(event) => {
+          if (event.nativeEvent.userInteraction) {
+            myLocationAbortRef.current?.abort();
+          }
+        }}
         onRegionIsChanging={(event) => {
           bearing.setValue(event.nativeEvent.bearing);
         }}
@@ -203,14 +244,26 @@ export function RouteMap({
           selectedStopId={selectedStopId}
           onPressStop={onSelectStop}
         />
+        {locationEnabled && <UserLocation animated accuracy />}
       </Map>
-      <Reanimated.View className="absolute right-4 top-0" style={compassStyle}>
+      <Reanimated.View
+        className="absolute bottom-full right-4 gap-3"
+        style={controlsStyle}
+      >
         <CompassButton
           cameraRef={cameraRef}
           mapRef={mapRef}
           bearing={bearing}
+          getPadding={getVisiblePadding}
+          onPress={() => myLocationAbortRef.current?.abort()}
           testID="route-compass"
         />
+        {locationEnabled && (
+          <MyLocationButton
+            onPress={handleMyLocation}
+            testID="route-my-location"
+          />
+        )}
       </Reanimated.View>
     </View>
   );

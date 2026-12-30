@@ -183,6 +183,43 @@ describe("MapControls", () => {
     expect(myLocation()).toBeEnabled();
   });
 
+  it("stays busy until the move ends, even when a location update arrives", async () => {
+    const move = deferred<void>();
+    const onMyLocation = jest.fn(() => move.promise);
+    await renderWithProviders(<MapControls {...makeProps({ onMyLocation })} />);
+    await waitFor(() => expect(myLocation()).toBeEnabled());
+    const listener = LocationManager.addListener.mock.calls[0][0];
+
+    const press = fireEvent.press(myLocation());
+    await waitFor(() => expect(myLocation()).toBeDisabled());
+    await act(async () => listener(mockPosition()));
+
+    expect(myLocation()).toBeDisabled();
+    expect(spinners()).toHaveLength(1);
+    await act(async () => move.resolve());
+    await press;
+    expect(myLocation()).toBeEnabled();
+  });
+
+  it("stays busy until the move ends, even when the first position comes late", async () => {
+    const position = deferred<ReturnType<typeof mockPosition>>();
+    LocationManager.getCurrentPosition.mockReturnValue(position.promise);
+    const move = deferred<void>();
+    const onMyLocation = jest.fn(() => move.promise);
+    await renderWithProviders(<MapControls {...makeProps({ onMyLocation })} />);
+    const listener = LocationManager.addListener.mock.calls[0][0];
+    await act(async () => listener(mockPosition()));
+
+    const press = fireEvent.press(myLocation());
+    await waitFor(() => expect(myLocation()).toBeDisabled());
+    await act(async () => position.resolve(mockPosition()));
+
+    expect(myLocation()).toBeDisabled();
+    await act(async () => move.resolve());
+    await press;
+    expect(myLocation()).toBeEnabled();
+  });
+
   it("warns when moving to the user's location fails", async () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const error = new Error("timeout");

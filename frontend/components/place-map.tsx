@@ -14,7 +14,6 @@ import {
   UserLocation,
   LocationManager,
   type CameraRef,
-  type LngLat,
   type MapRef,
   type TrackUserLocation,
 } from "@maplibre/maplibre-react-native";
@@ -38,13 +37,11 @@ import {
   type PlaceDetailsSheetProps,
 } from "@/components/place-details-sheet";
 import { useReverseGeocoding } from "@/hooks/useReverseGeocoding";
-import { getFlyDuration, waitForAnimation } from "@/lib/map-camera";
+import { DEFAULT_ZOOM, flyToUser } from "@/lib/map-camera";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { enqueuePermissionRequest } from "@/lib/permission-queue";
 import type { SearchPlace, PlaceDetails } from "@/lib/api/geocoding";
 
-const DEFAULT_ZOOM = 15;
-const FOLLOW_DELAY = 150;
 const OVERLAY_DURATION = 200;
 const LOGO_POSITION = { bottom: 8, left: 8 };
 const LOGO_WIDTH = 88;
@@ -219,22 +216,11 @@ export function PlaceMap({
     const position = await LocationManager.getCurrentPosition();
     if (signal.aborted || !mapRef.current) return;
 
-    if (!position) {
-      setTrackUserLocation("default");
-      return;
+    if (position) {
+      setTrackUserLocation(undefined);
+      await flyToUser({ mapRef, cameraRef, position, signal });
+      if (signal.aborted) return;
     }
-
-    const user: LngLat = [position.coords.longitude, position.coords.latitude];
-    const view = await mapRef.current.getViewState();
-    if (signal.aborted || !cameraRef.current) return;
-
-    const duration = getFlyDuration(view, user, DEFAULT_ZOOM);
-
-    setTrackUserLocation(undefined);
-    cameraRef.current.flyTo({ center: user, zoom: DEFAULT_ZOOM, duration });
-    await waitForAnimation(duration + FOLLOW_DELAY, signal);
-
-    if (signal.aborted) return;
     setTrackUserLocation("default");
   }, [handleSheetClose]);
 
