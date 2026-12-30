@@ -1,4 +1,8 @@
-import { setRouteFocus, takeRouteFocus } from "@/lib/route-focus";
+import {
+  peekRouteFocus,
+  setRouteFocus,
+  takeRouteFocus,
+} from "@/lib/route-focus";
 
 describe("route focus", () => {
   afterEach(() => {
@@ -22,9 +26,19 @@ describe("route focus", () => {
     expect(takeRouteFocus(300)).toBeNull();
   });
 
+  it("can be looked at without using it up", () => {
+    setRouteFocus(300, [21.0122, 52.2297]);
+
+    expect(peekRouteFocus(300)).toEqual([21.0122, 52.2297]);
+    expect(peekRouteFocus(300)).toEqual([21.0122, 52.2297]);
+    expect(takeRouteFocus(300)).toEqual([21.0122, 52.2297]);
+    expect(peekRouteFocus(300)).toBeNull();
+  });
+
   it("keeps the focus when another route asks for it", () => {
     setRouteFocus(300, [21.0122, 52.2297]);
 
+    expect(peekRouteFocus(301)).toBeNull();
     expect(takeRouteFocus(301)).toBeNull();
     expect(takeRouteFocus(300)).toEqual([21.0122, 52.2297]);
   });

@@ -1,5 +1,5 @@
 appId: com.mdzvtt.shmap
-name: A place from a chat is added to an existing route and the route opens from the toast
+name: A place from a chat is added to an existing route, and the toast opens the route with the map on that place
 tags:
   - places
   - routes
@@ -66,6 +66,20 @@ onFlowStart:
     timeout: 15000
 - assertNotVisible:
     id: place-add-to-route
+- waitForAnimationToEnd
+- tapOn:
+    point: 50%,25%
+- extendedWaitUntil:
+    visible:
+      id: stop-remove
+    timeout: 10000
+- assertVisible: Floriańska 24
+- tapOn:
+    id: place-close
+- extendedWaitUntil:
+    visible:
+      id: route-add-place
+    timeout: 10000
 - back
 - extendedWaitUntil:
     visible:
