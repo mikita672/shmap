@@ -12,7 +12,9 @@ export interface MyLocationButtonProps {
 }
 
 export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
-  const [isLocating, setIsLocating] = useState(true);
+  const [isReady, setIsReady] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const isBusy = !isReady || isMoving;
 
   useEffect(() => {
     let isMounted = true;
@@ -20,7 +22,7 @@ export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
     LocationManager.getCurrentPosition()
       .then((position) => {
         if (isMounted && position) {
-          setIsLocating(false);
+          setIsReady(true);
         }
       })
       .catch((error) => {
@@ -28,13 +30,13 @@ export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
       })
       .finally(() => {
         if (isMounted) {
-          setIsLocating(false);
+          setIsReady(true);
         }
       });
 
     const listener = (position: GeolocationPosition) => {
       if (isMounted && position) {
-        setIsLocating(false);
+        setIsReady(true);
       }
     };
 
@@ -47,14 +49,14 @@ export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
   }, []);
 
   const handlePress = async () => {
-    if (isLocating) return;
+    if (isBusy) return;
     try {
-      setIsLocating(true);
+      setIsMoving(true);
       await onPress();
     } catch (error) {
       console.warn("Failed to get current position:", error);
     } finally {
-      setIsLocating(false);
+      setIsMoving(false);
     }
   };
 
@@ -62,12 +64,12 @@ export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
     <Pressable
       testID={testID}
       onPress={handlePress}
-      disabled={isLocating}
+      disabled={isBusy}
       className="bg-tab-bubble active:opacity-70 w-11 h-11 rounded-full items-center justify-center shadow-sm shadow-black/10 elevation-3"
       accessibilityLabel="Go to my location"
       accessibilityRole="button"
     >
-      {isLocating ? (
+      {isBusy ? (
         <ActivityIndicator size="small" color="#783D19" />
       ) : (
         <Ionicons
