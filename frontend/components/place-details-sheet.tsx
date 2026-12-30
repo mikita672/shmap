@@ -158,6 +158,11 @@ const getMinimizedY = (h: number) => {
   return Math.max(0, h - MINIMIZED_HEIGHT);
 };
 
+const getRestingY = (h: number, isExpanded: boolean) => {
+  "worklet";
+  return isExpanded ? 0 : getMinimizedY(h);
+};
+
 export function PlaceDetailsSheet({
   visible,
   place,
@@ -175,6 +180,8 @@ export function PlaceDetailsSheet({
   const sheetHeight = useSharedValue(0);
   const translateY = useSharedValue(1000);
   const contextY = useSharedValue(0);
+  const isExpanded = useSharedValue(opensExpanded);
+  const isDragging = useSharedValue(false);
 
   const snapTo = useCallback(
     (destination: number) => {
@@ -199,33 +206,32 @@ export function PlaceDetailsSheet({
 
       if (
         visible &&
-        !opensExpanded &&
+        !isDragging.value &&
         prev &&
         curr.h !== prev.h &&
         curr.h > 0 &&
         prev.h > 0
       ) {
-        const wasMinimized = Math.abs(prev.y - getMinimizedY(prev.h)) < 1;
-        if (wasMinimized) {
-          snapTo(getMinimizedY(curr.h));
-        }
+        snapTo(getRestingY(curr.h, isExpanded.value));
       }
     },
   );
 
   useEffect(() => {
     if (visible) {
+      isExpanded.set(opensExpanded);
       if (sheetHeight.get() > 0) {
-        snapTo(opensExpanded ? 0 : getMinimizedY(sheetHeight.get()));
+        snapTo(getRestingY(sheetHeight.get(), opensExpanded));
       }
     } else {
       const h = sheetHeight.get() > 0 ? sheetHeight.get() : 1000;
       translateY.set(withTiming(h, { duration: 250 }));
     }
-  }, [visible, opensExpanded, sheetHeight, snapTo, translateY]);
+  }, [visible, opensExpanded, isExpanded, sheetHeight, snapTo, translateY]);
 
   const gesture = Gesture.Pan()
     .onStart(() => {
+      isDragging.set(true);
       contextY.set(translateY.value);
     })
     .onUpdate((event) => {
@@ -241,17 +247,12 @@ export function PlaceDetailsSheet({
       }
     })
     .onEnd((event) => {
-      const velocityY = event.velocityY;
-      const currentY = translateY.value;
-      const minimizedY = getMinimizedY(sheetHeight.value);
+      const projectedY = translateY.value + event.velocityY * 0.2;
+      const endsExpanded = projectedY < getMinimizedY(sheetHeight.value) / 2;
 
-      const projectedY = currentY + velocityY * 0.2;
-
-      if (projectedY < minimizedY / 2) {
-        snapTo(0);
-      } else {
-        snapTo(minimizedY);
-      }
+      isDragging.set(false);
+      isExpanded.set(endsExpanded);
+      snapTo(getRestingY(sheetHeight.value, endsExpanded));
     });
 
   const sheetStyle = useAnimatedStyle(() => ({
@@ -278,7 +279,7 @@ export function PlaceDetailsSheet({
           if (isFirstMeasure) {
             if (visible) {
               translateY.set(h);
-              snapTo(opensExpanded ? 0 : getMinimizedY(h));
+              snapTo(getRestingY(h, opensExpanded));
             } else {
               translateY.set(h);
             }

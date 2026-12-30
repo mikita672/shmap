@@ -2,7 +2,10 @@ import React from "react";
 import { Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Gesture, State } from "react-native-gesture-handler";
-import { fireGestureHandler } from "react-native-gesture-handler/jest-utils";
+import {
+  createGestureController,
+  fireGestureHandler,
+} from "react-native-gesture-handler/jest-utils";
 import { makeMutable, type SharedValue } from "react-native-reanimated";
 import type { TestInstance } from "test-renderer";
 
@@ -52,7 +55,9 @@ async function settle(ms = 2000) {
   });
 }
 
+/** The layout event reaches the sheet a frame after the render. */
 async function measure(height: number) {
+  await settle(16);
   await fireEvent.layout(sheet(), { width: 320, height });
 }
 
@@ -271,7 +276,7 @@ describe("PlaceDetailsSheet position", () => {
     expect(offset.value).toBeCloseTo(500, 0);
   });
 
-  it("does not re-snap on resize when it opens expanded", async () => {
+  it("stays fully open when its content grows and it opened expanded", async () => {
     await renderSheet(
       <PlaceDetailsSheet
         {...makeProps({ opensExpanded: true })}
@@ -284,6 +289,137 @@ describe("PlaceDetailsSheet position", () => {
     await settle();
 
     expect(offset.value).toBeCloseTo(500, 0);
+  });
+
+  it("stays minimized when its content grows after the user dragged it down", async () => {
+    await renderSheet(
+      <PlaceDetailsSheet
+        {...makeProps({ opensExpanded: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(400);
+    await settle();
+    drag(300, 500);
+    await settle();
+    expect(offset.value).toBeCloseTo(140, 0);
+
+    await measure(500);
+    await settle();
+
+    expect(offset.value).toBeCloseTo(140, 0);
+  });
+
+  it("opens minimized when its content grows while it slides in", async () => {
+    const view = await renderSheet(
+      <PlaceDetailsSheet
+        {...makeProps({ visible: false, place: null })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(40);
+    await settle();
+
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ place: null, isLoading: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await settle(50);
+    await measure(230);
+    await settle(50);
+    await view.rerender(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+
+    expect(translateY()).toBeCloseTo(260, 0);
+    expect(offset.value).toBeCloseTo(140, 0);
+  });
+
+  it.each(["end", "cancel"] as const)(
+    "waits for the drag to %s before it snaps to a new height",
+    async (finish) => {
+      await renderSheet(
+        <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+      );
+      await measure(400);
+      await settle();
+
+      const finger = createGestureController(pan());
+      finger.begin();
+      finger.activate();
+      finger.update({ translationY: -60 });
+      await measure(500);
+      await settle();
+      expect(translateY()).toBeCloseTo(200, 0);
+
+      finger[finish]({ translationY: -60, velocityY: 0 });
+      await settle();
+      expect(offset.value).toBeCloseTo(140, 0);
+
+      await measure(400);
+      await settle();
+      expect(offset.value).toBeCloseTo(140, 0);
+    },
+  );
+
+  it("stays expanded when another place loads after the user expanded it", async () => {
+    const view = await renderSheet(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+    drag(-300, -500);
+
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ place: null, isLoading: true })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(230);
+    await settle(50);
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ place: { ...place, id: "N2", name: "Barbican" } })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(420);
+    await settle();
+
+    expect(offset.value).toBeCloseTo(420, 0);
+  });
+
+  it("opens minimized again after it was closed expanded", async () => {
+    const view = await renderSheet(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+    drag(-300, -500);
+    await settle();
+    expect(offset.value).toBeCloseTo(400, 0);
+
+    await view.rerender(
+      <PlaceDetailsSheet
+        {...makeProps({ visible: false, place: null })}
+        animatedBottomOffset={offset}
+      />,
+    );
+    await measure(40);
+    await settle();
+    expect(offset.value).toBe(0);
+
+    await view.rerender(
+      <PlaceDetailsSheet {...makeProps()} animatedBottomOffset={offset} />,
+    );
+    await measure(400);
+    await settle();
+    expect(offset.value).toBeCloseTo(140, 0);
   });
 
   it("expands when dragged up past half way", async () => {

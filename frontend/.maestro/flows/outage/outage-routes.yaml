@@ -61,10 +61,7 @@ onFlowComplete:
     timeout: 15000
 - evalScript: ${output.api.offline()}
 - openLink: ${output.placeLink}
-- extendedWaitUntil:
-    visible:
-      id: place-add-to-route
-    timeout: 15000
+- runFlow: ../../subflows/expand-place-sheet.yaml
 - tapOn:
     id: place-add-to-route
 - extendedWaitUntil:
