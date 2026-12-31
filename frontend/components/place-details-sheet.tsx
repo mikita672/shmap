@@ -20,6 +20,7 @@ import { CopyPlaceButton, SharePlaceButton } from "@/components/place-actions";
 import {
   PlaceAddress,
   PlaceCategoryIcon,
+  PlaceCloseButton,
   PlaceHeader,
 } from "@/components/place-info";
 import type { PlaceDetails } from "@/lib/api/geocoding";
@@ -78,7 +79,13 @@ function LoadingSkeleton() {
   );
 }
 
-function ErrorState({ onRetry }: { onRetry: () => void }) {
+function ErrorState({
+  onClose,
+  onRetry,
+}: {
+  onClose: () => void;
+  onRetry: () => void;
+}) {
   return (
     <View className="px-5 pb-6 pt-2 items-center gap-4">
       <Ionicons
@@ -92,6 +99,9 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <Button variant="surface-outline" testID="place-retry" onPress={onRetry}>
         <Text>Retry</Text>
       </Button>
+      <View className="absolute right-5 top-1">
+        <PlaceCloseButton onClose={onClose} />
+      </View>
     </View>
   );
 }
@@ -300,7 +310,7 @@ export function PlaceDetailsSheet({
           {showsSkeleton ? (
             <LoadingSkeleton />
           ) : showsError ? (
-            <ErrorState onRetry={onRetry} />
+            <ErrorState onClose={onClose} onRetry={onRetry} />
           ) : place ? (
             <PlaceContent
               place={place}

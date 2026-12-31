@@ -124,6 +124,18 @@ describe("PlaceDetailsSheet content", () => {
     expect(props.onRetry).toHaveBeenCalledTimes(1);
   });
 
+  it("can be closed when it shows an error", async () => {
+    const props = makeProps({ place: null, isError: true });
+    await renderSheet(<PlaceDetailsSheet {...props} />);
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dismiss place details" }),
+    );
+
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+    expect(props.onRetry).not.toHaveBeenCalled();
+  });
+
   it("is empty when there is nothing to show", async () => {
     await renderSheet(<PlaceDetailsSheet {...makeProps({ place: null })} />);
 
