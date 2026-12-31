@@ -485,4 +485,144 @@ describe("PlaceDetailsSheet position", () => {
 
     expect(translateY()).toBe(0);
   });
+
+  describe("when a place fails to load", () => {
+    const sheetWith = (overrides: Partial<Props>) => (
+      <PlaceDetailsSheet
+        {...makeProps({ place: null, ...overrides })}
+        animatedBottomOffset={offset}
+      />
+    );
+    const loading = () => sheetWith({ isLoading: true });
+    const failed = () => sheetWith({ isError: true });
+    const loaded = () => sheetWith({ place });
+
+    async function openLoading() {
+      const view = await renderSheet(loading());
+      await measure(230);
+      await settle();
+      expect(offset.value).toBeCloseTo(140, 0);
+      return view;
+    }
+
+    it.each([230, 270, 420])(
+      "shows the whole error when it is %i px high",
+      async (height) => {
+        const view = await openLoading();
+
+        await view.rerender(failed());
+        await measure(height);
+        await settle();
+
+        expect(offset.value).toBeCloseTo(height, 0);
+      },
+    );
+
+    it("shows the whole error when the first thing it measures is an error", async () => {
+      await renderSheet(failed());
+      await measure(270);
+      await settle();
+
+      expect(offset.value).toBeCloseTo(270, 0);
+    });
+
+    it("shows the whole error when it opens with one", async () => {
+      const view = await renderSheet(
+        sheetWith({ visible: false, isError: true }),
+      );
+      await measure(270);
+      await settle();
+      expect(offset.value).toBe(0);
+
+      await view.rerender(failed());
+      await settle();
+
+      expect(offset.value).toBeCloseTo(270, 0);
+    });
+
+    it("goes back to minimized during a retry, and up again when it fails", async () => {
+      const view = await openLoading();
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+
+      await view.rerender(loading());
+      await measure(230);
+      await settle();
+      expect(offset.value).toBeCloseTo(140, 0);
+
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+      expect(offset.value).toBeCloseTo(270, 0);
+    });
+
+    it("opens the place minimized after a retry, even if the error was dragged up", async () => {
+      const view = await openLoading();
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+      drag(-100, -500);
+      await settle();
+
+      await view.rerender(loading());
+      await measure(230);
+      await view.rerender(loaded());
+      await measure(400);
+      await settle();
+
+      expect(offset.value).toBeCloseTo(140, 0);
+    });
+
+    it("stays expanded after a retry when the user expanded it before the error", async () => {
+      const view = await openLoading();
+      drag(-100, -500);
+      await settle();
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+      drag(100, 500);
+      await settle();
+
+      await view.rerender(loading());
+      await measure(230);
+      await settle();
+      expect(offset.value).toBeCloseTo(230, 0);
+
+      await view.rerender(loaded());
+      await measure(400);
+      await settle();
+      expect(offset.value).toBeCloseTo(400, 0);
+    });
+
+    it("resists being dragged down and springs back", async () => {
+      const view = await openLoading();
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+
+      const finger = createGestureController(pan());
+      finger.begin();
+      finger.activate();
+      finger.update({ translationY: 100 });
+      expect(translateY()).toBeCloseTo(20, 0);
+
+      finger.end({ translationY: 100, velocityY: 800 });
+      await settle();
+      expect(offset.value).toBeCloseTo(270, 0);
+    });
+
+    it("closes while it shows an error", async () => {
+      const view = await openLoading();
+      await view.rerender(failed());
+      await measure(270);
+      await settle();
+
+      await view.rerender(sheetWith({ visible: false }));
+      await measure(40);
+      await settle();
+
+      expect(offset.value).toBe(0);
+    });
+  });
 });
