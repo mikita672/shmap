@@ -42,7 +42,7 @@ export function EditableAvatar({
         <Avatar size={size} uri={uri} />
         {isLoading ? (
           <View className="absolute inset-0 rounded-full bg-black/40 items-center justify-center">
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator className="text-white" />
           </View>
         ) : null}
       </Pressable>

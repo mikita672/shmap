@@ -48,7 +48,7 @@ describe("EditableAvatar", () => {
     expect(avatar).toBeBusy();
     expect(avatar).toBeDisabled();
     expect(edit).toBeDisabled();
-    expect(queryAllHosts("ActivityIndicator")[0]).toHaveProp("color", "#fff");
+    expect(queryAllHosts("ActivityIndicator")).toHaveLength(1);
 
     await user.press(avatar);
     await user.press(edit);
