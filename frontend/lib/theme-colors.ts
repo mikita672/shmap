@@ -66,3 +66,18 @@ export const TAB_COLORS = {
     },
   },
 };
+
+export const SWITCH_COLORS = {
+  light: {
+    trackOn: CAMEL,
+    trackOff: LAUREL_GREEN,
+    thumbOn: RUSSET,
+    thumbOff: CORNSILK,
+  },
+  dark: {
+    trackOn: CAMEL,
+    trackOff: DARK_OLIVE_GREEN,
+    thumbOn: LEMON_MERINGUE,
+    thumbOff: CAMEL,
+  },
+};
