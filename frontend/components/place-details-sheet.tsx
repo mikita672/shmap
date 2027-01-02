@@ -20,6 +20,7 @@ import { CopyPlaceButton, SharePlaceButton } from "@/components/place-actions";
 import {
   PlaceAddress,
   PlaceCategoryIcon,
+  PlaceCloseButton,
   PlaceHeader,
 } from "@/components/place-info";
 import type { PlaceDetails } from "@/lib/api/geocoding";
@@ -78,7 +79,13 @@ function LoadingSkeleton() {
   );
 }
 
-function ErrorState({ onRetry }: { onRetry: () => void }) {
+function ErrorState({
+  onClose,
+  onRetry,
+}: {
+  onClose: () => void;
+  onRetry: () => void;
+}) {
   return (
     <View className="px-5 pb-6 pt-2 items-center gap-4">
       <Ionicons
@@ -92,6 +99,9 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <Button variant="surface-outline" testID="place-retry" onPress={onRetry}>
         <Text>Retry</Text>
       </Button>
+      <View className="absolute right-5 top-1">
+        <PlaceCloseButton onClose={onClose} />
+      </View>
     </View>
   );
 }
@@ -158,6 +168,11 @@ const getMinimizedY = (h: number) => {
   return Math.max(0, h - MINIMIZED_HEIGHT);
 };
 
+const getRestingY = (h: number, isFullyOpen: boolean) => {
+  "worklet";
+  return isFullyOpen ? 0 : getMinimizedY(h);
+};
+
 export function PlaceDetailsSheet({
   visible,
   place,
@@ -171,10 +186,14 @@ export function PlaceDetailsSheet({
   animatedBottomOffset,
 }: PlaceDetailsSheetProps) {
   const insets = useSafeAreaInsets();
+  const showsSkeleton = isLoading && !place;
+  const showsError = isError && !showsSkeleton;
 
   const sheetHeight = useSharedValue(0);
   const translateY = useSharedValue(1000);
   const contextY = useSharedValue(0);
+  const isExpanded = useSharedValue(opensExpanded);
+  const isDragging = useSharedValue(false);
 
   const snapTo = useCallback(
     (destination: number) => {
@@ -189,6 +208,7 @@ export function PlaceDetailsSheet({
       return {
         h: sheetHeight.value,
         y: translateY.value,
+        opensForError: visible && showsError,
       };
     },
     (curr, prev) => {
@@ -199,59 +219,55 @@ export function PlaceDetailsSheet({
 
       if (
         visible &&
-        !opensExpanded &&
+        !isDragging.value &&
         prev &&
-        curr.h !== prev.h &&
         curr.h > 0 &&
-        prev.h > 0
+        prev.h > 0 &&
+        (curr.h !== prev.h || curr.opensForError !== prev.opensForError)
       ) {
-        const wasMinimized = Math.abs(prev.y - getMinimizedY(prev.h)) < 1;
-        if (wasMinimized) {
-          snapTo(getMinimizedY(curr.h));
-        }
+        snapTo(getRestingY(curr.h, showsError || isExpanded.value));
       }
     },
   );
 
   useEffect(() => {
     if (visible) {
+      isExpanded.set(opensExpanded);
       if (sheetHeight.get() > 0) {
-        snapTo(opensExpanded ? 0 : getMinimizedY(sheetHeight.get()));
+        snapTo(getRestingY(sheetHeight.get(), opensExpanded));
       }
     } else {
       const h = sheetHeight.get() > 0 ? sheetHeight.get() : 1000;
       translateY.set(withTiming(h, { duration: 250 }));
     }
-  }, [visible, opensExpanded, sheetHeight, snapTo, translateY]);
+  }, [visible, opensExpanded, isExpanded, sheetHeight, snapTo, translateY]);
 
   const gesture = Gesture.Pan()
     .onStart(() => {
+      isDragging.set(true);
       contextY.set(translateY.value);
     })
     .onUpdate((event) => {
-      const minimizedY = getMinimizedY(sheetHeight.value);
+      const lowestY = getRestingY(sheetHeight.value, showsError);
       const newY = contextY.value + event.translationY;
 
-      if (newY > minimizedY) {
-        const overscroll = newY - minimizedY;
-        const frictionY = minimizedY + overscroll * 0.2;
+      if (newY > lowestY) {
+        const overscroll = newY - lowestY;
+        const frictionY = lowestY + overscroll * 0.2;
         translateY.set(Math.max(0, frictionY));
       } else {
         translateY.set(Math.max(0, newY));
       }
     })
     .onEnd((event) => {
-      const velocityY = event.velocityY;
-      const currentY = translateY.value;
-      const minimizedY = getMinimizedY(sheetHeight.value);
+      const projectedY = translateY.value + event.velocityY * 0.2;
+      const endsExpanded = projectedY < getMinimizedY(sheetHeight.value) / 2;
 
-      const projectedY = currentY + velocityY * 0.2;
-
-      if (projectedY < minimizedY / 2) {
-        snapTo(0);
-      } else {
-        snapTo(minimizedY);
+      isDragging.set(false);
+      if (!showsError) {
+        isExpanded.set(endsExpanded);
       }
+      snapTo(getRestingY(sheetHeight.value, showsError || endsExpanded));
     });
 
   const sheetStyle = useAnimatedStyle(() => ({
@@ -278,7 +294,7 @@ export function PlaceDetailsSheet({
           if (isFirstMeasure) {
             if (visible) {
               translateY.set(h);
-              snapTo(opensExpanded ? 0 : getMinimizedY(h));
+              snapTo(getRestingY(h, showsError || opensExpanded));
             } else {
               translateY.set(h);
             }
@@ -291,10 +307,10 @@ export function PlaceDetailsSheet({
         >
           <DragHandle />
 
-          {isLoading && !place ? (
+          {showsSkeleton ? (
             <LoadingSkeleton />
-          ) : isError ? (
-            <ErrorState onRetry={onRetry} />
+          ) : showsError ? (
+            <ErrorState onClose={onClose} onRetry={onRetry} />
           ) : place ? (
             <PlaceContent
               place={place}

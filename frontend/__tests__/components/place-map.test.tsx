@@ -389,6 +389,27 @@ describe("PlaceMap", () => {
       expect(searchInput()).toHaveDisplayValue("");
     });
 
+    it("closes the error, removes the pin and lets the next tap look up again", async () => {
+      jest.mocked(reverseGeocode).mockRejectedValue(new Error("offline"));
+      await renderMap();
+      await pressMap(21.01, 52.23);
+      await flush(1100);
+      await flush(100);
+      expect(
+        screen.getByText(/Could not load place details\./),
+      ).toBeOnTheScreen();
+      expect(pin()).toBeOnTheScreen();
+
+      await fireEvent.press(closeSheet());
+
+      expect(screen.queryByText(/Could not load place details\./)).toBeNull();
+      expect(pin()).toBeNull();
+
+      jest.mocked(reverseGeocode).mockResolvedValue(cafe);
+      await pressMap(21.02, 52.24);
+      expect(await screen.findByText("Cafe Nowy Swiat")).toBeOnTheScreen();
+    });
+
     it("closes the place from the clear button of the search bar", async () => {
       await renderMap();
       await fireEvent.changeText(searchInput(), "cafe");

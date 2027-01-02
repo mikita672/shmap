@@ -117,6 +117,21 @@ export function PlaceCategoryIcon({ place }: { place: PlaceDetails }) {
   );
 }
 
+export function PlaceCloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8 shrink-0"
+      testID="place-close"
+      onPress={onClose}
+      accessibilityLabel="Dismiss place details"
+    >
+      <Ionicons name="close" size={18} className="text-on-surface-muted" />
+    </Button>
+  );
+}
+
 export interface PlaceHeaderProps {
   place: PlaceDetails;
   leading: ReactNode;
@@ -142,16 +157,7 @@ export function PlaceHeader({ place, leading, onClose }: PlaceHeaderProps) {
         />
       </View>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 shrink-0"
-        testID="place-close"
-        onPress={onClose}
-        accessibilityLabel="Dismiss place details"
-      >
-        <Ionicons name="close" size={18} className="text-on-surface-muted" />
-      </Button>
+      <PlaceCloseButton onClose={onClose} />
     </View>
   );
 }
