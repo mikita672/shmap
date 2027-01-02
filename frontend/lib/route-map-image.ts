@@ -1,8 +1,7 @@
 import type { StyleSpecification } from "@maplibre/maplibre-react-native";
+import { ROUTE_COLORS } from "@/lib/theme-colors";
 import type { RoutePathResponse, RouteResponse } from "@/lib/types/api";
 
-const PATH_COLOR = "#C4661F";
-const STOP_FILL_COLOR = "#F9EBC7";
 const PATH_WIDTH = 4;
 const STOP_RADIUS = 3;
 const STOP_STROKE_WIDTH = 3;
@@ -101,7 +100,7 @@ export function buildRouteImageStyle(
         source: ROUTE_IMAGE_SOURCE_ID,
         filter: ["==", ["get", "kind"], "path"],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": PATH_COLOR, "line-width": PATH_WIDTH },
+        paint: { "line-color": ROUTE_COLORS.line, "line-width": PATH_WIDTH },
       },
       {
         id: ROUTE_IMAGE_STOPS_LAYER_ID,
@@ -110,9 +109,9 @@ export function buildRouteImageStyle(
         filter: ["==", ["get", "kind"], "stop"],
         paint: {
           "circle-radius": STOP_RADIUS,
-          "circle-color": STOP_FILL_COLOR,
+          "circle-color": ROUTE_COLORS.stop,
           "circle-stroke-width": STOP_STROKE_WIDTH,
-          "circle-stroke-color": PATH_COLOR,
+          "circle-stroke-color": ROUTE_COLORS.line,
         },
       },
     ],

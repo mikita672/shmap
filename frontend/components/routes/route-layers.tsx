@@ -8,10 +8,9 @@ import {
 import { MapPin } from "@/components/map/map-pin";
 import { RoutePin } from "@/components/routes/route-pin";
 import { decodePath } from "@/lib/polyline";
+import { ROUTE_COLORS } from "@/lib/theme-colors";
 import type { RouteResponse } from "@/lib/types/api";
 
-const PATH_COLOR = "#C4661F";
-const PATH_CASING_COLOR = "#FEFAE0";
 const LINE_LAYOUT: LineLayerSpecification["layout"] = {
   "line-cap": "round",
   "line-join": "round",
@@ -62,7 +61,7 @@ export function RouteLayers({
           beforeId={ANNOTATIONS_LAYER}
           layout={LINE_LAYOUT}
           paint={{
-            "line-color": PATH_CASING_COLOR,
+            "line-color": ROUTE_COLORS.casing,
             "line-width": 9,
             "line-opacity": 0.55,
           }}
@@ -72,7 +71,7 @@ export function RouteLayers({
           type="line"
           beforeId={ANNOTATIONS_LAYER}
           layout={LINE_LAYOUT}
-          paint={{ "line-color": PATH_COLOR, "line-width": 5 }}
+          paint={{ "line-color": ROUTE_COLORS.line, "line-width": 5 }}
         />
       </GeoJSONSource>
     </>

@@ -103,12 +103,16 @@ describe("RouteLayers", () => {
       type: "line",
       beforeId: "org.maplibre.annotations.points",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#FEFAE0", "line-width": 9, "line-opacity": 0.55 },
+      paint: {
+        "line-color": "hsl(52, 93%, 93%)",
+        "line-width": 9,
+        "line-opacity": 0.55,
+      },
     });
     expect(line.props).toMatchObject({
       type: "line",
       beforeId: "org.maplibre.annotations.points",
-      paint: { "line-color": "#C4661F", "line-width": 5 },
+      paint: { "line-color": "hsl(25.82, 72.69%, 44.51%)", "line-width": 5 },
     });
   });
 

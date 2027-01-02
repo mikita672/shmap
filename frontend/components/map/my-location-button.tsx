@@ -70,7 +70,7 @@ export function MyLocationButton({ onPress, testID }: MyLocationButtonProps) {
       accessibilityRole="button"
     >
       {isBusy ? (
-        <ActivityIndicator size="small" color="#783D19" />
+        <ActivityIndicator size="small" className="text-tab-icon-active" />
       ) : (
         <Ionicons
           name="navigate-outline"

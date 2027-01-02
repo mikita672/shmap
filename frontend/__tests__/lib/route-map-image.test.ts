@@ -156,7 +156,7 @@ describe("buildRouteImageStyle", () => {
         source: ROUTE_IMAGE_SOURCE_ID,
         filter: ["==", ["get", "kind"], "path"],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#C4661F", "line-width": 4 },
+        paint: { "line-color": "hsl(25.82, 72.69%, 44.51%)", "line-width": 4 },
       },
       {
         id: ROUTE_IMAGE_STOPS_LAYER_ID,
@@ -165,9 +165,9 @@ describe("buildRouteImageStyle", () => {
         filter: ["==", ["get", "kind"], "stop"],
         paint: {
           "circle-radius": 3,
-          "circle-color": "#F9EBC7",
+          "circle-color": "hsl(43, 81%, 88%)",
           "circle-stroke-width": 3,
-          "circle-stroke-color": "#C4661F",
+          "circle-stroke-color": "hsl(25.82, 72.69%, 44.51%)",
         },
       },
     ]);

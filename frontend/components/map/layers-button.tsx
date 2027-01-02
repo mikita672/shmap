@@ -26,7 +26,7 @@ export function LayersButton({
       accessibilityState={{ checked: on, busy: loading }}
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#783D19" />
+        <ActivityIndicator size="small" className="text-tab-icon-active" />
       ) : (
         <Ionicons
           name={on ? "layers" : "layers-outline"}
