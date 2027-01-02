@@ -9,6 +9,7 @@ export const BRAND_COLORS = {
   CORNSILK: "hsl(52, 93%, 93%)",
   CAMEL: "hsl(30, 34%, 58%)",
   LIGHT_CAMEL: "hsl(30, 34%, 75%)",
+  ALLOY_ORANGE: "hsl(25.82, 72.69%, 44.51%)",
 };
 
 const {
@@ -22,6 +23,7 @@ const {
   CORNSILK,
   CAMEL,
   LIGHT_CAMEL,
+  ALLOY_ORANGE,
 } = BRAND_COLORS;
 
 export const TAB_COLORS = {
@@ -79,5 +81,24 @@ export const SWITCH_COLORS = {
     trackOff: DARK_OLIVE_GREEN,
     thumbOn: LEMON_MERINGUE,
     thumbOff: CAMEL,
+  },
+};
+
+export const ROUTE_COLORS = {
+  line: ALLOY_ORANGE,
+  casing: CORNSILK,
+  stop: LEMON_MERINGUE,
+};
+
+export const FRIENDS_ROUTE_COLORS = {
+  light: {
+    line: DARK_OLIVE_GREEN,
+    selected: RUSSET,
+    casing: CORNSILK,
+  },
+  dark: {
+    line: LAUREL_GREEN,
+    selected: CAMEL,
+    casing: CORNSILK,
   },
 };

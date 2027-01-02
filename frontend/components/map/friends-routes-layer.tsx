@@ -9,11 +9,9 @@ import {
 } from "@maplibre/maplibre-react-native";
 import { useTheme } from "@/hooks/useTheme";
 import { buildFriendsRoutes } from "@/lib/friends-routes-geojson";
+import { FRIENDS_ROUTE_COLORS } from "@/lib/theme-colors";
 import type { FeedRouteResponse } from "@/lib/types/api";
 
-const LINE_COLOR = { light: "#5F6F52", dark: "#A9B388" };
-const SELECTED_COLOR = { light: "#783D19", dark: "#B99470" };
-const CASING_COLOR = "#FEFAE0";
 const LINE_WIDTH = 5;
 const CASING_WIDTH = 9;
 const SELECTED_WIDTH = 7;
@@ -46,8 +44,7 @@ export function FriendsRoutesLayer({
       ),
     [data],
   );
-  const lineColor = isDark ? LINE_COLOR.dark : LINE_COLOR.light;
-  const selectedColor = isDark ? SELECTED_COLOR.dark : SELECTED_COLOR.light;
+  const colors = FRIENDS_ROUTE_COLORS[isDark ? "dark" : "light"];
   const selected: FilterSpecification = [
     "==",
     ["get", "id"],
@@ -77,7 +74,7 @@ export function FriendsRoutesLayer({
         filter={SOLID}
         layout={LINE_LAYOUT}
         paint={{
-          "line-color": CASING_COLOR,
+          "line-color": colors.casing,
           "line-width": CASING_WIDTH,
           "line-opacity": 0.55,
         }}
@@ -87,7 +84,7 @@ export function FriendsRoutesLayer({
         type="line"
         filter={SOLID}
         layout={LINE_LAYOUT}
-        paint={{ "line-color": lineColor, "line-width": LINE_WIDTH }}
+        paint={{ "line-color": colors.line, "line-width": LINE_WIDTH }}
       />
       <Layer
         id="friends-routes-dashed"
@@ -95,7 +92,7 @@ export function FriendsRoutesLayer({
         filter={DASHED}
         layout={LINE_LAYOUT}
         paint={{
-          "line-color": lineColor,
+          "line-color": colors.line,
           "line-width": LINE_WIDTH,
           "line-dasharray": DASH,
         }}
@@ -106,7 +103,7 @@ export function FriendsRoutesLayer({
         filter={selected}
         layout={LINE_LAYOUT}
         paint={{
-          "line-color": CASING_COLOR,
+          "line-color": colors.casing,
           "line-width": SELECTED_CASING_WIDTH,
           "line-opacity": 0.55,
         }}
@@ -116,7 +113,7 @@ export function FriendsRoutesLayer({
         type="line"
         filter={selected}
         layout={LINE_LAYOUT}
-        paint={{ "line-color": selectedColor, "line-width": SELECTED_WIDTH }}
+        paint={{ "line-color": colors.selected, "line-width": SELECTED_WIDTH }}
       />
     </GeoJSONSource>
   );

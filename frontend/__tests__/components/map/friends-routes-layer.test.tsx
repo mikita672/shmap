@@ -112,8 +112,8 @@ describe("FriendsRoutesLayer", () => {
   });
 
   it.each([
-    [false, "#5F6F52", "#783D19"],
-    [true, "#A9B388", "#B99470"],
+    [false, "hsl(93.1, 15.03%, 37.84%)", "hsl(22.74, 65.52%, 28.43%)"],
+    [true, "hsl(74, 22%, 62%)", "hsl(30, 34%, 58%)"],
   ])(
     "uses the theme colors (dark: %s)",
     async (isDark, lineColor, selectedColor) => {
@@ -138,7 +138,7 @@ describe("FriendsRoutesLayer", () => {
         "line-width": 7,
       });
       expect(layer("friends-routes-casing").props.paint).toMatchObject({
-        "line-color": "#FEFAE0",
+        "line-color": "hsl(52, 93%, 93%)",
       });
     },
   );
